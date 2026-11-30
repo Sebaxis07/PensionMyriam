@@ -41,10 +41,10 @@ export function InsumosHistorialModal({ onCerrar }: InsumosHistorialModalProps) 
         <div className="flex items-start justify-between gap-3 border-b border-brand-border/60 pb-4 shrink-0">
           <div>
             <h3 className="font-display text-xl font-black text-brand-ink leading-tight">
-              Historial de Mercadería y Costos
+              Historial de Mercadería y Precios
             </h3>
             <p className="text-sm text-brand-ink/80">
-              Revisa las compras registradas y el costo promedio móvil de cada insumo.
+              Revisa las compras registradas y el precio promedio de referencia de cada producto.
             </p>
           </div>
           <button
@@ -78,7 +78,7 @@ export function InsumosHistorialModal({ onCerrar }: InsumosHistorialModalProps) 
             }`}
           >
             <IconClipboardCheck className="h-4 w-4" />
-            <span>Insumos y Costos PMP ({insumos.length})</span>
+            <span>Precios promedio ({insumos.length})</span>
           </button>
         </div>
 
@@ -161,7 +161,7 @@ export function InsumosHistorialModal({ onCerrar }: InsumosHistorialModalProps) 
                             {i.nombre}
                           </p>
                           <p className="text-xs text-brand-ink/80">
-                            {cat.label} · Cantidad comprada: {i.cantidad_total} {i.unidad_medida}
+                            {cat.label} · Comprado en total: {i.cantidad_total} {i.unidad_medida}
                           </p>
                         </div>
                       </div>

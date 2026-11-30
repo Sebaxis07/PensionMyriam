@@ -1,0 +1,80 @@
+CONTRADICCIONES ENTRE EL INFORME, LA DOCUMENTACION DEL REPOSITORIO Y EL CODIGO
+Fecha: 30 de noviembre de 2026
+
+Fuentes comparadas:
+  INFORME: Evtitu/PruebaS2.docx (entrega ES2, con Anexo 2, Anexo 4, los 8 KPI, los 3 SLA y los 32 casos CP). Tambien docs/Pruebaformativa_corregid2o_final - copia.md, que es una version anterior del mismo texto.
+  REGLAS: CLAUDE.md
+  README: README.md
+  HISTORIAS: docs/historia_v2/historias_usuario.csv
+  CODIGO: el repositorio y la base de datos del entorno levantado.
+
+Esta auditoria no decide cual fuente tiene razon. Solo deja la diferencia a la vista para que el equipo la resuelva.
+
+
+C-01. Quien ejecuta la conciliacion diaria
+  Dice el INFORME: "Una funcion automatizada (pg_cron) ejecuta la conciliacion diaria y cierra el dia fijando el monto contratado". Aparece en la descripcion del BPMN de conciliacion y en el resumen ejecutivo.
+  Dice el CODIGO: en la base hay exactamente dos tareas pg_cron, generar_cama_noche a las 04:00 y purgar_datos_personales_facturados a las 03:00. db/migrations/0009_conciliacion_por_tipo.sql tiene una sola llamada a cron.schedule y es la de cama noche. recalcular_conciliacion y conciliar_periodo se invocan desde el cliente (app/src/features/conciliacion/useConciliacion.ts).
+  Consecuencia: la conciliacion es manual y en linea, no nocturna ni automatica. Afecta a HU-16, a CP-08 y al KPI-01.
+
+C-02. Cantidad de escenarios de aceptacion
+  Dice el INFORME: tabla de cobertura de escenarios con total de 42 historias y 75 escenarios.
+  Dice HISTORIAS: contando los criterios separados por barra vertical en docs/historia_v2/historias_usuario.csv dan 80 escenarios sobre las mismas 42 historias.
+  Consecuencia: la cobertura declarada se calcula sobre un denominador distinto del que hoy esta en el repositorio. Hay que fijar uno de los dos.
+
+C-03. Integracion continua
+  Dice CLAUDE.md: "CI: GitHub Actions. Ramas por Sprint, PRs".
+  Dice el CODIGO: no existe la carpeta .github ni ningun archivo de flujo de trabajo.
+  Consecuencia: los criterios de entrada y salida del plan de pruebas del informe, que suponen una verificacion automatica, no tienen soporte.
+
+C-04. Respaldo diario
+  Dice CLAUDE.md y el INFORME: "respaldo diario cifrado con rclone + age", con RTO de 4 horas y RPO de 24 horas, comprometido en el SLA-03.
+  Dice el CODIGO: rclone no aparece en ningun archivo del repositorio fuera de la prosa de los documentos. No hay tarea programada ni en el host ni en Docker. Lo que si existe son dos guiones manuales, instalacion/scripts/respaldar.sh (con cifrado age opcional mediante la opcion --cifrar) y restaurar.sh.
+  Reconocimiento parcial: el propio informe ya declara en CP-22 que "el respaldo diario aun no existe en el repositorio". La contradiccion queda entre el informe consigo mismo y con CLAUDE.md.
+
+C-05. PIN del modo administrativo
+  Dice el README: "panel con doble modo (operativo / administrativo con PIN)".
+  Dice el CODIGO: no existe ninguna referencia a PIN en app/src. El cambio de modo es un boton directo.
+  Reconocimiento parcial: la tabla OWASP del informe ya anota "el cambio de modo no pide PIN". El README es el que quedo desactualizado.
+
+C-06. Cuantas habitaciones tiene la pension
+  Dice el README linea 9: "la administracion manual de las 8 habitaciones".
+  Dice CLAUDE.md: la interfaz no debe mostrar numeros de habitaciones fijos, y remite a docs/auditoria/mejoras-operativas.md, que documenta 9 dobles y 3 individuales, es decir 12 piezas.
+  Dice el INFORME: CP-27 espera "las 8 habitaciones por dia".
+  Dice el CODIGO: ni el esquema ni la interfaz fijan un numero. El entorno auditado tiene 6 piezas sembradas.
+  Consecuencia: el numero 8 sobrevive en el README y en el informe. Hay que corregirlo o explicar que 8 era la cifra de la primera reunion.
+
+C-07. Estado declarado de CP-01 frente a la evidencia actual
+  Dice el INFORME: "CP-01, Ejecutada con resultado discrepante: la base acepto el solape en la VM. En verificacion".
+  Dice el CODIGO hoy: db/pgtap/05_exclude_reserva_cama.sql pasa sus 4 aserciones y db/pgtap/04_exclude_contrato_vigencia.sql pasa las suyas, con la restriccion EXCLUDE activa. Las migraciones se aplicaron dos veces desde cero sin errores.
+  Consecuencia: el caso CP-01 puede reclasificarse, pero la prueba que lo respalda es pgTAP, no la prueba de dos conexiones simultaneas que el caso describe. Conviene reescribir CP-01 con lo que realmente se verifica.
+
+C-08. Pruebas declaradas ejecutadas sin artefacto en el repositorio
+  Dice el INFORME: CP-14 "Ejecutada y aprobada: p95 22,46 ms y 0 por ciento de errores", CP-15 "p95 206,52 ms", CP-16 "pico de 552 MiB y 0 OOMKilled".
+  Dice el CODIGO: no existe ningun guion de k6, ni coleccion de Bruno o Postman, ni informe de carga guardado en el repositorio.
+  Consecuencia: los numeros pueden ser correctos, pero no son reproducibles por un tercero desde el repositorio. Esta auditoria no pudo repetirlos y por eso no los confirma ni los desmiente. Lo unico que si midio fue la memoria en reposo: 302 MiB entre los cinco contenedores.
+
+C-09. Estado de las historias en el seguimiento
+  Dice HISTORIAS: la columna estado_inicial marca HU-11 a HU-26 y HU-29 a HU-42 como Backlog.
+  Dice docs/auditoria/tabla-hu-github-projects.csv: HU-01 figura como Hecho.
+  Dice el CODIGO: casi todas esas historias estan implementadas y con pruebas que pasan (ver auditoria/MATRIZ_HISTORIAS.csv, 36 de 42 Completo).
+  Consecuencia: el tablero de seguimiento esta desactualizado respecto del codigo. Para la defensa conviene que coincidan.
+
+C-10. Aviso de operaciones rechazadas
+  Dice el INFORME: RNF-09 y HU-42 garantizan que ninguna operacion se pierde sin aviso. El informe ya matiza en CP-11 que "la auditoria estatica indica que hoy el conector descarta ciertos rechazos sin aviso".
+  Dice la EVIDENCIA de esta auditoria: se confirmo el caso concreto. Un rechazo por RLS no llega como error sino como HTTP 204, y el conector no lo registra en operacion_rechazada. Ver hallazgo B-06.
+  Consecuencia: la sospecha del informe queda confirmada con evidencia reproducible.
+
+C-11. Lo que esta en GitHub no es lo que se audito
+  Dice el README y el INFORME: describen el alcance funcional implementado.
+  Dice el CODIGO: 86 archivos sin seguimiento y 45 modificados sin confirmar. Una exportacion limpia de HEAD tiene 28 migraciones frente a las 33 del entorno vivo, 27 pruebas pgTAP frente a 32, y 7 archivos en app/src/features/costos frente a 32.
+  Consecuencia: el modulo de costos version 2 (stock, recetas, platos, menu del dia, varianza) existe solo en esta maquina. Ver hallazgo B-03.
+
+C-12. Nombre del anexo de controles de proteccion de datos
+  Dice el INFORME en una version: "controles de proteccion de datos definidos en el Anexo 3".
+  Dice el INFORME en la version ES2: el Anexo 2 es la lista de controles C-01 a C-10 derivada de OWASP ASVS, y el Anexo 3 son los diagramas.
+  Consecuencia: diferencia de numeracion entre las dos versiones del documento. Hay que unificar antes de la entrega final para que las referencias cruzadas no queden rotas.
+
+C-13. Pruebas E2E declaradas como parte de la estrategia
+  Dice el README: tabla de pruebas con Playwright y el comando exacto para correrlas.
+  Dice la EVIDENCIA: ese comando falla con Cannot find module @playwright/test. Ademas las pruebas buscan textos de interfaz que ya no existen y cuentas que una instalacion normal no crea.
+  Consecuencia: el README documenta una capacidad que hoy no funciona. Ver hallazgos B-01 y B-02.

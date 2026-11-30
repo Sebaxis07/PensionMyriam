@@ -1,0 +1,3 @@
+[OK]    Docker y Docker Compose disponibles.
+[INFO]  Generando respaldo (formato comprimido de pg_dump)...
+[OK]    Respaldo generado: /d/programacion/PensionMyriam/instalacion/respaldos/respaldo-pension-myriam-20261130-115847.dump (3.1M)

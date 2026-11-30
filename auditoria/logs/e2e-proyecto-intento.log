@@ -1,0 +1,50 @@
+Error: Requiring @playwright/test second time, 
+First:
+Error: 
+
+   at rack-seleccion-fecha.spec.ts:6
+
+  4 | // verificó antes solo por lectura de código. Requiere el mismo stack
+  5 | // levantado que e2e/offline-write-syncs.spec.ts (ver ese archivo).
+> 6 | import { test, expect } from "@playwright/test";
+    | ^
+  7 |
+  8 | test("HU-04: clic en una celda libre del rack abre Reservar con la pieza y fecha prellenadas", async ({
+  9 |   page
+    at Object.<anonymous> (D:\programacion\PensionMyriam\app\node_modules\playwright\lib\index.js:67:33)
+    at Module._compile (node:internal/modules/cjs/loader:1968:14)
+    at Object.<anonymous> (node:internal/modules/cjs/loader:2108:10)
+    at Module.load (node:internal/modules/cjs/loader:1690:32)
+    at Module._load (node:internal/modules/cjs/loader:1480:12)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
+    at Module.require (node:internal/modules/cjs/loader:1713:12)
+    at require (node:internal/modules/helpers:318:16)
+    at Object.<anonymous> (D:\programacion\PensionMyriam\app\node_modules\playwright\test.js:17:13)
+    at Module._compile (node:internal/modules/cjs/loader:1968:14)
+    at Object.<anonymous> (node:internal/modules/cjs/loader:2108:10)
+    at Module.load (node:internal/modules/cjs/loader:1690:32)
+    at Module._load (node:internal/modules/cjs/loader:1480:12)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
+    at loadCJSModuleWithModuleLoad (node:internal/modules/esm/translators:377:15)
+    at ModuleWrap.<anonymous> (node:internal/modules/esm/translators:249:9)
+    at ModuleJob.run (node:internal/modules/esm/module_job:569:25)
+    at processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at node:internal/modules/esm/loader:650:26
+    at requireOrImport (D:\programacion\PensionMyriam\app\node_modules\playwright\lib\common\index.js:1096:12)
+    at loadUserConfig (D:\programacion\PensionMyriam\app\node_modules\playwright\lib\common\index.js:1283:46)
+    at loadConfig (D:\programacion\PensionMyriam\app\node_modules\playwright\lib\common\index.js:1290:22)
+    at Object.loadConfigFromFile (D:\programacion\PensionMyriam\app\node_modules\playwright\lib\common\index.js:1508:10)
+    at runTests (D:\programacion\PensionMyriam\app\node_modules\playwright\lib\cli\testActions.js:44:18)
+    at _Command.<anonymous> (D:\programacion\PensionMyriam\app\node_modules\playwright\lib\program.js:55:7)
+
+Second: 
+    at Object.<anonymous> (d:\programacion\PensionMyriam\app\node_modules\playwright\lib\index.js:62:11)
+    at Object.<anonymous> (d:\programacion\PensionMyriam\app\node_modules\playwright\test.js:17:13)
+    at Object.<anonymous> (d:\programacion\PensionMyriam\app\node_modules\@playwright\test\index.js:17:18)
+    at Object.<anonymous> (D:\programacion\PensionMyriam\e2e\rack-seleccion-fecha.spec.ts:6:1)
+
+Error: No tests found.
+Make sure that arguments are regular expressions matching test files.
+You may need to escape symbols like "$" or "*" and quote the arguments.
+
+EXIT=1

@@ -15,34 +15,44 @@ import {
 // la única señal: siempre va con ícono + texto (accesibilidad).
 interface EstadoConfig {
   label: string;
+  cardBg: string;
+  divider: string;
   badgeBg: string;
-  accentBorder: string;
+  numeroColor: string;
   renderIcon: (className: string) => JSX.Element;
 }
 
 const CONFIG_POR_ESTADO: Record<string, EstadoConfig> = {
   disponible: {
     label: "Disponible",
-    badgeBg: "bg-emerald-50/90 text-emerald-800 border-emerald-500/30",
-    accentBorder: "border-l-estado-disponible",
+    cardBg: "bg-emerald-50 border-emerald-400/80 border-t-[6px] border-t-estado-disponible hover:bg-emerald-100/70",
+    divider: "border-emerald-200/90",
+    badgeBg: "bg-estado-disponible text-white shadow-sm",
+    numeroColor: "text-emerald-950",
     renderIcon: (cls) => <IconCheckCircle className={cls} />
   },
   ocupada: {
     label: "Ocupada",
-    badgeBg: "bg-amber-50/90 text-amber-900 border-amber-500/35",
-    accentBorder: "border-l-estado-ocupada",
+    cardBg: "bg-amber-50 border-amber-400/85 border-t-[6px] border-t-estado-ocupada hover:bg-amber-100/70",
+    divider: "border-amber-200/90",
+    badgeBg: "bg-estado-ocupada text-amber-950 shadow-sm",
+    numeroColor: "text-amber-950",
     renderIcon: (cls) => <IconUser className={cls} />
   },
   en_aseo: {
     label: "En aseo",
-    badgeBg: "bg-rose-50/90 text-rose-800 border-rose-500/35",
-    accentBorder: "border-l-estado-en_aseo",
+    cardBg: "bg-red-50 border-red-400/85 border-t-[6px] border-t-estado-en_aseo hover:bg-red-100/70",
+    divider: "border-red-200/90",
+    badgeBg: "bg-estado-en_aseo text-white shadow-sm",
+    numeroColor: "text-red-950",
     renderIcon: (cls) => <IconBroom className={cls} />
   },
   en_mantencion: {
     label: "Mantención",
-    badgeBg: "bg-stone-100 text-stone-700 border-stone-400/35",
-    accentBorder: "border-l-estado-en_mantencion",
+    cardBg: "bg-stone-200/85 border-stone-400/85 border-t-[6px] border-t-estado-en_mantencion hover:bg-stone-200",
+    divider: "border-stone-300/90",
+    badgeBg: "bg-estado-en_mantencion text-white shadow-sm",
+    numeroColor: "text-stone-800",
     renderIcon: (cls) => <IconWrench className={cls} />
   }
 };
@@ -55,20 +65,20 @@ export function RoomCard({ pieza, onTap }: { pieza: PiezaRow; onTap: () => void 
     <button
       type="button"
       onClick={onTap}
-      className={`ui-operativa group relative flex min-h-[148px] md:min-h-[164px] flex-col justify-between rounded-2xl border border-brand-border/75 border-l-[5px] ${config.accentBorder} bg-brand-card p-4 md:p-4.5 text-left shadow-card hover:shadow-card-hover hover:border-brand-border transition-all duration-150 active:scale-[0.985]`}
+      className={`ui-operativa group relative flex min-h-[148px] md:min-h-[164px] flex-col justify-between rounded-2xl border ${config.cardBg} p-4 md:p-4.5 text-left shadow-card hover:shadow-card-hover transition-all duration-150 active:scale-[0.985]`}
     >
-      {/* Fila Superior: Número de pieza + Insignia de estado */}
+      {/* Fila Superior: Número de pieza + Insignia de estado bien visible */}
       <div className="flex items-start justify-between gap-2">
         <div className="flex items-baseline gap-1.5">
-          <span className="font-display text-2xl md:text-3xl font-extrabold tracking-tight text-brand-ink">
+          <span className={`font-display text-2xl md:text-3xl font-extrabold tracking-tight ${config.numeroColor}`}>
             #{pieza.numero}
           </span>
-          <span className="text-[11px] font-bold text-brand-muted uppercase tracking-wider">
+          <span className="text-[11px] font-bold text-brand-ink/70 uppercase tracking-wider">
             Pieza
           </span>
         </div>
 
-        <div className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-bold leading-tight shadow-2xs ${config.badgeBg}`}>
+        <div className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-extrabold leading-tight ${config.badgeBg}`}>
           {config.renderIcon("h-3.5 w-3.5 shrink-0")}
           <span>{config.label}</span>
         </div>
@@ -154,14 +164,14 @@ export function RoomCard({ pieza, onTap }: { pieza: PiezaRow; onTap: () => void 
       </div>
 
       {/* Pie de la tarjeta: Capacidad y Llamado a la acción */}
-      <div className="flex items-center justify-between border-t border-brand-border/50 pt-2 text-xs text-brand-muted">
+      <div className={`flex items-center justify-between border-t ${config.divider} pt-2 text-xs text-brand-ink/80`}>
         <div className="inline-flex items-center gap-1.5 font-semibold text-brand-ink/90">
-          <IconUsers className="h-3.5 w-3.5 text-brand-muted" />
+          <IconUsers className="h-3.5 w-3.5 text-brand-ink/60" />
           <span>{pieza.capacidad} {pieza.capacidad === 1 ? "cama" : "camas"}</span>
         </div>
 
-        <span className="inline-flex items-center gap-0.5 font-bold text-brand-terracotta group-hover:text-brand-terracotta-deep group-hover:translate-x-0.5 transition-all">
-          <span>Gestionar</span>
+        <span className="inline-flex items-center gap-0.5 font-bold text-brand-terracotta-deep group-hover:translate-x-0.5 transition-all">
+          <span>Abrir</span>
           <IconChevronRight className="h-3 w-3" />
         </span>
       </div>

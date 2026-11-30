@@ -1,0 +1,21 @@
+--- ESCENA: Caso 2 — Cierre del mes
+--- ESCENA: Caso 2 · Escena 1 — El cierre se bloquea
+OK    1 Entramos a Empresas y abrimos el contrato del mes.
+OK    2 Abrimos la ficha de la empresa.
+OK    3 Vamos directo a Cierre y reportes: es lo que la Administradora le manda a la contadora.
+OK    4 El sistema no deja preparar la factura: avisa que hay días pendientes y los lista uno por uno, con qué servicio falta en cada uno.
+OK    5 Esto es justamente lo que hoy se les escapa en el cuaderno: un día sin cuadrar que aparece recién cuando llega el reclamo de la empresa.
+--- ESCENA: Caso 2 · Escena 2 — Resolver el día pendiente
+OK    6 El propio aviso ofrece el atajo para ir a revisar las diferencias.
+OK    7 Retrocedemos hasta el día que quedó pendiente.
+OK    8 Pedimos al sistema que recalcule las raciones de ese día contra el contrato vigente.
+OK    9 Ahí aparece la diferencia: dieciséis almuerzos contratados contra catorce servidos. El sistema la marca y pide explicarla.
+OK    10 Abrimos la justificación de ese día.
+OK    11 Motivo tipificado y nombre del supervisor que autorizó: los mismos dos datos que exige el sistema siempre.
+OK    12 Guardamos. El día queda cerrado con su explicación, sin tocar el monto facturado.
+OK    13 Volvemos al cierre del mes.
+FALLO 14 Ahora sí: el período quedó completo y el sistema habilita la preparación de la factura. :: locator.waitFor: Timeout 20000ms exceeded.
+ERROR FINAL: locator.waitFor: Timeout 20000ms exceeded.
+
+ERRORES DE CONSOLA:
+(ninguno)

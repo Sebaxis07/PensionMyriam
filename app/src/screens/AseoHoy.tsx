@@ -277,38 +277,77 @@ export function AseoHoy({ usuarioId }: { usuarioId: string }) {
         </div>
       )}
 
-      {/* Encabezado Principal Responsivo */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-brand-border/60 pb-3">
-        <div>
-          <div className="flex items-center gap-2">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand-terracotta-deep/15 text-brand-terracotta-deep">
-              <IconBroom className="h-5 w-5" />
-            </div>
-            <h1 className="font-display text-2xl font-black text-brand-ink">
-              Aseo diario y salidas
-            </h1>
-          </div>
-          <p className="mt-1 text-sm text-brand-ink/80">
-            Revisa qué habitaciones necesitan aseo y marca las que ya están listas.
+      {/* Encabezado Principal Responsivo (compacto en móvil porque el Header ya dice Aseo) */}
+      <div className="flex items-center justify-between gap-2 pb-1">
+        <div className="min-w-0">
+          <h1 className="hidden md:block font-display text-2xl font-black text-brand-ink">
+            Aseo diario y salidas
+          </h1>
+          <p className="text-sm font-semibold text-brand-ink/80">
+            {totalPendientes === 0
+              ? "✓ Todas las piezas están listas hoy"
+              : `${totalPendientes} ${totalPendientes === 1 ? "pieza por limpiar" : "piezas por limpiar"} hoy`}
           </p>
         </div>
 
-        {/* Botón de historial de hoy */}
         <button
+          type="button"
           onClick={() => setMostrarHistorial(!mostrarHistorial)}
-          className={`inline-flex items-center gap-2 rounded-2xl border px-3.5 py-2 text-sm font-bold transition self-start sm:self-auto ${
+          className={`inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs sm:text-sm font-bold transition ${
             mostrarHistorial
               ? "border-brand-terracotta bg-brand-sand text-brand-ink shadow-sm"
-              : "border-brand-border bg-white text-brand-ink/80 hover:border-brand-border/80 hover:text-brand-ink"
+              : "border-brand-border bg-white text-brand-ink/80 hover:text-brand-ink"
           }`}
         >
           <IconClock className="h-4 w-4 text-brand-terracotta-deep" />
-          <span>Bitácora de Hoy ({historialHoy.length})</span>
+          <span>Historial ({historialHoy.length})</span>
         </button>
       </div>
 
-      {/* Panel de Métricas / KPI Cards */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+      {/* Móvil: 2 pestañas simples (Por limpiar / Listas hoy) para ir directo a la lista */}
+      <div className="grid grid-cols-2 gap-2 md:hidden">
+        <button
+          type="button"
+          onClick={() => setFiltro("pendientes")}
+          className={`flex min-h-12 items-center justify-center gap-2 rounded-2xl border px-3 py-2 text-sm font-bold transition ${
+            filtro === "pendientes" || filtro === "recambio" || filtro === "diarios"
+              ? "border-brand-terracotta bg-brand-terracotta-deep text-white shadow-brand"
+              : "border-brand-border bg-brand-card text-brand-ink"
+          }`}
+        >
+          <span>Por limpiar</span>
+          <span
+            className={`rounded-full px-2 py-0.5 text-xs font-black ${
+              filtro === "pendientes" || filtro === "recambio" || filtro === "diarios"
+                ? "bg-white/20 text-white"
+                : "bg-rose-100 text-rose-800"
+            }`}
+          >
+            {totalPendientes}
+          </span>
+        </button>
+        <button
+          type="button"
+          onClick={() => setFiltro("limpias")}
+          className={`flex min-h-12 items-center justify-center gap-2 rounded-2xl border px-3 py-2 text-sm font-bold transition ${
+            filtro === "limpias"
+              ? "border-emerald-700 bg-emerald-700 text-white shadow-sm"
+              : "border-brand-border bg-brand-card text-brand-ink"
+          }`}
+        >
+          <span>Listas hoy</span>
+          <span
+            className={`rounded-full px-2 py-0.5 text-xs font-black ${
+              filtro === "limpias" ? "bg-white/20 text-white" : "bg-emerald-100 text-emerald-800"
+            }`}
+          >
+            {piezasLimpiasHoy.length}
+          </span>
+        </button>
+      </div>
+
+      {/* Panel de Métricas / KPI Cards (solo tablet/desktop para no empujar la lista en celular) */}
+      <div className="hidden md:grid md:grid-cols-4 gap-3">
         {/* KPI 1: Recambio Urgente */}
         <button type="button" aria-pressed={filtro === "recambio"}
           onClick={() => setFiltro("recambio")}
@@ -497,8 +536,8 @@ export function AseoHoy({ usuarioId }: { usuarioId: string }) {
         </div>
       )}
 
-      {/* Barra de Filtros y Buscador Táctil */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 rounded-2xl border border-brand-border/70 bg-brand-card p-3 shadow-sm">
+      {/* Barra de Filtros y Buscador Táctil (en desktop muestra los 5 filtros; en móvil ya están las 2 pestañas simples arriba) */}
+      <div className="hidden md:flex flex-col md:flex-row md:items-center justify-between gap-3 rounded-2xl border border-brand-border/70 bg-brand-card p-3 shadow-sm">
         {/* Tabs de Filtro */}
         <div className="flex flex-wrap items-center gap-1.5 text-sm">
           <button

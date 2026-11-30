@@ -2,10 +2,12 @@ import { FormEvent, useState } from "react";
 import { supabase } from "../lib/supabase";
 import { connectPowerSync } from "../lib/powersync";
 import logo from "../assets/logo.webp";
+import { IconEye, IconEyeOff } from "../components/Icons";
 
 export function Login({ onLoggedIn }: { onLoggedIn: () => void }) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [mostrarPassword, setMostrarPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
@@ -60,15 +62,26 @@ export function Login({ onLoggedIn }: { onLoggedIn: () => void }) {
               <label className="mb-1 block text-xs font-bold uppercase tracking-wider text-brand-muted">
                 Contraseña
               </label>
-              <input
-                type="password"
-                required
-                autoComplete="current-password"
-                placeholder="••••••••"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                className="w-full rounded-xl border border-brand-border bg-white px-3.5 py-3 text-base text-brand-ink focus:border-brand-terracotta focus:outline-none focus:ring-2 focus:ring-brand-terracotta/20"
-              />
+              <div className="relative">
+                <input
+                  type={mostrarPassword ? "text" : "password"}
+                  required
+                  autoComplete="current-password"
+                  placeholder="••••••••"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  className="w-full rounded-xl border border-brand-border bg-white px-3.5 py-3 pr-11 text-base text-brand-ink focus:border-brand-terracotta focus:outline-none focus:ring-2 focus:ring-brand-terracotta/20"
+                />
+                <button
+                  type="button"
+                  onClick={() => setMostrarPassword((v) => !v)}
+                  aria-label={mostrarPassword ? "Ocultar contraseña" : "Mostrar contraseña"}
+                  aria-pressed={mostrarPassword}
+                  className="absolute inset-y-0 right-0 flex w-11 items-center justify-center text-brand-muted transition-colors hover:text-brand-terracotta"
+                >
+                  {mostrarPassword ? <IconEyeOff className="h-5 w-5" /> : <IconEye className="h-5 w-5" />}
+                </button>
+              </div>
             </div>
           </div>
 

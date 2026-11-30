@@ -1,0 +1,9 @@
+# Sin TLS: Caddy sirve el sitio tal como venga la dirección de
+# SITE_DOMAIN (en el flujo de desarrollo del equipo, ":8080" por HTTP).
+#
+# Este archivo es el valor por defecto de CADDY_TLS_SNIPPET en
+# infra/Caddyfile. A propósito no tiene ninguna directiva: Caddy importa
+# un archivo vacío sin problema, y así el comportamiento de siempre no
+# cambia si nadie fija esa variable.
+#
+# Para HTTPS local (lo que usa el instalador), ver tls-local.caddy.

@@ -27,6 +27,9 @@ describe("construirDocDefinicionVoucher", () => {
     expect(contentStr).toContain("Pieza #5");
     expect(contentStr).toContain("3 noche(s)");
     expect(contentStr).toContain("$45.000");
+    expect(contentStr).toContain("Subtotal Neto");
+    expect(contentStr).toContain("IVA (19%)");
+    expect(contentStr).toContain("IVA incluido");
     expect(contentStr).toContain("BancoEstado");
     expect(contentStr).toContain("CuentaRUT");
     expect(contentStr).toContain("PROTECCIÓN DE DATOS PERSONALES (LEY N° 21.719)");

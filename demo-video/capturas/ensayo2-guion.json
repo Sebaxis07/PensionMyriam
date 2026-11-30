@@ -1,0 +1,112 @@
+[
+ {
+  "ms": 19194,
+  "tipo": "titulo",
+  "clave": "Caso 2",
+  "titulo": "Cierre del mes",
+  "texto": "La factura que se puede demostrar · Áridos Ensayo Ltda"
+ },
+ {
+  "ms": 23002,
+  "tipo": "sub",
+  "texto": ""
+ },
+ {
+  "ms": 23406,
+  "tipo": "titulo",
+  "clave": "Caso 2 · Escena 1",
+  "titulo": "El cierre se bloquea",
+  "texto": "No se puede facturar un mes con días sin conciliar"
+ },
+ {
+  "ms": 26608,
+  "tipo": "sub",
+  "texto": ""
+ },
+ {
+  "ms": 27010,
+  "tipo": "sub",
+  "texto": "Entramos a Empresas y abrimos el contrato del mes."
+ },
+ {
+  "ms": 40849,
+  "tipo": "sub",
+  "texto": "Abrimos la ficha de la empresa."
+ },
+ {
+  "ms": 80521,
+  "tipo": "sub",
+  "texto": "Vamos directo a Cierre y reportes: es lo que la Administradora le manda a la contadora."
+ },
+ {
+  "ms": 91773,
+  "tipo": "sub",
+  "texto": "El sistema no deja preparar la factura: avisa que hay días pendientes y los lista uno por uno, con qué servicio falta en cada uno."
+ },
+ {
+  "ms": 104213,
+  "tipo": "sub",
+  "texto": "Esto es justamente lo que hoy se les escapa en el cuaderno: un día sin cuadrar que aparece recién cuando llega el reclamo de la empresa."
+ },
+ {
+  "ms": 110241,
+  "tipo": "titulo",
+  "clave": "Caso 2 · Escena 2",
+  "titulo": "Resolver el día pendiente",
+  "texto": "Conciliar el 2026-11-18 y justificar su diferencia"
+ },
+ {
+  "ms": 113441,
+  "tipo": "sub",
+  "texto": ""
+ },
+ {
+  "ms": 113853,
+  "tipo": "sub",
+  "texto": "El propio aviso ofrece el atajo para ir a revisar las diferencias."
+ },
+ {
+  "ms": 154537,
+  "tipo": "sub",
+  "texto": "Retrocedemos hasta el día que quedó pendiente."
+ },
+ {
+  "ms": 171808,
+  "tipo": "sub",
+  "texto": "Pedimos al sistema que recalcule las raciones de ese día contra el contrato vigente."
+ },
+ {
+  "ms": 191284,
+  "tipo": "sub",
+  "texto": "Ahí aparece la diferencia: dieciséis almuerzos contratados contra catorce servidos. El sistema la marca y pide explicarla."
+ },
+ {
+  "ms": 200702,
+  "tipo": "sub",
+  "texto": "Abrimos la justificación de ese día."
+ },
+ {
+  "ms": 210007,
+  "tipo": "sub",
+  "texto": "Motivo tipificado y nombre del supervisor que autorizó: los mismos dos datos que exige el sistema siempre."
+ },
+ {
+  "ms": 221276,
+  "tipo": "sub",
+  "texto": "Guardamos. El día queda cerrado con su explicación, sin tocar el monto facturado."
+ },
+ {
+  "ms": 236862,
+  "tipo": "sub",
+  "texto": "Volvemos al cierre del mes."
+ },
+ {
+  "ms": 248555,
+  "tipo": "sub",
+  "texto": "Ahora sí: el período quedó completo y el sistema habilita la preparación de la factura."
+ },
+ {
+  "ms": 272704,
+  "tipo": "fin"
+ }
+]

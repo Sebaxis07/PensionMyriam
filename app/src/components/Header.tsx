@@ -3,7 +3,7 @@ import { SyncStatusBadge } from "./SyncStatusBadge";
 import { IconCalendar, IconDoorExit, IconUser, IconHelpCircle, IconBed, IconChartBar } from "./Icons";
 import logo from "../assets/logo.webp";
 
-export type TabType = "inicio" | "aseo" | "reservar" | "consumo" | "empresas" | "rack" | "costos";
+export type TabType = "inicio" | "aseo" | "reservar" | "consumo" | "empresas" | "rack" | "costos" | "conteo";
 
 interface HeaderProps {
   tab: TabType;
@@ -18,32 +18,36 @@ interface HeaderProps {
 
 const META_VISTAS: Record<TabType, { titulo: string; descripcion: string }> = {
   inicio: {
-    titulo: "Habitaciones",
-    descripcion: "Disponibilidad y estado de las habitaciones"
+    titulo: "Piezas",
+    descripcion: "Estado de las habitaciones de hoy"
   },
   aseo: {
-    titulo: "Aseo de hoy",
-    descripcion: "Registro de aseos diarios obligatorios para piezas ocupadas"
+    titulo: "Aseo",
+    descripcion: "Piezas por limpiar hoy"
   },
   consumo: {
-    titulo: "Consumos de Raciones",
-    descripcion: "Registro rápido de desayuno, almuerzo, cena y extras"
+    titulo: "Comidas",
+    descripcion: "Marca quién ya comió hoy"
   },
   empresas: {
-    titulo: "Empresas y Contratos",
-    descripcion: "Gestión de empresas contratistas, nómina y conciliación diaria"
+    titulo: "Empresas",
+    descripcion: "Contratos, trabajadores y cuadratura del día"
   },
   costos: {
-    titulo: "Compras y Costos PMP",
-    descripcion: "Registro de mercadería, cálculo de precios promedio y gastos"
+    titulo: "Compras",
+    descripcion: "Gastos de mercadería y precios promedio"
   },
   rack: {
-    titulo: "Calendario de Ocupación",
-    descripcion: "Disponibilidad mensual de las habitaciones"
+    titulo: "Calendario",
+    descripcion: "Ocupación de las piezas por mes"
   },
   reservar: {
-    titulo: "Nueva reserva",
-    descripcion: "Registro de reservas para turistas y pasajeros independientes"
+    titulo: "Reservar",
+    descripcion: "Anotar una reserva nueva"
+  },
+  conteo: {
+    titulo: "Conteo",
+    descripcion: "Conteo semanal de la despensa"
   }
 };
 
@@ -78,82 +82,73 @@ export function Header({
   // Si estamos en la pestaña inicio y en modo admin, cambiar título
   const tituloHeader =
     tab === "inicio" && modoActivo === "admin"
-      ? "Panel de Administración"
+      ? "Resumen"
       : metaBase.titulo;
 
   const [mostrarMenuUsuario, setMostrarMenuUsuario] = useState(false);
 
   const descHeader =
     tab === "inicio" && modoActivo === "admin"
-      ? "Control de ganancias, costos de mercadería y tarifas mínimas"
+      ? "Ganancias estimadas, compras y pendientes del mes"
       : metaBase.descripcion;
 
   return (
     <>
       {/* ========================================================= */}
-      {/* CABECERA MOBILE (< 768px / md:)                           */}
+      {/* CABECERA MOBILE (< 1024px / lg:)                          */}
       {/* ========================================================= */}
-      <header className="ui-operativa sticky top-0 z-30 flex lg:hidden flex-col border-b border-brand-border/60 bg-brand-sand/95 px-3.5 py-2 backdrop-blur-md shadow-sm gap-2">
-        {/* Fila Principal */}
+      <header className="ui-operativa sticky top-0 z-30 flex lg:hidden flex-col border-b border-brand-border/60 bg-brand-sand/95 px-3 py-2 backdrop-blur-md shadow-sm gap-2">
+        {/* Fila única limpia: Marca + Título corto | Sincronización + Ayuda + Avatar */}
         <div className="flex items-center justify-between gap-2">
-          {/* Identidad de Marca y Sección */}
-          <div className="flex items-center gap-2.5 min-w-0" id="tour-logo-identidad">
-            <div className="relative shrink-0">
-              <img
-                src={logo}
-                alt="Pensión Señora Miriam"
-                className="h-9 w-9 rounded-xl object-contain drop-shadow-sm p-0.5 bg-white/70 border border-brand-border/50"
-              />
-            </div>
-            <div className="min-w-0 flex flex-col justify-center">
-              <div className="flex items-center gap-1.5 leading-none">
-                <span className="text-[10px] font-black uppercase tracking-wider text-brand-terracotta truncate">
-                  Pensión Miriam
-                </span>
-                <span className="text-stone-300">·</span>
-                <span className="text-[10px] font-semibold text-brand-muted truncate">
-                  {fechaHoyTexto()}
-                </span>
-              </div>
-              <h1 className="font-display text-base sm:text-lg font-black leading-tight text-brand-ink truncate mt-0.5">
+          <div className="flex items-center gap-2 min-w-0" id="tour-logo-identidad">
+            <img
+              src={logo}
+              alt="Pensión Señora Miriam"
+              className="h-9 w-9 shrink-0 rounded-xl object-contain p-0.5 bg-white/80 border border-brand-border/50"
+            />
+            <div className="min-w-0 leading-tight">
+              <h1 className="font-display text-lg font-black text-brand-ink truncate">
                 {tituloHeader}
               </h1>
+              <p className="text-[11px] font-semibold text-brand-muted truncate">
+                {fechaHoyTexto()}
+              </p>
             </div>
           </div>
 
-          {/* Acciones Rápidas en Mobile */}
           <div className="flex items-center gap-1.5 shrink-0">
-            {/* Botón de Ayuda / Tour */}
+            <div id="tour-sync-status">
+              <SyncStatusBadge onClick={onAbrirSyncModal} compact={true} />
+            </div>
+
             {onAbrirGuia && (
               <button
                 id="tour-btn-ayuda-mobile"
                 type="button"
                 onClick={onAbrirGuia}
                 title="¿Cómo funciona el sistema?"
-                className="flex h-11 w-11 items-center justify-center rounded-xl border border-brand-border/80 bg-white/90 text-brand-ink hover:text-brand-terracotta active:scale-90 transition-all shadow-sm"
+                aria-label="Abrir ayuda"
+                className="flex h-10 w-10 items-center justify-center rounded-xl border border-brand-border/80 bg-white/90 text-brand-ink hover:text-brand-terracotta active:scale-90 transition-all shadow-sm"
               >
-                <IconHelpCircle className="h-4 w-4 text-brand-terracotta" />
+                <IconHelpCircle className="h-5 w-5 text-brand-terracotta" />
               </button>
             )}
 
-            {/* Avatar / Menú de Usuario */}
             {usuario ? (
               <div className="relative">
                 <button
                   type="button"
                   onClick={() => setMostrarMenuUsuario(!mostrarMenuUsuario)}
                   title={`Usuario: ${usuario.nombre} (${labelRol})`}
-                  className="flex min-h-11 items-center gap-1.5 rounded-xl border border-brand-border/80 bg-white/90 pl-1 pr-2 py-0.5 shadow-sm active:scale-95 transition"
+                  aria-label={`Cuenta: ${usuario.nombre}`}
+                  className="flex h-10 w-10 items-center justify-center rounded-xl border border-brand-border/80 bg-white/90 shadow-sm active:scale-95 transition"
                 >
                   <span
-                    className={`flex h-6 w-6 items-center justify-center rounded-lg text-[11px] font-black text-white shadow-sm ${
+                    className={`flex h-7 w-7 items-center justify-center rounded-lg text-xs font-black text-white shadow-sm ${
                       esAdmin ? "bg-brand-terracotta" : "bg-emerald-700"
                     }`}
                   >
                     {usuario.nombre.charAt(0).toUpperCase()}
-                  </span>
-                  <span className="hidden min-[400px]:block max-w-[65px] truncate text-[11px] font-bold text-brand-ink text-left">
-                    {usuario.nombre.split(" ")[0]}
                   </span>
                 </button>
 
@@ -242,10 +237,6 @@ export function Header({
               )
             )}
           </div>
-        </div>
-
-        <div id="tour-sync-status" className="flex justify-end">
-          <SyncStatusBadge onClick={onAbrirSyncModal} compact={true} />
         </div>
 
         {/* Switch de Doble Modo en Mobile (Segmented Control moderno) */}

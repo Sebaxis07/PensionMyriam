@@ -85,6 +85,38 @@ services:
           fi
         done
 
+  # Servicio de un solo uso: rota las contraseñas de los 3 roles internos
+  # (authenticator, supabase_auth_admin, powersync_replication) que
+  # db/migrations/0001_init.sql y 0002_powersync_setup.sql dejan con un
+  # valor fijo de desarrollo ("en producción se reemplazan junto con esa
+  # migración" dice el comentario original). En vez de editar el SQL a
+  # mano por instalación, cada instalación las fija aquí a partir de
+  # variables de entorno generadas al azar por el instalador — idempotente
+  # (ALTER USER ... PASSWORD simplemente vuelve a fijar el mismo valor si
+  # ya corrió antes con el mismo .env). Si AUTH_DB_PASSWORD/
+  # AUTHENTICATOR_DB_PASSWORD/POWERSYNC_DB_PASSWORD no están definidas en
+  # el .env (flujo de desarrollo del equipo, sin pasar por /instalacion),
+  # el default reproduce exactamente las contraseñas fijas originales:
+  # cero impacto en el flujo de desarrollo existente.
+  fijar-secretos:
+    image: supabase/postgres:15.8.1.049
+    restart: "no"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    environment:
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      AUTH_DB_PASSWORD: ${AUTH_DB_PASSWORD:-dev_supabase_auth_admin_password}
+      AUTHENTICATOR_DB_PASSWORD: ${AUTHENTICATOR_DB_PASSWORD:-dev_authenticator_password}
+      POWERSYNC_DB_PASSWORD: ${POWERSYNC_DB_PASSWORD:-dev_powersync_password}
+    entrypoint: ["bash", "-c"]
+    command:
+      - |
+        set -euo pipefail
+        psql -h postgres -U supabase_admin -d postgres -v ON_ERROR_STOP=1 -c "alter user authenticator with password '$$AUTHENTICATOR_DB_PASSWORD';"
+        psql -h postgres -U supabase_admin -d postgres -v ON_ERROR_STOP=1 -c "alter user supabase_auth_admin with password '$$AUTH_DB_PASSWORD';"
+        psql -h postgres -U supabase_admin -d postgres -v ON_ERROR_STOP=1 -c "alter user powersync_replication with password '$$POWERSYNC_DB_PASSWORD';"
+
   gotrue:
     image: supabase/gotrue:v2.163.0
     restart: unless-stopped
@@ -93,15 +125,17 @@ services:
         condition: service_healthy
       migrate:
         condition: service_completed_successfully
+      fijar-secretos:
+        condition: service_completed_successfully
     environment:
       GOTRUE_API_HOST: 0.0.0.0
       GOTRUE_API_PORT: 9999
       GOTRUE_DB_DRIVER: postgres
-      # Contraseña fija de desarrollo definida en db/migrations/0001_init.sql
-      # ("supabase_auth_admin" no trae contraseña de fábrica en la imagen;
-      # no es la del superusuario). En producción se reemplaza junto con
-      # esa migración.
-      GOTRUE_DB_DATABASE_URL: postgres://supabase_auth_admin:dev_supabase_auth_admin_password@postgres:5432/postgres
+      # Contraseña del rol interno "supabase_auth_admin", fijada por el
+      # servicio de un solo uso `fijar-secretos` a partir de
+      # AUTH_DB_PASSWORD (generada al azar por el instalador; ver ese
+      # servicio más arriba para el porqué y el default de compatibilidad).
+      GOTRUE_DB_DATABASE_URL: postgres://supabase_auth_admin:${AUTH_DB_PASSWORD:-dev_supabase_auth_admin_password}@postgres:5432/postgres
       GOTRUE_SITE_URL: ${SITE_URL}
       # Requerido por GoTrue (base externa tras el proxy de Caddy en
       # /auth/v1). OJO: a diferencia de las demás GOTRUE_*, esta variable
@@ -139,12 +173,13 @@ services:
         condition: service_healthy
       migrate:
         condition: service_completed_successfully
+      fijar-secretos:
+        condition: service_completed_successfully
     environment:
-      # Contraseña fija de desarrollo definida en db/migrations/0001_init.sql
-      # ("authenticator" no trae contraseña de fábrica en la imagen; no es
-      # la del superusuario). En producción se reemplaza junto con esa
-      # migración.
-      PGRST_DB_URI: postgres://authenticator:dev_authenticator_password@postgres:5432/postgres
+      # Contraseña del rol interno "authenticator", fijada por el servicio
+      # de un solo uso `fijar-secretos` a partir de AUTHENTICATOR_DB_PASSWORD
+      # (generada al azar por el instalador; ver ese servicio más arriba).
+      PGRST_DB_URI: postgres://authenticator:${AUTHENTICATOR_DB_PASSWORD:-dev_authenticator_password}@postgres:5432/postgres
       PGRST_DB_SCHEMA: public
       PGRST_DB_ANON_ROLE: anon
       PGRST_JWT_SECRET: ${JWT_SECRET}
@@ -168,16 +203,19 @@ services:
         condition: service_healthy
       migrate:
         condition: service_completed_successfully
+      fijar-secretos:
+        condition: service_completed_successfully
     command: ["start", "-r", "unified"]
     volumes:
       - ./powersync/config.yaml:/config/config.yaml:ro
     environment:
       POWERSYNC_CONFIG_PATH: /config/config.yaml
       PS_JWT_SECRET: ${JWT_SECRET}
-      # Contraseña fija de desarrollo definida en
-      # db/migrations/0002_powersync_setup.sql (rol propio, no el
-      # superusuario). En producción se reemplaza junto con esa migración.
-      PS_DB_URI: postgres://powersync_replication:dev_powersync_password@postgres:5432/postgres
+      # Contraseña del rol interno "powersync_replication" (rol propio, no
+      # el superusuario), fijada por el servicio de un solo uso
+      # `fijar-secretos` a partir de POWERSYNC_DB_PASSWORD (generada al
+      # azar por el instalador; ver ese servicio más arriba).
+      PS_DB_URI: postgres://powersync_replication:${POWERSYNC_DB_PASSWORD:-dev_powersync_password}@postgres:5432/postgres
     ports:
       - "127.0.0.1:8081:8080"
     deploy:
@@ -198,8 +236,19 @@ services:
       # el primer bloque con "opciones globales" (donde `encode` no es
       # válido) en vez de una dirección de sitio.
       SITE_DOMAIN: ${SITE_DOMAIN}
+      # Qué archivo de TLS importa el Caddyfile. Por defecto
+      # tls-ninguno.caddy (sin TLS: comportamiento intacto para el flujo
+      # de desarrollo del equipo). El instalador de /instalacion la fija a
+      # tls-local.caddy para servir HTTPS en localhost y en la IP de la
+      # Wi-Fi sin dominio real, con la CA interna de Caddy.
+      CADDY_TLS_SNIPPET: ${CADDY_TLS_SNIPPET:-tls-ninguno.caddy}
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      # Los dos archivos de TLS van montados siempre: el Caddyfile importa
+      # uno de los dos segun CADDY_TLS_SNIPPET, y la ruta del import se
+      # resuelve relativa a /etc/caddy.
+      - ./tls-ninguno.caddy:/etc/caddy/tls-ninguno.caddy:ro
+      - ./tls-local.caddy:/etc/caddy/tls-local.caddy:ro
       - ../app/dist:/srv/app:ro
       - caddy_data:/data
       - caddy_config:/config

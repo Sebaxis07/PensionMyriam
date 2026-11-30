@@ -1,0 +1,386 @@
+HALLAZGOS DE LA AUDITORIA DE COMPLETITUD
+Sistema de Conciliacion y Gestion Operativa, Pension Senora Miriam (Paposo)
+Fecha de la auditoria: 30 de noviembre de 2026
+Entorno auditado: stack de infra/docker-compose.yml corriendo en esta maquina (variante de instalacion, Caddy sirviendo app/dist en https://localhost), rama feature/consumo-faltantes-y-repeticion, commit bd4e761.
+
+Clasificacion usada: Bloqueante para entregar, Importante, Menor.
+Cada hallazgo indica que pasa, donde esta, como reproducirlo y una estimacion de esfuerzo en horas.
+
+
+=====================================================================
+BLOQUEANTES PARA ENTREGAR
+=====================================================================
+
+B-01. Las 12 pruebas Playwright del proyecto no se pueden ejecutar
+Que pasa: la carpeta e2e/ esta fuera de app/ y no existe package.json ni node_modules en la raiz del repositorio, asi que Node no puede resolver el modulo @playwright/test desde los archivos de prueba. El comando que documenta el README falla antes de abrir el navegador.
+Donde: e2e/ (12 archivos .spec.ts), app/playwright.config.ts, README.md seccion Pruebas.
+Como reproducirlo: cd app, luego npx playwright test -c playwright.config.ts rack-seleccion-fecha. Resultado: Error: Cannot find module '@playwright/test', requireStack D:\programacion\PensionMyriam\e2e\rack-seleccion-fecha.spec.ts. Con NODE_PATH apuntando a app/node_modules el error cambia a Requiring @playwright/test second time. Salida completa en auditoria/logs/e2e-proyecto-intento.log.
+Impacto: toda la capa de verificacion de extremo a extremo del proyecto, incluida la emulacion de corte de red que respalda RNF-02 y RNF-06, esta sin ejecutar. Los casos CP-05 a CP-13 y CP-25 a CP-32 del plan de pruebas dependen de ella.
+Esfuerzo: 2 a 3 horas (crear un package.json raiz con workspaces, o mover e2e/ dentro de app/, o anadir un tsconfig con paths y un reporter propio).
+
+B-02. Las pruebas Playwright apuntan a una interfaz y a unas cuentas que ya no existen
+Que pasa: 10 de los 12 archivos de e2e esperan el texto Habitaciones (por ejemplo getByRole("button", { name: "Habitaciones" }) y getByText("Habitaciones de la Pension")), pero la barra de navegacion de la aplicacion dice Piezas desde hace varias versiones. Ademas todas inician sesion con cuentas como encargada@pension-myriam.local y la clave Paposo2026!, que no existen en una instalacion hecha con instalacion/instalar.
+Donde: e2e/offline-write-syncs.spec.ts lineas 28 a 36 y 65 a 110, e2e/aseo-detallado.spec.ts, e2e/cierre-y-reportes.spec.ts, e2e/consumo-masivo-offline.spec.ts, e2e/dashboard-ejecutivo.spec.ts, e2e/rack-seleccion-fecha.spec.ts, e2e/registro-compra-costos.spec.ts, e2e/seguridad-datos-financieros.spec.ts, e2e/sprint5-configuracion-negocio.spec.ts, e2e/sprint5-cuentas-seguridad.spec.ts. Contraste: app/src/screens/Piezas.tsx linea 165 usa label="Piezas" y no existe ninguna cadena Habitaciones de la Pension en app/src.
+Como reproducirlo: grep -rn "Habitaciones" e2e/ y comparar con grep -rn 'label="Piezas"' app/src.
+Impacto: aunque se arregle B-01, las pruebas fallarian en la primera asercion despues del inicio de sesion. La suite no sirve hoy como red de seguridad.
+Esfuerzo: 6 a 10 horas (actualizar selectores y parametrizar las credenciales por variable de entorno).
+
+B-03. Una parte grande del sistema auditado no esta en el repositorio
+Que pasa: hay 86 archivos sin seguimiento de git y 45 archivos modificados sin confirmar. Entre los no seguidos estan 5 migraciones de base de datos (0029 a 0033), sus 5 pruebas pgTAP (28 a 31), los dos fragmentos de TLS que monta Docker Compose (infra/tls-local.caddy e infra/tls-ninguno.caddy), el seed de instalacion y 25 de los 32 archivos de app/src/features/costos.
+Donde: raiz del repositorio. Verificado con git status --porcelain y con una exportacion limpia de HEAD a una carpeta temporal.
+Como reproducirlo: git archive HEAD en una carpeta vacia y contar. La copia limpia tiene 28 migraciones (el entorno vivo tiene 33), 27 pruebas pgTAP (el entorno vivo tiene 32) y 7 archivos en app/src/features/costos (el entorno vivo tiene 32).
+Impacto: lo que esta en GitHub no es el sistema que esta corriendo ni el que esta auditado. Si se pierde este computador, se pierde el trabajo de la fase 2 de EP-04 completa. Tambien significa que cualquier revisor que clone el repositorio evalua otra cosa.
+Nota verificada: la copia limpia de HEAD es coherente consigo misma (0 importaciones rotas), asi que compila, pero es una version anterior.
+Esfuerzo: 1 a 2 horas para confirmar y empujar, mas el tiempo de revision del equipo.
+
+B-04. Sin integracion continua
+Que pasa: CLAUDE.md declara CI con GitHub Actions, y el repositorio no tiene carpeta .github ni ningun flujo de trabajo.
+Donde: raiz del repositorio, ausencia de .github/workflows.
+Como reproducirlo: ls -a en la raiz.
+Impacto: nada verifica automaticamente que el build, Vitest y pgTAP sigan pasando al fusionar. Los criterios de salida del plan de pruebas del informe no se pueden sostener sin esto.
+Esfuerzo: 4 a 6 horas (un flujo que haga npm ci, npm run build, npm run test y bash db/dev-run.sh).
+
+B-05. El aviso de falta de conexion nunca aparece
+Que pasa: con la red cortada, la aplicacion siguio mostrando el indicador Al dia durante 120 segundos y nunca mostro Sin red. El indicador depende de powersync.currentStatus.connected y ese estado no cambia al perder la red, mientras que el enlace de la aplicacion con la red del navegador (useConexionInterfaz, basado en navigator.onLine) no se usa en el indicador principal.
+Donde: app/src/components/SyncStatusBadge.tsx lineas 22 y 48 a 60, app/src/components/useConexionInterfaz.ts.
+Como reproducirlo: auditoria/e2e/latencia-indicador-offline.spec.ts. Sondea cada 5 segundos hasta 120 segundos. Salida en auditoria/logs/latencia-offline.log, que registra 24 mediciones con avisoVisible igual a falso.
+Impacto: afecta directo a HU-29 y a RNF-09. En Paposo la senal se corta por horas. La usuaria creeria que todo se esta enviando cuando en realidad se esta acumulando en el telefono. Es exactamente el escenario que el proyecto existe para evitar.
+Esfuerzo: 3 a 5 horas (combinar navigator.onLine con el estado de PowerSync y anadir una prueba que corte la red de verdad).
+
+B-06. Las operaciones que RLS rechaza se pierden sin aviso
+Que pasa: cuando una politica de RLS no deja tocar una fila, PostgREST no devuelve error, devuelve 204 sin filas afectadas. El conector solo registra en operacion_rechazada cuando hay un objeto de error, asi que ese caso no deja rastro y la usuaria nunca se entera. El dato local queda distinto del servidor hasta la siguiente bajada.
+Donde: app/src/lib/connector.ts, bloque de manejo de rechazos (lineas 275 a 300).
+Como reproducirlo: auditoria/logs/api-roles-escritura.log. Con el token de la Encargada, PATCH a config_costos devolvio HTTP 204 y la fila no cambio (verificado despues en la base: margen_objetivo_pct sigue en 30.00). Lo mismo con un PATCH de la Administradora sobre aseo, que devolvio 204 y no modifico observaciones.
+Impacto: contradice el compromiso de RNF-09 y el criterio de HU-42 de que ninguna operacion se pierde sin aviso. Es la clase de error que CP-11 fue escrito para detectar.
+Esfuerzo: 4 a 6 horas (pedir Prefer: return=representation o count=exact y tratar 0 filas afectadas como rechazo).
+
+
+=====================================================================
+IMPORTANTES
+=====================================================================
+
+I-01. La conciliacion diaria no esta automatizada
+Que pasa: la base solo tiene dos tareas pg_cron, generar_cama_noche (0 4 todos los dias) y purgar_datos_personales_facturados (0 3 todos los dias). No hay ninguna tarea que concilie. La conciliacion solo ocurre cuando alguien abre la pantalla con senal y dispara recalcular_conciliacion o conciliar_periodo.
+Donde: db/migrations/0009_conciliacion_por_tipo.sql linea 177 (unica llamada a cron.schedule, para cama noche), app/src/features/conciliacion/useConciliacion.ts lineas 54 y 116.
+Como reproducirlo: select jobid, schedule, command from cron.job. Devuelve 2 filas y ninguna concilia.
+Impacto: HU-16 queda Parcial. Si la Administradora no entra, los dias se acumulan en estado pendiente. En el entorno auditado hay 80 conciliaciones en estado pendiente de un total de 672.
+Esfuerzo: 2 a 4 horas (una tarea pg_cron que recorra los contratos vigentes, reusando la funcion que ya existe y ya es idempotente).
+
+I-02. Se aceptan contrasenas muy comunes de 12 caracteres
+Que pasa: crear_cuenta_usuario rechaza correctamente menos de 12 caracteres, pero acepto password1234. El escenario de CP-17 pide rechazar tambien las contrasenas muy comunes, y el control C-01 del Anexo 2 cita ASVS V6.2.12 (revisar contrasenas filtradas) para el nivel 2.
+Donde: db/migrations/0017_seguridad_cuentas.sql, funcion public.crear_cuenta_usuario.
+Como reproducirlo: auditoria/logs/api-roles-escritura.log, seccion CONTRASENA DEBIL. La llamada con abc123 devolvio 400 con el mensaje de los 12 caracteres y la llamada con password1234 devolvio 200 y creo la cuenta. Esa cuenta de prueba fue eliminada por esta auditoria.
+Esfuerzo: 3 a 4 horas (lista local de las contrasenas mas filtradas, o rechazar las que no mezclen al menos dos tipos de caracter, documentando la desviacion respecto de ASVS que desaconseja reglas de composicion).
+
+I-03. Rendimiento en celular por debajo de lo que el proyecto promete
+Que pasa: Lighthouse en perfil movil da 51 de rendimiento sobre la pantalla de ingreso, con primer contenido a los 8,4 segundos, contenido principal a los 8,6 segundos e interactividad a los 8,8 segundos. El build genera un unico paquete de JavaScript de 4,15 MB (1,44 MB comprimido) y el propio Vite avisa del tamano.
+Donde: auditoria/logs/lighthouse-movil.json, auditoria/logs/build.log, app/vite.config.ts (sin manualChunks).
+Como reproducirlo: npx lighthouse https://localhost/ con Edge como navegador. Comando y salida en auditoria/logs/lighthouse-movil-run.log.
+Impacto: RNF-01 habla de un celular de gama media. Ocho segundos y medio hasta poder tocar la pantalla es mucho para una usuaria con alfabetizacion digital basica.
+Esfuerzo: 6 a 10 horas (dividir el paquete con importacion dinamica por pestana, empezando por pdfmake, ExcelJS y el modulo de costos).
+
+I-04. Falla de contraste y zoom bloqueado
+Que pasa: en la pantalla de ingreso el boton Ingresar tiene contraste 3.88 (blanco sobre d9583b) y el texto de marca 3.73, bajo el 4.5 que exige WCAG 2.2 AA para texto normal. Ademas app/index.html fija maximum-scale igual a 1, que impide ampliar la letra con los dedos.
+Donde: app/index.html linea 5, app/src/screens/Login.tsx (clases bg-brand-terracotta y text-brand-terracotta).
+Como reproducirlo: auditoria/logs/lighthouse-movil.json, auditoria color-contrast y meta-viewport. Accesibilidad 87 de 100.
+Impacto: afecta HU-38, RNF-04 y el caso CP-24. Es la primera pantalla que ve cualquier usuaria.
+Esfuerzo: 2 a 3 horas (oscurecer el terracotta para texto y quitar maximum-scale).
+
+I-05. No hay forma de recuperar el acceso desde la aplicacion
+Que pasa: la pantalla de ingreso no ofrece ningun enlace ni texto que explique que hacer si se olvida la contrasena. El reseteo es un procedimiento manual del equipo por SSH, que es una decision valida, pero la usuaria no tiene como saberlo.
+Donde: app/src/screens/Login.tsx (no existe ningun enlace de recuperacion).
+Como reproducirlo: abrir https://localhost sin sesion. Captura en auditoria/capturas (la pantalla de ingreso aparece al inicio del recorrido).
+Esfuerzo: 1 hora (una linea con el telefono de contacto del equipo).
+
+I-06. La sesion vencida no se avisa
+Que pasa: si el token vence y el refresh falla, fetchCredentials devuelve null, PowerSync deja de conectar y la aplicacion sigue funcionando local sin decir nada. No hay mensaje de sesion vencida ni invitacion a volver a ingresar.
+Donde: app/src/lib/connector.ts lineas 70 a 79, app/src/App.tsx lineas 15 a 23.
+Como reproducirlo: revision de codigo. No se pudo provocar el vencimiento en esta auditoria porque GOTRUE_JWT_EXP son 7 dias.
+Esfuerzo: 3 a 4 horas.
+
+I-07. La pantalla Resumen se contradice a si misma sobre los descuadres
+Que pasa: en la misma pantalla el aviso superior dice Hay 80 descuadres por justificar y la tarjeta de Conciliacion dice 21 dias, Sin diferencias este mes. Los 80 son conciliaciones en estado pendiente, no diferencias. Llamarles descuadres confunde dos cosas distintas.
+Donde: app/src/screens/sprint4/DashboardAdmin.tsx y app/src/screens/sprint4/useDashboardAdminMetricas.ts. Captura en auditoria/capturas/admin-1280-02-resumen-admin.png.
+Como reproducirlo: entrar como Administradora y pasar a Modo Administracion. Comparar el aviso del Resumen del mes con la tarjeta CONCILIACION del pie.
+Impacto: HU-37 pide justamente explicar el descuadre en lenguaje cercano. Hoy el lenguaje enganna.
+Esfuerzo: 2 a 3 horas.
+
+I-08. No existe el respaldo diario automatico
+Que pasa: hay dos guiones manuales que funcionan (respaldar y restaurar) pero ninguna tarea programada, ni en el host ni en Docker, y rclone no aparece en ningun archivo del repositorio pese a estar declarado en CLAUDE.md y en el informe.
+Donde: instalacion/scripts/respaldar.sh, instalacion/scripts/restaurar.sh, ausencia de cron o de tarea programada.
+Como reproducirlo: grep -rln "rclone\|schtasks\|crontab" instalacion devuelve vacio. El unico respaldo previo en instalacion/respaldos era del 26 de noviembre.
+Verificado a favor: esta auditoria ejecuto bash instalacion/scripts/respaldar.sh y genero un volcado de 3,1 MB sin errores, y lo restauro en un contenedor desechable en 2 segundos recuperando 7563 consumos, 88 trabajadores, 6 habitaciones y 3 cuentas. Evidencia en auditoria/logs/respaldo.log y auditoria/logs/restauracion.log.
+Impacto: SLA-03 promete 100 por ciento de respaldos diarios ejecutados y verificados. Hoy eso depende de que alguien se acuerde.
+Esfuerzo: 4 a 6 horas (tarea programada mas verificacion automatica del volcado, mas la copia fuera del equipo).
+
+I-09. La restauracion emite 43 errores que nadie explica
+Que pasa: pg_restore sobre una base limpia devuelve 43 lineas de error, todas sobre objetos propios de la imagen de Supabase que ya existen (esquema vault, funciones de secretos, vistas descifradas). Los datos de la aplicacion se restauran bien, pero el guion no dice que esos errores son esperables.
+Donde: instalacion/scripts/restaurar.sh, auditoria/logs/restauracion.log.
+Como reproducirlo: restaurar un volcado en un contenedor supabase/postgres limpio.
+Impacto: quien opere el sistema en una emergencia va a creer que la restauracion fallo. CP-22 no se puede declarar aprobado mientras el procedimiento no diga que esperar.
+Esfuerzo: 2 horas (filtrar la salida y documentar el resultado esperado).
+
+I-10. Cabeceras de seguridad ausentes en produccion
+Que pasa: la respuesta de Caddy no trae Strict-Transport-Security, X-Content-Type-Options, Referrer-Policy ni Content-Security-Policy. Tampoco las cabeceras de aislamiento Cross-Origin-Opener-Policy y Cross-Origin-Embedder-Policy, que si estan configuradas para el servidor de desarrollo de Vite.
+Donde: infra/Caddyfile, bloque handle final. Contraste con app/vite.config.ts, secciones server y preview.
+Como reproducirlo: curl -skI https://localhost/ y revisar la lista de cabeceras.
+Esfuerzo: 2 a 3 horas.
+
+I-11. Vulnerabilidades conocidas en dependencias
+Que pasa: npm audit reporta 19 avisos en total, 2 criticos, 3 altos, 13 medios y 1 bajo. Limitado a dependencias de produccion quedan 5, con zod en severidad alta (agotamiento de memoria al validar colecciones grandes) y react-router-dom en media (redireccion abierta). Los criticos (tinypool y vitest) son de la cadena de pruebas, no del producto desplegado.
+Donde: app/package.json. Detalle en auditoria/logs/npm-audit-full.log y auditoria/logs/npm-audit-prod.log.
+Como reproducirlo: cd app, npm audit.
+Esfuerzo: 4 a 8 horas (la correccion de zod es un cambio mayor de version 3 a 4 y hay que revisar todos los esquemas).
+
+I-12. El manual de usuario no coincide con la interfaz
+Que pasa: docs/manual-usuario.md menciona Habitaciones 11 veces y Piezas ninguna. La barra de navegacion de la aplicacion dice Piezas, Resumen, Calendario, Aseo de hoy, Comidas, Empresas, Compras, Conteo y Nueva reserva.
+Donde: docs/manual-usuario.md, app/src/screens/Piezas.tsx lineas 160 a 240.
+Esfuerzo: 4 a 6 horas (revisar los tres manuales con las capturas regeneradas).
+
+I-13. Datos de prueba visibles en la aplicacion
+Que pasa: en la pantalla Resumen aparece una empresa llamada asdsa con 25 personas y 35.000 por dia, y en el catalogo hay un plato llamado dfsf. Son registros tecleados durante el desarrollo que siguen a la vista.
+Donde: datos de la base del entorno auditado, no codigo. Captura admin-1280-02-resumen-admin.png.
+Como reproducirlo: select nombre from plato, y mirar la lista de empresas del Resumen.
+Impacto: si la defensa se hace sobre esta instalacion, se ven en pantalla.
+Esfuerzo: 1 a 2 horas (limpiar la base de demostracion antes de la defensa).
+
+I-14. tarifa_general esta en la base y en las pruebas, pero no en la aplicacion
+Que pasa: la migracion 0025 crea el catalogo de tarifas versionadas, hay un guion de carga (db/seed-tarifas-referencia.sh) y 7 aserciones pgTAP, pero ninguna pantalla ni modulo del cliente lee ni escribe esa tabla. En el entorno auditado esta vacia.
+Donde: db/migrations/0025_tarifa_general.sql, db/pgtap/24_tarifa_general.sql. grep -rn "tarifa_general" app/src devuelve vacio. Tampoco aparece en infra/powersync/config.yaml, asi que no se sincroniza al telefono.
+Impacto: trabajo pagado que no llega a la usuaria. Hay que decidir si se completa o se declara fuera de alcance.
+Esfuerzo: 8 a 12 horas si se completa, 0 si se declara como limite.
+
+
+=====================================================================
+MENORES
+=====================================================================
+
+M-01. La ruta inexistente responde HTTP 200
+Que pasa: https://localhost/ruta-que-no-existe-auditoria devuelve codigo 200 porque Caddy hace try_files hacia index.html. La pagina muestra un mensaje amable y correcto (Error 404, Te desviaste del camino), pero el codigo de estado dice que todo esta bien.
+Donde: infra/Caddyfile, bloque handle final. app/src/screens/NotFound.tsx.
+Evidencia: auditoria/logs/recorrido-consola.log, linea [404], y captura auditoria/capturas/ruta-404.png.
+Esfuerzo: 1 hora.
+
+M-02. El manifiesto de la aplicacion declara idioma ingles
+Que pasa: manifest.webmanifest trae lang igual a en en una aplicacion que es solo en espanol de Chile. Tampoco hay un icono con purpose maskable.
+Donde: app/vite.config.ts, bloque manifest.
+Evidencia: curl -sk https://localhost/manifest.webmanifest.
+Esfuerzo: 1 hora.
+
+M-03. No existe pagina de mantenimiento
+Que pasa: el SLA-01 compromete una ventana de mantencion los domingos de 03:00 a 05:00 y no hay nada que mostrar en esa ventana. Si el backend cae, la PWA sigue abriendo desde cache sin explicar nada.
+Donde: infra/Caddyfile.
+Esfuerzo: 2 a 3 horas.
+
+M-04. Pantallas sin estado de carga explicito
+Que pasa: ConsumoScreen, AseoHoy, ConciliacionScreen, EmpresasScreen, NominaScreen, ModuloCostos y ConteoSemanalScreen no tienen ningun texto de carga. Mientras la primera bajada de PowerSync no termina, una pantalla sin datos se ve igual que una pantalla vacia de verdad. El propio comentario de e2e/offline-write-syncs.spec.ts lineas 36 a 44 reconoce esa ambiguedad.
+Donde: los archivos listados en app/src/screens.
+Esfuerzo: 4 a 6 horas.
+
+M-05. Dos pruebas pgTAP comparten el numero 28
+Que pasa: existen db/pgtap/28_indice_consumo_corregido.sql y db/pgtap/28_unidades_base_y_umbrales.sql. Ambas corren, pero la numeracion deja de servir para ordenar.
+Esfuerzo: 15 minutos.
+
+M-06. Archivos de trabajo en la raiz que no deberian viajar al repositorio
+Que pasa: .env.local.backup, .tunnel-backend.log, .tunnel-frontend.log, .tunnel-full.log y .vite-dev.log estan sin seguimiento y tampoco estan en .gitignore, asi que un git add -A los sube. .env.local.backup contiene VITE_SUPABASE_URL, VITE_SUPABASE_ANON_KEY y VITE_POWERSYNC_URL.
+Donde: raiz del repositorio, .gitignore.
+Esfuerzo: 15 minutos.
+
+M-07. El nombre de la empresa se corta en celular
+Que pasa: en la pantalla Comidas a 360 pixeles el selector muestra Empresa Demo... truncado, sin forma de ver el nombre completo sin abrir el selector.
+Donde: app/src/screens/sprint2/ConsumoScreen.tsx. Captura encargada-360-02-comidas.png.
+Esfuerzo: 1 hora.
+
+M-08. Los fragmentos de TLS no estan versionados y su ausencia no avisa
+Que pasa: infra/Caddyfile hace import {$CADDY_TLS_SNIPPET:tls-ninguno.caddy} y ambos archivos estan sin seguimiento (ver B-03). Se verifico que caddy validate acepta la configuracion igual, porque un import que no encuentra archivo se ignora. En un clon limpio con el instalador fijando tls-local.caddy, el resultado seria un servidor sin HTTPS y sin ninguna advertencia.
+Donde: infra/Caddyfile linea 15, infra/docker-compose.yml seccion caddy.
+Como reproducirlo: exportar HEAD a una carpeta limpia y ejecutar caddy validate con SITE_DOMAIN igual a :8080. Devuelve Valid configuration aunque falte el archivo.
+Esfuerzo: 30 minutos una vez resuelto B-03.
+
+
+=====================================================================
+LO QUE SE VERIFICO Y ESTA BIEN
+=====================================================================
+
+V-01. El build de produccion pasa. tsc --noEmit mas vite build terminan con codigo 0 en 16 segundos y generan el service worker con 27 entradas precargadas. Evidencia en auditoria/logs/build.log.
+
+V-02. Vitest: 58 archivos, 426 pruebas, 426 aprobadas, 0 fallidas, 0 omitidas, en 42 segundos. Evidencia en auditoria/logs/vitest.log.
+
+V-03. pgTAP: 32 archivos, 297 aserciones, 297 aprobadas, 0 fallidas. Ademas db/dev-run.sh aplico las 33 migraciones desde cero dos veces seguidas sin errores, lo que prueba que son idempotentes. Evidencia en auditoria/logs/pgtap.log.
+
+V-04. El libro de consumos es realmente inmutable contra la API real. DELETE sobre consumo devuelve 403 permission denied para los dos roles, y los triggers consumo_sin_update y consumo_sin_delete existen en la base. Evidencia en auditoria/logs/api-roles-escritura.log.
+
+V-05. La separacion por rol funciona en las tres capas. En la interfaz, la Encargada no ve los botones Resumen, Empresas ni Compras (conteo 0 en las cuatro mediciones). En la sincronizacion, los buckets por rol de infra/powersync/config.yaml separan contrato_empresa, usuario, cierre_facturacion e insumos. En la API, la Encargada recibe lista vacia en insumo, compra_insumo, config_costos, receta_item, bitacora_acceso_datos_personales y auditoria_config_costos. Evidencia en auditoria/logs/api-roles-lectura.log y auditoria/logs/recorrido-consola.log.
+
+V-06. Las funciones protegidas responden como deben. Con el token de la Encargada, crear_cuenta_usuario, atender_derecho_supresion y eliminar_habitacion devuelven 403 con mensajes en espanol y sin jerga tecnica.
+
+V-07. La purga de la Ley 21.719 esta activa. La tarea pg_cron purgar_datos_personales_facturados corre a las 03:00 todos los dias y la bitacora ya tiene registros de purga automatica. 14 aserciones pgTAP la cubren.
+
+V-08. Los secretos no estan en el repositorio. .env y infra/.env estan en .gitignore y git ls-files solo devuelve los dos archivos .env.example. Los puertos de Postgres, GoTrue, PostgREST y PowerSync estan publicados solo en 127.0.0.1.
+
+V-09. Memoria del servidor en reposo: 302 MiB sumando los cinco contenedores (Postgres 133, PowerSync 87, PostgREST 52, Caddy 21, GoTrue 10), contra 970 MiB de limites declarados. Sin medicion bajo carga en esta auditoria. El informe reporta un pico de 552 MiB en CP-16.
+
+V-10. Moneda y zona horaria. Los montos usan Intl.NumberFormat con es-CL y se ven como 55.855.563 con separador de miles. El corte de dia usa America/Santiago tanto en el cliente (app/src/lib/fechaNegocio.ts) como en la base (app.fecha_santiago), verificado por pgtap 09 y pgtap 12.
+
+V-11. No hay textos de relleno. No existen lorem, TODO ni FIXME visibles en ningun .tsx, y el recorrido por las 8 pestanas de la Administradora no encontro ninguno.
+
+
+I-15. La aplicacion nunca pide almacenamiento persistente al navegador
+Que pasa: no hay ninguna llamada a navigator.storage.persist() ni a navigator.storage.persisted() en todo app/src. Sin esa solicitud, el navegador puede desalojar la base local de SQLite cuando le falte espacio, y con ella las operaciones que todavia no se sincronizaron.
+Donde: app/src/lib/powersync.ts y el resto de app/src. Comprobado con grep de navigator.storage sobre app/src, que devuelve vacio.
+Impacto: es exactamente el riesgo B que el propio informe describe en su seccion de riesgos, y el caso CP-13 esta escrito para medirlo. Hoy no se puede ni consultar el estado de persistencia.
+Esfuerzo: 2 a 3 horas (pedir persistencia al iniciar sesion y mostrar un aviso si el navegador la niega).
+
+I-16. No se puede desactivar una cuenta
+Que pasa: la tabla usuario tiene solo auth_uid, created_at, email, id, nombre y rol. No hay columna de estado ni funcion de desactivacion, y no existe ninguna referencia a desactivar en app/src/features/usuarios ni en db/migrations/0017_seguridad_cuentas.sql.
+Donde: db/migrations/0017_seguridad_cuentas.sql, app/src/features/usuarios/.
+Como reproducirlo: consultar information_schema.columns para la tabla usuario. Devuelve seis columnas y ninguna de estado.
+Impacto: el control C-04 del Anexo 2 (usuario desactivado no puede ingresar) y el caso CP-18 no se pueden aprobar, porque la funcion no existe. Si una colaboradora deja la pension, hoy la unica salida es que el equipo borre la cuenta por SSH.
+Esfuerzo: 5 a 8 horas (columna de estado, filtro en el inicio de sesion, politica RLS, pantalla y prueba).
+
+
+=====================================================================
+ANEXO A. ESTADO DE LOS 32 CASOS DE PRUEBA DEL INFORME
+=====================================================================
+
+Criterio usado: Ejecutada solo si esta auditoria corrio la prueba, o si una prueba automatica que cubre su escenario se ejecuto en esta sesion y paso. Parcial si se cubrio solo una parte del escenario. Pendiente si no hay evidencia. No verificado si la evidencia esta fuera del repositorio.
+
+CP-01 Solape de reservas. PARCIAL. pgtap/05 y pgtap/04 pasan y la restriccion EXCLUDE funciona, pero no se probo el escenario de dos conexiones simultaneas que describe el caso.
+CP-02 Reserva sobre canceladas o finalizadas. EJECUTADA. db/pgtap/20_cancelacion_reserva.sql, 16 aserciones.
+CP-03 Extranjero sin RUT. EJECUTADA. db/pgtap/13_minimizacion_datos.sql, 9 aserciones.
+CP-04 Transiciones de estado de habitacion. EJECUTADA. db/pgtap/06_maquina_estados_habitacion.sql, 12 aserciones.
+CP-05 Check in y check out. PARCIAL. Cubierto por pgtap/06 y pgtap/09, no por una prueba de sistema de extremo a extremo.
+CP-06 Intento de modificar o borrar un consumo. EJECUTADA. pgtap/01 mas verificacion contra la API real (403 en DELETE para los dos roles).
+CP-07 Consumo duplicado el mismo dia. EJECUTADA. pgtap/07 y pgtap/03.
+CP-08 Conciliacion con diferencia. EJECUTADA. db/pgtap/08_conciliacion.sql, 17 aserciones.
+CP-09 Costo promedio movil. EJECUTADA. db/pgtap/10_pmp_insumo.sql mas app/src/features/costos/costos.test.ts.
+CP-10 Dos perfiles sin conexion. PENDIENTE. La prueba existe en e2e/ pero no se puede ejecutar (B-01 y B-02).
+CP-11 Operacion rechazada al sincronizar. PENDIENTE como prueba, pero esta auditoria confirmo el defecto que el caso buscaba. Ver B-06.
+CP-12 Cola de 270 operaciones. PENDIENTE.
+CP-13 Persistencia del almacenamiento. PENDIENTE y hoy imposible: la aplicacion nunca consulta el estado de persistencia del navegador. Ver I-15.
+CP-14 Carga con 30 usuarios virtuales. NO VERIFICADO. No hay guion de k6 en el repositorio.
+CP-15 Carga de 270 filas. NO VERIFICADO. Mismo motivo.
+CP-16 Memoria bajo carga. PARCIAL. Esta auditoria midio 302 MiB en reposo entre los cinco contenedores. No se midio bajo carga.
+CP-17 Contrasenas debiles. EJECUTADA CON RESULTADO NO CONFORME. Rechaza menos de 12 caracteres y acepta password1234. Ver I-02.
+CP-18 Usuario desactivado. PENDIENTE y hoy imposible: no existe la funcion de desactivar. Ver I-16.
+CP-19 Lectura y escritura sin el rol. EJECUTADA. Esta auditoria probo 14 tablas por rol contra la API real, mas pgtap/19 con 12 aserciones.
+CP-20 Anonimizacion tras el cierre. EJECUTADA. db/pgtap/14_purga_ley21719.sql, 14 aserciones, y la tarea pg_cron esta activa en la base.
+CP-21 Matriz de roles. PARCIAL. Se probaron 28 combinaciones de lectura, 8 de escritura y 4 llamadas a funciones protegidas, no las 49 del Anexo 4.
+CP-22 Restauracion del respaldo. PARCIAL. Esta auditoria genero un volcado y lo restauro en un contenedor limpio en 2 segundos, recuperando todos los datos. No se probo el procedimiento completo en un servidor limpio ni con el volcado cifrado. Ver I-09.
+CP-23 Usabilidad con las usuarias. PENDIENTE. Requiere a la Administradora y a la Encargada.
+CP-24 WCAG 2.2 AA. EJECUTADA CON RESULTADO NO CONFORME. Lighthouse da 87 de accesibilidad, con fallas de contraste y zoom bloqueado. Ver I-04.
+CP-25 Aceptacion alfa. PENDIENTE.
+CP-26 Voucher de reserva. EJECUTADA. generarVoucherTuristaPdf.test.ts y compartirWhatsApp.test.ts.
+CP-27 Matriz mensual. PENDIENTE como prueba automatica. La pantalla se vio funcionando en el recorrido manual de esta auditoria.
+CP-28 Aseo con reintento. EJECUTADA. registrarAseo.test.ts, pgtap/03 y pgtap/26.
+CP-29 Justificar un descuadre. EJECUTADA. justificarDescuadre.test.ts y pgtap/08.
+CP-30 Cierre mensual. EJECUTADA. useCierreMensual.test.ts y pgtap/18.
+CP-31 Consumo individual, masivo y colacion. EJECUTADA. registrarConsumo.test.ts, consumoRapido.test.ts, crearProductoExtra.test.ts y pgtap/07.
+CP-32 Margen proyectado. EJECUTADA. calcularMargen.test.ts y costos.test.ts.
+
+Resumen: 18 Ejecutada, 2 Ejecutada con resultado no conforme, 6 Parcial, 4 Pendiente, 2 No verificado.
+
+
+=====================================================================
+ANEXO B. LOS SEIS CONTROLES DE DATOS PERSONALES
+=====================================================================
+
+Advertencia previa que conviene repetir en el informe: aplicar estos controles no equivale a cumplir la Ley 21.719. Lo que sigue describe lo que el sistema hace, no un dictamen legal.
+
+B.1 Responsable del tratamiento. FALTA.
+  No existe en el repositorio ningun documento que nombre al responsable del tratamiento ni un Registro de Actividades de Tratamiento. El informe menciona ese registro al hablar de la transferencia internacional, pero el documento no esta.
+
+B.2 Minimizacion. COMPLETO.
+  No se exige RUT a turistas extranjeros, la nomina pide el minimo de campos y el libro de consumos no guarda datos personales mas alla del identificador del trabajador.
+  Evidencia: db/pgtap/13_minimizacion_datos.sql con 9 aserciones ejecutadas, y app/src/features/perfil/ley21719.test.ts.
+
+B.3 Acceso y seguridad. COMPLETO con salvedades.
+  RLS activa en todas las tablas, buckets de sincronizacion separados por rol, funciones protegidas que responden 403 a la Encargada, secretos fuera del repositorio y servicios internos publicados solo en loopback. Esta auditoria lo verifico contra la API real.
+  Salvedades: faltan las cabeceras de seguridad HTTP en Caddy (I-10) y no se puede desactivar una cuenta (I-16).
+  Evidencia: auditoria/logs/api-roles-lectura.log, auditoria/logs/api-roles-escritura.log, y db/pgtap 02, 11, 16, 19, 21 y 25.
+
+B.4 Eliminacion al facturar. COMPLETO.
+  La tarea pg_cron purgar_datos_personales_facturados corre a las 03:00 todos los dias, anonimiza nombre y RUT del trabajador y el nombre del supervisor pasados 7 dias del cierre de facturacion, deja constancia en bitacora y nunca toca el libro de consumos.
+  Evidencia: tarea activa en la base, db/pgtap/14_purga_ley21719.sql con 14 aserciones, y registros de purga automatica ya presentes en bitacora_acceso_datos_personales.
+  Pendiente de negocio: el plazo de 7 dias sigue siendo una propuesta del equipo, sin validacion escrita de la Administradora.
+
+B.5 Transferencia internacional. PARCIAL.
+  El informe documenta la eleccion de la region NYC3 y se apoya en el acuerdo de tratamiento de datos de DigitalOcean. Lo que falta es el soporte documental dentro del proyecto: no hay Registro de Actividades de Tratamiento, ni constancia de la clausula contractual, ni evidencia de que el Droplet este desplegado. El entorno auditado corre en esta maquina, no en DigitalOcean.
+  Evidencia a favor de esta lectura: docs/capacitacion-entrega/10-soporte-continuidad-costos.md ya advierte que el despliegue en produccion no esta verificado.
+
+B.6 Licencias abiertas declaradas. PARCIAL.
+  El informe lista las tecnologias y declara costo cero de licencias. El repositorio no tiene archivo LICENSE propio, ni un inventario de licencias de terceros, ni un aviso de atribuciones.
+  Evidencia: no existe LICENSE en la raiz, y app/package.json declara private true sin campo license.
+  Esfuerzo para cerrarlo: 2 a 3 horas.
+
+
+=====================================================================
+ANEXO C. LOS OCHO KPI Y LOS TRES SLA
+=====================================================================
+
+KPI-01 Conciliacion automatica de consumos B2B. INSTRUMENTADO.
+  Fuente: conciliacion_diaria.estado y consumo.consumo_corregido_id. Se puede calcular hoy con una consulta. En el entorno auditado: 672 conciliaciones, 558 conciliadas, 34 con diferencia justificada y 80 pendientes, con 4 correcciones sobre 7563 consumos.
+  Falta: una pantalla o una consulta guardada que lo muestre. Hoy hay que escribir el SQL a mano.
+
+KPI-02 Integridad de registros ante desconexion. NO INSTRUMENTADO.
+  No hay contador de operaciones perdidas ni de duplicados. Se mide solo con pruebas de laboratorio, que hoy no corren (B-01). Lo que falta no esta en la base sino en el procedimiento de prueba.
+
+KPI-03 Tiempo de registro diario. NO INSTRUMENTADO.
+  La aplicacion no mide cuanto tarda una usuaria en completar una tarea. Se mediria por observacion segun ISO 9241-11, que es lo que pide CP-23. No requiere codigo, requiere la sesion con las usuarias.
+
+KPI-04 Tasa de adopcion efectiva. INSTRUMENTADO PARCIALMENTE.
+  Se puede derivar de consumo.registrado_por y consumo.fecha_hora por dia y por usuaria. Lo que no existe es la definicion operativa de que cuenta como adopcion efectiva, ni un panel que lo muestre.
+
+KPI-05 Horas de auditoria manual de consumos. NO INSTRUMENTADO.
+  Es una medida de proceso, no de sistema. Se levanta con la Administradora antes y despues de la marcha blanca.
+
+KPI-06 Oportunidad de la proyeccion de margen. INSTRUMENTADO.
+  Fuente: compra_insumo, insumo.costo_promedio, contrato_empresa y config_costos. La proyeccion ya se calcula y se muestra en la pantalla Resumen.
+
+KPI-07 Oportunidad de la sincronizacion. INSTRUMENTADO, con un matiz importante.
+  Hallazgo util de esta auditoria: en la tabla consumo, fecha_hora la pone el celular y created_at la pone el servidor, porque el insert del cliente no envia created_at (app/src/features/consumo/registrarConsumo.ts, linea 70). La diferencia entre ambas es exactamente la latencia de sincronizacion que pide el KPI. En filas registradas de verdad el desfase medido fue de 0,8 a 1,8 segundos.
+  Matiz: sobre los datos de demostracion el porcentaje sale 3,15 por ciento, porque las fechas estan sembradas hacia atras con desfases de hasta 29 dias. El indicador solo sirve sobre datos reales de marcha blanca.
+  Falta: confirmar que esa misma pareja de marcas de tiempo existe en aseo, checkin y reserva antes de prometer el KPI para toda la operacion.
+
+KPI-08 Cumplimiento de proteccion de datos personales. PARCIALMENTE INSTRUMENTADO.
+  La parte contable (controles verificados sobre controles definidos) es una lista manual. Con lo medido en esta auditoria serian 6 de 10 controles del Anexo 2 verificados, 2 incumplidos (C-01 por aceptar contrasenas comunes y C-04 por falta de desactivacion), 1 por definir (C-03, bloqueo por intentos fallidos, que GoTrue no tiene configurado en infra/docker-compose.yml) y 1 verificable solo con el paso del tiempo (C-10).
+  La parte medible por el sistema (nominas con datos personales vigentes pasados 7 dias) si se puede consultar contra trabajador y cierre_facturacion.
+
+SLA-01 Disponibilidad mensual del 99 por ciento. NO MEDIBLE HOY.
+  No hay monitor externo, ni endpoint de salud publicado, ni registro historico de caidas. Caddy, GoTrue y PostgREST escriben logs pero nadie los agrega.
+  Minimo para medirlo: un verificador externo que consulte el endpoint de salud de GoTrue cada minuto y guarde el resultado. 3 a 5 horas.
+
+SLA-02 Cero incidentes de sincronizacion retenida mas de 30 minutos. MEDIBLE EN PARTE.
+  Se puede derivar del mismo par de marcas de tiempo descrito en KPI-07, contando filas con desfase mayor a 30 minutos sobre datos reales. No hay alerta ni informe automatico.
+
+SLA-03 Cien por ciento de respaldos diarios ejecutados y verificados. NO MEDIBLE HOY.
+  No hay respaldo diario automatico (I-08), por lo tanto tampoco hay registro de ejecucion ni de verificacion. El RTO si tiene evidencia favorable: esta auditoria restauro un volcado completo en 2 segundos, muy por debajo de las 4 horas comprometidas.
+
+
+=====================================================================
+ANEXO D. DOCUMENTACION Y ENTREGA
+=====================================================================
+
+README de instalacion y despliegue. COMPLETO con correcciones.
+  README.md e INSTALACION_LOCAL.md (270 lineas) cubren requisitos, instalacion y ejecucion. Hay que corregir la mencion a las 8 habitaciones (C-06) y la tabla de pruebas Playwright, que documenta un comando que hoy falla (C-13).
+
+Guia de uso por rol. COMPLETO pero desactualizado.
+  docs/manual-usuario.md (930 lineas), docs/capacitacion-entrega/04-manual-administradora.md (238 lineas), 05-manual-encargada.md (154 lineas) y 06-guia-rapida.md. Problema: los textos usan Habitaciones y la aplicacion dice Piezas (I-12).
+
+Guia de administracion tecnica y operacion del servidor. PARCIAL.
+  instalacion/LEEME.txt (93 lineas) explica los guiones de Windows. docs/capacitacion-entrega/08-checklist-puesta-en-marcha.md y 10-soporte-continuidad-costos.md cubren puesta en marcha y continuidad. No hay un runbook de operacion del Droplet (acceso, actualizaciones, rotacion de secretos, que hacer si Postgres no levanta).
+
+Procedimiento de respaldo y restauracion. PARCIAL.
+  Los guiones existen y funcionan, y estan listados en instalacion/LEEME.txt. Falta un documento de procedimiento con la salida esperada, el manejo de los 43 errores benignos de pg_restore (I-09) y el deposito del respaldo fuera del equipo.
+
+Diccionario de datos. PARCIAL.
+  Solo existe docs/costos-recetas-v2/diccionario_datos.md (101 lineas), que cubre el modulo de costos. No hay diccionario de las 33 tablas y 2 vistas del esquema completo. Se puede generar desde la base.
+  Esfuerzo: 4 a 6 horas.
+
+Carpeta de traspaso. FALTA.
+  No existe. Hay que armarla con los accesos (sin secretos dentro del repositorio), los contactos del equipo, donde viven las claves de cifrado del respaldo y el procedimiento de reseteo de contrasena por SSH que CLAUDE.md menciona pero que no esta escrito en ningun archivo del repositorio.
+  Esfuerzo: 3 a 4 horas.
+
+Documento de SLA entregado a la Administradora. FALTA.
+  Los tres SLA solo existen dentro del informe academico, y el propio informe reconoce que no han sido aprobados por la Administradora. No hay un documento en lenguaje simple para ella, ni constancia de aceptacion.
+  Esfuerzo: 3 a 4 horas mas la reunion.

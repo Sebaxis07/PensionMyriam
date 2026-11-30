@@ -1,9 +1,15 @@
 import { describirErrorUi } from "../../components/MensajeInterfaz";
 import { Dialogo } from "../../components/Dialogo";
-import { useState, FormEvent } from "react";
-import { CategoriaCompra, MedioPagoCompra } from "../../features/costos/types";
+import { useState, useEffect, useRef, useMemo, FormEvent } from "react";
+import { CategoriaCompra, MedioPagoCompra, UnidadBase } from "../../features/costos/types";
 import { registrarCompraInsumo } from "../../features/costos/registrarCompraInsumo";
-import { useInsumos } from "../../features/costos/useInsumos";
+import { useConversionesInsumo, useInsumos } from "../../features/costos/useInsumos";
+import {
+  convertirAUnidadBase,
+  formatearCantidadBase,
+  inferirUnidadBase,
+  resolverFactorConversion
+} from "../../features/costos/unidadesBase";
 import {
   IconApple,
   IconCheck,
@@ -20,7 +26,14 @@ import { fechaHoySantiago } from "../../lib/fechaNegocio";
 interface RegistrarCompraModalProps {
   usuarioId: string;
   onCerrar: () => void;
-  onCompraGuardada?: () => void;
+  /** Si viene desde la tarjeta "Costo por ración", enfoca el campo de rendimiento. */
+  enfocarRendimiento?: boolean;
+  /**
+   * Recibe los avisos que dejó el registro (hoy: unidad de medida
+   * distinta a la que ya tenía el insumo). La compra YA quedó guardada
+   * cuando esto se llama — son advertencias, no errores.
+   */
+  onCompraGuardada?: (advertencias?: string[]) => void;
 }
 
 const CATEGORIAS_CONFIG: Array<{
@@ -77,17 +90,81 @@ const CATEGORIAS_CONFIG: Array<{
 export function RegistrarCompraModal({
   usuarioId,
   onCerrar,
+  enfocarRendimiento = false,
   onCompraGuardada
 }: RegistrarCompraModalProps) {
   const insumosExistentes = useInsumos();
+  const conversionesExistentes = useConversionesInsumo();
+  const rendimientoInputRef = useRef<HTMLInputElement>(null);
 
   const [categoria, setCategoria] = useState<CategoriaCompra>("carnes");
   const [nombreInsumo, setNombreInsumo] = useState("");
   const [montoTotal, setMontoTotal] = useState<number | "">("");
   const [cantidad, setCantidad] = useState<number | "">("");
   const [unidadMedida, setUnidadMedida] = useState("kg");
+  const [esOtroEnvase, setEsOtroEnvase] = useState(false);
+  const [unidadBaseManual, setUnidadBaseManual] = useState<UnidadBase | null>(null);
+  // Lo que María escribe en lenguaje cotidiano (kilos, litros o unidades por envase)
+  const [contenidoEnvaseInput, setContenidoEnvaseInput] = useState<number | "">("");
   const [rendimiento, setRendimiento] = useState<number | "">("");
   const [fecha, setFecha] = useState(fechaHoySantiago());
+
+  useEffect(() => {
+    if (enfocarRendimiento && rendimientoInputRef.current) {
+      rendimientoInputRef.current.focus();
+      if (typeof rendimientoInputRef.current.scrollIntoView === "function") {
+        rendimientoInputRef.current.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+    }
+  }, [enfocarRendimiento]);
+
+  const insumoExistente = useMemo(() => {
+    const nombreLimpio = nombreInsumo.trim().toLowerCase();
+    if (!nombreLimpio) return null;
+    return (
+      insumosExistentes.find((ins) => ins.nombre.trim().toLowerCase() === nombreLimpio) ?? null
+    );
+  }, [insumosExistentes, nombreInsumo]);
+
+  const unidadBaseEfectiva: UnidadBase = useMemo(() => {
+    if (insumoExistente) {
+      const b = insumoExistente.unidad_base;
+      if (b === "g" || b === "ml" || b === "unidad") return b;
+      return inferirUnidadBase(insumoExistente.unidad_medida);
+    }
+    return unidadBaseManual ?? inferirUnidadBase(unidadMedida);
+  }, [insumoExistente, unidadBaseManual, unidadMedida]);
+
+  const factorResuelto = useMemo(() => {
+    const convs = insumoExistente
+      ? conversionesExistentes.filter((c) => c.insumo_id === insumoExistente.id)
+      : [];
+    return resolverFactorConversion(unidadMedida, unidadBaseEfectiva, convs);
+  }, [insumoExistente, conversionesExistentes, unidadMedida, unidadBaseEfectiva]);
+
+  const necesitaDefinirFactor =
+    unidadMedida.trim().length > 0 &&
+    factorResuelto === null &&
+    (Boolean(insumoExistente) || esOtroEnvase || unidadBaseEfectiva !== "unidad");
+
+  // Multiplicador para convertir lo que María escribe (kilos/litros/unidades) a unidad_base (g/ml/unidad)
+  const multiplicadorPregunta = unidadBaseEfectiva === "g" || unidadBaseEfectiva === "ml" ? 1000 : 1;
+  const etiquetaPreguntaEnvase =
+    unidadBaseEfectiva === "g"
+      ? "kilos"
+      : unidadBaseEfectiva === "ml"
+      ? "litros"
+      : "unidades";
+
+  const factorNuevoEnBase =
+    contenidoEnvaseInput !== "" && Number(contenidoEnvaseInput) > 0
+      ? Number(contenidoEnvaseInput) * multiplicadorPregunta
+      : null;
+
+  const factorActivo =
+    factorResuelto ??
+    factorNuevoEnBase ??
+    (!insumoExistente && !esOtroEnvase && unidadBaseEfectiva === "unidad" ? 1 : null);
 
   const [mostrarComprobante, setMostrarComprobante] = useState(false);
   const [proveedor, setProveedor] = useState("");
@@ -103,8 +180,23 @@ export function RegistrarCompraModal({
 
   function handleSeleccionarCategoria(nuevaCat: CategoriaCompra) {
     setCategoria(nuevaCat);
+    setEsOtroEnvase(false);
+    setUnidadBaseManual(null);
+    setContenidoEnvaseInput("");
     const conf = CATEGORIAS_CONFIG.find((c) => c.id === nuevaCat);
     if (conf) setUnidadMedida(conf.unidadDefault);
+  }
+
+  function handleElegirUnidadRapida(unidad: "kg" | "litro" | "unidad" | "otro") {
+    setContenidoEnvaseInput("");
+    if (unidad === "otro") {
+      setEsOtroEnvase(true);
+      setUnidadMedida("");
+      return;
+    }
+    setEsOtroEnvase(false);
+    setUnidadBaseManual(null);
+    setUnidadMedida(unidad);
   }
 
   function handleSeleccionarEjemplo(nombre: string) {
@@ -137,12 +229,27 @@ export function RegistrarCompraModal({
       return;
     }
 
+    if (esOtroEnvase && !unidadMedida.trim()) {
+      setError("Escribe el nombre del envase (por ejemplo: saco, caja, bandeja o bidón).");
+      return;
+    }
+
+    if (necesitaDefinirFactor && factorNuevoEnBase === null) {
+      setError(
+        `Indica cuántos ${etiquetaPreguntaEnvase} trae cada "${unidadMedida.trim()}".`
+      );
+      return;
+    }
+
     setGuardando(true);
     try {
-      await registrarCompraInsumo({
+      const resultado = await registrarCompraInsumo({
+        insumoId: insumoExistente?.id ?? null,
         nombreInsumo: nombreInsumo.trim(),
         categoria,
-        unidadMedida: unidadMedida.trim() || "unidades",
+        unidadMedida: unidadMedida.trim() || "unidad",
+        unidadBase: unidadBaseEfectiva,
+        factorConversionNuevo: necesitaDefinirFactor ? factorNuevoEnBase : null,
         montoTotal: montoNum,
         cantidad: cantNum,
         rendimientoEstimado: rendimiento ? Number(rendimiento) : null,
@@ -156,7 +263,7 @@ export function RegistrarCompraModal({
         observaciones: observaciones.trim() || null
       });
 
-      onCompraGuardada?.();
+      onCompraGuardada?.(resultado.advertencias);
       onCerrar();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Error al guardar la compra.");
@@ -288,56 +395,204 @@ export function RegistrarCompraModal({
 
             <div>
               <label htmlFor="registrarcompramodal-cantidad-1" className="block text-sm font-bold uppercase tracking-wider text-brand-ink/80 mb-1.5">
-                4. Cantidad Comprada
+                4. ¿Cuánto compraste?
               </label>
-              <div className="flex gap-2">
-                <input id="registrarcompramodal-cantidad-1"
-                  type="number"
-                  min="0.1"
-                  step="any"
-                  value={cantidad}
-                  onChange={(e) => setCantidad(e.target.value ? Number(e.target.value) : "")}
-                  placeholder="Ej. 10"
-                  className="w-full rounded-2xl border border-brand-border bg-white px-4 py-3 text-sm font-black text-brand-ink focus:border-brand-terracotta focus:ring-1 focus:ring-brand-terracotta shadow-sm"
-                  required
-                />
-                <input aria-label="Unidad de medida"
-                  type="text"
-                  value={unidadMedida}
-                  onChange={(e) => setUnidadMedida(e.target.value)}
-                  placeholder="kg, unid"
-                  className="w-24 shrink-0 rounded-2xl border border-brand-border bg-brand-sand-deep/60 px-3 py-3 text-sm font-bold text-brand-ink text-center"
-                />
-              </div>
+              <input id="registrarcompramodal-cantidad-1"
+                type="number"
+                min="0.1"
+                step="any"
+                value={cantidad}
+                onChange={(e) => setCantidad(e.target.value ? Number(e.target.value) : "")}
+                placeholder="Ej. 10"
+                className="w-full rounded-2xl border border-brand-border bg-white px-4 py-3 text-sm font-black text-brand-ink focus:border-brand-terracotta focus:ring-1 focus:ring-brand-terracotta shadow-sm"
+                required
+              />
             </div>
           </div>
 
-          {/* Resumen del costo por unidad calculado en vivo */}
-          {costoUnitarioCalculado !== null && (
-            <div className="rounded-2xl bg-brand-sand-deep/60 border border-brand-border/60 p-3 text-center text-sm">
-              <span className="text-brand-ink/80">Costo calculado por {unidadMedida}: </span>
-              <span className="font-display font-black text-brand-terracotta-deep text-sm">
-                ${costoUnitarioCalculado.toLocaleString("es-CL")}
-              </span>
+          {/* Botones grandes y claros de unidad (cero jerga) */}
+          <div className="space-y-2">
+            <p className="text-xs font-bold uppercase tracking-wider text-brand-ink/80">
+              ¿Cómo lo compraste?
+            </p>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              {[
+                { id: "kg" as const, label: "Kilos" },
+                { id: "litro" as const, label: "Litros" },
+                { id: "unidad" as const, label: "Unidades" },
+                { id: "otro" as const, label: "Saco / Caja..." }
+              ].map((op) => {
+                const activa =
+                  op.id === "otro"
+                    ? esOtroEnvase
+                    : !esOtroEnvase && unidadMedida.trim().toLowerCase() === op.id;
+                return (
+                  <button
+                    key={op.id}
+                    type="button"
+                    onClick={() => handleElegirUnidadRapida(op.id)}
+                    className={`min-h-11 rounded-2xl px-3 py-2.5 text-sm font-bold border transition active:scale-95 ${
+                      activa
+                        ? "bg-brand-terracotta-deep text-white border-brand-terracotta-deep shadow-sm"
+                        : "bg-white text-brand-ink border-brand-border/80 hover:bg-brand-sand-deep"
+                    }`}
+                  >
+                    {op.label}
+                  </button>
+                );
+              })}
+            </div>
+
+            {esOtroEnvase && (
+              <div className="pt-1 space-y-2">
+                <input
+                  aria-label="Nombre del envase"
+                  type="text"
+                  value={unidadMedida}
+                  onChange={(e) => setUnidadMedida(e.target.value)}
+                  placeholder="Ej. saco, caja, bandeja, bidón..."
+                  className="w-full rounded-2xl border border-brand-border bg-white px-4 py-3 text-sm font-bold text-brand-ink focus:border-brand-terracotta focus:ring-1 focus:ring-brand-terracotta"
+                  required
+                />
+                <div className="flex flex-wrap gap-1.5">
+                  {["saco", "caja", "bandeja", "bidón", "paquete"].map((env) => (
+                    <button
+                      key={env}
+                      type="button"
+                      onClick={() => setUnidadMedida(env)}
+                      className="rounded-lg bg-brand-sand-deep px-2.5 py-1 text-xs font-semibold text-brand-ink hover:bg-brand-sand border border-brand-border/50"
+                    >
+                      + {env}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* Solo si es producto nuevo y compró en otro envase: preguntar en lenguaje cotidiano */}
+          {!insumoExistente && esOtroEnvase && nombreInsumo.trim().length > 0 && (
+            <div className="rounded-2xl border border-brand-border/70 bg-white p-3.5 space-y-2">
+              <p className="text-sm font-bold text-brand-ink">
+                ¿Qué trae adentro este {unidadMedida.trim() || "envase"}?
+              </p>
+              <div className="grid grid-cols-3 gap-2">
+                {[
+                  { id: "g" as const, label: "Kilos" },
+                  { id: "ml" as const, label: "Litros" },
+                  { id: "unidad" as const, label: "Unidades" }
+                ].map((ub) => {
+                  const activa = unidadBaseEfectiva === ub.id;
+                  return (
+                    <button
+                      key={ub.id}
+                      type="button"
+                      onClick={() => {
+                        setUnidadBaseManual(ub.id);
+                        setContenidoEnvaseInput("");
+                      }}
+                      className={`min-h-11 rounded-xl px-3 py-2 text-sm font-bold border transition ${
+                        activa
+                          ? "bg-brand-terracotta-deep text-white border-brand-terracotta-deep"
+                          : "bg-brand-sand-deep/60 text-brand-ink border-brand-border/70 hover:bg-brand-sand"
+                      }`}
+                    >
+                      {ub.label}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
           )}
 
-          {/* 4. Rendimiento Estimado Guiado */}
-          <div className="rounded-2xl border border-brand-border/60 bg-white p-3.5 space-y-1.5">
-            <label htmlFor="registrarcompramodal-rendimiento-1" className="block text-sm font-bold text-brand-ink">
-              💡 ¿Para cuántos platos o días calcula que rinde? (Opcional)
-            </label>
-            <p className="text-xs text-brand-ink/80">
-              Por ejemplo: si estos 10 kg de pollo rinden para 40 almuerzos, anota 40.
+          {/* Pregunta simple y humana cuando el envase no tiene equivalencia guardada */}
+          {necesitaDefinirFactor && (
+            <div className="rounded-2xl border-2 border-amber-300 bg-amber-50 p-4 space-y-2">
+              <label
+                htmlFor="registrarcompramodal-factor-conversion"
+                className="block text-sm font-black text-amber-950"
+              >
+                ¿Cuántos {etiquetaPreguntaEnvase} trae cada {unidadMedida.trim()}?
+              </label>
+              <div className="flex items-center gap-2">
+                <input
+                  id="registrarcompramodal-factor-conversion"
+                  type="number"
+                  min="0.01"
+                  step="any"
+                  value={contenidoEnvaseInput}
+                  onChange={(e) =>
+                    setContenidoEnvaseInput(e.target.value ? Number(e.target.value) : "")
+                  }
+                  placeholder={
+                    unidadBaseEfectiva === "g"
+                      ? "Ej. 25 (si el saco es de 25 kilos)"
+                      : unidadBaseEfectiva === "ml"
+                      ? "Ej. 5 (si el bidón es de 5 litros)"
+                      : "Ej. 30 (si la bandeja trae 30)"
+                  }
+                  className="w-full rounded-xl border border-amber-400 bg-white px-3.5 py-2.5 text-sm font-black text-brand-ink"
+                  required
+                />
+                <span className="shrink-0 text-sm font-bold text-amber-950">
+                  {etiquetaPreguntaEnvase}
+                </span>
+              </div>
+              <p className="text-xs text-amber-900">
+                Lo anotamos una sola vez para las próximas compras.
+              </p>
+            </div>
+          )}
+
+          {/* Resumen simple en vivo (sin jerga técnica) */}
+          {costoUnitarioCalculado !== null && (
+            <div className="rounded-2xl bg-brand-sand-deep/60 border border-brand-border/60 p-3 text-center text-sm space-y-1">
+              <div>
+                <span className="text-brand-ink/80">
+                  Te salió a{" "}
+                </span>
+                <span className="font-display font-black text-brand-terracotta-deep">
+                  ${costoUnitarioCalculado.toLocaleString("es-CL")} por {unidadMedida.trim() || "unidad"}
+                </span>
+              </div>
+              {factorActivo !== null && cantidad && Number(cantidad) > 0 && esOtroEnvase && (
+                <p className="text-xs text-brand-ink/80">
+                  Total comprado:{" "}
+                  <strong>
+                    {formatearCantidadBase(
+                      convertirAUnidadBase(Number(cantidad), factorActivo),
+                      unidadBaseEfectiva
+                    )}
+                  </strong>
+                </p>
+              )}
+            </div>
+          )}
+
+          {/* 4. Rendimiento Estimado Guiado — entrada clave para costo por plato y despensa */}
+          <div className="rounded-2xl border-2 border-amber-300 bg-amber-50/70 p-4 space-y-2 shadow-sm">
+            <div className="flex items-center justify-between gap-2">
+              <label htmlFor="registrarcompramodal-rendimiento-1" className="block text-sm font-black text-brand-ink">
+                ¿Para cuántas raciones (platos) alcanza esta compra?
+              </label>
+              <span className="shrink-0 rounded-full bg-amber-200/80 px-2 py-0.5 text-[11px] font-bold text-amber-950">
+                Recomendado
+              </span>
+            </div>
+            <p className="text-xs text-brand-ink/85 leading-relaxed">
+              Con este dato calculamos <strong>cuánto te cuesta cada plato</strong> y para cuántos
+              días alcanza tu despensa. Ejemplo: <strong>20 kg de carne alcanzan para ~80 platos</strong>.
             </p>
             <div className="flex items-center gap-2 pt-1">
-              <input id="registrarcompramodal-rendimiento-1"
+              <input
+                ref={rendimientoInputRef}
+                id="registrarcompramodal-rendimiento-1"
                 type="number"
                 min="1"
                 value={rendimiento}
                 onChange={(e) => setRendimiento(e.target.value ? Number(e.target.value) : "")}
-                placeholder="Ej. 40 raciones"
-                className="w-full rounded-xl border border-brand-border bg-brand-sand-deep/30 px-3 py-2 text-sm font-bold text-brand-ink"
+                placeholder="Ej. 80 platos"
+                className="w-full rounded-xl border border-amber-300 bg-white px-3.5 py-2.5 text-sm font-black text-brand-ink focus:border-brand-terracotta focus:ring-1 focus:ring-brand-terracotta"
               />
             </div>
           </div>

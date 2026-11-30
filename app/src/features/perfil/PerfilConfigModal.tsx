@@ -20,6 +20,7 @@ import {
   IconBed
 } from "../../components/Icons";
 import { useConfigPension, type ConfigPension } from "./useConfigPension";
+import { useConteoStockHabilitado } from "../costos/useConteoStock";
 import { GestionCuentasTab } from "../usuarios/GestionCuentasTab";
 import { HabitacionesTab } from "../habitaciones/HabitacionesTab";
 import { LARGO_MINIMO_PASSWORD } from "../usuarios/useGestionUsuarios";
@@ -62,6 +63,8 @@ export function PerfilConfigModal({
   const barraSecciones = useRef<HTMLDivElement>(null);
   const [tab, setTab] = useState<TabActivoPerfil>(tabInicial);
   const { config, isLoading: cargandoConfig, actualizarConfig } = useConfigPension();
+  const { habilitado: conteoHabilitado, cambiar: cambiarConteoHabilitado } = useConteoStockHabilitado();
+  const [cambiandoConteo, setCambiandoConteo] = useState(false);
 
   // Estados locales para edición de pensión
   const [formPension, setFormPension] = useState<ConfigPension>(config);
@@ -612,6 +615,50 @@ export function PerfilConfigModal({
               </fieldset>
               <AvisoInterfaz>Plazo configurado para proteger las nóminas: {config.diasGraciaAnonimizacion} días. El plazo y las condiciones de aplicación están pendientes de validación con la Administradora. Cerrar facturación no elimina los datos de inmediato.</AvisoInterfaz>
               {esAdmin && <button type="submit" disabled={cargandoConfig || guardandoConfig} className="w-full rounded-xl bg-brand-terracotta-deep px-4 py-3 text-sm font-bold text-white disabled:opacity-50">{guardandoConfig ? "Guardando en este teléfono…" : "Guardar datos de la pensión"}</button>}
+
+              {esAdmin && (
+                <section className="space-y-3 rounded-2xl border border-brand-border bg-white p-4">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="space-y-1">
+                      <h4 className="font-display text-base font-bold text-brand-ink">
+                        Conteo semanal de despensa
+                      </h4>
+                      <p className="text-xs leading-relaxed text-brand-ink/80">
+                        Cuando está encendido, aparece la pantalla de conteo semanal para anotar cuánto queda de los productos principales y medir el costo real. Si lo apagas, la pantalla se oculta sin borrar los conteos ya guardados.
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      role="switch"
+                      aria-checked={conteoHabilitado}
+                      aria-label="Activar conteo semanal de despensa"
+                      disabled={cambiandoConteo}
+                      onClick={async () => {
+                        setCambiandoConteo(true);
+                        try {
+                          await cambiarConteoHabilitado(!conteoHabilitado);
+                        } finally {
+                          setCambiandoConteo(false);
+                        }
+                      }}
+                      className={`relative inline-flex h-8 w-14 shrink-0 items-center rounded-full border transition-colors ${
+                        conteoHabilitado
+                          ? "border-brand-terracotta-deep bg-brand-terracotta-deep"
+                          : "border-brand-border bg-brand-sand-deep"
+                      } disabled:opacity-50`}
+                    >
+                      <span
+                        className={`inline-block h-6 w-6 transform rounded-full bg-white shadow-sm transition-transform ${
+                          conteoHabilitado ? "translate-x-7" : "translate-x-1"
+                        }`}
+                      />
+                    </button>
+                  </div>
+                  <p className="text-xs font-bold text-brand-ink/80">
+                    Estado actual: {conteoHabilitado ? "Encendido" : "Apagado"}
+                  </p>
+                </section>
+              )}
             </form>
           )}
 

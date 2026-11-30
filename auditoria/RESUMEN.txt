@@ -1,0 +1,35 @@
+¿Esta completa la pagina? Casi. Las 42 historias estan implementadas y 36 quedan verificadas con evidencia, pero el sistema no es entregable hoy porque la capa de pruebas de extremo a extremo no se puede ejecutar, una parte grande del codigo no esta en el repositorio y la aplicacion no avisa cuando se queda sin senal.
+
+AUDITORIA DE COMPLETITUD, 30 de noviembre de 2026
+Entorno: stack real levantado (Postgres, GoTrue, PostgREST, PowerSync y Caddy sobre https://localhost), rama feature/consumo-faltantes-y-repeticion, commit bd4e761.
+
+TOTALES
+Historias de usuario: 42. Completo 36, Parcial 6, Falta 0, No verificado 0.
+Por prioridad: Must 19 Completo y 4 Parcial (HU-04, HU-16, HU-35, HU-42). Should 13 Completo y 1 Parcial. Could 4 Completo y 1 Parcial.
+Escenarios de aceptacion: el informe declara 75 y el CSV del repositorio tiene 80. Se verificaron 74 con evidencia, sumando los de la matriz.
+Casos de prueba del informe: 18 Ejecutada, 2 Ejecutada con resultado no conforme, 6 Parcial, 4 Pendiente, 2 No verificado.
+Pruebas que si corrieron hoy: Vitest 426 de 426 aprobadas en 58 archivos. pgTAP 297 de 297 aprobadas en 32 archivos. Las 33 migraciones se aplicaron desde cero dos veces sin errores. Build de produccion con codigo 0.
+Pruebas que no corrieron: las 12 pruebas Playwright del proyecto, ninguna.
+KPI: 3 instrumentados, 2 parcialmente, 3 no instrumentados. SLA: 1 medible en parte, 2 no medibles hoy.
+Controles de datos personales: 2 Completo, 1 Completo con salvedades, 2 Parcial, 1 Falta.
+
+LOS 10 PENDIENTES MAS IMPORTANTES
+
+1. Subir al repositorio los 86 archivos sin seguimiento y los 45 modificados. Incluyen 5 migraciones, 5 pruebas pgTAP y los dos fragmentos de TLS que monta Docker Compose. Lo que esta en GitHub no es lo que se audito. 1 a 2 horas, y es prerequisito de todo lo demas.
+2. Hacer ejecutable la suite Playwright. El comando del README falla con Cannot find module @playwright/test, porque e2e esta fuera de app y no hay node_modules en la raiz. 2 a 3 horas.
+3. Actualizar las 12 pruebas Playwright. Diez buscan el texto Habitaciones y la interfaz dice Piezas desde hace versiones, y todas usan cuentas que una instalacion normal no crea. 6 a 10 horas.
+4. Arreglar el aviso de falta de conexion. Con la red cortada, la aplicacion siguio diciendo Al dia durante 120 segundos y nunca mostro Sin red. En Paposo la senal se corta por horas. 3 a 5 horas.
+5. Detectar el rechazo silencioso. Cuando RLS bloquea una escritura, PostgREST responde 204 sin error y el conector no deja rastro, asi que la operacion se pierde sin aviso. Contradice RNF-09 y el criterio de HU-42. 4 a 6 horas.
+6. Automatizar la conciliacion diaria o corregir el informe. La base solo tiene dos tareas pg_cron y ninguna concilia. El informe dice que pg_cron concilia todas las noches. Hay 80 conciliaciones pendientes acumuladas. 2 a 4 horas.
+7. Montar integracion continua. CLAUDE.md declara GitHub Actions y no existe la carpeta .github. 4 a 6 horas.
+8. Automatizar el respaldo diario. Los guiones manuales funcionan (se verificaron: respaldo de 3,1 MB y restauracion completa en 2 segundos), pero no hay tarea programada ni rastro de rclone. El SLA-03 promete 100 por ciento de respaldos diarios. 4 a 6 horas.
+9. Corregir contraste y zoom de la pantalla de ingreso. Contraste 3.88 en el boton Ingresar contra 4.5 que exige WCAG 2.2 AA, y maximum-scale igual a 1 impide ampliar la letra. Accesibilidad 87 y rendimiento movil 51, con primer contenido a los 8,4 segundos. 2 a 3 horas mas 6 a 10 si se divide el paquete de 4,15 MB.
+10. Cerrar los faltantes de entrega: documento de SLA para la Administradora, carpeta de traspaso, diccionario de datos completo y manuales alineados con la interfaz actual. 16 a 20 horas.
+
+LO QUE SI QUEDO VERIFICADO CON EVIDENCIA
+El libro de consumos es inmutable de verdad: DELETE devuelve 403 para los dos roles y los triggers existen. La separacion por rol funciona en las tres capas, interfaz, sincronizacion y API: la Encargada no ve costos, margenes, cuentas ni empresas, y las funciones protegidas le responden 403 en espanol. La purga de la Ley 21.719 esta activa como tarea nocturna y cubierta por 14 aserciones. Los secretos no estan en el repositorio y los servicios internos solo escuchan en loopback. La memoria en reposo es de 302 MiB entre los cinco contenedores. Los montos usan separador de miles chileno y todo corte de dia usa America/Santiago.
+
+VEREDICTO
+El producto funciona y la mayor parte de lo prometido esta construido y probado donde importa, que es la base de datos. Lo que impide declararlo completo no es funcionalidad faltante, es verificacion y entrega: pruebas que no corren, codigo que no esta versionado, compromisos operativos (respaldo diario, CI, SLA) que estan escritos pero no implementados, y un aviso de falta de conexion que no avisa. El bloque obligatorio del plan suma entre 38 y 52 horas y cabe antes del 12 de diciembre si se empieza por subir el codigo al repositorio.
+
+Los demas archivos de esta auditoria estan en la carpeta auditoria/ del repositorio.

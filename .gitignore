@@ -25,3 +25,32 @@ Thumbs.db
 # Evidencias locales de las pruebas de presentación
 /output/revision-ui/
 /output/revision-sprints34/
+
+# ---------------------------------------------------------------------
+# P-01 (cierre de entrega). Archivos de trabajo que quedaban sueltos en
+# la raíz y que un `git add -A` habría subido con credenciales dentro.
+# ---------------------------------------------------------------------
+.env.local.backup
+.tunnel-*.log
+.vite-dev.log
+
+# Salidas del instalador: registros de ejecución y volcados de la base.
+# Un volcado lleva datos personales de huéspedes y trabajadores y los
+# hashes de contraseña de auth.users, así que nunca va al repositorio.
+instalacion/logs/
+instalacion/respaldos/
+
+# Evidencia cruda entregada por la clienta. Incluye un documento
+# tributario nombrado con un RUT, una boleta escaneada y una planilla de
+# firmas de trabajadores. Son datos personales reales y quedan fuera del
+# repositorio por coherencia con la Ley 21.719 (ver HU-31 y HU-33).
+ev/
+
+# Material pesado del video de demostración (24 MB de .mp4 más su
+# material en bruto). El guion y los scripts sí se versionan.
+demo-video/*.mp4
+demo-video/bruto/
+demo-video/salidas/
+
+# Artefactos de compilación de la aplicación de escritorio
+desktop-corporativo/src-tauri/target/

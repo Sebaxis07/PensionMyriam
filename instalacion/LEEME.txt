@@ -1,0 +1,93 @@
+========================================================================
+ Sistema de Gestion - Pension Senora Miriam (Paposo)
+ Carpeta de instalacion y administracion
+========================================================================
+
+QUE HAGO PRIMERO
+----------------
+1. Doble clic en   instalar.bat     (una sola vez, en este computador)
+2. Despues, cada dia:   levantar.bat
+
+La guia completa, con los requisitos (Docker Desktop y Node.js), el modo
+para usar la app desde los celulares por Wi-Fi y que hacer si algo falla,
+esta en el archivo INSTALACION_LOCAL.md de la carpeta principal.
+
+
+LOS ARCHIVOS DE ESTA CARPETA (doble clic en cualquiera)
+-------------------------------------------------------
+  instalar.bat      Instala todo en este computador. Pide el correo y la
+                    contrasena de la Administradora. Se puede volver a
+                    ejecutar sin perder nada.
+
+  levantar.bat      Prende el sistema y abre la pagina en el navegador.
+                    Es el del dia a dia.
+
+  detener.bat       Apaga el sistema. No borra nada.
+
+  estado.bat        Dice si el sistema esta funcionando.
+
+  logs.bat          Muestra los registros tecnicos (para el equipo de
+                    desarrollo, si hay que diagnosticar algo).
+
+  confiar-certificado.bat
+                    Hace que este computador confie en el certificado de
+                    https://localhost. HACE FALTA para que la aplicacion
+                    funcione SIN CONEXION: si el certificado no es de
+                    confianza, el navegador no instala la parte que la
+                    hace andar sin senal, aunque uno acepte la
+                    advertencia a mano. Se ejecuta una sola vez.
+
+  clave-nueva.bat   Pone una contrasena NUEVA a una cuenta, cuando
+                    alguien la olvido. Muestra las cuentas que existen,
+                    preguntas cual y escribes la contrasena nueva. No
+                    recupera la anterior: nadie puede leerla, ni el
+                    equipo de desarrollo.
+
+  respaldar.bat     Guarda una copia de seguridad de la base de datos en
+                    la carpeta respaldos\, con la fecha en el nombre.
+
+  restaurar.bat     Vuelve a una copia de seguridad. OJO: reemplaza los
+                    datos actuales. Pide confirmacion.
+
+  actualizar.bat    Aplica una version nueva del sistema sin perder datos.
+
+  desinstalar.bat   Borra el sistema y TODOS los datos. Pide confirmacion
+                    dos veces.
+
+  levantar-dev.bat  Solo para el equipo de desarrollo: levanta el sistema
+                    con recarga en caliente en http://localhost:5173.
+
+
+LAS CARPETAS
+------------
+  scripts\              La "maquinaria": los scripts que hacen el trabajo
+                        (.ps1 para Windows, .sh para Linux y macOS) y la
+                        carpeta comun\ con lo que comparten. No hace
+                        falta abrirlos para usar el sistema.
+
+  logs\                 Registro de cada ejecucion, con fecha y hora. Si
+                        algo falla, el archivo mas reciente de aqui es lo
+                        primero que hay que mirar.
+
+  respaldos\            Las copias de seguridad (se crea al respaldar).
+
+  herramientas-equipo\  Solo para el equipo de desarrollo: armar el ZIP
+                        de entrega y revisarlo antes de entregarlo.
+
+
+EN LINUX O macOS
+----------------
+No hay .bat, pero los mismos scripts estan en scripts\ con extension
+.sh:
+
+  bash instalacion/scripts/instalar.sh
+  bash instalacion/scripts/levantar.sh          (--dev para modo desarrollo)
+  bash instalacion/scripts/detener.sh
+  bash instalacion/scripts/estado.sh
+  bash instalacion/scripts/logs.sh [servicio]
+  bash instalacion/scripts/confiar-certificado.sh
+  bash instalacion/scripts/clave-nueva.sh [correo]
+  bash instalacion/scripts/respaldar.sh [--cifrar]
+  bash instalacion/scripts/restaurar.sh [archivo]
+  bash instalacion/scripts/actualizar.sh
+  bash instalacion/scripts/desinstalar.sh

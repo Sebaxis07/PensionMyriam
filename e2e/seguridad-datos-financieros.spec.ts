@@ -117,6 +117,17 @@ test.describe.serial("Seguridad de datos financieros — Encargada nunca ve cost
     const compras = await leerReplicaLocal(page, "select count(*) as n from compra_insumo");
     expect(compras[0].n).toBe(0);
 
+    // Fase 1 v2 (0031): config_costos e insumo_unidad_conversion tampoco
+    // llegan nunca al SQLite de la Encargada.
+    const configCostos = await leerReplicaLocal(page, "select count(*) as n from config_costos");
+    expect(configCostos[0].n).toBe(0);
+
+    const conversiones = await leerReplicaLocal(
+      page,
+      "select count(*) as n from insumo_unidad_conversion"
+    );
+    expect(conversiones[0].n).toBe(0);
+
     // Tampoco ve ni siquiera el nombre del insumo que la Administradora
     // acaba de registrar — no es un filtro de columna, el bucket completo
     // nunca llega a este dispositivo.
@@ -169,6 +180,20 @@ test.describe.serial("Seguridad de datos financieros — Encargada nunca ve cost
     for (const fila of filas) {
       expect(fila.tarifa_convenida).toBeNull();
     }
+
+    // Fase 1 v2 (0031): consulta directa a PostgREST por config_costos e
+    // insumo_unidad_conversion con JWT de Encargada debe devolver 0 filas.
+    const respConfigCostos = await request.get(`${apiBase}/config_costos?select=*`, {
+      headers: { Authorization: `Bearer ${token}` }
+    });
+    expect(respConfigCostos.ok()).toBe(true);
+    expect(await respConfigCostos.json()).toEqual([]);
+
+    const respConversiones = await request.get(`${apiBase}/insumo_unidad_conversion?select=*`, {
+      headers: { Authorization: `Bearer ${token}` }
+    });
+    expect(respConversiones.ok()).toBe(true);
+    expect(await respConversiones.json()).toEqual([]);
   });
 
   test("Caso C: si la Administradora pasa a rol Encargada, su propio dispositivo pierde tarifa_convenida al reconectar", async ({

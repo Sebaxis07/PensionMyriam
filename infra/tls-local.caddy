@@ -1,0 +1,25 @@
+# HTTPS local sin dominio real ni Let's Encrypt: certificados emitidos
+# por la CA interna de Caddy. Es lo que usa el instalador de
+# /instalacion (fija CADDY_TLS_SNIPPET=tls-local.caddy en infra/.env).
+#
+# issuer internal -> la CA local de Caddy, cuyo certificado raíz queda en
+#   el volumen caddy_data y el instalador copia a
+#   instalacion/certificado-raiz-caddy.crt para poder instalarlo en los
+#   celulares (modo red local, ver INSTALACION_LOCAL.md).
+#
+# on_demand -> emite el certificado al momento, para el nombre con el que
+#   el navegador se conecta. Es imprescindible acá: la dirección del
+#   sitio es ":443" (un puerto, sin nombre de host), así que Caddy no
+#   tiene de antemano ningún nombre para el cual emitir. Sin on_demand,
+#   Caddy acepta la conexión y la corta con "tlsv1 alert internal error"
+#   -> la página no carga por HTTPS de ninguna forma.
+#
+#   Gracias a esto funcionan por igual https://localhost y
+#   https://<IP-de-la-Wi-Fi> (y la IP puede cambiar sin recompilar nada).
+#   No hay riesgo de que un desconocido haga emitir certificados: la CA
+#   es local, no pública, y el puerto solo está expuesto en la red de la
+#   casa.
+tls {
+	issuer internal
+	on_demand
+}

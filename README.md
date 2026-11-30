@@ -71,6 +71,12 @@ Persistencia local en SQLite (WASM) vía PowerSync, cola de sincronización con 
 
 ## Instalación y ejecución local
 
+> **Atajo**: en un computador donde ya se instaló una vez, no hace falta nada
+> de lo de abajo. En Windows, doble clic en `instalacion\levantar.bat`; en
+> Linux/macOS, `bash instalacion/scripts/levantar.sh` (`--dev` para el
+> servidor de Vite con recarga en caliente). La primera instalación completa,
+> con sus requisitos, está en [INSTALACION_LOCAL.md](INSTALACION_LOCAL.md).
+
 ```bash
 git clone https://github.com/Sebaxis07/PensionMyriam.git
 cd PensionMyriam

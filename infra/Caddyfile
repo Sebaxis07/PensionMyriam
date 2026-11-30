@@ -1,4 +1,18 @@
 {$SITE_DOMAIN} {
+	# Cómo se sirve TLS. Por defecto importa tls-ninguno.caddy, que no
+	# configura nada: el flujo de desarrollo del equipo (SITE_DOMAIN=:8080,
+	# todo por HTTP) queda intacto. El instalador de /instalacion fija
+	# CADDY_TLS_SNIPPET=tls-local.caddy, que activa la CA interna de Caddy
+	# con certificados a demanda (ver ese archivo).
+	#
+	# Es un "import" y no un {$CADDY_TLS_INTERNAL} con el texto "tls
+	# internal" adentro porque esa forma NO funciona: con una dirección de
+	# sitio sin nombre de host (":443"), "tls internal" deja a Caddy sin
+	# ningún nombre para el cual emitir certificado, y TODO handshake
+	# termina en "tlsv1 alert internal error" (la página nunca carga). Hace
+	# falta el bloque con on_demand, que no cabe en una sola línea.
+	import {$CADDY_TLS_SNIPPET:tls-ninguno.caddy}
+
 	encode gzip
 
 	@origin_dev header_regexp Origin ^https?://(localhost|127\.0\.0\.1)(:\d+)?$
@@ -20,7 +34,7 @@
 	header @origin_dev {
 		Access-Control-Allow-Origin "{header.Origin}"
 		Access-Control-Allow-Methods "GET, POST, PUT, PATCH, DELETE, OPTIONS"
-		Access-Control-Allow-Headers "Authorization, Content-Type, apikey, x-client-info, x-supabase-api-version, prefer, content-profile, accept-profile, range, x-upsert, if-match, if-none-match"
+		Access-Control-Allow-Headers "Authorization, Content-Type, apikey, x-client-info, x-supabase-api-version, prefer, content-profile, accept-profile, range, x-upsert, if-match, if-none-match, x-user-agent"
 		Access-Control-Expose-Headers "content-range, content-location, content-profile, accept-profile"
 		Access-Control-Allow-Credentials "true"
 		Access-Control-Max-Age "3600"

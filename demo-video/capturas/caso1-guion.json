@@ -1,0 +1,228 @@
+[
+ {
+  "ms": 19177,
+  "tipo": "titulo",
+  "clave": "Caso 1",
+  "titulo": "Un día con descuadre",
+  "texto": "Minera Demo SpA · dotación contratada: 16 trabajadores"
+ },
+ {
+  "ms": 21385,
+  "tipo": "sub",
+  "texto": ""
+ },
+ {
+  "ms": 21795,
+  "tipo": "titulo",
+  "clave": "Caso 1 · Escena 1",
+  "titulo": "La empresa y su nómina",
+  "texto": "Los dos turnos cuelgan del mismo contrato de la misma empresa"
+ },
+ {
+  "ms": 23651,
+  "tipo": "sub",
+  "texto": ""
+ },
+ {
+  "ms": 24057,
+  "tipo": "sub",
+  "texto": "Entramos al módulo de Empresas y Contratos."
+ },
+ {
+  "ms": 30937,
+  "tipo": "sub",
+  "texto": "Buscamos la empresa contratista que estamos atendiendo."
+ },
+ {
+  "ms": 38478,
+  "tipo": "sub",
+  "texto": "Esta es la ficha del contrato: dieciséis trabajadores pactados y la tarifa acordada por persona y por día. Esa tarifa es la base de la factura."
+ },
+ {
+  "ms": 43985,
+  "tipo": "sub",
+  "texto": "Abrimos la nómina para ver a quiénes cubre este contrato."
+ },
+ {
+  "ms": 81425,
+  "tipo": "sub",
+  "texto": "La nómina llegó en dos tandas: diez personas del Turno A y seis del Turno B que entraron después. Las dieciséis pertenecen al mismo contrato."
+ },
+ {
+  "ms": 87357,
+  "tipo": "sub",
+  "texto": "La regla del negocio: la empresa contrató dieciséis cupos, así que paga por dieciséis, coman dieciséis o coman catorce."
+ },
+ {
+  "ms": 90605,
+  "tipo": "titulo",
+  "clave": "Caso 1 · Escena 2",
+  "titulo": "Registro masivo del almuerzo",
+  "texto": "Marcar a varios trabajadores de una sola vez"
+ },
+ {
+  "ms": 92465,
+  "tipo": "sub",
+  "texto": ""
+ },
+ {
+  "ms": 92873,
+  "tipo": "sub",
+  "texto": "Vamos al módulo de Consumos, donde se anota cada ración servida."
+ },
+ {
+  "ms": 99753,
+  "tipo": "sub",
+  "texto": "Elegimos la empresa que estamos atendiendo en el comedor."
+ },
+ {
+  "ms": 106552,
+  "tipo": "sub",
+  "texto": "Elegimos el servicio: almuerzo. El sistema muestra cuántos van servidos de los dieciséis contratados."
+ },
+ {
+  "ms": 113652,
+  "tipo": "sub",
+  "texto": "En vez de marcar uno por uno, marcamos a toda la cuadrilla pendiente de una vez."
+ },
+ {
+  "ms": 149766,
+  "tipo": "sub",
+  "texto": "Hoy faltaron dos personas, así que las desmarcamos: el registro tiene que reflejar lo que realmente pasó en el mesón."
+ },
+ {
+  "ms": 157324,
+  "tipo": "sub",
+  "texto": "Quedan catorce marcados de dieciséis. Registramos las catorce raciones en un solo toque."
+ },
+ {
+  "ms": 198727,
+  "tipo": "titulo",
+  "clave": "Caso 1 · Escena 3",
+  "titulo": "El sistema detecta la diferencia",
+  "texto": "Dieciséis esperados contra catorce servidos: no pasa sin explicación"
+ },
+ {
+  "ms": 200594,
+  "tipo": "sub",
+  "texto": ""
+ },
+ {
+  "ms": 200999,
+  "tipo": "sub",
+  "texto": "El sistema no deja pasar la diferencia en silencio: avisa que quedaron dos personas sin almuerzo y pide el motivo."
+ },
+ {
+  "ms": 204819,
+  "tipo": "sub",
+  "texto": "El motivo se elige de una lista cerrada, no se escribe libre. Acá corresponde Turno Extra."
+ },
+ {
+  "ms": 211071,
+  "tipo": "sub",
+  "texto": "Y anotamos el nombre del supervisor de la empresa que lo autorizó. Sin ese nombre, el sistema no guarda la justificación."
+ },
+ {
+  "ms": 218507,
+  "tipo": "sub",
+  "texto": "Guardamos. Ojo: el monto facturado no cambia, siguen siendo dieciséis cupos. Lo que cambia es que la diferencia queda explicada."
+ },
+ {
+  "ms": 261334,
+  "tipo": "sub",
+  "texto": "El día queda con su diferencia justificada: motivo tipificado y nombre de quien autorizó."
+ },
+ {
+  "ms": 264094,
+  "tipo": "titulo",
+  "clave": "Caso 1 · Escena 4",
+  "titulo": "Un error de digitación",
+  "texto": "El libro de consumos no se borra: se corrige con una fila nueva"
+ },
+ {
+  "ms": 265954,
+  "tipo": "sub",
+  "texto": ""
+ },
+ {
+  "ms": 266354,
+  "tipo": "sub",
+  "texto": "Supongamos que una ración quedó anotada en la persona equivocada. Filtramos por los que ya quedaron registrados."
+ },
+ {
+  "ms": 272882,
+  "tipo": "sub",
+  "texto": "Abrimos el detalle de consumos de ese trabajador."
+ },
+ {
+  "ms": 279489,
+  "tipo": "sub",
+  "texto": "Acá está el almuerzo que le registramos hoy. Fíjense que no hay ningún botón para borrarlo: solo para corregirlo."
+ },
+ {
+  "ms": 284441,
+  "tipo": "sub",
+  "texto": "Pedimos la corrección."
+ },
+ {
+  "ms": 290874,
+  "tipo": "sub",
+  "texto": "El sistema exige un motivo escrito. Sin motivo, el botón de confirmar queda bloqueado."
+ },
+ {
+  "ms": 295334,
+  "tipo": "sub",
+  "texto": "Escribimos qué pasó realmente."
+ },
+ {
+  "ms": 304333,
+  "tipo": "sub",
+  "texto": "Confirmamos. El registro original se conserva y se agrega una fila de corrección enlazada a él, con su motivo y su hora."
+ },
+ {
+  "ms": 345304,
+  "tipo": "sub",
+  "texto": "El original sigue ahí, no desapareció. Esto es un libro contable: nada se borra y cada arreglo deja huella de quién lo hizo y por qué."
+ },
+ {
+  "ms": 348785,
+  "tipo": "titulo",
+  "clave": "Caso 1 · Escena 5",
+  "titulo": "El texto diario para WhatsApp",
+  "texto": "Lo que la pensión le manda cada noche a la empresa"
+ },
+ {
+  "ms": 350657,
+  "tipo": "sub",
+  "texto": ""
+ },
+ {
+  "ms": 351057,
+  "tipo": "sub",
+  "texto": "Pedimos el resumen del día."
+ },
+ {
+  "ms": 388045,
+  "tipo": "sub",
+  "texto": "El sistema arma el texto solo: las raciones servidas, la dotación contratada y la nota de que las diferencias quedan justificadas en el sistema."
+ },
+ {
+  "ms": 395145,
+  "tipo": "sub",
+  "texto": "Queda listo para copiar y pegar en WhatsApp, sin escribir nada a mano."
+ },
+ {
+  "ms": 399496,
+  "tipo": "sub",
+  "texto": "Caso 1 listo: la empresa paga por los dieciséis contratados aunque coman catorce, y ninguna diferencia pasa sin explicación."
+ },
+ {
+  "ms": 403576,
+  "tipo": "sub",
+  "texto": ""
+ },
+ {
+  "ms": 404784,
+  "tipo": "fin"
+ }
+]

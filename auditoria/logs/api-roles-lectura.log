@@ -1,0 +1,43 @@
+########## LECTURA DE DATOS FINANCIEROS ##########
+ADMIN          GET    insumo?select=id,costo_promedio&limit=2                        HTTP=206  resp=[{"id":"cebb86df-d318-400a-bc8b-625724c93542","costo_promedio":2.222222},  {"id":"97527ef6-c339-47c9-9025-bd9f
+ENCARGADA      GET    insumo?select=id,costo_promedio&limit=2                        HTTP=200  resp=[]
+
+ADMIN          GET    compra_insumo?select=id,monto_total&limit=2                    HTTP=206  resp=[{"id":"bf69485e-0cda-4f39-b9fc-88754719bf20","monto_total":40000.00},  {"id":"f62da307-bc60-4bb3-833c-45af6b0
+ENCARGADA      GET    compra_insumo?select=id,monto_total&limit=2                    HTTP=200  resp=[]
+
+ADMIN          GET    config_costos?select=*&limit=2                                 HTTP=200  resp=[{"id":"singleton","margen_objetivo_pct":30.00,"margen_rojo_pct":15.00,"varianza_aceptable_pct":5.00,"varianza
+ENCARGADA      GET    config_costos?select=*&limit=2                                 HTTP=200  resp=[]
+
+ADMIN          GET    cierre_facturacion?select=*&limit=2                            HTTP=200  resp=[]
+ENCARGADA      GET    cierre_facturacion?select=*&limit=2                            HTTP=200  resp=[]
+
+ADMIN          GET    tarifa_general?select=*&limit=2                                HTTP=200  resp=[]
+ENCARGADA      GET    tarifa_general?select=*&limit=2                                HTTP=200  resp=[]
+
+ADMIN          GET    contrato_empresa?select=id,tarifa_convenida&limit=2            HTTP=403  resp={"code":"42501","details":null,"hint":null,"message":"permission denied for table contrato_empresa"}
+ENCARGADA      GET    contrato_empresa?select=id,tarifa_convenida&limit=2            HTTP=403  resp={"code":"42501","details":null,"hint":null,"message":"permission denied for table contrato_empresa"}
+
+ADMIN          GET    usuario?select=id,nombre,rol&limit=5                           HTTP=200  resp=[{"id":"5719b8a8-6174-4618-97a0-1476ac149a54","nombre":"Administradora","rol":"administradora"},  {"id":"a3830
+ENCARGADA      GET    usuario?select=id,nombre,rol&limit=5                           HTTP=200  resp=[{"id":"a38303c9-e678-4abb-aff2-4e40e75a2446","nombre":"Encargada (cuenta de demostración)","rol":"encargada"
+
+ADMIN          GET    trabajador?select=id,nombre,rut&limit=2                        HTTP=206  resp=[{"id":"e1ee22f4-7f7f-4006-aca9-e331ae8b2d2e","nombre":"Juan Pérez Soto · Turno A (ensayo)","rut":null},  {"
+ENCARGADA      GET    trabajador?select=id,nombre,rut&limit=2                        HTTP=206  resp=[{"id":"e1ee22f4-7f7f-4006-aca9-e331ae8b2d2e","nombre":"Juan Pérez Soto · Turno A (ensayo)","rut":null},  {"
+
+ADMIN          GET    bitacora_acceso_datos_personales?select=*&limit=2              HTTP=200  resp=[{"id":"894837bf-d25a-49ef-8c4f-621f10d9b5f3","usuario_id":null,"accion":"purga_automatica","detalle":{"origen
+ENCARGADA      GET    bitacora_acceso_datos_personales?select=*&limit=2              HTTP=200  resp=[]
+
+ADMIN          GET    auditoria_config_costos?select=*&limit=2                       HTTP=206  resp=[{"id":"b686a913-c378-4c18-aaf5-7e2c89136c1a","origen":"config_negocio","usuario_id":"71a9817a-99e7-4e7b-8a1c-
+ENCARGADA      GET    auditoria_config_costos?select=*&limit=2                       HTTP=200  resp=[]
+
+ADMIN          GET    habitacion_auditoria?select=*&limit=2                          HTTP=200  resp=[]
+ENCARGADA      GET    habitacion_auditoria?select=*&limit=2                          HTTP=200  resp=[]
+
+ADMIN          GET    movimiento_stock?select=*&limit=1                              HTTP=206  resp=[{"id":"b1836ae3-a894-49db-ab71-10d4765914c2","insumo_id":"cebb86df-d318-400a-bc8b-625724c93542","tipo":"conte
+ENCARGADA      GET    movimiento_stock?select=*&limit=1                              HTTP=206  resp=[{"id":"b1836ae3-a894-49db-ab71-10d4765914c2","insumo_id":"cebb86df-d318-400a-bc8b-625724c93542","tipo":"conte
+
+ADMIN          GET    receta_item?select=*&limit=1                                   HTTP=206  resp=[{"id":"6df68d16-f809-4642-8483-0b73f7e31aa6","version_id":"5dad64db-e31f-46e1-9f5a-bf83fbba5a8e","insumo_id":
+ENCARGADA      GET    receta_item?select=*&limit=1                                   HTTP=200  resp=[]
+
+ADMIN          GET    plato?select=*&limit=1                                         HTTP=206  resp=[{"id":"58291fef-f9ac-469f-9f9a-c258d21fb69a","nombre":"dfsf","tipo_comida":"almuerzo","activo":true,"es_estan
+ENCARGADA      GET    plato?select=*&limit=1                                         HTTP=206  resp=[{"id":"58291fef-f9ac-469f-9f9a-c258d21fb69a","nombre":"dfsf","tipo_comida":"almuerzo","activo":true,"es_estan
+

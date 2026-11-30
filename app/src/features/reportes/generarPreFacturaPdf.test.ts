@@ -5,6 +5,11 @@ import { construirDocDefinicionPreFactura } from "./generarPreFacturaPdf";
 import type { EstadoCierreMensual } from "../cierre/useCierreMensual";
 
 function cierreBase(overrides: Partial<EstadoCierreMensual> = {}): EstadoCierreMensual {
+  const granTotal = overrides.granTotal ?? 30 * 30 * 25000;
+  const subtotalNeto = overrides.subtotalNeto ?? granTotal;
+  const montoIva = overrides.montoIva ?? Math.round(subtotalNeto * 0.19);
+  const totalFinalConIva = overrides.totalFinalConIva ?? subtotalNeto + montoIva;
+
   return {
     estaCerrable: true,
     diasPendientes: [],
@@ -14,9 +19,13 @@ function cierreBase(overrides: Partial<EstadoCierreMensual> = {}): EstadoCierreM
     tarifaPactadaDiaria: 25000,
     totalContratoCompleto: 30 * 30 * 25000,
     serviciosIncluidos: ["Alojamiento", "Desayuno", "Almuerzo", "Cena"],
+    condicionTributaria: null,
     condicionTributariaEtiqueta: "Condición tributaria no especificada",
     totalColacionesExtras: 0,
-    granTotal: 30 * 30 * 25000,
+    granTotal,
+    subtotalNeto,
+    montoIva,
+    totalFinalConIva,
     colacionesDetalle: [],
     trabajadoresDetalle: [],
     justificacionesMes: [],
@@ -121,5 +130,55 @@ describe("construirDocDefinicionPreFactura (HU-19)", () => {
     expect(contentStr).toContain("COLACIONES Y EXTRAS FUERA DE CONVENIO");
     expect(contentStr).toContain("Sándwich de terreno");
     expect(contentStr).toContain("$22.515.000"); // gran total = contrato completo + extras
+  });
+
+  it("desglosa el IVA para contrato con condición 'neto'", () => {
+    const docDef = construirDocDefinicionPreFactura({
+      razonSocialEmpresa: "Empresa Minera SpA",
+      periodoMes: "Noviembre 2026",
+      folioContrato: "C-NETO",
+      cierre: cierreBase({
+        condicionTributaria: "neto",
+        condicionTributariaEtiqueta: "Tarifa neta (IVA se cobra aparte)",
+        totalContratoCompleto: 10_000_000,
+        totalColacionesExtras: 0,
+        granTotal: 10_000_000,
+        subtotalNeto: 10_000_000,
+        montoIva: 1_900_000,
+        totalFinalConIva: 11_900_000
+      })
+    });
+
+    const contentStr = JSON.stringify(docDef.content);
+    expect(contentStr).toContain("IVA Débito Fiscal (19%)");
+    expect(contentStr).toContain("$1.900.000");
+    expect(contentStr).toContain("$10.000.000");
+    expect(contentStr).toContain("$11.900.000");
+    expect(contentStr).toContain("TOTAL GENERAL A FACTURAR (CON IVA)");
+  });
+
+  it("desglosa el IVA para contrato con condición 'con_iva'", () => {
+    const docDef = construirDocDefinicionPreFactura({
+      razonSocialEmpresa: "Empresa Constructora SpA",
+      periodoMes: "Noviembre 2026",
+      folioContrato: "C-CON-IVA",
+      cierre: cierreBase({
+        condicionTributaria: "con_iva",
+        condicionTributariaEtiqueta: "Tarifa con IVA incluido",
+        totalContratoCompleto: 11_900_000,
+        totalColacionesExtras: 0,
+        granTotal: 11_900_000,
+        subtotalNeto: 10_000_000,
+        montoIva: 1_900_000,
+        totalFinalConIva: 11_900_000
+      })
+    });
+
+    const contentStr = JSON.stringify(docDef.content);
+    expect(contentStr).toContain("IVA (19% incluido en la tarifa)");
+    expect(contentStr).toContain("$1.900.000");
+    expect(contentStr).toContain("$10.000.000");
+    expect(contentStr).toContain("TOTAL GENERAL A FACTURAR (IVA INCLUIDO)");
+    expect(contentStr).toContain("$11.900.000");
   });
 });

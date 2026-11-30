@@ -1,0 +1,329 @@
+pg_restore: error: could not execute query: ERROR:  cannot drop function vault.secrets_encrypt_secret_secret() because other objects depend on it
+DETAIL:  trigger secrets_encrypt_secret_trigger_secret on table vault.secrets depends on function vault.secrets_encrypt_secret_secret()
+HINT:  Use DROP ... CASCADE to drop the dependent objects too.
+Command was: DROP FUNCTION IF EXISTS vault.secrets_encrypt_secret_secret();
+pg_restore: error: could not execute query: ERROR:  cannot drop schema vault because other objects depend on it
+DETAIL:  function vault.secrets_encrypt_secret_secret() depends on schema vault
+HINT:  Use DROP ... CASCADE to drop the dependent objects too.
+Command was: DROP SCHEMA IF EXISTS vault;
+pg_restore: error: could not execute query: ERROR:  schema "vault" already exists
+Command was: CREATE SCHEMA vault;
+
+
+pg_restore: error: could not execute query: ERROR:  function "secrets_encrypt_secret_secret" already exists with same argument types
+Command was: CREATE FUNCTION vault.secrets_encrypt_secret_secret() RETURNS trigger
+    LANGUAGE plpgsql
+    AS $$
+		BEGIN
+		        new.secret = CASE WHEN new.secret IS NULL THEN NULL ELSE
+			CASE WHEN new.key_id IS NULL THEN NULL ELSE pg_catalog.encode(
+			  pgsodium.crypto_aead_det_encrypt(
+				pg_catalog.convert_to(new.secret, 'utf8'),
+				pg_catalog.convert_to((new.id::text || new.description::text || new.created_at::text || new.updated_at::text)::text, 'utf8'),
+				new.key_id::uuid,
+				new.nonce
+			  ),
+				'base64') END END;
+		RETURN new;
+		END;
+		$$;
+
+
+pg_restore: error: could not execute query: ERROR:  relation "decrypted_secrets" already exists
+Command was: CREATE VIEW vault.decrypted_secrets AS
+ SELECT secrets.id,
+    secrets.name,
+    secrets.description,
+    secrets.secret,
+        CASE
+            WHEN (secrets.secret IS NULL) THEN NULL::text
+            ELSE
+            CASE
+                WHEN (secrets.key_id IS NULL) THEN NULL::text
+                ELSE convert_from(pgsodium.crypto_aead_det_decrypt(decode(secrets.secret, 'base64'::text), convert_to(((((secrets.id)::text || secrets.description) || (secrets.created_at)::text) || (secrets.updated_at)::text), 'utf8'::name), secrets.key_id, secrets.nonce), 'utf8'::name)
+            END
+        END AS decrypted_secret,
+    secrets.key_id,
+    secrets.nonce,
+    secrets.created_at,
+    secrets.updated_at
+   FROM vault.secrets;
+
+
+pg_restore: error: could not execute query: ERROR:  role "powersync_replication" does not exist
+Command was: GRANT USAGE ON SCHEMA public TO postgres;
+GRANT USAGE ON SCHEMA public TO anon;
+GRANT USAGE ON SCHEMA public TO authenticated;
+GRANT USAGE ON SCHEMA public TO service_role;
+GRANT USAGE ON SCHEMA public TO powersync_replication;
+
+
+pg_restore: error: could not execute query: ERROR:  function graphql_public.graphql(text, text, jsonb, jsonb) does not exist
+Command was: GRANT ALL ON FUNCTION graphql_public.graphql("operationName" text, query text, variables jsonb, extensions jsonb) TO postgres;
+GRANT ALL ON FUNCTION graphql_public.graphql("operationName" text, query text, variables jsonb, extensions jsonb) TO anon;
+GRANT ALL ON FUNCTION graphql_public.graphql("operationName" text, query text, variables jsonb, extensions jsonb) TO authenticated;
+GRANT ALL ON FUNCTION graphql_public.graphql("operationName" text, query text, variables jsonb, extensions jsonb) TO service_role;
+
+
+pg_restore: error: could not execute query: ERROR:  role "powersync_replication" does not exist
+Command was: GRANT ALL ON TABLE public.compra_insumo TO postgres;
+GRANT ALL ON TABLE public.compra_insumo TO service_role;
+GRANT SELECT ON TABLE public.compra_insumo TO powersync_replication;
+GRANT SELECT,INSERT,UPDATE ON TABLE public.compra_insumo TO authenticated;
+
+
+pg_restore: error: could not execute query: ERROR:  role "powersync_replication" does not exist
+Command was: GRANT ALL ON TABLE public.insumo TO postgres;
+GRANT ALL ON TABLE public.insumo TO service_role;
+GRANT SELECT ON TABLE public.insumo TO powersync_replication;
+GRANT SELECT,INSERT,UPDATE ON TABLE public.insumo TO authenticated;
+
+
+pg_restore: error: could not execute query: ERROR:  role "powersync_replication" does not exist
+Command was: GRANT ALL ON TABLE public.movimiento_stock TO postgres;
+GRANT ALL ON TABLE public.movimiento_stock TO service_role;
+GRANT SELECT ON TABLE public.movimiento_stock TO powersync_replication;
+GRANT SELECT,INSERT ON TABLE public.movimiento_stock TO authenticated;
+
+
+pg_restore: error: could not execute query: ERROR:  role "powersync_replication" does not exist
+Command was: GRANT ALL ON TABLE public.consumo TO postgres;
+GRANT ALL ON TABLE public.consumo TO service_role;
+GRANT SELECT ON TABLE public.consumo TO powersync_replication;
+GRANT SELECT,INSERT,UPDATE ON TABLE public.consumo TO authenticated;
+
+
+pg_restore: error: could not execute query: ERROR:  role "powersync_replication" does not exist
+Command was: GRANT ALL ON TABLE public.menu_dia TO postgres;
+GRANT ALL ON TABLE public.menu_dia TO service_role;
+GRANT SELECT ON TABLE public.menu_dia TO powersync_replication;
+GRANT SELECT,INSERT ON TABLE public.menu_dia TO authenticated;
+
+
+pg_restore: error: could not execute query: ERROR:  role "powersync_replication" does not exist
+Command was: GRANT ALL ON TABLE public.plato TO postgres;
+GRANT ALL ON TABLE public.plato TO service_role;
+GRANT SELECT ON TABLE public.plato TO powersync_replication;
+GRANT SELECT,INSERT,UPDATE ON TABLE public.plato TO authenticated;
+
+
+pg_restore: error: could not execute query: ERROR:  role "powersync_replication" does not exist
+Command was: GRANT ALL ON TABLE public.receta_item TO postgres;
+GRANT ALL ON TABLE public.receta_item TO service_role;
+GRANT SELECT ON TABLE public.receta_item TO powersync_replication;
+GRANT SELECT,INSERT ON TABLE public.receta_item TO authenticated;
+
+
+pg_restore: error: could not execute query: ERROR:  role "powersync_replication" does not exist
+Command was: GRANT ALL ON TABLE public.receta_version TO postgres;
+GRANT ALL ON TABLE public.receta_version TO service_role;
+GRANT SELECT ON TABLE public.receta_version TO powersync_replication;
+GRANT SELECT,INSERT ON TABLE public.receta_version TO authenticated;
+
+
+pg_restore: error: could not execute query: ERROR:  role "powersync_replication" does not exist
+Command was: GRANT ALL ON TABLE public.v_consumo_vigente TO postgres;
+GRANT ALL ON TABLE public.v_consumo_vigente TO service_role;
+GRANT SELECT ON TABLE public.v_consumo_vigente TO powersync_replication;
+GRANT SELECT ON TABLE public.v_consumo_vigente TO authenticated;
+
+
+pg_restore: error: could not execute query: ERROR:  role "powersync_replication" does not exist
+Command was: GRANT ALL ON TABLE public.aseo TO postgres;
+GRANT ALL ON TABLE public.aseo TO service_role;
+GRANT SELECT ON TABLE public.aseo TO powersync_replication;
+GRANT SELECT,INSERT,UPDATE ON TABLE public.aseo TO authenticated;
+
+
+pg_restore: error: could not execute query: ERROR:  role "powersync_replication" does not exist
+Command was: GRANT ALL ON TABLE public.auditoria_config_costos TO postgres;
+GRANT ALL ON TABLE public.auditoria_config_costos TO service_role;
+GRANT SELECT ON TABLE public.auditoria_config_costos TO powersync_replication;
+GRANT SELECT ON TABLE public.auditoria_config_costos TO authenticated;
+
+
+pg_restore: error: could not execute query: ERROR:  role "powersync_replication" does not exist
+Command was: GRANT ALL ON TABLE public.bitacora_acceso_datos_personales TO postgres;
+GRANT ALL ON TABLE public.bitacora_acceso_datos_personales TO service_role;
+GRANT SELECT ON TABLE public.bitacora_acceso_datos_personales TO powersync_replication;
+GRANT SELECT ON TABLE public.bitacora_acceso_datos_personales TO authenticated;
+
+
+pg_restore: error: could not execute query: ERROR:  role "powersync_replication" does not exist
+Command was: GRANT ALL ON TABLE public.cama TO postgres;
+GRANT ALL ON TABLE public.cama TO service_role;
+GRANT SELECT ON TABLE public.cama TO powersync_replication;
+GRANT SELECT,INSERT,UPDATE ON TABLE public.cama TO authenticated;
+
+
+pg_restore: error: could not execute query: ERROR:  role "powersync_replication" does not exist
+Command was: GRANT ALL ON TABLE public.checkin TO postgres;
+GRANT ALL ON TABLE public.checkin TO service_role;
+GRANT SELECT ON TABLE public.checkin TO powersync_replication;
+GRANT SELECT,INSERT,UPDATE ON TABLE public.checkin TO authenticated;
+
+
+pg_restore: error: could not execute query: ERROR:  role "powersync_replication" does not exist
+Command was: GRANT ALL ON TABLE public.checkout TO postgres;
+GRANT ALL ON TABLE public.checkout TO service_role;
+GRANT SELECT ON TABLE public.checkout TO powersync_replication;
+GRANT SELECT,INSERT,UPDATE ON TABLE public.checkout TO authenticated;
+
+
+pg_restore: error: could not execute query: ERROR:  role "powersync_replication" does not exist
+Command was: GRANT ALL ON TABLE public.cierre_facturacion TO postgres;
+GRANT ALL ON TABLE public.cierre_facturacion TO service_role;
+GRANT SELECT ON TABLE public.cierre_facturacion TO powersync_replication;
+GRANT SELECT,INSERT,UPDATE ON TABLE public.cierre_facturacion TO authenticated;
+
+
+pg_restore: error: could not execute query: ERROR:  role "powersync_replication" does not exist
+Command was: GRANT ALL ON TABLE public.conciliacion_diaria TO postgres;
+GRANT ALL ON TABLE public.conciliacion_diaria TO service_role;
+GRANT SELECT ON TABLE public.conciliacion_diaria TO powersync_replication;
+GRANT SELECT,INSERT,UPDATE ON TABLE public.conciliacion_diaria TO authenticated;
+
+
+pg_restore: error: could not execute query: ERROR:  role "powersync_replication" does not exist
+Command was: GRANT ALL ON TABLE public.config_costos TO postgres;
+GRANT ALL ON TABLE public.config_costos TO service_role;
+GRANT SELECT ON TABLE public.config_costos TO powersync_replication;
+GRANT SELECT,UPDATE ON TABLE public.config_costos TO authenticated;
+
+
+pg_restore: error: could not execute query: ERROR:  role "powersync_replication" does not exist
+Command was: GRANT ALL ON TABLE public.config_negocio TO postgres;
+GRANT ALL ON TABLE public.config_negocio TO service_role;
+GRANT SELECT ON TABLE public.config_negocio TO powersync_replication;
+GRANT SELECT,UPDATE ON TABLE public.config_negocio TO authenticated;
+
+
+pg_restore: error: could not execute query: ERROR:  role "powersync_replication" does not exist
+Command was: GRANT ALL ON TABLE public.conteo_insumo_config TO postgres;
+GRANT ALL ON TABLE public.conteo_insumo_config TO service_role;
+GRANT SELECT ON TABLE public.conteo_insumo_config TO powersync_replication;
+GRANT SELECT,INSERT,UPDATE ON TABLE public.conteo_insumo_config TO authenticated;
+
+
+pg_restore: error: could not execute query: ERROR:  role "powersync_replication" does not exist
+Command was: GRANT ALL ON TABLE public.contrato_empresa TO postgres;
+GRANT ALL ON TABLE public.contrato_empresa TO service_role;
+GRANT SELECT ON TABLE public.contrato_empresa TO powersync_replication;
+GRANT INSERT,UPDATE ON TABLE public.contrato_empresa TO authenticated;
+
+
+pg_restore: error: could not execute query: ERROR:  role "powersync_replication" does not exist
+Command was: GRANT ALL ON TABLE public.contrato_empresa_ajuste TO postgres;
+GRANT ALL ON TABLE public.contrato_empresa_ajuste TO service_role;
+GRANT SELECT ON TABLE public.contrato_empresa_ajuste TO powersync_replication;
+GRANT SELECT,INSERT ON TABLE public.contrato_empresa_ajuste TO authenticated;
+
+
+pg_restore: error: could not execute query: ERROR:  role "powersync_replication" does not exist
+Command was: GRANT ALL ON TABLE public.contrato_empresa_rest TO postgres;
+GRANT ALL ON TABLE public.contrato_empresa_rest TO service_role;
+GRANT SELECT ON TABLE public.contrato_empresa_rest TO powersync_replication;
+GRANT SELECT ON TABLE public.contrato_empresa_rest TO authenticated;
+
+
+pg_restore: error: could not execute query: ERROR:  role "powersync_replication" does not exist
+Command was: GRANT ALL ON TABLE public.empresa TO postgres;
+GRANT ALL ON TABLE public.empresa TO service_role;
+GRANT SELECT ON TABLE public.empresa TO powersync_replication;
+GRANT SELECT,INSERT,UPDATE ON TABLE public.empresa TO authenticated;
+
+
+pg_restore: error: could not execute query: ERROR:  role "powersync_replication" does not exist
+Command was: GRANT ALL ON TABLE public.habitacion TO postgres;
+GRANT ALL ON TABLE public.habitacion TO service_role;
+GRANT SELECT ON TABLE public.habitacion TO powersync_replication;
+GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.habitacion TO authenticated;
+
+
+pg_restore: error: could not execute query: ERROR:  role "powersync_replication" does not exist
+Command was: GRANT ALL ON TABLE public.habitacion_auditoria TO postgres;
+GRANT ALL ON TABLE public.habitacion_auditoria TO service_role;
+GRANT SELECT ON TABLE public.habitacion_auditoria TO powersync_replication;
+GRANT SELECT,INSERT ON TABLE public.habitacion_auditoria TO authenticated;
+
+
+pg_restore: error: could not execute query: ERROR:  role "powersync_replication" does not exist
+Command was: GRANT ALL ON TABLE public.insumo_unidad_conversion TO postgres;
+GRANT ALL ON TABLE public.insumo_unidad_conversion TO service_role;
+GRANT SELECT ON TABLE public.insumo_unidad_conversion TO powersync_replication;
+GRANT SELECT,INSERT,UPDATE ON TABLE public.insumo_unidad_conversion TO authenticated;
+
+
+pg_restore: error: could not execute query: ERROR:  role "powersync_replication" does not exist
+Command was: GRANT ALL ON TABLE public.justificacion_descuadre TO postgres;
+GRANT ALL ON TABLE public.justificacion_descuadre TO service_role;
+GRANT SELECT ON TABLE public.justificacion_descuadre TO powersync_replication;
+GRANT SELECT,INSERT,UPDATE ON TABLE public.justificacion_descuadre TO authenticated;
+
+
+pg_restore: error: could not execute query: ERROR:  role "powersync_replication" does not exist
+Command was: GRANT ALL ON TABLE public.producto_extra TO postgres;
+GRANT ALL ON TABLE public.producto_extra TO service_role;
+GRANT SELECT ON TABLE public.producto_extra TO powersync_replication;
+GRANT SELECT,INSERT,UPDATE ON TABLE public.producto_extra TO authenticated;
+
+
+pg_restore: error: could not execute query: ERROR:  role "powersync_replication" does not exist
+Command was: GRANT ALL ON TABLE public.reserva TO postgres;
+GRANT ALL ON TABLE public.reserva TO service_role;
+GRANT SELECT ON TABLE public.reserva TO powersync_replication;
+GRANT SELECT,INSERT,UPDATE ON TABLE public.reserva TO authenticated;
+
+
+pg_restore: error: could not execute query: ERROR:  role "powersync_replication" does not exist
+Command was: GRANT ALL ON TABLE public.schema_migrations TO postgres;
+GRANT ALL ON TABLE public.schema_migrations TO service_role;
+GRANT SELECT ON TABLE public.schema_migrations TO powersync_replication;
+
+
+pg_restore: error: could not execute query: ERROR:  role "powersync_replication" does not exist
+Command was: GRANT ALL ON TABLE public.tarifa_general TO postgres;
+GRANT ALL ON TABLE public.tarifa_general TO service_role;
+GRANT SELECT ON TABLE public.tarifa_general TO powersync_replication;
+GRANT SELECT,INSERT ON TABLE public.tarifa_general TO authenticated;
+
+
+pg_restore: error: could not execute query: ERROR:  role "powersync_replication" does not exist
+Command was: GRANT ALL ON TABLE public.tipo_consumo_config TO postgres;
+GRANT ALL ON TABLE public.tipo_consumo_config TO service_role;
+GRANT SELECT ON TABLE public.tipo_consumo_config TO powersync_replication;
+GRANT SELECT ON TABLE public.tipo_consumo_config TO authenticated;
+
+
+pg_restore: error: could not execute query: ERROR:  role "powersync_replication" does not exist
+Command was: GRANT ALL ON TABLE public.trabajador TO postgres;
+GRANT ALL ON TABLE public.trabajador TO service_role;
+GRANT SELECT ON TABLE public.trabajador TO powersync_replication;
+GRANT SELECT,INSERT,UPDATE ON TABLE public.trabajador TO authenticated;
+
+
+pg_restore: error: could not execute query: ERROR:  role "powersync_replication" does not exist
+Command was: GRANT ALL ON TABLE public.usuario TO postgres;
+GRANT ALL ON TABLE public.usuario TO service_role;
+GRANT SELECT ON TABLE public.usuario TO powersync_replication;
+GRANT SELECT ON TABLE public.usuario TO authenticated;
+
+
+pg_restore: error: could not execute query: ERROR:  role "powersync_replication" does not exist
+Command was: ALTER DEFAULT PRIVILEGES FOR ROLE supabase_admin IN SCHEMA public GRANT ALL ON TABLES  TO postgres;
+ALTER DEFAULT PRIVILEGES FOR ROLE supabase_admin IN SCHEMA public GRANT ALL ON TABLES  TO service_role;
+ALTER DEFAULT PRIVILEGES FOR ROLE supabase_admin IN SCHEMA public GRANT SELECT ON TABLES  TO powersync_replication;
+
+
+pg_restore: warning: errors ignored on restore: 43
+pg_restore exit=1
+duracion_restauracion_segundos=2
+     t      | count 
+------------+-------
+ consumo    |  7563
+ trabajador |    88
+ habitacion |     6
+ usuario    |     3
+ auth.users |     3
+(5 rows)
+

@@ -1,0 +1,6 @@
+
+Running 1 test using 1 worker
+
+  ok 1 ..\auditoria\e2e\latencia-indicador-offline.spec.ts:22:5 › latencia del aviso de sin conexion (2.2m)
+
+  1 passed (2.2m)

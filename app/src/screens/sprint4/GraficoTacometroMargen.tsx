@@ -1,7 +1,13 @@
 import { BotonExplicacion } from "../../components/BotonExplicacion";
+import {
+  TEXTO_SUPUESTOS_MARGEN,
+  UMBRAL_MARGEN_AMARILLO,
+  UMBRAL_MARGEN_VERDE
+} from "../../features/costos/umbralesMargen";
 
 interface GraficoTacometroMargenProps {
   margenPorcentaje: number;
+  margenNetoMonto?: number;
   estadoSemaforo: "verde" | "amarillo" | "rojo";
   ingresosTotales: number;
   costosTotales: number;
@@ -9,6 +15,7 @@ interface GraficoTacometroMargenProps {
 
 export function GraficoTacometroMargen({
   margenPorcentaje,
+  margenNetoMonto,
   estadoSemaforo,
   ingresosTotales,
   costosTotales
@@ -37,13 +44,30 @@ export function GraficoTacometroMargen({
     return `M ${inicio.x} ${inicio.y} A ${r} ${r} 0 0 1 ${fin.x} ${fin.y}`;
   };
 
-  // Segmentos del velocímetro con pequeñas holguras estéticas:
-  // Zona Roja: 0% a 20% (176° a 146°)
-  const arcoRojo = crearArco(radio, 176, 146);
-  // Zona Amarilla: 20% a 35% (142° a 119°)
-  const arcoAmarillo = crearArco(radio, 142, 119);
-  // Zona Verde: 35% a 100% (115° a 4°)
-  const arcoVerde = crearArco(radio, 115, 4);
+  // Los cortes de color se DERIVAN de los mismos umbrales que usa la
+  // lógica del semáforo (umbralesMargen.ts). Antes estaban dibujados a
+  // mano en 20% y 35% mientras la lógica decidía con 15% y 30%: con un
+  // margen de 32% la etiqueta decía "saludable" y la aguja caía sobre
+  // el arco amarillo. Ahora es imposible que se desalineen.
+  const anguloDePorcentaje = (p: number) => 180 - (Math.max(0, Math.min(100, p)) * 180) / 100;
+  const INSET_EXTREMOS = 4; // los extremos no llegan al borde exacto
+  const HOLGURA = 2; // separación visual entre un color y el siguiente
+
+  const arcoRojo = crearArco(
+    radio,
+    anguloDePorcentaje(0) - INSET_EXTREMOS,
+    anguloDePorcentaje(UMBRAL_MARGEN_AMARILLO) + HOLGURA
+  );
+  const arcoAmarillo = crearArco(
+    radio,
+    anguloDePorcentaje(UMBRAL_MARGEN_AMARILLO) - HOLGURA,
+    anguloDePorcentaje(UMBRAL_MARGEN_VERDE) + HOLGURA
+  );
+  const arcoVerde = crearArco(
+    radio,
+    anguloDePorcentaje(UMBRAL_MARGEN_VERDE) - HOLGURA,
+    anguloDePorcentaje(100) + INSET_EXTREMOS
+  );
 
   // Cálculo del ángulo de la aguja: 0% = 180°, 100% = 0°
   const anguloAgujaDeg = 180 - (valorClamped / 100) * 180;
@@ -72,50 +96,53 @@ export function GraficoTacometroMargen({
       colorStroke: "#10b981", // Emerald 500
       colorTexto: "text-emerald-700",
       colorBadge: "bg-emerald-100 text-emerald-900 border-emerald-300",
-      etiqueta: "Rentabilidad Saludable",
-      mensaje: "Los ingresos estimados superan las compras registradas. Revisa que estén anotados todos los gastos."
+      etiqueta: "Ganancia sana",
+      mensaje: "Con estas tarifas y el ritmo actual de compras, el mes cierra con buena holgura."
     },
     amarillo: {
       colorStroke: "#f59e0b", // Amber 500
       colorTexto: "text-amber-700",
       colorBadge: "bg-amber-100 text-amber-900 border-amber-300",
-      etiqueta: "Margen en Observación",
-      mensaje: "El costo de insumos subió. Considera revisar tus compras de carnes o gas."
+      etiqueta: "Ganancia justa",
+      mensaje: "El costo de mercadería subió. Conviene revisar compras de carnes, gas o tarifas."
     },
     rojo: {
       colorStroke: "#ef4444", // Red 500
       colorTexto: "text-red-700",
       colorBadge: "bg-red-100 text-red-900 border-red-300",
-      etiqueta: "Alerta Crítica de Margen",
-      mensaje: "La estimación necesita atención. Revisa las compras y la tarifa del contrato."
+      etiqueta: "Ganancia baja",
+      mensaje: "Con el ritmo actual el mes cerraría muy apretado. Revisa tus compras y la tarifa del contrato."
     }
   }[estadoSemaforo];
+
+  const gananciaPesos = margenNetoMonto ?? ingresosTotales - costosTotales;
+  const signoGanancia = gananciaPesos < 0 ? "-" : "";
 
   return (
     <div className="ui-operativa flex flex-col items-center justify-between rounded-3xl border border-brand-border/80 bg-brand-card p-5 md:p-6 shadow-card">
       {/* Cabecera limpia */}
       <div className="w-full text-center">
-        <div className="flex items-center justify-between">
+        <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-1.5">
-            <span className="text-sm font-bold uppercase tracking-wider text-brand-ink/80">
-              Semáforo de Ganancia
+            <span className="text-xs font-bold uppercase tracking-wider text-brand-ink/80">
+              Proyección del mes completo
             </span>
             <BotonExplicacion
-              titulo="Velocímetro de Ganancia"
-              queEs="Funciona exactamente como el velocímetro de una camioneta: la aguja te muestra qué tan rápido y saludable está ganando dinero la pensión este mes."
-              comoSeUsa="Si la aguja apunta a la zona verde, tus cobros cubren de sobra tus compras. Si la aguja cae hacia la zona roja, significa que las compras de mercadería están muy caras en comparación a lo que estás cobrando por persona."
-              ejemplo="Zona Verde = negocio rentable y protegido. Zona Amarilla = compras caras, vigilar gastos. Zona Roja = peligro de trabajar a pérdida."
+              titulo="Velocímetro de Ganancia Proyectada"
+              queEs={TEXTO_SUPUESTOS_MARGEN}
+              comoSeUsa="Muestra cómo cerraría el mes completo si mantienes las tarifas actuales y el mismo ritmo de compras. Sirve para conversar precios con empresas."
+              ejemplo={`Zona verde desde ${UMBRAL_MARGEN_VERDE}%, amarilla entre ${UMBRAL_MARGEN_AMARILLO}% y ${UMBRAL_MARGEN_VERDE - 1}%, roja bajo ${UMBRAL_MARGEN_AMARILLO}% (por validar).`}
             />
           </div>
           <span className="text-xs font-bold text-brand-ink/80 bg-brand-sand-deep px-2.5 py-0.5 rounded-full border border-brand-border/60">
-            Medidor Mensual
+            Por validar
           </span>
         </div>
         <h3 className="font-display text-base md:text-lg font-black text-brand-ink mt-1">
-          Velocímetro de Ganancia del Mes
+          ¿Con estas tarifas, el mes cierra bien?
         </h3>
         <p className="text-sm text-brand-ink/80">
-          Estimación de ingresos frente a compras registradas
+          Ingresos pactados del mes frente al costo proyectado
         </p>
       </div>
 
@@ -131,7 +158,7 @@ export function GraficoTacometroMargen({
             strokeLinecap="round"
           />
 
-          {/* Segmento 1: Crítico / Rojo (0% a 20%) */}
+          {/* Segmento 1: Crítico / Rojo — de 0% al umbral amarillo */}
           <path
             d={arcoRojo}
             fill="none"
@@ -140,7 +167,7 @@ export function GraficoTacometroMargen({
             strokeLinecap="round"
           />
 
-          {/* Segmento 2: Precaución / Amarillo (20% a 35%) */}
+          {/* Segmento 2: Precaución / Amarillo — entre los dos umbrales */}
           <path
             d={arcoAmarillo}
             fill="none"
@@ -149,7 +176,7 @@ export function GraficoTacometroMargen({
             strokeLinecap="round"
           />
 
-          {/* Segmento 3: Saludable / Verde (35% a 100%) */}
+          {/* Segmento 3: Saludable / Verde — del umbral verde al 100% */}
           <path
             d={arcoVerde}
             fill="none"
@@ -182,24 +209,24 @@ export function GraficoTacometroMargen({
 
         {/* Marcador de meta 35% como etiqueta flotante sutil */}
         <div className="relative mt-2 text-xs font-bold text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200 shadow-sm pointer-events-none">
-          Referencia 35% · Por validar
+          Referencia {UMBRAL_MARGEN_VERDE}% · Por validar
         </div>
       </div>
 
-      {/* Lectura Digital Destacada: Ubicada abajo del tacómetro con total holgura */}
+      {/* Lectura Digital Destacada: siempre el porcentaje junto a los pesos */}
       <div className="text-center my-1">
-        <div className="flex items-baseline justify-center gap-1.5">
+        <div className="flex flex-wrap items-baseline justify-center gap-2">
           <span
             className={`font-display text-4xl md:text-5xl font-black tracking-tight ${configSemaforo.colorTexto} leading-none`}
           >
             {margenPorcentaje}%
           </span>
-          <span className="text-sm font-black uppercase tracking-wider text-brand-ink/80">
-            Margen
+          <span className="font-display text-lg font-black text-brand-ink">
+            ({signoGanancia}${Math.abs(gananciaPesos).toLocaleString("es-CL")})
           </span>
         </div>
         <p className="text-sm text-brand-ink/80 font-medium mt-1">
-          Margen proyectado del mes en curso
+          Ganancia proyectada del mes completo
         </p>
       </div>
 
@@ -215,11 +242,11 @@ export function GraficoTacometroMargen({
         </p>
       </div>
 
-      {/* Datos clave de apoyo financiero */}
+      {/* Datos clave de apoyo financiero (mismo corte: mes completo) */}
       <div className="mt-4 grid grid-cols-2 gap-2 w-full pt-3 border-t border-brand-border/60 text-sm">
         <div className="text-center p-2.5 rounded-xl bg-brand-sand-deep border border-brand-border/50">
           <span className="text-xs font-semibold text-brand-ink/80 block uppercase">
-            Total Ingresos
+            Ingresos del mes
           </span>
           <span className="font-display text-sm font-bold text-brand-ink block mt-0.5">
             ${ingresosTotales.toLocaleString("es-CL")}
@@ -227,7 +254,7 @@ export function GraficoTacometroMargen({
         </div>
         <div className="text-center p-2.5 rounded-xl bg-brand-sand-deep border border-brand-border/50">
           <span className="text-xs font-semibold text-brand-ink/80 block uppercase">
-            Compras Insumos
+            Costo proyectado
           </span>
           <span className="font-display text-sm font-bold text-brand-terracotta-deep block mt-0.5">
             ${costosTotales.toLocaleString("es-CL")}

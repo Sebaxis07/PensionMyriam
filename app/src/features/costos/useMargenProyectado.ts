@@ -1,26 +1,39 @@
 import { useMemo } from "react";
 import { useQuery } from "@powersync/react";
 import { MetricasMargen } from "./types";
-import { generarRecomendacionMargen, obtenerEstadoSemaforo } from "./recomendarMargen";
+import { calcularMetricasMargen } from "./calcularMargen";
+import { obtenerRangoMesActual } from "./periodoMargen";
+import { TIPOS_CONSUMO } from "../consumo/registrarConsumo";
+import { useConfigPension } from "../perfil/useConfigPension";
+import { useUmbralesCostos } from "./useUmbralesCostos";
 import {
-  mesHoySantiago,
   inicioDiaSantiagoUTC,
   finDiaSantiagoUTC,
   sqlFechaHoraNormalizada
 } from "../../lib/fechaNegocio";
 
-/** Rango del mes de negocio actual, en Santiago (no en la zona del dispositivo). */
-function obtenerRangoMesActual() {
-  const mesStr = mesHoySantiago(); // "YYYY-MM"
-  const [y, m] = mesStr.split("-").map(Number);
-  const primerDia = `${mesStr}-01`;
-  const ultimoDiaNum = new Date(Date.UTC(y, m, 0)).getUTCDate();
-  const ultimoDia = `${mesStr}-${String(ultimoDiaNum).padStart(2, "0")}`;
-  return { primerDia, ultimoDia, totalDiasMes: ultimoDiaNum };
-}
+/**
+ * Tipos de consumo que son una RACIÓN de comida. `cama_noche` queda
+ * fuera: no sale de la despensa y la genera pg_cron, no un clic. Se
+ * deriva de TIPOS_CONSUMO para que agregar un tipo nuevo al ledger no
+ * deje este cálculo desactualizado en silencio.
+ */
+const TIPOS_RACION = TIPOS_CONSUMO.filter((t) => t !== "cama_noche");
+const LISTA_SQL_TIPOS_RACION = TIPOS_RACION.map((t) => `'${t}'`).join(", ");
 
 export function useMargenProyectado(): MetricasMargen {
-  const { primerDia, ultimoDia, totalDiasMes } = useMemo(() => obtenerRangoMesActual(), []);
+  const { primerDia, ultimoDia, hoyEnMes, totalDiasMes, diasTranscurridos } = useMemo(
+    () => obtenerRangoMesActual(),
+    []
+  );
+
+  // HU-39: la tarifa del turista se lee de la configuración del negocio,
+  // que la Administradora edita en Ajustes y PowerSync replica a los dos
+  // celulares. Antes estaba como literal 15000 acá, así que cambiarla en
+  // Ajustes no movía el margen.
+  const { config } = useConfigPension();
+  const tarifaBaseNoche = config.tarifaBaseNoche;
+  const { umbrales } = useUmbralesCostos();
 
   // 1. Contratos vigentes para calcular ingresos pactados
   const { data: contratos } = useQuery<{
@@ -41,8 +54,18 @@ export function useMargenProyectado(): MetricasMargen {
     [ultimoDia, primerDia]
   );
 
-  // 2. Reservas de turistas en el mes
-  const { data: reservasTuristas } = useQuery<{ count: number; total_turistas: number }>(
+  // 2. Noches de turista del mes y, aparte, las ya devengadas hasta hoy.
+  //
+  //    LIMITACIÓN CONOCIDA (heredada): el filtro `fecha_fin >= ?` deja
+  //    fuera una reserva de turista sin fecha de salida (fecha_fin null),
+  //    porque en SQL `null >= '2026-11-01'` no es verdadero. Hoy el alta
+  //    de turista siempre pide salida, así que no afecta; queda anotado
+  //    para no "arreglarlo" sin revisar antes cuánto mueve los ingresos.
+  const { data: reservasTuristas } = useQuery<{
+    count: number;
+    noches_mes: number;
+    noches_hasta_hoy: number;
+  }>(
     `select count(*) as count,
             coalesce(sum(
               case
@@ -50,34 +73,57 @@ export function useMargenProyectado(): MetricasMargen {
                 then max(1, (julianday(min(fecha_fin, ?)) - julianday(max(fecha_inicio, ?))))
                 else 1
               end
-            ), 0) as total_turistas
+            ), 0) as noches_mes,
+            coalesce(sum(
+              case
+                when fecha_inicio > ? then 0
+                when fecha_inicio is not null and fecha_fin is not null
+                then max(1, (julianday(min(fecha_fin, ?)) - julianday(max(fecha_inicio, ?))))
+                else 1
+              end
+            ), 0) as noches_hasta_hoy
      from reserva
      where tipo_cliente = 'turista'
        and estado <> 'cancelada'
        and fecha_inicio <= ?
        and fecha_fin >= ?`,
-    [ultimoDia, primerDia, ultimoDia, primerDia]
+    [ultimoDia, primerDia, hoyEnMes, hoyEnMes, primerDia, ultimoDia, primerDia]
   );
 
-  // 3. Compras de insumos registradas en el período
+  // 3. Compras de insumos del mes. `monto_con_rendimiento` y
+  //    `raciones_compradas` son la base del costo por ración (Capa A):
+  //    solo entran las compras donde la Administradora declaró cuántas
+  //    raciones rinde la mercadería (HU-23).
   const { data: comprasMes } = useQuery<{
     total_monto: number;
     total_compras: number;
     monto_alimentos: number;
     monto_operacion: number;
+    monto_con_rendimiento: number;
+    raciones_compradas: number;
   }>(
     `select coalesce(sum(monto_total), 0) as total_monto,
             count(*) as total_compras,
             coalesce(sum(case when categoria in ('carnes', 'verduras', 'abarrotes') then monto_total else 0 end), 0) as monto_alimentos,
-            coalesce(sum(case when categoria in ('gas_combustible', 'aseo', 'otro') then monto_total else 0 end), 0) as monto_operacion
+            coalesce(sum(case when categoria in ('gas_combustible', 'aseo', 'otro') then monto_total else 0 end), 0) as monto_operacion,
+            coalesce(sum(case when rendimiento_estimado > 0 then monto_total else 0 end), 0) as monto_con_rendimiento,
+            coalesce(sum(case when rendimiento_estimado > 0 then rendimiento_estimado else 0 end), 0) as raciones_compradas
      from compra_insumo
      where fecha >= ? and fecha <= ?`,
     [primerDia, ultimoDia]
   );
 
-  // 4. Consumos reales registrados en el mes (para estimar rendimiento y costo por trabajador)
-  const { data: consumosConteo } = useQuery<{ count: number }>(
-    `select count(*) as count
+  // 4. Lo SERVIDO según el libro de consumos: la pieza que antes se
+  //    consultaba y no se usaba. Cada ración que marca la Encargada
+  //    ahora descuenta stock estimado y valoriza el costo real.
+  //
+  //    `consumo_corregido_id is null` es la convención del resto de la
+  //    app para "fila vigente": excluye la fila de corrección y deja la
+  //    original, así que una corrección no cambia el total de raciones
+  //    servidas (sigue siendo una).
+  const { data: consumosMes } = useQuery<{ raciones: number; camas_noche: number }>(
+    `select coalesce(sum(case when tipo_consumo in (${LISTA_SQL_TIPOS_RACION}) then 1 else 0 end), 0) as raciones,
+            coalesce(sum(case when tipo_consumo = 'cama_noche' then 1 else 0 end), 0) as camas_noche
      from consumo
      where ${sqlFechaHoraNormalizada("fecha_hora")} >= ${sqlFechaHoraNormalizada("?")}
        and ${sqlFechaHoraNormalizada("fecha_hora")} < ${sqlFechaHoraNormalizada("?")}
@@ -85,100 +131,41 @@ export function useMargenProyectado(): MetricasMargen {
     [inicioDiaSantiagoUTC(primerDia).toISOString(), finDiaSantiagoUTC(ultimoDia).toISOString()]
   );
 
-  return useMemo(() => {
-    // A. Cálculo de Ingresos Proyectados
-    let ingresosEmpresas = 0;
-    const contratosBajoMinimo: Array<{ razonSocial: string; tarifa: number }> = [];
-
-    (contratos ?? []).forEach((c) => {
-      // Días activos de este contrato dentro del mes en curso
-      const inicio = c.vigencia_desde > primerDia ? c.vigencia_desde : primerDia;
-      const fin = c.vigencia_hasta && c.vigencia_hasta < ultimoDia ? c.vigencia_hasta : ultimoDia;
-      const [y1, m1, d1] = inicio.split("-").map(Number);
-      const [y2, m2, d2] = fin.split("-").map(Number);
-      const fechaA = new Date(y1, m1 - 1, d1);
-      const fechaB = new Date(y2, m2 - 1, d2);
-      const diasActivos = Math.max(1, Math.round((fechaB.getTime() - fechaA.getTime()) / (1000 * 3600 * 24)) + 1);
-
-      const ingresoContrato = diasActivos * Number(c.headcount || 0) * Number(c.tarifa_convenida || 0);
-      ingresosEmpresas += ingresoContrato;
-    });
-
-    const nochesTuristas = reservasTuristas?.[0]?.total_turistas || 0;
-    const ingresosTuristas = nochesTuristas * 15000; // Tarifa estándar turista: $15.000 CLP
-    const ingresosTotales = ingresosEmpresas + ingresosTuristas;
-
-    // B. Cálculo de Costos de Insumos del Mes
-    const totalComprasMonto = comprasMes?.[0]?.total_monto || 0;
-    const totalComprasCount = comprasMes?.[0]?.total_compras || 0;
-
-    // Total de trabajadores alojados esperados en el mes
-    const trabajadoresEsperadosMes = (contratos ?? []).reduce(
-      (sum, c) => sum + Number(c.headcount || 0) * totalDiasMes,
-      0
-    ) + nochesTuristas;
-
-    // Costo diario real estimado por trabajador (1 cama + 3 comidas).
-    // Si hay compras registradas, se prorratea. Si el negocio está recién
-    // partiendo (sin compras aún), se usa $14.000/trabajador/día como piso
-    // de arranque — ESTIMACIÓN DEL EQUIPO, no un valor confirmado por la
-    // Administradora: las actas de las reuniones solo registran la
-    // ganancia líquida agregada ($3-4M/mes para 30 personas, ~50% de
-    // margen neto), nunca un costo diario individual. Pendiente de
-    // validar junto con ella antes de tratarlo como un hecho del negocio.
-    let costoDiarioTrabajador = 14000;
-    if (totalComprasMonto > 0 && trabajadoresEsperadosMes > 0) {
-      costoDiarioTrabajador = Math.round(totalComprasMonto / trabajadoresEsperadosMes);
-      // Mantener piso mínimo realista para evitar distorsiones por pocas compras
-      if (costoDiarioTrabajador < 8000) costoDiarioTrabajador = 12000;
-    }
-
-    // Costos totales proyectados del mes
-    const costosTotales = totalComprasMonto > 0
-      ? totalComprasMonto
-      : trabajadoresEsperadosMes * costoDiarioTrabajador;
-
-    // C. Margen Bruto Proyectado (%)
-    const margenNetoMonto = ingresosTotales - costosTotales;
-    const margenPorcentaje = ingresosTotales > 0
-      ? Math.round((margenNetoMonto / ingresosTotales) * 100)
-      : 0;
-
-    const estadoSemaforo = obtenerEstadoSemaforo(margenPorcentaje);
-
-    // D. Tarifa Mínima Sugerida para asegurar 30% de ganancia:
-    // tarifa = costo / (1 - 0.30) => costo / 0.7
-    const tarifaMinimaSugerida = Math.round(costoDiarioTrabajador / 0.7);
-
-    // Evaluar qué contratos vigentes están bajo la tarifa mínima
-    (contratos ?? []).forEach((c) => {
-      const tarifa = Number(c.tarifa_convenida || 0);
-      if (tarifa > 0 && tarifa < tarifaMinimaSugerida) {
-        contratosBajoMinimo.push({
-          razonSocial: c.razon_social,
-          tarifa
-        });
-      }
-    });
-
-    // E. Recomendación amigable (HU-26)
-    const recomendacion = generarRecomendacionMargen({
-      margenPorcentaje,
-      costoDiarioTrabajador,
-      tarifaMinimaSugerida,
-      contratosBajoMinimo
-    });
-
-    return {
-      ingresosTotales,
-      costosTotales,
-      margenNetoMonto,
-      margenPorcentaje,
-      estadoSemaforo,
-      costoDiarioTrabajador,
-      tarifaMinimaSugerida,
-      totalComprasPeriodo: totalComprasCount,
-      recomendacion
-    };
-  }, [contratos, reservasTuristas, comprasMes, consumosConteo, primerDia, ultimoDia, totalDiasMes]);
+  // Toda la aritmética vive en `calcularMargen.ts` (función pura y
+  // probada contra cálculo manual). Acá solo se le entregan los números
+  // que vinieron de la réplica local.
+  return useMemo(
+    () =>
+      calcularMetricasMargen({
+        rango: { primerDia, ultimoDia, hoyEnMes, totalDiasMes, diasTranscurridos },
+        contratos: contratos ?? [],
+        nochesTuristasMes: Number(reservasTuristas?.[0]?.noches_mes || 0),
+        nochesTuristasHastaHoy: Number(reservasTuristas?.[0]?.noches_hasta_hoy || 0),
+        tarifaBaseNoche,
+        compras: {
+          totalMonto: Number(comprasMes?.[0]?.total_monto || 0),
+          totalCompras: Number(comprasMes?.[0]?.total_compras || 0),
+          montoConRendimiento: Number(comprasMes?.[0]?.monto_con_rendimiento || 0),
+          racionesCompradas: Number(comprasMes?.[0]?.raciones_compradas || 0)
+        },
+        consumos: {
+          raciones: Number(consumosMes?.[0]?.raciones || 0),
+          camasNoche: Number(consumosMes?.[0]?.camas_noche || 0)
+        },
+        umbrales
+      }),
+    [
+      contratos,
+      reservasTuristas,
+      comprasMes,
+      consumosMes,
+      tarifaBaseNoche,
+      umbrales,
+      primerDia,
+      ultimoDia,
+      hoyEnMes,
+      totalDiasMes,
+      diasTranscurridos
+    ]
+  );
 }
