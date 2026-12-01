@@ -208,7 +208,13 @@ export function construirDocDefinicionPreFactura(datos: DatosPreFactura): TDocum
                 style: "tdTexto"
               },
               { text: String(cierre.totalDiasContrato), style: "tdNum" },
-              { text: formatearMonedaCLP(cierre.tarifaPactadaDiaria), style: "tdNum" },
+              {
+                text:
+                  condicion === "neto"
+                    ? `${formatearMonedaCLP(cierre.tarifaPactadaDiaria)} más IVA`
+                    : formatearMonedaCLP(cierre.tarifaPactadaDiaria),
+                style: "tdNum"
+              },
               { text: formatearMonedaCLP(cierre.totalContratoCompleto), style: "tdNumTotal" }
             ]
           ]

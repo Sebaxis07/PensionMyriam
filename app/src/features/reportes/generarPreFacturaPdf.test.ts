@@ -150,6 +150,7 @@ describe("construirDocDefinicionPreFactura (HU-19)", () => {
     });
 
     const contentStr = JSON.stringify(docDef.content);
+    expect(contentStr).toContain("$25.000 más IVA");
     expect(contentStr).toContain("IVA Débito Fiscal (19%)");
     expect(contentStr).toContain("$1.900.000");
     expect(contentStr).toContain("$10.000.000");
@@ -175,6 +176,7 @@ describe("construirDocDefinicionPreFactura (HU-19)", () => {
     });
 
     const contentStr = JSON.stringify(docDef.content);
+    expect(contentStr).not.toContain("más IVA");
     expect(contentStr).toContain("IVA (19% incluido en la tarifa)");
     expect(contentStr).toContain("$1.900.000");
     expect(contentStr).toContain("$10.000.000");
