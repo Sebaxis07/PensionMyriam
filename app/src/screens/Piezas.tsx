@@ -716,7 +716,7 @@ export function Piezas({ onLogout }: { onLogout?: () => void }) {
 
       {/* Modal / Bottom Sheet de Habitación */}
       {piezaAbierta && (
-        <RoomSheet onIrAEmpresas={() => { setPiezaAbierta(null); setTab("empresas"); }}
+        <RoomSheet onIrAEmpresas={usuario.rol === "administradora" ? () => { setPiezaAbierta(null); setTab("empresas"); } : undefined}
           pieza={piezaAbierta}
           usuarioId={usuario.id}
           onClose={() => setPiezaAbierta(null)}

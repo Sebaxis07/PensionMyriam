@@ -57,7 +57,7 @@ export function validarDatosCuenta(input: CrearUsuarioInput): DatosCuentaNormali
   }
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     throw new Error(
-      "Por favor ingresa un correo electrónico válido (ej: nombre@pension-myriam.local)."
+      "Por favor ingresa un correo electrónico válido (ej: nombre@pension-miriam.cl)."
     );
   }
   if (password.trim().length === 0) {
