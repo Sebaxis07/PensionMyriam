@@ -22,6 +22,10 @@ on:
       - main
   workflow_dispatch:
 
+concurrency:
+  group: verificacion-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   cliente:
     name: Cliente (build y Vitest)
@@ -54,7 +58,7 @@ jobs:
       - uses: actions/checkout@v4
 
       # db/dev-run.sh levanta su propio Postgres desechable con
-      # `docker run`, aplica las 35 migraciones dos veces seguidas desde
+      # `docker run`, aplica las 36 migraciones dos veces seguidas desde
       # cero para probar que son idempotentes, y recorre db/pgtap/*.sql.
       # Los runners de GitHub ya traen Docker, así que no hace falta
       # ningún servicio declarado acá.
@@ -86,7 +90,7 @@ jobs:
 
       - name: Levantar Postgres, GoTrue, PostgREST, PowerSync y Caddy
         working-directory: infra
-        run: docker compose up -d --wait
+        run: docker compose up -d --wait postgres gotrue postgrest powersync caddy
 
       # El fixture de las pruebas lo crean estos dos guiones, y solo
       # pueden correr sobre una base recién creada: el libro de consumos
