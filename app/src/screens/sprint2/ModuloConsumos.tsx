@@ -72,7 +72,18 @@ export function ModuloConsumos({
               <IconBriefcase className="h-5 w-5" />
             </div>
             <div className="min-w-0">
-              <h2 className="font-display text-base sm:text-lg font-bold text-brand-ink leading-tight truncate">
+              {/*
+                M-07 (cierre de entrega): antes esto era `truncate`, que
+                en un celular de 360 px cortaba el nombre en "Empresa
+                Demo..." sin forma de ver el resto. Ahora el nombre baja
+                de línea (hasta dos) y además queda completo en el
+                atributo title para quien use lector de pantalla o
+                apoye el dedo encima.
+              */}
+              <h2
+                title={contratoActivo?.razon_social}
+                className="font-display text-base sm:text-lg font-bold text-brand-ink leading-tight line-clamp-2 break-words"
+              >
                 {contratoActivo?.razon_social}
               </h2>
               <p className="text-xs font-semibold text-brand-muted truncate">

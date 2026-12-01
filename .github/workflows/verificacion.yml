@@ -1,0 +1,129 @@
+name: Verificación
+
+# P-12 (cierre de entrega). CLAUDE.md declaraba "CI: GitHub Actions" y no
+# existía ninguna carpeta .github en el repositorio (hallazgo B-04 y
+# contradicción C-03 de la auditoría del 30 de noviembre). Sin esto, los
+# criterios de salida del plan de pruebas del informe no tienen quién los
+# haga cumplir.
+#
+# Tres trabajos independientes, del más barato al más caro:
+#   cliente        compila la PWA y corre Vitest
+#   base-de-datos  aplica las migraciones desde cero dos veces y corre pgTAP
+#   extremo-a-extremo  levanta el stack completo y corre Playwright
+#
+# Los dos primeros se simularon localmente con los mismos comandos antes
+# de subir este archivo. El tercero nunca ha corrido en GitHub todavía:
+# la marca verde solo se confirma al empujar la rama.
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  cliente:
+    name: Cliente (build y Vitest)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+
+      - name: Instalar dependencias
+        working-directory: app
+        run: npm ci
+
+      - name: Compilar (incluye tsc --noEmit)
+        working-directory: app
+        run: npm run build
+
+      - name: Pruebas de unidad y de componente
+        working-directory: app
+        run: npm run test
+
+  base-de-datos:
+    name: Base de datos (migraciones y pgTAP)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      # db/dev-run.sh levanta su propio Postgres desechable con
+      # `docker run`, aplica las 35 migraciones dos veces seguidas desde
+      # cero para probar que son idempotentes, y recorre db/pgtap/*.sql.
+      # Los runners de GitHub ya traen Docker, así que no hace falta
+      # ningún servicio declarado acá.
+      - name: Migraciones desde cero y pgTAP
+        run: bash db/dev-run.sh
+
+  extremo-a-extremo:
+    name: Extremo a extremo (Playwright)
+    runs-on: ubuntu-24.04
+    # Depende del cliente porque Caddy sirve app/dist: sin build no hay
+    # nada que abrir en el navegador.
+    needs: cliente
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Configuración del stack
+        run: cp infra/.env.example infra/.env
+
+      - name: Compilar la PWA
+        working-directory: app
+        run: |
+          npm ci
+          cp .env.example .env
+          npm run build
+
+      - name: Levantar Postgres, GoTrue, PostgREST, PowerSync y Caddy
+        working-directory: infra
+        run: docker compose up -d --wait
+
+      # El fixture de las pruebas lo crean estos dos guiones, y solo
+      # pueden correr sobre una base recién creada: el libro de consumos
+      # es append only, así que no se puede "resetear" encima de una
+      # instalación que ya tiene consumos. En CI la base siempre nace
+      # vacía, que es justo la condición que necesitan.
+      - name: Cargar datos de prueba
+        run: |
+          bash db/seed-demo.sh
+          bash db/seed-demo-empresa.sh
+
+      - name: Instalar Playwright
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+
+      - name: Pruebas de extremo a extremo
+        env:
+          E2E_BASE_URL: http://localhost:8080
+          E2E_DB_PORT: "5432"
+          E2E_POSTGREST_URL: http://localhost:3000
+          E2E_GOTRUE_URL: http://localhost:9999
+          E2E_ADMIN_EMAIL: admin@pension-myriam.local
+          E2E_ENCARGADA_EMAIL: encargada@pension-myriam.local
+          E2E_PASSWORD: Paposo2026!
+        run: npx playwright test -c playwright.config.ts
+
+      - name: Guardar evidencia de las que fallen
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: resultados-playwright
+          path: test-results/
+          if-no-files-found: ignore
+          retention-days: 7
+
+      - name: Registros de los contenedores si algo falló
+        if: failure()
+        working-directory: infra
+        run: docker compose logs --tail 200

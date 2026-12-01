@@ -1,0 +1,555 @@
+
+Running 39 tests using 1 worker
+
+[1/39] e2e\aseo-detallado.spec.ts:29:5 › registrar aseo rápido no cambia el estado de la habitación
+  1) e2e\aseo-detallado.spec.ts:29:5 › registrar aseo rápido no cambia el estado de la habitación ──
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByRole('button', { name: /^#5 Disponible/ })
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByRole('button', { name: /^#5 Disponible/ }) with timeout 5000ms
+      - waiting for getByRole('button', { name: /^#5 Disponible/ })
+
+
+      41 |   await expect(page.getByText(/Aseo de Pieza #5 registrado/)).toBeVisible({ timeout: 5_000 });
+      42 |   // El estado de la pieza no debe haber cambiado por el registro.
+    > 43 |   await expect(page.getByRole("button", { name: /^#5 Disponible/ })).toBeVisible();
+         |                                                                      ^
+      44 | });
+      45 |
+      46 | test("registrar aseo detallado con tareas, observación y marca de pendiente; verlo en el historial", async ({
+        at D:\programacion\PensionMyriam\e2e\aseo-detallado.spec.ts:43:70
+
+    attachment #1: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results\e2e\aseo-detallado-registrar-a-2ec18--el-estado-de-la-habitación\video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\e2e\aseo-detallado-registrar-a-2ec18--el-estado-de-la-habitación\error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\e2e\aseo-detallado-registrar-a-2ec18--el-estado-de-la-habitación\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\e2e\aseo-detallado-registrar-a-2ec18--el-estado-de-la-habitación\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[2/39] e2e\aseo-detallado.spec.ts:46:5 › registrar aseo detallado con tareas, observación y marca de pendiente; verlo en el historial
+  2) e2e\aseo-detallado.spec.ts:46:5 › registrar aseo detallado con tareas, observación y marca de pendiente; verlo en el historial 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator:  getByText('Ocupada').first()
+    Expected: visible
+    Received: hidden
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toBeVisible" getByText('Ocupada').first() with timeout 5000ms
+      - waiting for getByText('Ocupada').first()
+        13 × locator resolved to <p class="mt-0.5 text-[11px] font-bold">Ocupadas</p>
+           - unexpected value "hidden"
+
+
+      53 |   // puede recibir el registro detallado sin cambiar su estado.
+      54 |   await page.getByRole("button", { name: /^#2 /, exact: false }).click();
+    > 55 |   await expect(page.getByText("Ocupada").first()).toBeVisible();
+         |                                                   ^
+      56 |
+      57 |   await page.getByRole("button", { name: "Registrar aseo" }).click();
+      58 |   await page.getByRole("button", { name: "Agregar detalles (opcional)" }).click();
+        at D:\programacion\PensionMyriam\e2e\aseo-detallado.spec.ts:55:51
+
+    attachment #1: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results\e2e\aseo-detallado-registrar-a-1730a-iente-verlo-en-el-historial\video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\e2e\aseo-detallado-registrar-a-1730a-iente-verlo-en-el-historial\error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\e2e\aseo-detallado-registrar-a-1730a-iente-verlo-en-el-historial\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\e2e\aseo-detallado-registrar-a-1730a-iente-verlo-en-el-historial\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[3/39] e2e\aseo-detallado.spec.ts:80:5 › una pieza sin ningún registro muestra 'Sin registros de aseo', nunca 'Sucio'
+  3) e2e\aseo-detallado.spec.ts:80:5 › una pieza sin ningún registro muestra 'Sin registros de aseo', nunca 'Sucio' 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByText(/no significa que la pieza esté sucia/)
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByText(/no significa que la pieza esté sucia/) with timeout 5000ms
+      - waiting for getByText(/no significa que la pieza esté sucia/)
+
+
+      88 |
+      89 |   await expect(page.getByText("Sin registros de aseo para esta pieza.")).toBeVisible();
+    > 90 |   await expect(page.getByText(/no significa que la pieza esté sucia/)).toBeVisible();
+         |                                                                        ^
+      91 |   await expect(page.getByText("Sucio", { exact: true })).toHaveCount(0);
+      92 | });
+      93 |
+        at D:\programacion\PensionMyriam\e2e\aseo-detallado.spec.ts:90:72
+
+    attachment #1: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results\e2e\aseo-detallado-una-pieza-s-ffc37-istros-de-aseo-nunca-Sucio-\video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\e2e\aseo-detallado-una-pieza-s-ffc37-istros-de-aseo-nunca-Sucio-\error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\e2e\aseo-detallado-una-pieza-s-ffc37-istros-de-aseo-nunca-Sucio-\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\e2e\aseo-detallado-una-pieza-s-ffc37-istros-de-aseo-nunca-Sucio-\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[4/39] e2e\aseo-detallado.spec.ts:94:5 › un registro de aseo offline sincroniza a Postgres sin duplicar y sin cambiar el estado
+  4) e2e\aseo-detallado.spec.ts:94:5 › un registro de aseo offline sincroniza a Postgres sin duplicar y sin cambiar el estado 
+
+    Test timeout of 90000ms exceeded.
+
+    Error: locator.click: Test timeout of 90000ms exceeded.
+    Call log:
+      - waiting for getByRole('button', { name: /^#7 / })
+
+
+       99 |   await login(page);
+      100 |
+    > 101 |   await page.getByRole("button", { name: /^#7 /, exact: false }).click();
+          |                                                                  ^
+      102 |   await expect(page.getByText("Disponible").first()).toBeVisible();
+      103 |
+      104 |   await context.setOffline(true);
+        at D:\programacion\PensionMyriam\e2e\aseo-detallado.spec.ts:101:66
+
+    attachment #1: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results\e2e\aseo-detallado-un-registro-73b83-car-y-sin-cambiar-el-estado\video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\e2e\aseo-detallado-un-registro-73b83-car-y-sin-cambiar-el-estado\error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\e2e\aseo-detallado-un-registro-73b83-car-y-sin-cambiar-el-estado\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\e2e\aseo-detallado-un-registro-73b83-car-y-sin-cambiar-el-estado\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[5/39] e2e\capturas-demo-costos.spec.ts:42:7 › Capturas móviles demo — Costos, Stock, Recetas y Márgenes v2 › 01 — Menú del día (Encargada, sin datos financieros)
+  5) e2e\capturas-demo-costos.spec.ts:42:7 › Capturas móviles demo — Costos, Stock, Recetas y Márgenes v2 › 01 — Menú del día (Encargada, sin datos financieros) 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator:  getByText('Sincronizado')
+    Expected: visible
+    Received: hidden
+    Timeout:  25000ms
+
+    Call log:
+      - Expect "toBeVisible" getByText('Sincronizado') with timeout 25000ms
+      - waiting for getByText('Sincronizado')
+        46 × locator resolved to <span>Sincronizado</span>
+           - unexpected value "hidden"
+
+
+      32 |   await page.locator('input[type="password"]').fill(PASSWORD);
+      33 |   await page.getByRole("button", { name: "Ingresar" }).click();
+    > 34 |   await expect(page.getByText("Sincronizado")).toBeVisible({ timeout: 25_000 });
+         |                                                ^
+      35 | }
+      36 |
+      37 | test.describe.serial("Capturas móviles demo — Costos, Stock, Recetas y Márgenes v2", () => {
+        at prepararPagina (D:\programacion\PensionMyriam\e2e\capturas-demo-costos.spec.ts:34:48)
+        at D:\programacion\PensionMyriam\e2e\capturas-demo-costos.spec.ts:43:5
+
+    attachment #1: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results\e2e\capturas-demo-costos-Captu-fc637-gada-sin-datos-financieros-\video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\e2e\capturas-demo-costos-Captu-fc637-gada-sin-datos-financieros-\error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\e2e\capturas-demo-costos-Captu-fc637-gada-sin-datos-financieros-\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\e2e\capturas-demo-costos-Captu-fc637-gada-sin-datos-financieros-\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[6/39] e2e\capturas-demo-costos.spec.ts:49:7 › Capturas móviles demo — Costos, Stock, Recetas y Márgenes v2 › 02 a 06 — Pantallas de la Administradora
+[7/39] e2e\cierre-y-reportes.spec.ts:51:7 › HU-18/19/20: cierre mensual y sus reportes (pre-factura y planilla) › HU-18: el mes arranca bloqueado por el día de hoy (sin conciliar) y se cierra tras conciliar
+  6) e2e\cierre-y-reportes.spec.ts:51:7 › HU-18/19/20: cierre mensual y sus reportes (pre-factura y planilla) › HU-18: el mes arranca bloqueado por el día de hoy (sin conciliar) y se cierra tras conciliar 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByText('Minera Paposo Demo Ltda.').first()
+    Expected: visible
+    Timeout: 10000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByText('Minera Paposo Demo Ltda.').first() with timeout 10000ms
+      - waiting for getByText('Minera Paposo Demo Ltda.').first()
+
+
+      35 | async function irACierreDeLaEmpresaDemo(page: Page) {
+      36 |   await page.locator("#tour-nav-empresas").click();
+    > 37 |   await expect(page.getByText(EMPRESA).first()).toBeVisible({ timeout: 10_000 });
+         |                                                 ^
+      38 |
+      39 |   // La tarjeta de la empresa solo muestra el resumen de dotación y
+      40 |   // tarifa ("Dotación" / "Tarifa Pactada") una vez que el contrato
+        at irACierreDeLaEmpresaDemo (D:\programacion\PensionMyriam\e2e\cierre-y-reportes.spec.ts:37:49)
+        at D:\programacion\PensionMyriam\e2e\cierre-y-reportes.spec.ts:56:5
+
+    attachment #1: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results\e2e\cierre-y-reportes-HU-18-19-bee45--y-se-cierra-tras-conciliar\video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\e2e\cierre-y-reportes-HU-18-19-bee45--y-se-cierra-tras-conciliar\error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\e2e\cierre-y-reportes-HU-18-19-bee45--y-se-cierra-tras-conciliar\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\e2e\cierre-y-reportes-HU-18-19-bee45--y-se-cierra-tras-conciliar\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[8/39] e2e\cierre-y-reportes.spec.ts:153:7 › HU-18/19/20: cierre mensual y sus reportes (pre-factura y planilla) › HU-19: la pre-factura PDF descargada contiene los montos y nombres REALES del cierre
+[9/39] e2e\cierre-y-reportes.spec.ts:197:7 › HU-18/19/20: cierre mensual y sus reportes (pre-factura y planilla) › HU-20: la planilla Excel descargada tiene las 2 hojas reales con los datos del período
+[10/39] e2e\consumo-masivo-offline.spec.ts:27:5 › HU-14: consumo masivo offline — recarga, reconecta, sin duplicados en Postgres
+  7) e2e\consumo-masivo-offline.spec.ts:27:5 › HU-14: consumo masivo offline — recarga, reconecta, sin duplicados en Postgres 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByRole('heading', { name: 'Luis Vergara' })
+    Expected: visible
+    Timeout: 10000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByRole('heading', { name: 'Luis Vergara' }) with timeout 10000ms
+      - waiting for getByRole('heading', { name: 'Luis Vergara' })
+
+
+      48 |   // para hoy — ver db/seed-demo-empresa.sh, que solo llena hasta ayer).
+      49 |   for (const nombre of nombres) {
+    > 50 |     await expect(page.getByRole("heading", { name: nombre })).toBeVisible({ timeout: 10_000 });
+         |                                                               ^
+      51 |   }
+      52 |
+      53 |   // Cortar la red antes de marcar (emulación de corte de señal real).
+        at D:\programacion\PensionMyriam\e2e\consumo-masivo-offline.spec.ts:50:63
+
+    attachment #1: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results\e2e\consumo-masivo-offline-HU--b53a8--sin-duplicados-en-Postgres\video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\e2e\consumo-masivo-offline-HU--b53a8--sin-duplicados-en-Postgres\error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\e2e\consumo-masivo-offline-HU--b53a8--sin-duplicados-en-Postgres\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\e2e\consumo-masivo-offline-HU--b53a8--sin-duplicados-en-Postgres\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[11/39] e2e\conteo-semanal-offline.spec.ts:27:5 › EP-04 Fase 2 (4.8c): dos celulares offline registran conteos y reconectan en orden inverso sin duplicados ni pérdidas
+  8) e2e\conteo-semanal-offline.spec.ts:27:5 › EP-04 Fase 2 (4.8c): dos celulares offline registran conteos y reconectan en orden inverso sin duplicados ni pérdidas 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator:  getByText('Sincronizado')
+    Expected: visible
+    Received: hidden
+    Timeout:  25000ms
+
+    Call log:
+      - Expect "toBeVisible" getByText('Sincronizado') with timeout 25000ms
+      - waiting for getByText('Sincronizado')
+        46 × locator resolved to <span>Sincronizado</span>
+           - unexpected value "hidden"
+
+
+      22 |   await page.locator('input[type="password"]').fill(password);
+      23 |   await page.getByRole("button", { name: "Ingresar" }).click();
+    > 24 |   await expect(page.getByText("Sincronizado")).toBeVisible({ timeout: 25_000 });
+         |                                                ^
+      25 | }
+      26 |
+      27 | test("EP-04 Fase 2 (4.8c): dos celulares offline registran conteos y reconectan en orden inverso sin duplicados ni pérdidas", async ({
+        at loginComo (D:\programacion\PensionMyriam\e2e\conteo-semanal-offline.spec.ts:24:48)
+        at D:\programacion\PensionMyriam\e2e\conteo-semanal-offline.spec.ts:79:7
+
+    Error Context: test-results\e2e\conteo-semanal-offline-EP--d998a--sin-duplicados-ni-pérdidas\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\e2e\conteo-semanal-offline-EP--d998a--sin-duplicados-ni-pérdidas\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\e2e\conteo-semanal-offline-EP--d998a--sin-duplicados-ni-pérdidas\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[12/39] e2e\dashboard-ejecutivo.spec.ts:28:7 › HU-30: panel ejecutivo con datos reales, no de relleno › Administradora: la ocupación mostrada coincide EXACTO con el estado real de Postgres en ese instante
+  9) e2e\dashboard-ejecutivo.spec.ts:28:7 › HU-30: panel ejecutivo con datos reales, no de relleno › Administradora: la ocupación mostrada coincide EXACTO con el estado real de Postgres en ese instante 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByText('Panel de Control y Rendimiento')
+    Expected: visible
+    Timeout: 15000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByText('Panel de Control y Rendimiento') with timeout 15000ms
+      - waiting for getByText('Panel de Control y Rendimiento')
+
+
+      51 |
+      52 |     await page.getByRole("button", { name: "Modo Administración" }).click();
+    > 53 |     await expect(page.getByText("Panel de Control y Rendimiento")).toBeVisible({ timeout: 15_000 });
+         |                                                                    ^
+      54 |
+      55 |     await expect(async () => {
+      56 |       await expect(
+        at D:\programacion\PensionMyriam\e2e\dashboard-ejecutivo.spec.ts:53:68
+
+    attachment #1: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results\e2e\dashboard-ejecutivo-HU-30--32405-de-Postgres-en-ese-instante\video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\e2e\dashboard-ejecutivo-HU-30--32405-de-Postgres-en-ese-instante\error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\e2e\dashboard-ejecutivo-HU-30--32405-de-Postgres-en-ese-instante\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\e2e\dashboard-ejecutivo-HU-30--32405-de-Postgres-en-ese-instante\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[13/39] e2e\dashboard-ejecutivo.spec.ts:94:7 › HU-30: panel ejecutivo con datos reales, no de relleno › Encargada: no existe ningún control para activar el panel ejecutivo (no solo los datos están ocultos, el botón tampoco se renderiza)
+[14/39] e2e\offline-write-syncs.spec.ts:46:5 › HU-27: check-in, registro de consumo y cambio de estado funcionan sin conexión, medidos, sin errores
+  10) e2e\offline-write-syncs.spec.ts:46:5 › HU-27: check-in, registro de consumo y cambio de estado funcionan sin conexión, medidos, sin errores 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByRole('button', { name: /^#1 Ocupada/ })
+    Expected: visible
+    Timeout: 2000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByRole('button', { name: /^#1 Ocupada/ }) with timeout 2000ms
+      - waiting for getByRole('button', { name: /^#1 Ocupada/ })
+
+
+      70 |   await page.getByRole("button", { name: /^#1 /, exact: false }).click();
+      71 |   await page.getByRole("button", { name: "Registrar ingreso" }).click();
+    > 72 |   await expect(page.getByRole("button", { name: /^#1 Ocupada/ })).toBeVisible({ timeout: 2_000 });
+         |                                                                   ^
+      73 |   const tiempoCheckinMs = Date.now() - inicioCheckin;
+      74 |   console.log(`[HU-27] Check-in: ${tiempoCheckinMs} ms`);
+      75 |   expect(tiempoCheckinMs).toBeLessThan(1000);
+        at D:\programacion\PensionMyriam\e2e\offline-write-syncs.spec.ts:72:67
+
+    attachment #1: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results\e2e\offline-write-syncs-HU-27--1f6bd-onexión-medidos-sin-errores\video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\e2e\offline-write-syncs-HU-27--1f6bd-onexión-medidos-sin-errores\error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\e2e\offline-write-syncs-HU-27--1f6bd-onexión-medidos-sin-errores\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\e2e\offline-write-syncs-HU-27--1f6bd-onexión-medidos-sin-errores\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[15/39] e2e\offline-write-syncs.spec.ts:190:5 › HU-28: un corte justo después de que Postgres recibe la operación (antes de que el cliente la confirme) no duplica
+  11) e2e\offline-write-syncs.spec.ts:190:5 › HU-28: un corte justo después de que Postgres recibe la operación (antes de que el cliente la confirme) no duplica 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByText('Rosa Soto').first()
+    Expected: visible
+    Timeout: 20000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByText('Rosa Soto').first() with timeout 20000ms
+      - waiting for getByText('Rosa Soto').first()
+
+
+      194 |   await omitirTourDeBienvenida(page);
+      195 |   await login(page);
+    > 196 |   await expect(page.getByText("Rosa Soto").first()).toBeVisible({ timeout: 20_000 }); // check-in activo pieza #8
+          |                                                     ^
+      197 |
+      198 |   let intentosInterceptados = 0;
+      199 |   let primerFetchCompletado = false;
+        at D:\programacion\PensionMyriam\e2e\offline-write-syncs.spec.ts:196:53
+
+    attachment #1: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results\e2e\offline-write-syncs-HU-28--b6a3c-ente-la-confirme-no-duplica\video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\e2e\offline-write-syncs-HU-28--b6a3c-ente-la-confirme-no-duplica\error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\e2e\offline-write-syncs-HU-28--b6a3c-ente-la-confirme-no-duplica\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\e2e\offline-write-syncs-HU-28--b6a3c-ente-la-confirme-no-duplica\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[16/39] e2e\rack-seleccion-fecha.spec.ts:9:5 › HU-04: clic en una celda libre del rack abre Reservar con la pieza y fecha prellenadas
+[17/39] e2e\registro-compra-costos.spec.ts:16:5 › HU-22/HU-23: registrar una compra de insumo actualiza el costo promedio ponderado, sin duplicar ni quedar rechazada
+  12) e2e\registro-compra-costos.spec.ts:16:5 › HU-22/HU-23: registrar una compra de insumo actualiza el costo promedio ponderado, sin duplicar ni quedar rechazada 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByRole('button', { name: '+ Anotar Compra' })
+    Expected: visible
+    Timeout: 10000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByRole('button', { name: '+ Anotar Compra' }) with timeout 10000ms
+      - waiting for getByRole('button', { name: '+ Anotar Compra' })
+
+
+      29 |
+      30 |   await page.locator("#tour-nav-costos").click();
+    > 31 |   await expect(page.getByRole("button", { name: "+ Anotar Compra" })).toBeVisible({ timeout: 10_000 });
+         |                                                                       ^
+      32 |
+      33 |   const nombreInsumo = `Pollo entero E2E ${Date.now()}`;
+      34 |
+        at D:\programacion\PensionMyriam\e2e\registro-compra-costos.spec.ts:31:71
+
+    attachment #1: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results\e2e\registro-compra-costos-HU--43014-uplicar-ni-quedar-rechazada\video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\e2e\registro-compra-costos-HU--43014-uplicar-ni-quedar-rechazada\error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\e2e\registro-compra-costos-HU--43014-uplicar-ni-quedar-rechazada\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\e2e\registro-compra-costos-HU--43014-uplicar-ni-quedar-rechazada\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[18/39] e2e\seguridad-datos-financieros.spec.ts:61:7 › Seguridad de datos financieros — Encargada nunca ve costos ni márgenes › Caso A: la Administradora registra una compra y su réplica local SÍ refleja tarifa_convenida e insumo/compra_insumo
+  13) e2e\seguridad-datos-financieros.spec.ts:61:7 › Seguridad de datos financieros — Encargada nunca ve costos ni márgenes › Caso A: la Administradora registra una compra y su réplica local SÍ refleja tarifa_convenida e insumo/compra_insumo 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByRole('button', { name: '+ Anotar Compra' })
+    Expected: visible
+    Timeout: 10000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByRole('button', { name: '+ Anotar Compra' }) with timeout 10000ms
+      - waiting for getByRole('button', { name: '+ Anotar Compra' })
+
+
+      47 | async function registrarCompra(page: Page, nombreInsumo: string, monto: string, cantidad: string) {
+      48 |   await page.locator("#tour-nav-costos").click();
+    > 49 |   await expect(page.getByRole("button", { name: "+ Anotar Compra" })).toBeVisible({ timeout: 10_000 });
+         |                                                                       ^
+      50 |   await page.getByRole("button", { name: "+ Anotar Compra" }).click();
+      51 |   await page.getByPlaceholder("Ej. Pollo entero, Papas, Gas 45kg...").fill(nombreInsumo);
+      52 |   await page.getByPlaceholder("Ej. 45000").fill(monto);
+        at registrarCompra (D:\programacion\PensionMyriam\e2e\seguridad-datos-financieros.spec.ts:49:71)
+        at D:\programacion\PensionMyriam\e2e\seguridad-datos-financieros.spec.ts:66:5
+
+    attachment #1: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results\e2e\seguridad-datos-financiero-b495f-nida-e-insumo-compra-insumo\video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\e2e\seguridad-datos-financiero-b495f-nida-e-insumo-compra-insumo\error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\e2e\seguridad-datos-financiero-b495f-nida-e-insumo-compra-insumo\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\e2e\seguridad-datos-financiero-b495f-nida-e-insumo-compra-insumo\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[19/39] e2e\seguridad-datos-financieros.spec.ts:94:7 › Seguridad de datos financieros — Encargada nunca ve costos ni márgenes › Caso B: pese a que esa compra ya existe en Postgres, la réplica local de la Encargada NUNCA la recibe (ni tarifa_convenida)
+[20/39] e2e\seguridad-datos-financieros.spec.ts:137:7 › Seguridad de datos financieros — Encargada nunca ve costos ni márgenes › Caso B (vía API directa): PostgREST con el JWT de la Encargada rechaza tarifa_convenida, saltándose la app
+[21/39] e2e\seguridad-datos-financieros.spec.ts:197:7 › Seguridad de datos financieros — Encargada nunca ve costos ni márgenes › Caso C: si la Administradora pasa a rol Encargada, su propio dispositivo pierde tarifa_convenida al reconectar
+[22/39] e2e\seguridad-datos-financieros.spec.ts:245:7 › Seguridad de datos financieros — Encargada nunca ve costos ni márgenes › Caso C-bis: un corte de red REAL (sin ningún hook de prueba) también revoca tarifa_convenida al volver la señal
+[23/39] e2e\seguridad-datos-financieros.spec.ts:292:7 › Seguridad de datos financieros — Encargada nunca ve costos ni márgenes › Caso D: cambiar de cuenta en el mismo dispositivo no deja ningún dato financiero filtrado en la réplica de la Encargada
+[24/39] e2e\seguridad-datos-financieros.spec.ts:320:7 › Seguridad de datos financieros — Encargada nunca ve costos ni márgenes › Caso E: offline, la Encargada sigue operando aseo con normalidad y sin tarifa_convenida en su réplica
+[25/39] e2e\sprint5-configuracion-negocio.spec.ts:150:7 › Sprint 5 — configuración del negocio (stack real) › HU-39: la Administradora cambia la CuentaRUT y la tarifa, y el celular de la Encargada recibe el cambio
+[26/39] e2e\sprint5-configuracion-negocio.spec.ts:216:7 › Sprint 5 — configuración del negocio (stack real) › HU-39: el servidor rechaza una tarifa de cero y un plazo de gracia fuera de rango
+[27/39] e2e\sprint5-configuracion-negocio.spec.ts:245:7 › Sprint 5 — configuración del negocio (stack real) › HU-39: la Encargada no puede cambiar la configuración — su escritura queda como operación rechazada
+[28/39] e2e\sprint5-configuracion-negocio.spec.ts:285:7 › Sprint 5 — configuración del negocio (stack real) › HU-39: un celular sin señal recibe el cambio de configuración al reconectar
+[29/39] e2e\sprint5-configuracion-negocio.spec.ts:336:7 › Sprint 5 — configuración del negocio (stack real) › HU-39 (corte real, opt-in): sin el servicio de sincronización arriba, el cambio llega al reconectar
+[30/39] e2e\sprint5-configuracion-negocio.spec.ts:386:7 › Sprint 5 — configuración del negocio (stack real) › HU-41: la Encargada da de alta un producto extra y el servidor lo acepta
+[31/39] e2e\sprint5-configuracion-negocio.spec.ts:426:7 › Sprint 5 — configuración del negocio (stack real) › HU-41: el catálogo de extras es append-only — el precio histórico no se puede editar ni borrar
+[32/39] e2e\sprint5-cuentas-seguridad.spec.ts:103:7 › Sprint 5 — cuentas y protección de datos (stack real) › HU-35: la Administradora crea una cuenta, su sesión sigue activa y la nueva colaboradora puede entrar
+[33/39] e2e\sprint5-cuentas-seguridad.spec.ts:149:7 › Sprint 5 — cuentas y protección de datos (stack real) › HU-35 (regresión de escalamiento): la Encargada NO puede crear cuentas ni invocando el RPC directamente
+[34/39] e2e\sprint5-cuentas-seguridad.spec.ts:191:7 › Sprint 5 — cuentas y protección de datos (stack real) › HU-36: la réplica local de la Encargada trae SOLO su propia cuenta, no el directorio
+[35/39] e2e\sprint5-cuentas-seguridad.spec.ts:210:7 › Sprint 5 — cuentas y protección de datos (stack real) › HU-36: la Administradora SÍ recibe el directorio completo, con correo y fecha de registro
+[36/39] e2e\sprint5-cuentas-seguridad.spec.ts:237:7 › Sprint 5 — cuentas y protección de datos (stack real) › HU-36: si la Administradora pasa a rol Encargada, su dispositivo pierde el directorio al reconectar
+[37/39] e2e\sprint5-cuentas-seguridad.spec.ts:278:7 › Sprint 5 — cuentas y protección de datos (stack real) › HU-34: la Administradora suprime los datos de un trabajador y queda constancia con motivo en la bitácora
+[38/39] e2e\sprint5-cuentas-seguridad.spec.ts:351:7 › Sprint 5 — cuentas y protección de datos (stack real) › HU-34: la Encargada recibe una denegación REAL del servidor al intentar suprimir datos
+[39/39] e2e\sprint5-cuentas-seguridad.spec.ts:406:7 › Sprint 5 — cuentas y protección de datos (stack real) › HU-33/HU-34: la bitácora de datos personales no se puede alterar ni borrar
+  13 failed
+    e2e\aseo-detallado.spec.ts:29:5 › registrar aseo rápido no cambia el estado de la habitación ───
+    e2e\aseo-detallado.spec.ts:46:5 › registrar aseo detallado con tareas, observación y marca de pendiente; verlo en el historial 
+    e2e\aseo-detallado.spec.ts:80:5 › una pieza sin ningún registro muestra 'Sin registros de aseo', nunca 'Sucio' 
+    e2e\aseo-detallado.spec.ts:94:5 › un registro de aseo offline sincroniza a Postgres sin duplicar y sin cambiar el estado 
+    e2e\capturas-demo-costos.spec.ts:42:7 › Capturas móviles demo — Costos, Stock, Recetas y Márgenes v2 › 01 — Menú del día (Encargada, sin datos financieros) 
+    e2e\cierre-y-reportes.spec.ts:51:7 › HU-18/19/20: cierre mensual y sus reportes (pre-factura y planilla) › HU-18: el mes arranca bloqueado por el día de hoy (sin conciliar) y se cierra tras conciliar 
+    e2e\consumo-masivo-offline.spec.ts:27:5 › HU-14: consumo masivo offline — recarga, reconecta, sin duplicados en Postgres 
+    e2e\conteo-semanal-offline.spec.ts:27:5 › EP-04 Fase 2 (4.8c): dos celulares offline registran conteos y reconectan en orden inverso sin duplicados ni pérdidas 
+    e2e\dashboard-ejecutivo.spec.ts:28:7 › HU-30: panel ejecutivo con datos reales, no de relleno › Administradora: la ocupación mostrada coincide EXACTO con el estado real de Postgres en ese instante 
+    e2e\offline-write-syncs.spec.ts:46:5 › HU-27: check-in, registro de consumo y cambio de estado funcionan sin conexión, medidos, sin errores 
+    e2e\offline-write-syncs.spec.ts:190:5 › HU-28: un corte justo después de que Postgres recibe la operación (antes de que el cliente la confirme) no duplica 
+    e2e\registro-compra-costos.spec.ts:16:5 › HU-22/HU-23: registrar una compra de insumo actualiza el costo promedio ponderado, sin duplicar ni quedar rechazada 
+    e2e\seguridad-datos-financieros.spec.ts:61:7 › Seguridad de datos financieros — Encargada nunca ve costos ni márgenes › Caso A: la Administradora registra una compra y su réplica local SÍ refleja tarifa_convenida e insumo/compra_insumo 
+  1 skipped
+  9 did not run
+  16 passed (5.6m)
+EXIT=1

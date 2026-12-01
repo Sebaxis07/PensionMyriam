@@ -18,12 +18,9 @@
 import { test, expect, type Page } from "@playwright/test";
 import path from "node:path";
 import fs from "node:fs";
+import { EMAIL_ADMIN, EMAIL_ENCARGADA, PASSWORD, esperarSincronizado } from "./entorno";
 
 const OUT_DIR = path.resolve(process.cwd(), "docs", "costos-recetas-v2", "capturas");
-const EMAIL_ADMIN = process.env.DEMO_ADMIN_EMAIL ?? "admin@pension.local";
-const EMAIL_ENCARGADA = process.env.DEMO_ENCARGADA_EMAIL ?? "encargada@pension.local";
-const PASSWORD = process.env.DEMO_PASSWORD ?? "Paposo2026!";
-
 test.use({ viewport: { width: 390, height: 844 } });
 
 async function prepararPagina(page: Page, email: string) {
@@ -34,7 +31,7 @@ async function prepararPagina(page: Page, email: string) {
   await page.locator('input[type="email"]').fill(email);
   await page.locator('input[type="password"]').fill(PASSWORD);
   await page.getByRole("button", { name: "Ingresar" }).click();
-  await expect(page.getByText("Sincronizado")).toBeVisible({ timeout: 25_000 });
+  await esperarSincronizado(page);
 }
 
 test.describe.serial("Capturas móviles demo — Costos, Stock, Recetas y Márgenes v2", () => {

@@ -5,9 +5,7 @@
 // se omite a propósito, solo el insert en compra_insumo sincroniza).
 import { test, expect } from "@playwright/test";
 import { Client } from "pg";
-
-const DB_URL =
-  process.env.E2E_DB_URL ?? "postgres://postgres:changeme_dev_password@localhost:55432/postgres";
+import { BOTON_INICIO, DB_URL, EMAIL_ADMIN, PASSWORD, esperarSincronizado } from "./entorno";
 
 async function omitirTourDeBienvenida(page: import("@playwright/test").Page) {
   await page.addInitScript(() => {
@@ -23,18 +21,18 @@ test("HU-22/HU-23: registrar una compra de insumo actualiza el costo promedio po
   await page.goto("/");
   // Solo la Administradora ve el módulo de Costos (HU-22 a HU-26 son
   // financieros — la Encargada ni siquiera tiene el botón de navegación).
-  await page.locator('input[type="email"]').fill("admin@pension-myriam.local");
-  await page.locator('input[type="password"]').fill("Paposo2026!");
+  await page.locator('input[type="email"]').fill(EMAIL_ADMIN);
+  await page.locator('input[type="password"]').fill(PASSWORD);
   await page.getByRole("button", { name: "Ingresar" }).click();
-  await expect(page.getByText("Habitaciones de la Pensión")).toBeVisible({ timeout: 15_000 });
-  await expect(page.getByText("Sincronizado")).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByRole("button", { name: BOTON_INICIO }).first()).toBeVisible({ timeout: 15_000 });
+  await esperarSincronizado(page);
 
   await page.locator("#tour-nav-costos").click();
-  await expect(page.getByRole("button", { name: "+ Anotar Compra" })).toBeVisible({ timeout: 10_000 });
+  await expect(page.getByRole("button", { name: /Anotar compra/i }).first()).toBeVisible({ timeout: 10_000 });
 
   const nombreInsumo = `Pollo entero E2E ${Date.now()}`;
 
-  await page.getByRole("button", { name: "+ Anotar Compra" }).click();
+  await page.getByRole("button", { name: /Anotar compra/i }).first().click();
   await page.getByPlaceholder("Ej. Pollo entero, Papas, Gas 45kg...").fill(nombreInsumo);
   await page.getByPlaceholder("Ej. 45000").fill("20000");
   await page.getByPlaceholder("Ej. 10").fill("10");

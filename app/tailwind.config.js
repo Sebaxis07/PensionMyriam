@@ -19,7 +19,14 @@ export default {
         brand: {
           sand: "#e1dcd2",
           "sand-deep": "#ebdcbe",
-          terracotta: "#D9583B",
+          // P-09 (cierre de entrega). El terracota del kit de marca era
+          // #D9583B. Medido con Lighthouse, daba 3.88 de contraste con
+          // el texto blanco del botón "Ingresar" y 3.73 como texto sobre
+          // la tarjeta color crema, cuando WCAG 2.2 AA pide 4.5 para
+          // texto normal (hallazgo I-04). Se oscureció manteniendo el
+          // tono: #BD4126 da 5.32 sobre blanco y 5.12 sobre la tarjeta,
+          // con margen de sobra. Es el mismo color de marca, más denso.
+          terracotta: "#BD4126",
           "terracotta-deep": "#731D0A",
           cactus: "#1EAD50",
           ink: "#2a2418",

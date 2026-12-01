@@ -61,6 +61,52 @@ export function clasificarErrorSync(opError: any): ClasificacionError {
 }
 
 /**
+ * P-06 (cierre de entrega). Rechazo silencioso por permisos.
+ *
+ * Cuando una policy de RLS no deja tocar una fila, Postgres no lanza
+ * error: simplemente no hay fila que actualizar o borrar. PostgREST
+ * traduce eso a un 204 sin cuerpo, que supabase-js entrega como éxito.
+ * La auditoría del 30 de noviembre lo comprobó contra el servidor real
+ * (hallazgo B-06, evidencia en auditoria/logs/api-roles-escritura.log):
+ * un PATCH de la Encargada sobre `config_costos` devolvió 204 y el dato
+ * no cambió, sin que nadie se enterara. Eso contradice RNF-09 y el
+ * criterio de HU-42, que prometen que ninguna operación se pierde sin
+ * aviso.
+ *
+ * La solución es pedir el conteo exacto de filas afectadas y tratar el
+ * cero como rechazo permanente, para que pase por el mismo camino que
+ * cualquier otro rechazo y quede en `operacion_rechazada`.
+ *
+ * El texto menciona "permiso" a propósito: describirRechazo() en
+ * RegistroRechazado.tsx lo reconoce y le muestra a la usuaria el mensaje
+ * simple de autorización, sin códigos internos.
+ */
+export function errorSinFilasAfectadas(tabla: string, operacion: "actualizar" | "borrar"): Error {
+  const error: any = new Error(
+    `El servidor no aplicó el cambio en "${tabla}": la operación no alcanzó ninguna fila. ` +
+      `Lo más probable es que esta cuenta no tenga permiso para ${operacion} ese dato, ` +
+      `o que otra persona lo haya cambiado antes.`
+  );
+  error.code = "PGRST-SIN-FILAS";
+  error.status = 403;
+  return error;
+}
+
+/**
+ * Lanza el rechazo cuando el servidor informó cero filas afectadas.
+ * Un `count` nulo o indefinido NO se trata como rechazo: significa que
+ * el servidor no informó el conteo, y en ese caso se prefiere no
+ * inventar un rechazo que no se puede demostrar.
+ */
+export function exigirFilasAfectadas(
+  count: number | null | undefined,
+  tabla: string,
+  operacion: "actualizar" | "borrar"
+): void {
+  if (count === 0) throw errorSinFilasAfectadas(tabla, operacion);
+}
+
+/**
  * Conector de subida: PowerSync mantiene la cola local (offline-first,
  * RNF-02); este conector es lo único que sabe cómo empujarla al
  * backend vía PostgREST cuando hay señal. Si `uploadData` lanza, la
@@ -169,12 +215,26 @@ export class SupabaseConnector implements PowerSyncBackendConnector {
                 })
                 .throwOnError();
               break;
-            case UpdateType.PATCH:
-              await table.update(op.opData ?? {}).eq(pk, op.id).throwOnError();
+            case UpdateType.PATCH: {
+              // P-06: `count: "exact"` agrega el encabezado Prefer:
+              // count=exact, con el que PostgREST informa cuántas filas
+              // tocó. Sin esto, una fila que RLS filtra se veía igual
+              // que un cambio aplicado.
+              const respuesta: any = await table
+                .update(op.opData ?? {}, { count: "exact" })
+                .eq(pk, op.id)
+                .throwOnError();
+              exigirFilasAfectadas(respuesta?.count, op.table, "actualizar");
               break;
-            case UpdateType.DELETE:
-              await table.delete().eq(pk, op.id).throwOnError();
+            }
+            case UpdateType.DELETE: {
+              const respuesta: any = await table
+                .delete({ count: "exact" })
+                .eq(pk, op.id)
+                .throwOnError();
+              exigirFilasAfectadas(respuesta?.count, op.table, "borrar");
               break;
+            }
           }
         } catch (opError: any) {
           const clasificacion = clasificarErrorSync(opError);

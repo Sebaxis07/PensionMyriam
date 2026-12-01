@@ -1,4 +1,4 @@
-// HU-30 (Sprint 4): Panel de Control y Rendimiento. Verifica que las
+// HU-30 (Sprint 4): panel ejecutivo con doble modo. Verifica que las
 // métricas sean REALES (calculadas desde la réplica local, no datos de
 // relleno) cruzándolas contra una consulta directa a Postgres hecha en
 // el momento, y que el control de acceso por rol sea real: la
@@ -7,9 +7,7 @@
 // sobre los datos financieros subyacentes).
 import { test, expect, type Page } from "@playwright/test";
 import { Client } from "pg";
-
-const DB_URL =
-  process.env.E2E_DB_URL ?? "postgres://postgres:changeme_dev_password@localhost:55432/postgres";
+import { BOTON_INICIO, DB_URL, EMAIL_ADMIN, EMAIL_ENCARGADA, PASSWORD, esperarSincronizado } from "./entorno";
 
 async function omitirTourDeBienvenida(page: Page) {
   await page.addInitScript(() => {
@@ -20,10 +18,10 @@ async function omitirTourDeBienvenida(page: Page) {
 async function login(page: Page, email: string) {
   await page.goto("/");
   await page.locator('input[type="email"]').fill(email);
-  await page.locator('input[type="password"]').fill("Paposo2026!");
+  await page.locator('input[type="password"]').fill(PASSWORD);
   await page.getByRole("button", { name: "Ingresar" }).click();
-  await expect(page.getByText("Habitaciones de la Pensión")).toBeVisible({ timeout: 15_000 });
-  await expect(page.getByText("Sincronizado")).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByRole("button", { name: BOTON_INICIO }).first()).toBeVisible({ timeout: 15_000 });
+  await esperarSincronizado(page);
 }
 
 test.describe("HU-30: panel ejecutivo con datos reales, no de relleno", () => {
@@ -31,7 +29,7 @@ test.describe("HU-30: panel ejecutivo con datos reales, no de relleno", () => {
     page
   }) => {
     await omitirTourDeBienvenida(page);
-    await login(page, "admin@pension-myriam.local");
+    await login(page, EMAIL_ADMIN);
 
     // Estado real de las 8 piezas, consultado en el mismo instante en
     // que se abre el panel — si el panel mostrara un número fijo de
@@ -52,11 +50,11 @@ test.describe("HU-30: panel ejecutivo con datos reales, no de relleno", () => {
     }
 
     await page.getByRole("button", { name: "Modo Administración" }).click();
-    await expect(page.getByText("Panel de Control y Rendimiento")).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByRole("heading", { name: "Resumen del mes" })).toBeVisible({ timeout: 15_000 });
 
     await expect(async () => {
       await expect(
-        page.getByText(`(${ocupadasReales} de ${totalReales} piezas)`)
+        page.getByText(`${ocupadasReales} de ${totalReales} piezas`)
       ).toBeVisible();
     }).toPass({ timeout: 15_000 });
 
@@ -80,26 +78,29 @@ test.describe("HU-30: panel ejecutivo con datos reales, no de relleno", () => {
     // panel desde la réplica local, con la MISMA ocupación real (sin
     // depender de una nueva descarga de red para mostrar algo coherente).
     await page.reload();
-    await expect(page.getByText("Habitaciones de la Pensión")).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByRole("button", { name: BOTON_INICIO }).first()).toBeVisible({ timeout: 15_000 });
     await page.getByRole("button", { name: "Modo Administración" }).click();
-    await expect(page.getByText("Panel de Control y Rendimiento")).toBeVisible({ timeout: 15_000 });
-    await expect(page.getByText(`(${ocupadasReales} de ${totalReales} piezas)`)).toBeVisible({
+    await expect(page.getByRole("heading", { name: "Resumen del mes" })).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByText(`${ocupadasReales} de ${totalReales} piezas`)).toBeVisible({
       timeout: 15_000
     });
 
     // Volver a Modo Día a Día: el toggle es reversible y la pantalla
     // operativa normal sigue intacta.
     await page.getByRole("button", { name: "Modo Día a Día" }).click();
-    await expect(page.getByText("Panel de Control y Rendimiento")).not.toBeVisible();
+    await expect(page.getByRole("heading", { name: "Resumen del mes" })).toHaveCount(0);
   });
 
   test("Encargada: no existe ningún control para activar el panel ejecutivo (no solo los datos están ocultos, el botón tampoco se renderiza)", async ({
     page
   }) => {
     await omitirTourDeBienvenida(page);
-    await login(page, "encargada@pension-myriam.local");
+    await login(page, EMAIL_ENCARGADA);
 
     await expect(page.getByRole("button", { name: "Modo Administración" })).toHaveCount(0);
-    await expect(page.getByText("Panel de Control y Rendimiento")).toHaveCount(0);
+    await expect(page.getByRole("heading", { name: "Resumen del mes" })).toHaveCount(0);
+    // Ninguna de las pestañas con dinero debe existir para la Encargada.
+    await expect(page.getByRole("button", { name: "Compras" })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Empresas" })).toHaveCount(0);
   });
 });

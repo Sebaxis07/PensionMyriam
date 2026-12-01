@@ -1,0 +1,27 @@
+
+Running 2 tests using 1 worker
+
+[1/2] auditoria\e2e\recorrido-roles.spec.ts:49:7 › Recorrido de auditoria › Administradora, escritorio 1280
+[2/2] auditoria\e2e\verificacion-textos.spec.ts:54:5 › P-02: ninguna pestaña muestra textos de prueba
+  1) auditoria\e2e\verificacion-textos.spec.ts:54:5 › P-02: ninguna pestaña muestra textos de prueba 
+
+    TimeoutError: locator.click: Timeout 20000ms exceeded.
+    Call log:
+      - waiting for getByRole('button', { name: 'Calendario' }).first()
+
+
+      72 |   problemas.push(...(await revisar(enc, "encargada/Piezas")));
+      73 |   for (const label of ["Comidas", "Aseo", "Calendario", "Reservar"]) {
+    > 74 |     await enc.getByRole("button", { name: label, exact: false }).first().click({ timeout: 20000 });
+         |                                                                          ^
+      75 |     problemas.push(...(await revisar(enc, `encargada/${label}`)));
+      76 |   }
+      77 |   await ctxEnc.close();
+        at d:\programacion\PensionMyriam\auditoria\e2e\verificacion-textos.spec.ts:74:74
+
+    Error Context: auditoria\logs\playwright-auditoria\verificacion-textos-P-02-n-167d9-ña-muestra-textos-de-prueba\error-context.md
+
+
+  1 failed
+    auditoria\e2e\verificacion-textos.spec.ts:54:5 › P-02: ninguna pestaña muestra textos de prueba 
+  1 passed (1.3m)

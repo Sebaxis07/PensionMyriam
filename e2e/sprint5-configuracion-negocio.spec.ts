@@ -10,9 +10,7 @@
 import { test, expect, type Page, type BrowserContext } from "@playwright/test";
 import { Client } from "pg";
 import { execFileSync } from "node:child_process";
-
-const DB_URL =
-  process.env.E2E_DB_URL ?? "postgres://postgres:changeme_dev_password@localhost:55432/postgres";
+import { API_BASE, BOTON_INICIO, DB_URL, EMAIL_ADMIN, EMAIL_ENCARGADA, PASSWORD, esperarSincronizado } from "./entorno";
 
 const VALORES_DE_FABRICA = {
   banco_nombre: "BancoEstado",
@@ -34,10 +32,10 @@ async function omitirTourDeBienvenida(page: Page) {
 async function login(page: Page, email: string) {
   await page.goto("/");
   await page.locator('input[type="email"]').fill(email);
-  await page.locator('input[type="password"]').fill("Paposo2026!");
+  await page.locator('input[type="password"]').fill(PASSWORD);
   await page.getByRole("button", { name: "Ingresar" }).click();
-  await expect(page.getByText("Habitaciones de la Pensión")).toBeVisible({ timeout: 15_000 });
-  await expect(page.getByText("Sincronizado")).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByRole("button", { name: BOTON_INICIO }).first()).toBeVisible({ timeout: 15_000 });
+  await esperarSincronizado(page);
 }
 
 /** Token de la sesión activa en el navegador, para pegarle directo a la API. */
@@ -160,8 +158,8 @@ test.describe.serial("Sprint 5 — configuración del negocio (stack real)", () 
     try {
       await omitirTourDeBienvenida(paginaAdmin);
       await omitirTourDeBienvenida(paginaEncargada);
-      await login(paginaAdmin, "admin@pension-myriam.local");
-      await login(paginaEncargada, "encargada@pension-myriam.local");
+      await login(paginaAdmin, EMAIL_ADMIN);
+      await login(paginaEncargada, EMAIL_ENCARGADA);
 
       const nuevoRut = `9.876.${String(Date.now()).slice(-3)}-2`;
 
@@ -249,7 +247,7 @@ test.describe.serial("Sprint 5 — configuración del negocio (stack real)", () 
   }) => {
     await restaurarConfigDeFabrica();
     await omitirTourDeBienvenida(page);
-    await login(page, "encargada@pension-myriam.local");
+    await login(page, EMAIL_ENCARGADA);
 
     await expect(async () => {
       const filas = await leerReplicaLocal(page, "select tarifa_base_noche from config_negocio");
@@ -289,7 +287,7 @@ test.describe.serial("Sprint 5 — configuración del negocio (stack real)", () 
   }) => {
     await restaurarConfigDeFabrica();
     await omitirTourDeBienvenida(page);
-    await login(page, "encargada@pension-myriam.local");
+    await login(page, EMAIL_ENCARGADA);
 
     await expect(async () => {
       const filas = await leerReplicaLocal(page, "select tarifa_base_noche from config_negocio");
@@ -345,7 +343,7 @@ test.describe.serial("Sprint 5 — configuración del negocio (stack real)", () 
 
     await restaurarConfigDeFabrica();
     await omitirTourDeBienvenida(page);
-    await login(page, "encargada@pension-myriam.local");
+    await login(page, EMAIL_ENCARGADA);
 
     await expect(async () => {
       const filas = await leerReplicaLocal(page, "select tarifa_base_noche from config_negocio");
@@ -389,7 +387,7 @@ test.describe.serial("Sprint 5 — configuración del negocio (stack real)", () 
     page
   }) => {
     await omitirTourDeBienvenida(page);
-    await login(page, "encargada@pension-myriam.local");
+    await login(page, EMAIL_ENCARGADA);
 
     const nombreProducto = `Bebida lata E2E ${Date.now()}`;
     await escribirEnReplicaLocal(
@@ -452,9 +450,9 @@ test.describe.serial("Sprint 5 — configuración del negocio (stack real)", () 
     }
 
     await omitirTourDeBienvenida(page);
-    await login(page, "encargada@pension-myriam.local");
+    await login(page, EMAIL_ENCARGADA);
     const token = await tokenDeLaSesion(page);
-    const apiBase = process.env.E2E_POSTGREST_URL ?? "http://localhost:3001";
+    const apiBase = API_BASE;
 
     // Intento de cambiar el precio por la API.
     const patch = await request.patch(

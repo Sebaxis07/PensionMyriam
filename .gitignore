@@ -17,6 +17,7 @@ infra/docker-compose.override.yml
 app/test-results/
 app/playwright-report/
 test-results/
+playwright-report/
 
 # Editor / OS
 .DS_Store

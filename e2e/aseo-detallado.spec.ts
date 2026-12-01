@@ -9,9 +9,7 @@
 //   3) `npm run dev` en app/ con app/.env apuntando a ese stack.
 import { test, expect } from "@playwright/test";
 import { Client } from "pg";
-
-const DB_URL =
-  process.env.E2E_DB_URL ?? "postgres://postgres:changeme_dev_password@localhost:55432/postgres";
+import { BOTON_INICIO, DB_URL, EMAIL_ADMIN, PASSWORD, esperarSincronizado } from "./entorno";
 
 async function omitirTourDeBienvenida(page: import("@playwright/test").Page) {
   await page.addInitScript(() => {
@@ -21,11 +19,11 @@ async function omitirTourDeBienvenida(page: import("@playwright/test").Page) {
 
 async function login(page: import("@playwright/test").Page) {
   await page.goto("/");
-  await page.locator('input[type="email"]').fill("admin@pension-myriam.local");
-  await page.locator('input[type="password"]').fill("Paposo2026!");
+  await page.locator('input[type="email"]').fill(EMAIL_ADMIN);
+  await page.locator('input[type="password"]').fill(PASSWORD);
   await page.getByRole("button", { name: "Ingresar" }).click();
-  await expect(page.getByText("Habitaciones de la Pensión")).toBeVisible({ timeout: 15_000 });
-  await expect(page.getByText("Sincronizado")).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByRole("button", { name: BOTON_INICIO }).first()).toBeVisible({ timeout: 15_000 });
+  await esperarSincronizado(page);
 }
 
 test("registrar aseo rápido no cambia el estado de la habitación", async ({ page }) => {

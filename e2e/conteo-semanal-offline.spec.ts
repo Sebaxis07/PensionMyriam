@@ -8,9 +8,7 @@
 import { test, expect, type Page } from "@playwright/test";
 import { Client } from "pg";
 import crypto from "node:crypto";
-
-const DB_URL =
-  process.env.E2E_DB_URL ?? "postgres://postgres:changeme_dev_password@localhost:55432/postgres";
+import { DB_URL, EMAIL_ADMIN, EMAIL_ENCARGADA, PASSWORD, esperarSincronizado } from "./entorno";
 
 async function omitirTourDeBienvenida(page: Page) {
   await page.addInitScript(() => {
@@ -23,7 +21,7 @@ async function loginComo(page: Page, email: string, password: string) {
   await page.locator('input[type="email"]').fill(email);
   await page.locator('input[type="password"]').fill(password);
   await page.getByRole("button", { name: "Ingresar" }).click();
-  await expect(page.getByText("Sincronizado")).toBeVisible({ timeout: 25_000 });
+  await esperarSincronizado(page);
 }
 
 test("EP-04 Fase 2 (4.8c): dos celulares offline registran conteos y reconectan en orden inverso sin duplicados ni pérdidas", async ({
@@ -78,8 +76,8 @@ test("EP-04 Fase 2 (4.8c): dos celulares offline registran conteos y reconectan 
       await omitirTourDeBienvenida(pageA);
       await omitirTourDeBienvenida(pageB);
 
-      await loginComo(pageA, "encargada@pension-myriam.local", "Paposo2026!");
-      await loginComo(pageB, "admin@pension-myriam.local", "Paposo2026!");
+      await loginComo(pageA, EMAIL_ENCARGADA, PASSWORD);
+      await loginComo(pageB, EMAIL_ADMIN, PASSWORD);
 
       // Navegar a Conteo en ambos celulares y esperar que bajen ambos productos
       await pageA.locator("#tour-nav-conteo-mobile, #tour-nav-conteo").first().click();

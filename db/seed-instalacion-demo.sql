@@ -58,7 +58,7 @@ begin
       (1, 2, 'disponible', null),
       (2, 2, 'disponible', null),
       (3, 2, 'en_aseo', null),
-      (4, 1, 'en_mantencion', 'Ejemplo de pieza en mantención (dato de demostración)'),
+      (4, 1, 'en_mantencion', 'Cambio de calefón (demostración)'),
       (5, 2, 'disponible', null),
       (6, 1, 'disponible', null);
 
@@ -80,12 +80,12 @@ begin
 
     -- Reserva de turista lista para hacer check-in hoy (pieza 1, Disponible).
     insert into public.reserva (tipo_cliente, cama_id, huesped_nombre, fecha_inicio, creado_por, uuid_idempotente)
-      values ('turista', v_cama1, 'Turista de ejemplo', current_date, v_admin, gen_random_uuid());
+      values ('turista', v_cama1, 'Carla Fuentes Arancibia (demostración)', current_date, v_admin, gen_random_uuid());
 
     -- Pieza 2 queda Ocupada de verdad (con check-in activo de ayer), para
     -- mostrar la hoja de acción "Salió" y el aseo post-checkout.
     insert into public.reserva (tipo_cliente, cama_id, huesped_nombre, fecha_inicio, estado, creado_por, uuid_idempotente)
-      values ('turista', v_cama2, 'Huésped de ejemplo en curso', current_date - 1, 'confirmada', v_admin, gen_random_uuid())
+      values ('turista', v_cama2, 'Julio Álvarez Pizarro (demostración)', current_date - 1, 'confirmada', v_admin, gen_random_uuid())
       returning id into v_reserva;
     insert into public.checkin (reserva_id, realizado_por, fecha_hora, uuid_idempotente)
       values (v_reserva, v_admin, now() - interval '1 day', gen_random_uuid());
@@ -110,7 +110,7 @@ declare
   v_cama uuid;
   v_trabajador uuid;
   v_producto_colacion uuid;
-  v_nombres text[] := array['Trabajador de ejemplo 1', 'Trabajador de ejemplo 2', 'Trabajador de ejemplo 3'];
+  v_nombres text[] := array['Rosa Maldonado Cortés (demostración)', 'Iván Carvajal Rojas (demostración)', 'Marta Espinoza Luna (demostración)'];
   v_numeros_cama int[] := array[1, 2, 3];
   v_dia date;
   i int;
@@ -126,7 +126,7 @@ begin
   end if;
 
   insert into public.empresa (razon_social, rut, contacto)
-    values ('Empresa Demo Paposo SpA', '76.000.111-1', 'Supervisor de ejemplo')
+    values ('Empresa Demo Paposo SpA', '76.000.111-1', 'Hernán Pizarro Vega (demostración)')
     returning id into v_empresa;
 
   insert into public.contrato_empresa (empresa_id, vigencia_desde, headcount, tarifa_convenida, creado_por)
@@ -163,9 +163,9 @@ begin
   end loop;
 
   insert into public.producto_extra (nombre, precio_unitario)
-    values ('Colación de ejemplo', 3500)
+    values ('Colación fría (demostración)', 3500)
     on conflict (nombre) do nothing;
-  select id into v_producto_colacion from public.producto_extra where nombre = 'Colación de ejemplo';
+  select id into v_producto_colacion from public.producto_extra where nombre = 'Colación fría (demostración)';
 
   insert into public.consumo (trabajador_id, tipo_consumo, recargo, producto_extra_id, registrado_por, fecha_hora, uuid_idempotente)
     select id, 'colacion', 3500, v_producto_colacion, v_admin, current_date - 1 + time '11:00', gen_random_uuid()
@@ -178,7 +178,7 @@ begin
   end loop;
 
   insert into public.justificacion_descuadre (conciliacion_diaria_id, motivo, supervisor_nombre, registrado_por)
-    select id, 'ausencia_justificada', 'Supervisor de ejemplo', v_admin
+    select id, 'ausencia_justificada', 'Hernán Pizarro Vega (demostración)', v_admin
     from public.conciliacion_diaria
     where contrato_empresa_id = v_contrato and fecha = current_date - 5
       and cantidad_esperada <> cantidad_servida;

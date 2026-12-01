@@ -1,0 +1,318 @@
+
+Running 39 tests using 1 worker
+
+  x   1 e2e\aseo-detallado.spec.ts:29:5 › registrar aseo rápido no cambia el estado de la habitación (8.7s)
+  x   2 e2e\aseo-detallado.spec.ts:46:5 › registrar aseo detallado con tareas, observación y marca de pendiente; verlo en el historial (8.3s)
+  x   3 e2e\aseo-detallado.spec.ts:80:5 › una pieza sin ningún registro muestra 'Sin registros de aseo', nunca 'Sucio' (8.8s)
+  x   4 e2e\aseo-detallado.spec.ts:94:5 › un registro de aseo offline sincroniza a Postgres sin duplicar y sin cambiar el estado (1.6m)
+  x   5 e2e\capturas-demo-costos.spec.ts:42:7 › Capturas móviles demo — Costos, Stock, Recetas y Márgenes v2 › 01 — Menú del día (Encargada, sin datos financieros) (26.5s)
+  -   6 e2e\capturas-demo-costos.spec.ts:49:7 › Capturas móviles demo — Costos, Stock, Recetas y Márgenes v2 › 02 a 06 — Pantallas de la Administradora
+  x   7 e2e\cierre-y-reportes.spec.ts:51:7 › HU-18/19/20: cierre mensual y sus reportes (pre-factura y planilla) › HU-18: el mes arranca bloqueado por el día de hoy (sin conciliar) y se cierra tras conciliar (12.9s)
+  -   8 e2e\cierre-y-reportes.spec.ts:153:7 › HU-18/19/20: cierre mensual y sus reportes (pre-factura y planilla) › HU-19: la pre-factura PDF descargada contiene los montos y nombres REALES del cierre
+  -   9 e2e\cierre-y-reportes.spec.ts:197:7 › HU-18/19/20: cierre mensual y sus reportes (pre-factura y planilla) › HU-20: la planilla Excel descargada tiene las 2 hojas reales con los datos del período
+  x  10 e2e\consumo-masivo-offline.spec.ts:27:5 › HU-14: consumo masivo offline — recarga, reconecta, sin duplicados en Postgres (0ms)
+  x  11 e2e\conteo-semanal-offline.spec.ts:27:5 › EP-04 Fase 2 (4.8c): dos celulares offline registran conteos y reconectan en orden inverso sin duplicados ni pérdidas (0ms)
+  x  12 e2e\dashboard-ejecutivo.spec.ts:28:7 › HU-30: panel ejecutivo con datos reales, no de relleno › Administradora: la ocupación mostrada coincide EXACTO con el estado real de Postgres en ese instante (0ms)
+  -  13 e2e\dashboard-ejecutivo.spec.ts:94:7 › HU-30: panel ejecutivo con datos reales, no de relleno › Encargada: no existe ningún control para activar el panel ejecutivo (no solo los datos están ocultos, el botón tampoco se renderiza)
+  x  14 e2e\offline-write-syncs.spec.ts:46:5 › HU-27: check-in, registro de consumo y cambio de estado funcionan sin conexión, medidos, sin errores (0ms)
+  -  15 e2e\offline-write-syncs.spec.ts:190:5 › HU-28: un corte justo después de que Postgres recibe la operación (antes de que el cliente la confirme) no duplica
+  x  16 e2e\rack-seleccion-fecha.spec.ts:9:5 › HU-04: clic en una celda libre del rack abre Reservar con la pieza y fecha prellenadas (0ms)
+  x  17 e2e\registro-compra-costos.spec.ts:16:5 › HU-22/HU-23: registrar una compra de insumo actualiza el costo promedio ponderado, sin duplicar ni quedar rechazada (0ms)
+  x  18 e2e\seguridad-datos-financieros.spec.ts:61:7 › Seguridad de datos financieros — Encargada nunca ve costos ni márgenes › Caso A: la Administradora registra una compra y su réplica local SÍ refleja tarifa_convenida e insumo/compra_insumo (0ms)
+  -  19 e2e\seguridad-datos-financieros.spec.ts:94:7 › Seguridad de datos financieros — Encargada nunca ve costos ni márgenes › Caso B: pese a que esa compra ya existe en Postgres, la réplica local de la Encargada NUNCA la recibe (ni tarifa_convenida)
+  -  20 e2e\seguridad-datos-financieros.spec.ts:137:7 › Seguridad de datos financieros — Encargada nunca ve costos ni márgenes › Caso B (vía API directa): PostgREST con el JWT de la Encargada rechaza tarifa_convenida, saltándose la app
+  -  21 e2e\seguridad-datos-financieros.spec.ts:197:7 › Seguridad de datos financieros — Encargada nunca ve costos ni márgenes › Caso C: si la Administradora pasa a rol Encargada, su propio dispositivo pierde tarifa_convenida al reconectar
+  -  22 e2e\seguridad-datos-financieros.spec.ts:245:7 › Seguridad de datos financieros — Encargada nunca ve costos ni márgenes › Caso C-bis: un corte de red REAL (sin ningún hook de prueba) también revoca tarifa_convenida al volver la señal
+  -  23 e2e\seguridad-datos-financieros.spec.ts:292:7 › Seguridad de datos financieros — Encargada nunca ve costos ni márgenes › Caso D: cambiar de cuenta en el mismo dispositivo no deja ningún dato financiero filtrado en la réplica de la Encargada
+  -  24 e2e\seguridad-datos-financieros.spec.ts:320:7 › Seguridad de datos financieros — Encargada nunca ve costos ni márgenes › Caso E: offline, la Encargada sigue operando aseo con normalidad y sin tarifa_convenida en su réplica
+  x  25 e2e\sprint5-configuracion-negocio.spec.ts:150:7 › Sprint 5 — configuración del negocio (stack real) › HU-39: la Administradora cambia la CuentaRUT y la tarifa, y el celular de la Encargada recibe el cambio (0ms)
+  -  26 e2e\sprint5-configuracion-negocio.spec.ts:216:7 › Sprint 5 — configuración del negocio (stack real) › HU-39: el servidor rechaza una tarifa de cero y un plazo de gracia fuera de rango
+  -  27 e2e\sprint5-configuracion-negocio.spec.ts:245:7 › Sprint 5 — configuración del negocio (stack real) › HU-39: la Encargada no puede cambiar la configuración — su escritura queda como operación rechazada
+  -  28 e2e\sprint5-configuracion-negocio.spec.ts:285:7 › Sprint 5 — configuración del negocio (stack real) › HU-39: un celular sin señal recibe el cambio de configuración al reconectar
+  -  29 e2e\sprint5-configuracion-negocio.spec.ts:336:7 › Sprint 5 — configuración del negocio (stack real) › HU-39 (corte real, opt-in): sin el servicio de sincronización arriba, el cambio llega al reconectar
+  -  30 e2e\sprint5-configuracion-negocio.spec.ts:386:7 › Sprint 5 — configuración del negocio (stack real) › HU-41: la Encargada da de alta un producto extra y el servidor lo acepta
+  -  31 e2e\sprint5-configuracion-negocio.spec.ts:426:7 › Sprint 5 — configuración del negocio (stack real) › HU-41: el catálogo de extras es append-only — el precio histórico no se puede editar ni borrar
+  x  32 e2e\sprint5-cuentas-seguridad.spec.ts:103:7 › Sprint 5 — cuentas y protección de datos (stack real) › HU-35: la Administradora crea una cuenta, su sesión sigue activa y la nueva colaboradora puede entrar (0ms)
+  -  33 e2e\sprint5-cuentas-seguridad.spec.ts:149:7 › Sprint 5 — cuentas y protección de datos (stack real) › HU-35 (regresión de escalamiento): la Encargada NO puede crear cuentas ni invocando el RPC directamente
+  -  34 e2e\sprint5-cuentas-seguridad.spec.ts:191:7 › Sprint 5 — cuentas y protección de datos (stack real) › HU-36: la réplica local de la Encargada trae SOLO su propia cuenta, no el directorio
+  -  35 e2e\sprint5-cuentas-seguridad.spec.ts:210:7 › Sprint 5 — cuentas y protección de datos (stack real) › HU-36: la Administradora SÍ recibe el directorio completo, con correo y fecha de registro
+  -  36 e2e\sprint5-cuentas-seguridad.spec.ts:237:7 › Sprint 5 — cuentas y protección de datos (stack real) › HU-36: si la Administradora pasa a rol Encargada, su dispositivo pierde el directorio al reconectar
+  -  37 e2e\sprint5-cuentas-seguridad.spec.ts:278:7 › Sprint 5 — cuentas y protección de datos (stack real) › HU-34: la Administradora suprime los datos de un trabajador y queda constancia con motivo en la bitácora
+  -  38 e2e\sprint5-cuentas-seguridad.spec.ts:351:7 › Sprint 5 — cuentas y protección de datos (stack real) › HU-34: la Encargada recibe una denegación REAL del servidor al intentar suprimir datos
+  -  39 e2e\sprint5-cuentas-seguridad.spec.ts:406:7 › Sprint 5 — cuentas y protección de datos (stack real) › HU-33/HU-34: la bitácora de datos personales no se puede alterar ni borrar
+
+
+  1) e2e\aseo-detallado.spec.ts:29:5 › registrar aseo rápido no cambia el estado de la habitación ──
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByRole('button', { name: /^#5 Disponible/ })
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByRole('button', { name: /^#5 Disponible/ }) with timeout 5000ms
+      - waiting for getByRole('button', { name: /^#5 Disponible/ })
+
+
+      41 |   await expect(page.getByText(/Aseo de Pieza #5 registrado/)).toBeVisible({ timeout: 5_000 });
+      42 |   // El estado de la pieza no debe haber cambiado por el registro.
+    > 43 |   await expect(page.getByRole("button", { name: /^#5 Disponible/ })).toBeVisible();
+         |                                                                      ^
+      44 | });
+      45 |
+      46 | test("registrar aseo detallado con tareas, observación y marca de pendiente; verlo en el historial", async ({
+        at d:\programacion\PensionMyriam\e2e\aseo-detallado.spec.ts:43:70
+
+    attachment #1: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results\e2e\aseo-detallado-registrar-a-2ec18--el-estado-de-la-habitación\video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\e2e\aseo-detallado-registrar-a-2ec18--el-estado-de-la-habitación\error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\e2e\aseo-detallado-registrar-a-2ec18--el-estado-de-la-habitación\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\e2e\aseo-detallado-registrar-a-2ec18--el-estado-de-la-habitación\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) e2e\aseo-detallado.spec.ts:46:5 › registrar aseo detallado con tareas, observación y marca de pendiente; verlo en el historial 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator:  getByText('Ocupada').first()
+    Expected: visible
+    Received: hidden
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toBeVisible" getByText('Ocupada').first() with timeout 5000ms
+      - waiting for getByText('Ocupada').first()
+        13 × locator resolved to <p class="mt-0.5 text-[11px] font-bold">Ocupadas</p>
+           - unexpected value "hidden"
+
+
+      53 |   // puede recibir el registro detallado sin cambiar su estado.
+      54 |   await page.getByRole("button", { name: /^#2 /, exact: false }).click();
+    > 55 |   await expect(page.getByText("Ocupada").first()).toBeVisible();
+         |                                                   ^
+      56 |
+      57 |   await page.getByRole("button", { name: "Registrar aseo" }).click();
+      58 |   await page.getByRole("button", { name: "Agregar detalles (opcional)" }).click();
+        at d:\programacion\PensionMyriam\e2e\aseo-detallado.spec.ts:55:51
+
+    attachment #1: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results\e2e\aseo-detallado-registrar-a-1730a-iente-verlo-en-el-historial\video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\e2e\aseo-detallado-registrar-a-1730a-iente-verlo-en-el-historial\error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\e2e\aseo-detallado-registrar-a-1730a-iente-verlo-en-el-historial\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\e2e\aseo-detallado-registrar-a-1730a-iente-verlo-en-el-historial\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  3) e2e\aseo-detallado.spec.ts:80:5 › una pieza sin ningún registro muestra 'Sin registros de aseo', nunca 'Sucio' 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByText(/no significa que la pieza esté sucia/)
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByText(/no significa que la pieza esté sucia/) with timeout 5000ms
+      - waiting for getByText(/no significa que la pieza esté sucia/)
+
+
+      88 |
+      89 |   await expect(page.getByText("Sin registros de aseo para esta pieza.")).toBeVisible();
+    > 90 |   await expect(page.getByText(/no significa que la pieza esté sucia/)).toBeVisible();
+         |                                                                        ^
+      91 |   await expect(page.getByText("Sucio", { exact: true })).toHaveCount(0);
+      92 | });
+      93 |
+        at d:\programacion\PensionMyriam\e2e\aseo-detallado.spec.ts:90:72
+
+    attachment #1: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results\e2e\aseo-detallado-una-pieza-s-ffc37-istros-de-aseo-nunca-Sucio-\video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\e2e\aseo-detallado-una-pieza-s-ffc37-istros-de-aseo-nunca-Sucio-\error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\e2e\aseo-detallado-una-pieza-s-ffc37-istros-de-aseo-nunca-Sucio-\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\e2e\aseo-detallado-una-pieza-s-ffc37-istros-de-aseo-nunca-Sucio-\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  4) e2e\aseo-detallado.spec.ts:94:5 › un registro de aseo offline sincroniza a Postgres sin duplicar y sin cambiar el estado 
+
+    Test timeout of 90000ms exceeded.
+
+    Error: locator.click: Test timeout of 90000ms exceeded.
+    Call log:
+      - waiting for getByRole('button', { name: /^#7 / })
+
+
+       99 |   await login(page);
+      100 |
+    > 101 |   await page.getByRole("button", { name: /^#7 /, exact: false }).click();
+          |                                                                  ^
+      102 |   await expect(page.getByText("Disponible").first()).toBeVisible();
+      103 |
+      104 |   await context.setOffline(true);
+        at d:\programacion\PensionMyriam\e2e\aseo-detallado.spec.ts:101:66
+
+    attachment #1: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results\e2e\aseo-detallado-un-registro-73b83-car-y-sin-cambiar-el-estado\video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\e2e\aseo-detallado-un-registro-73b83-car-y-sin-cambiar-el-estado\error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\e2e\aseo-detallado-un-registro-73b83-car-y-sin-cambiar-el-estado\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\e2e\aseo-detallado-un-registro-73b83-car-y-sin-cambiar-el-estado\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  5) e2e\capturas-demo-costos.spec.ts:42:7 › Capturas móviles demo — Costos, Stock, Recetas y Márgenes v2 › 01 — Menú del día (Encargada, sin datos financieros) 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator:  getByText('Sincronizado')
+    Expected: visible
+    Received: hidden
+    Timeout:  25000ms
+
+    Call log:
+      - Expect "toBeVisible" getByText('Sincronizado') with timeout 25000ms
+      - waiting for getByText('Sincronizado')
+        45 × locator resolved to <span>Sincronizado</span>
+           - unexpected value "hidden"
+
+
+      32 |   await page.locator('input[type="password"]').fill(PASSWORD);
+      33 |   await page.getByRole("button", { name: "Ingresar" }).click();
+    > 34 |   await expect(page.getByText("Sincronizado")).toBeVisible({ timeout: 25_000 });
+         |                                                ^
+      35 | }
+      36 |
+      37 | test.describe.serial("Capturas móviles demo — Costos, Stock, Recetas y Márgenes v2", () => {
+        at prepararPagina (d:\programacion\PensionMyriam\e2e\capturas-demo-costos.spec.ts:34:48)
+        at d:\programacion\PensionMyriam\e2e\capturas-demo-costos.spec.ts:43:5
+
+    attachment #1: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results\e2e\capturas-demo-costos-Captu-fc637-gada-sin-datos-financieros-\video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\e2e\capturas-demo-costos-Captu-fc637-gada-sin-datos-financieros-\error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\e2e\capturas-demo-costos-Captu-fc637-gada-sin-datos-financieros-\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\e2e\capturas-demo-costos-Captu-fc637-gada-sin-datos-financieros-\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  6) e2e\cierre-y-reportes.spec.ts:51:7 › HU-18/19/20: cierre mensual y sus reportes (pre-factura y planilla) › HU-18: el mes arranca bloqueado por el día de hoy (sin conciliar) y se cierra tras conciliar 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByText('Minera Paposo Demo Ltda.').first()
+    Expected: visible
+    Timeout: 10000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByText('Minera Paposo Demo Ltda.').first() with timeout 10000ms
+      - waiting for getByText('Minera Paposo Demo Ltda.').first()
+
+
+      35 | async function irACierreDeLaEmpresaDemo(page: Page) {
+      36 |   await page.locator("#tour-nav-empresas").click();
+    > 37 |   await expect(page.getByText(EMPRESA).first()).toBeVisible({ timeout: 10_000 });
+         |                                                 ^
+      38 |
+      39 |   // La tarjeta de la empresa solo muestra el resumen de dotación y
+      40 |   // tarifa ("Dotación" / "Tarifa Pactada") una vez que el contrato
+        at irACierreDeLaEmpresaDemo (d:\programacion\PensionMyriam\e2e\cierre-y-reportes.spec.ts:37:49)
+        at d:\programacion\PensionMyriam\e2e\cierre-y-reportes.spec.ts:56:5
+
+    Error: apiRequestContext._wrapApiCall: ENOENT: no such file or directory, copyfile 'd:\programacion\PensionMyriam\test-results\e2e\.playwright-artifacts-5\traces\9699aae622376dcc2b1f-1ca78fa0d600d5aa7912-recording1.network' -> 'd:\programacion\PensionMyriam\test-results\e2e\.playwright-artifacts-5\traces\9699aae622376dcc2b1f-1ca78fa0d600d5aa7912-recording1-pwnetcopy-1.network'
+
+    Error: browserContext._wrapApiCall: ENOENT: no such file or directory, open 'd:\programacion\PensionMyriam\test-results\e2e\.playwright-artifacts-5\traces\9699aae622376dcc2b1f-1ca78fa0d600d5aa7912.trace'
+
+    attachment #1: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\e2e\cierre-y-reportes-HU-18-19-bee45--y-se-cierra-tras-conciliar\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\e2e\cierre-y-reportes-HU-18-19-bee45--y-se-cierra-tras-conciliar\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  7) e2e\consumo-masivo-offline.spec.ts:27:5 › HU-14: consumo masivo offline — recarga, reconecta, sin duplicados en Postgres 
+
+    Error: worker process exited unexpectedly (code=3221225794, signal=null)
+
+  8) e2e\conteo-semanal-offline.spec.ts:27:5 › EP-04 Fase 2 (4.8c): dos celulares offline registran conteos y reconectan en orden inverso sin duplicados ni pérdidas 
+
+    Error: worker process exited unexpectedly (code=3221225794, signal=null)
+
+  9) e2e\dashboard-ejecutivo.spec.ts:28:7 › HU-30: panel ejecutivo con datos reales, no de relleno › Administradora: la ocupación mostrada coincide EXACTO con el estado real de Postgres en ese instante 
+
+    Error: worker process exited unexpectedly (code=3221225794, signal=null)
+
+  10) e2e\offline-write-syncs.spec.ts:46:5 › HU-27: check-in, registro de consumo y cambio de estado funcionan sin conexión, medidos, sin errores 
+
+    Error: worker process exited unexpectedly (code=3221225794, signal=null)
+
+  11) e2e\rack-seleccion-fecha.spec.ts:9:5 › HU-04: clic en una celda libre del rack abre Reservar con la pieza y fecha prellenadas 
+
+    Error: worker process exited unexpectedly (code=3221225794, signal=null)
+
+  12) e2e\registro-compra-costos.spec.ts:16:5 › HU-22/HU-23: registrar una compra de insumo actualiza el costo promedio ponderado, sin duplicar ni quedar rechazada 
+
+    Error: worker process exited unexpectedly (code=3221225794, signal=null)
+
+  13) e2e\seguridad-datos-financieros.spec.ts:61:7 › Seguridad de datos financieros — Encargada nunca ve costos ni márgenes › Caso A: la Administradora registra una compra y su réplica local SÍ refleja tarifa_convenida e insumo/compra_insumo 
+
+    Error: worker process exited unexpectedly (code=3221225794, signal=null)
+
+  14) e2e\sprint5-configuracion-negocio.spec.ts:150:7 › Sprint 5 — configuración del negocio (stack real) › HU-39: la Administradora cambia la CuentaRUT y la tarifa, y el celular de la Encargada recibe el cambio 
+
+    Error: worker process exited unexpectedly (code=3221225794, signal=null)
+
+  15) e2e\sprint5-cuentas-seguridad.spec.ts:103:7 › Sprint 5 — cuentas y protección de datos (stack real) › HU-35: la Administradora crea una cuenta, su sesión sigue activa y la nueva colaboradora puede entrar 
+
+    Error: worker process exited unexpectedly (code=3221225794, signal=null)
+
+  15 failed
+    e2e\aseo-detallado.spec.ts:29:5 › registrar aseo rápido no cambia el estado de la habitación ───
+    e2e\aseo-detallado.spec.ts:46:5 › registrar aseo detallado con tareas, observación y marca de pendiente; verlo en el historial 
+    e2e\aseo-detallado.spec.ts:80:5 › una pieza sin ningún registro muestra 'Sin registros de aseo', nunca 'Sucio' 
+    e2e\aseo-detallado.spec.ts:94:5 › un registro de aseo offline sincroniza a Postgres sin duplicar y sin cambiar el estado 
+    e2e\capturas-demo-costos.spec.ts:42:7 › Capturas móviles demo — Costos, Stock, Recetas y Márgenes v2 › 01 — Menú del día (Encargada, sin datos financieros) 
+    e2e\cierre-y-reportes.spec.ts:51:7 › HU-18/19/20: cierre mensual y sus reportes (pre-factura y planilla) › HU-18: el mes arranca bloqueado por el día de hoy (sin conciliar) y se cierra tras conciliar 
+    e2e\consumo-masivo-offline.spec.ts:27:5 › HU-14: consumo masivo offline — recarga, reconecta, sin duplicados en Postgres 
+    e2e\conteo-semanal-offline.spec.ts:27:5 › EP-04 Fase 2 (4.8c): dos celulares offline registran conteos y reconectan en orden inverso sin duplicados ni pérdidas 
+    e2e\dashboard-ejecutivo.spec.ts:28:7 › HU-30: panel ejecutivo con datos reales, no de relleno › Administradora: la ocupación mostrada coincide EXACTO con el estado real de Postgres en ese instante 
+    e2e\offline-write-syncs.spec.ts:46:5 › HU-27: check-in, registro de consumo y cambio de estado funcionan sin conexión, medidos, sin errores 
+    e2e\rack-seleccion-fecha.spec.ts:9:5 › HU-04: clic en una celda libre del rack abre Reservar con la pieza y fecha prellenadas 
+    e2e\registro-compra-costos.spec.ts:16:5 › HU-22/HU-23: registrar una compra de insumo actualiza el costo promedio ponderado, sin duplicar ni quedar rechazada 
+    e2e\seguridad-datos-financieros.spec.ts:61:7 › Seguridad de datos financieros — Encargada nunca ve costos ni márgenes › Caso A: la Administradora registra una compra y su réplica local SÍ refleja tarifa_convenida e insumo/compra_insumo 
+    e2e\sprint5-configuracion-negocio.spec.ts:150:7 › Sprint 5 — configuración del negocio (stack real) › HU-39: la Administradora cambia la CuentaRUT y la tarifa, y el celular de la Encargada recibe el cambio 
+    e2e\sprint5-cuentas-seguridad.spec.ts:103:7 › Sprint 5 — cuentas y protección de datos (stack real) › HU-35: la Administradora crea una cuenta, su sesión sigue activa y la nueva colaboradora puede entrar 
+  24 did not run

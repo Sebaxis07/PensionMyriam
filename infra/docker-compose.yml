@@ -267,6 +267,60 @@ services:
         limits:
           memory: 50m
 
+  # P-13 (cierre de entrega). Respaldo diario automático y verificado.
+  #
+  # Antes solo existían dos guiones manuales (instalacion/scripts/
+  # respaldar.sh y restaurar.sh). El SLA-03 promete 100 % de respaldos
+  # diarios ejecutados y verificados, y eso dependía de que alguien se
+  # acordara (hallazgo I-08).
+  #
+  # NO monta el socket de Docker: se conecta a Postgres por la red
+  # interna de Compose. Darle a un contenedor acceso al demonio de Docker
+  # es darle root del servidor, y no vale la pena por un respaldo.
+  #
+  # Los archivos quedan en ../instalacion/respaldos, la misma carpeta que
+  # usa el respaldo manual, así que restaurar.sh los encuentra sin
+  # cambios.
+  respaldo:
+    image: supabase/postgres:15.8.1.049
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      RESPALDO_HORA: ${RESPALDO_HORA:-02:30}
+      RESPALDO_ZONA: ${RESPALDO_ZONA:-America/Santiago}
+      RESPALDO_DIAS_RETENCION: ${RESPALDO_DIAS_RETENCION:-14}
+      # Cifrado del respaldo. Vacío = el volcado queda sin cifrar y así
+      # se registra en la bitácora, sin fingir lo contrario.
+      # POR COMPLETAR POR EL EQUIPO: definir una de las dos en infra/.env.
+      RESPALDO_CLAVE_PUBLICA_AGE: ${RESPALDO_CLAVE_PUBLICA_AGE:-}
+      RESPALDO_CLAVE: ${RESPALDO_CLAVE:-}
+      # Copia fuera del equipo. POR COMPLETAR POR EL EQUIPO: necesita la
+      # credencial de rclone, que no está en el repositorio.
+      RCLONE_REMOTO: ${RCLONE_REMOTO:-}
+      # Poner en 1 para que haga un respaldo apenas arranca, sin esperar
+      # a la madrugada. Sirve para probarlo.
+      RESPALDO_AL_INICIAR: ${RESPALDO_AL_INICIAR:-0}
+    volumes:
+      - ./respaldo/respaldo-diario.sh:/opt/respaldo-diario.sh:ro
+      - ../instalacion/respaldos:/respaldos
+    entrypoint: ["bash", "/opt/respaldo-diario.sh"]
+    # La imagen de Supabase trae su propio healthcheck con pg_isready,
+    # pensado para cuando el contenedor ES un Postgres. Acá solo se usa
+    # por sus herramientas (pg_dump, pg_restore, psql), así que ese
+    # chequeo siempre fallaría y dejaría el servicio marcado como
+    # enfermo sin que haya nada malo.
+    healthcheck:
+      disable: true
+    deploy:
+      resources:
+        limits:
+          memory: 80m
+
 volumes:
   pg_data:
   caddy_data:

@@ -217,4 +217,50 @@ describe("SyncStatusBadge (HU-29)", () => {
     unmount();
     expect(listeners.length).toBe(0);
   });
+
+  /**
+   * P-05. Estos tres casos cubren el defecto que la auditoría midió en
+   * la aplicación real: PowerSync seguía reportando `connected: true`
+   * dos minutos después de cortar la red, así que el indicador nunca
+   * avisaba. Ahora basta con que el navegador diga que no hay red.
+   */
+  describe("P-05: el aviso sale aunque PowerSync todavía se crea conectado", () => {
+    function fijarRedDelNavegador(online: boolean) {
+      Object.defineProperty(window.navigator, "onLine", { value: online, configurable: true });
+      window.dispatchEvent(new Event(online ? "online" : "offline"));
+    }
+
+    afterEach(() => {
+      Object.defineProperty(window.navigator, "onLine", { value: true, configurable: true });
+    });
+
+    it("sin red del navegador muestra 'Sin red' aunque el estado de PowerSync siga en conectado", async () => {
+      currentStatus.connected = true;
+      fijarRedDelNavegador(false);
+      render(<SyncStatusBadge />);
+      await waitFor(() => expect(screen.getByText("Sin red · Guardado local")).toBeInTheDocument());
+      expect(screen.queryByText("Sincronizado")).not.toBeInTheDocument();
+    });
+
+    it("avisa en el mismo evento 'offline', sin esperar a que cambie el estado de PowerSync", async () => {
+      currentStatus.connected = true;
+      render(<SyncStatusBadge />);
+      await waitFor(() => expect(screen.getByText("Sincronizado")).toBeInTheDocument());
+      act(() => {
+        fijarRedDelNavegador(false);
+      });
+      await waitFor(() => expect(screen.getByText("Sin red · Guardado local")).toBeInTheDocument());
+    });
+
+    it("al volver la red vuelve a decir 'Sincronizado'", async () => {
+      currentStatus.connected = true;
+      fijarRedDelNavegador(false);
+      render(<SyncStatusBadge />);
+      await waitFor(() => expect(screen.getByText("Sin red · Guardado local")).toBeInTheDocument());
+      act(() => {
+        fijarRedDelNavegador(true);
+      });
+      await waitFor(() => expect(screen.getByText("Sincronizado")).toBeInTheDocument());
+    });
+  });
 });

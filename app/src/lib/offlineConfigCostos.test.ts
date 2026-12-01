@@ -103,7 +103,8 @@ describe("Modo avión — cambio de umbral en config_costos y sincronización al
       expect.objectContaining({
         margen_objetivo_pct: 35,
         supuesto_costo_diario: 16000
-      })
+      }),
+      { count: "exact" }
     );
     expect(eqMock).toHaveBeenCalledWith("id", "singleton");
 

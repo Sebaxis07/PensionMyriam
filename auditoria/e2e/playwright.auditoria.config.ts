@@ -17,7 +17,11 @@ export default defineConfig({
   use: {
     baseURL: process.env.AUD_BASE_URL ?? "https://localhost",
     ignoreHTTPSErrors: true,
-    channel: "msedge",
+    // Desde P-03 el repositorio tiene su propio Chromium instalado
+    // (npm run e2e:navegadores), así que ya no hace falta depender de
+    // un navegador del sistema. AUD_CHANNEL sigue permitiendo usar
+    // "msedge" o "chrome" si se quiere comparar.
+    channel: process.env.AUD_CHANNEL || undefined,
     trace: "off",
     video: "off"
   }

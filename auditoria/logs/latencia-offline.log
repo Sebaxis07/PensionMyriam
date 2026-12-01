@@ -26,3 +26,8 @@ t=110s avisoVisible=false cabecera=Piezas  Lun, 30 nov  Al día E
 t=115s avisoVisible=false cabecera=Piezas  Lun, 30 nov  Al día E
 t=120s avisoVisible=false cabecera=Piezas  Lun, 30 nov  Al día E
 RESULTADO: primer aviso visible a los >120 segundos
+
+=== corrida 2026-11-30T16:17:57.269Z ===
+t=0 (con red) cabecera=Piezas  Lun, 30 nov  Al día E
+t=5s avisoVisible=true cabecera=Piezas  Lun, 30 nov  Sin red E
+RESULTADO: primer aviso visible a los 5 segundos

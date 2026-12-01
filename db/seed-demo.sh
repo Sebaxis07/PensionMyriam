@@ -14,10 +14,23 @@ set -euo pipefail
 
 cd "$(dirname "$0")/.."
 
-CONTAINER=pension-myriam-postgres-1
-PGPASSWORD=changeme_dev_password
-GOTRUE_URL=http://localhost:9999
-JWT_SECRET=changeme_at_least_32_characters_long
+CONTAINER="${PG_CONTENEDOR:-pension-myriam-postgres-1}"
+# P-04 (cierre de entrega): la contraseña y el secreto JWT ya no van
+# escritos acá. Se leen de infra/.env, que es donde los deja el
+# instalador con valores generados al azar. Los valores por defecto
+# reproducen exactamente el flujo de desarrollo de siempre, así que el
+# script sigue funcionando en un stack levantado con infra/.env.example.
+leer_env() {
+  local clave="$1" defecto="$2"
+  local valor=""
+  if [ -f infra/.env ]; then
+    valor="$(grep -E "^${clave}=" infra/.env | head -n1 | cut -d= -f2-)"
+  fi
+  echo "${valor:-$defecto}"
+}
+PGPASSWORD="$(leer_env POSTGRES_PASSWORD changeme_dev_password)"
+JWT_SECRET="$(leer_env JWT_SECRET changeme_at_least_32_characters_long)"
+GOTRUE_URL="${GOTRUE_URL:-http://localhost:9999}"
 
 psql_admin() {
   docker exec -i -e PGPASSWORD="$PGPASSWORD" "$CONTAINER" psql -h 127.0.0.1 -U postgres -v ON_ERROR_STOP=1 "$@"

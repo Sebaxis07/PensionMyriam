@@ -1,0 +1,10 @@
+[OK]    Docker y Docker Compose disponibles.
+==========================================================================
+ ESTO REEMPLAZA TODOS LOS DATOS ACTUALES (reservas, consumos, cuentas,
+ empresas) por los del respaldo. No se puede deshacer.
+==========================================================================
+[INFO]  Deteniendo el resto de los servicios para restaurar sin escrituras simultáneas...
+[INFO]  Restaurando (esto puede tardar varios minutos)...
+[ERROR] pg_restore reportó errores. Revisa el log: /d/programacion/PensionMyriam/instalacion/logs/restaurar-20261130-125737.log (algunos avisos sobre roles del sistema son normales; si la app no abre después, repite la restauración).
+[INFO]  Reiniciando el resto de los servicios...
+[OK]    Todo arriba de nuevo. Verifica los datos en https://localhost

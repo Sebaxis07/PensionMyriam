@@ -1,5 +1,6 @@
 import { FormEvent, useState } from "react";
 import { supabase } from "../lib/supabase";
+import { CONTACTO_SOPORTE } from "../lib/env";
 import { connectPowerSync } from "../lib/powersync";
 import logo from "../assets/logo.webp";
 import { IconEye, IconEyeOff } from "../components/Icons";
@@ -98,6 +99,18 @@ export function Login({ onLoggedIn }: { onLoggedIn: () => void }) {
           >
             {loading ? "Ingresando…" : "Ingresar"}
           </button>
+
+          {/*
+            P-11: no hay "olvidé mi contraseña" automático porque el
+            sistema no manda correos a propósito. Lo que sí tiene que
+            haber es decirle a la usuaria a quién avisar.
+          */}
+          <p className="pt-1 text-center text-xs leading-relaxed text-brand-muted">
+            ¿Olvidaste tu contraseña? El sistema no la puede cambiar solo.
+            <br />
+            Avisa al equipo para que te dé una nueva:{" "}
+            <span className="font-bold text-brand-ink">{CONTACTO_SOPORTE}</span>
+          </p>
         </form>
       </div>
     </div>

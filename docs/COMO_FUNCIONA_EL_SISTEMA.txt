@@ -1,0 +1,401 @@
+GUIA REAL DEL SISTEMA: PENSION SENORA MIRIAM (PAPOSO)
+Explicacion verificada directamente en el codigo, migraciones, pruebas y configuracion del repositorio.
+Fecha de verificacion: 30 de noviembre de 2026. Rama local revisada: cierre/entrega (commit 271dc2a mas cambios locales sin confirmar, frente a origin/main en commit 6bf1c1b).
+
+
+========================================================================
+SECCION 1. MAPA GENERAL
+========================================================================
+
+1. Stack real en uso y versiones principales (IMPLEMENTADO)
+La aplicacion funciona como una pagina web que se instala en el celular como si fuera una app, guarda una copia de los datos en el propio telefono para trabajar sin internet y conversa con un servidor propio cuando vuelve la senal.
+Detalle tecnico: segun app/package.json, package.json (raiz) e infra/docker-compose.yml, las versiones reales son:
+a) Cliente web y PWA: React 18.3.1, React DOM 18.3.1, Vite 5.4.3, TypeScript 5.5.4, Tailwind CSS 3.4.10, React Router DOM 6.26.2, Zod 3.23.8, vite-plugin-pwa 0.20.5 (Workbox), fuente autoalojada @fontsource/dm-sans 5.3.0.
+b) Reportes y ayuda en el cliente: pdfmake 0.3.11 (PDF), exceljs 4.4.0 (Excel), driver.js 1.8.0 (tour guiado interactivo).
+c) Sincronizacion offline y conexion al servidor: @powersync/web 1.16.2, @powersync/react 1.4.4, @supabase/supabase-js 2.45.4, SQLite WASM via @journeyapps/wa-sqlite 1.7.2.
+d) Pruebas: Vitest 2.0.5 y @testing-library/react 16.3.3 en app/package.json, Playwright 1.64.1 en package.json (raiz) y app/package.json, pgTAP ejecutado con db/dev-run.sh.
+e) Servidor (contenedores Docker en infra/docker-compose.yml): supabase/postgres:15.8.1.049, supabase/gotrue:v2.163.0, postgrest/postgrest:v12.2.3, journeyapps/powersync-service:latest, caddy:2.8-alpine.
+
+2. Carpetas importantes y que hay en cada una (IMPLEMENTADO)
+El proyecto esta separado por responsabilidad para que el codigo del celular, la base de datos, los contenedores, el instalador y la documentacion no se mezclen.
+Detalle tecnico:
+a) app/: codigo fuente de la aplicacion web PWA (app/src/App.tsx, screens/, components/, features/, lib/), configuracion de Vite y PWA (app/vite.config.ts) y pruebas unitarias Vitest.
+b) db/: base de datos PostgreSQL. Contiene 36 migraciones ordenadas (db/migrations/0001_init.sql a 0036_respaldo_ejecucion.sql), 34 archivos de pruebas de base de datos pgTAP (db/pgtap/), scripts de datos de prueba (db/seed-demo.sh, db/seed-demo-empresa.sh, db/seed-instalacion-demo.sql), consultas de indicadores (db/kpi/consultas.sql) y carga de contrasenas filtradas (db/seguridad/).
+c) infra/: despliegue con Docker Compose (infra/docker-compose.yml), proxy web Caddy (infra/Caddyfile, infra/tls-local.caddy, infra/tls-ninguno.caddy), reglas de replicacion al celular (infra/powersync/config.yaml) y script de respaldo diario automatico (infra/respaldo/respaldo-diario.sh).
+d) instalacion/: scripts de doble clic (.bat para Windows y .ps1/.sh en instalacion/scripts/) para instalar, levantar, detener, respaldar, restaurar, cambiar clave y confiar el certificado HTTPS local.
+e) e2e/: pruebas de extremo a extremo con Playwright (playwright.config.ts en la raiz).
+f) .github/: flujo de integracion continua (.github/workflows/verificacion.yml), actualmente sin versionar en git local.
+g) docs/: documentacion del proyecto, historias de usuario (docs/historia_v2/historias_usuario.csv), plan de sprints (docs/plan-sprints.md), manuales de capacitacion y diseno del modulo de costos y recetas (docs/costos-recetas-v2/).
+h) auditoria/: informe, capturas y registros de la auditoria interna del 30 de noviembre de 2026 (auditoria/RESUMEN.txt, auditoria/CONTRADICCIONES.txt).
+
+3. Contenedores del despliegue y como se conectan (IMPLEMENTADO)
+Cuando el sistema esta encendido corren cinco servicios permanentes y dos tareas cortas de arranque, mas un servicio nocturno de respaldo. Todo entra por una sola puerta (Caddy), mientras la base de datos y los demas servicios quedan escondidos dentro de la red interna.
+Detalle tecnico: segun infra/docker-compose.yml e infra/Caddyfile:
+a) postgres (limite 420 MB RAM): base de datos PostgreSQL 15 con wal_level=logical y extension pg_cron. Solo escucha en 127.0.0.1:5432, nunca directo a Internet.
+b) migrate (un solo uso al arrancar): aplica db/migrations/*.sql en orden usando public.schema_migrations.
+c) fijar-secretos (un solo uso tras migrate): asigna las contrasenas reales del archivo infra/.env a los roles internos authenticator, supabase_auth_admin y powersync_replication.
+d) gotrue (limite 100 MB RAM, 127.0.0.1:9999): maneja inicio de sesion y emite tokens JWT validos por 7 dias (GOTRUE_JWT_EXP: 604800), con autorregistro desactivado (GOTRUE_DISABLE_SIGNUP: true).
+e) postgrest (limite 100 MB RAM, 127.0.0.1:3000): expone tablas y funciones del esquema public como API REST aplicando seguridad por fila (RLS) segun el JWT.
+f) powersync (limite 300 MB RAM, 127.0.0.1:8081 hacia 8080 interno): lee la replicacion logica de postgres y mantiene sincronizados los celulares mediante WebSocket y HTTP, usando su almacenamiento interno en el mismo postgres (no necesita MongoDB).
+g) caddy (limite 50 MB RAM, puertos 80, 443 y 8080): puerta de entrada unica. Sirve los archivos compilados de la PWA (app/dist) y redirige /auth/v1/* hacia gotrue, /rest/v1/* hacia postgrest y /sync/* hacia powersync, agregando cabeceras de seguridad (CSP, X-Frame-Options DENY, nosniff, HSTS fuera de localhost).
+h) respaldo (limite 80 MB RAM, definido en infra/docker-compose.yml lineas 284 a 322, archivo infra/respaldo/respaldo-diario.sh actualmente sin versionar en git): se conecta a postgres por la red interna de Docker cada noche a las 02:30 hora Santiago para generar y verificar el volcado.
+
+
+========================================================================
+SECCION 2. ROLES Y PANTALLAS
+========================================================================
+
+Como se organiza la navegacion (IMPLEMENTADO)
+La aplicacion no cambia de direccion web al moverse entre secciones: siempre abre en la raiz y cambia de pestana dentro de la pantalla principal. Si alguien escribe una direccion inventada, aparece una pantalla de aviso con boton para volver al inicio.
+Detalle tecnico: app/src/App.tsx define solo dos rutas en BrowserRouter: "/" (muestra Login o Piezas segun supabase.auth.getSession) y "*" (NotFound.tsx). La navegacion interna se controla con el estado tab ("inicio", "aseo", "reservar", "consumo", "empresas", "rack", "costos", "conteo") y modo ("operativo" o "admin") en app/src/screens/Piezas.tsx y app/src/components/Header.tsx. El rol se lee sin conexion desde la copia local de la tabla usuario en app/src/lib/useUsuarioActual.ts.
+
+1. Rol Administradora (Maria) (IMPLEMENTADO)
+Ve todo el sistema, tanto la operacion diaria como las platas, contratos, costos, cuentas de usuario y privacidad.
+Detalle tecnico:
+a) Inicio operativo (tab "inicio", modo "operativo", app/src/screens/Piezas.tsx): tablero de piezas activas con colores por estado, filtros y ficha de accion rapida (RoomSheet.tsx).
+b) Resumen financiero (tab "inicio", modo "admin", app/src/screens/sprint4/DashboardAdmin.tsx): ganancia estimada, semaforo de margen, tarifa sugerida, costo de racion, matriz semanal de ocupacion y botones de explicacion simple. Se activa con el boton Resumen o el interruptor Dia a Dia / Administracion en Header.tsx (no pide PIN).
+c) Calendario (tab "rack", app/src/screens/RackHotelero.tsx): grilla mensual de piezas por dia para ver ocupacion, reservar o cancelar reservas de turistas.
+d) Aseo de hoy (tab "aseo", app/src/screens/AseoHoy.tsx): listado de piezas por limpiar hoy (post check-out y diario obligatorio), marcado rapido o detallado e historial.
+e) Comidas (tab "consumo", app/src/screens/sprint2/ModuloConsumos.tsx y ConsumoScreen.tsx): registro de desayuno, almuerzo, cena y colaciones extra, menu del dia, catalogo de productos extra y boton "Resumen para WhatsApp".
+f) Empresas (tab "empresas", app/src/screens/sprint2/ModuloEmpresas.tsx): gestion de empresas (EmpresasScreen.tsx), contratos versionados (ContratoScreen.tsx), cupos y nomina (NominaScreen.tsx, CuposEmpresaPanel.tsx), conciliacion diaria (ConciliacionScreen.tsx) y cierre mensual con PDF y Excel (CierreMensualModal.tsx).
+g) Compras y Costos (tab "costos", app/src/screens/sprint4/ModuloCostos.tsx): compras de insumos, precios promedio (PMP), gasto por categoria, recetas y platos (PlatosRecetasScreen.tsx), stock teorico (StockInsumosScreen.tsx) y acceso a conteo.
+h) Conteo semanal (tab "conteo", app/src/screens/sprint4/ConteoSemanalScreen.tsx): visible si el interruptor conteo_stock_habilitado esta prendido en config_negocio. La Administradora ademas puede elegir que insumos entran en la lista de conteo.
+i) Nueva reserva (tab "reservar", app/src/screens/Reservar.tsx): creacion de reservas de turistas con comprobante PDF y envio por WhatsApp.
+j) Modal Mi Perfil y Ajustes (app/src/features/perfil/PerfilConfigModal.tsx): ve 7 pestanas completas: Mi Perfil, Cuentas Personal (crear cuentas nuevas), Habitaciones (CRUD de piezas), Pension y Banco (editable), Datos personales (derechos ARCO y supresion), Tutorial y Diagnostico.
+k) Lo que NO puede hacer ni siquiera la Administradora: editar ni borrar filas del libro de consumos (consumo), ni del libro de aseos (aseo), ni de cierre_facturacion, ni de las bitacoras inmutables. Tampoco puede crear cuentas ni eliminar datos personales sin conexion a Internet.
+
+2. Rol Encargada de Registro (IMPLEMENTADO)
+Solo ve lo necesario para atender la pension dia a dia. Nunca ve tarifas de empresas, costos de compras, margenes de ganancia, cierres mensuales, directorio de cuentas ni herramientas de privacidad.
+Detalle tecnico:
+a) Pantallas que SI ve (app/src/screens/Piezas.tsx y Header.tsx): Piezas (solo modo operativo), Calendario (RackHotelero.tsx, accesible en escritorio y desde Piezas), Aseo de hoy (AseoHoy.tsx), Comidas (ModuloConsumos.tsx, con el componente AvisoCoberturaEncargada.tsx y sin boton de Resumen para WhatsApp), Conteo semanal (ConteoSemanalScreen.tsx, solo si esta activado y sin boton para editar la lista de productos) y Nueva reserva (Reservar.tsx). En PerfilConfigModal.tsx ve solo 4 pestanas: Mi Perfil, Pension y Banco (en modo solo lectura con campos deshabilitados), Tutorial (solo recorrido general) y Diagnostico.
+b) Pantallas y acciones que NO puede ver ni usar: Resumen financiero (DashboardAdmin.tsx), Empresas (ModuloEmpresas.tsx), Compras y Costos (ModuloCostos.tsx), Cuentas Personal (GestionCuentasTab.tsx), Habitaciones CRUD (HabitacionesTab.tsx), Datos personales ARCO (pestana privacidad), edicion de Pension y Banco, y reintento de contratos rechazados en SyncStatusModal.tsx.
+c) Detalle tecnico menor detectado en interfaz: en app/src/screens/Piezas.tsx linea 719, RoomSheet recibe onIrAEmpresas sin filtrar por rol. Si una Encargada tocara ese enlace en una pieza con cupo sin identificar, la zona central quedaria vacia porque el bloque de Empresas esta restringido a administradora en la linea 620. A nivel de datos no hay fuga porque las tablas sensibles no llegan al celular de la Encargada (infra/powersync/config.yaml).
+
+
+========================================================================
+SECCION 3. FLUJOS DE PUNTA A PUNTA
+========================================================================
+
+a) Reserva de turista (IMPLEMENTADO)
+1. Crear la reserva: la persona entra a "Nueva reserva", elige fecha de llegada y salida, selecciona una pieza disponible y escribe el nombre del huesped (sin pedir RUT, sin abono ni plazo de pago). Al tocar confirmar, la reserva nace de inmediato como Confirmada.
+Detalle tecnico: app/src/screens/Reservar.tsx inserta en la tabla local reserva via powersync.execute con tipo_cliente = 'turista', estado = 'confirmada', tarifa tomada de config_negocio.tarifa_base_noche (useConfigPension.ts) y un uuid_idempotente generado antes de escribir. En Postgres, db/migrations/0003_sync_sprint1.sql impide traslapes en la misma cama con la restriccion EXCLUDE reserva_no_solapa_cama.
+2. Ver en el calendario: la persona abre "Calendario" y ve una grilla mensual de piezas por dia, donde las celdas verdes estan libres, las amarillas estan reservadas u ocupadas y las grises estan en mantencion. Tocar una verde lleva directo a reservar con pieza y fecha prellenadas.
+Detalle tecnico: app/src/screens/RackHotelero.tsx consulta reserva en estados ('confirmada', 'en_curso') sobre la copia local SQLite.
+3. Cancelar sin cobro: desde el calendario o desde la ficha de la pieza, si el turista aun no hace ingreso (check-in), la persona toca "Cancelar reserva", escribe un motivo breve y confirma. No se cobra nada y la cama queda libre de inmediato.
+Detalle tecnico: app/src/features/reservas/cancelarReserva.ts y CancelarReservaModal.tsx validan motivo de 5 a 500 caracteres con Zod, actualizan reserva.estado = 'cancelada' con motivo_cancelacion, cancelada_por, cancelada_en y uuid_cancelacion. El trigger app.validar_cancelacion_reserva (db/migrations/0022_cancelacion_reserva.sql) bloquea cancelar si ya existe checkin.
+4. Comprobante PDF y WhatsApp: tras confirmar la reserva aparecen dos botones, "Descargar comprobante PDF" y "Enviar por WhatsApp". El PDF muestra los datos de la estadia, datos bancarios opcionales, la nota de que las tarifas incluyen IVA y que no se exige abono, y la clausula de privacidad Ley 21.719. El boton de WhatsApp abre el enlace directo wa.me con el mensaje ya escrito.
+Detalle tecnico: app/src/features/reportes/generarVoucherTuristaPdf.ts arma el PDF en memoria con pdfmake leyendo obtenerConfigPension() (nombre por defecto "Pension Senora Miriam", tarifa con "IVA incluido", desglosando subtotal neto e IVA 19%). app/src/features/reservas/compartirWhatsApp.ts abre https://wa.me/ con el texto codificado, sin usar la API de WhatsApp Business.
+
+b) Habitaciones (IMPLEMENTADO)
+1. Estados posibles y quien los cambia: cada pieza tiene uno de cuatro colores: verde (Disponible), amarillo (Ocupada), rojo (En aseo) y gris (En mantencion). Tanto la Administradora como la Encargada pueden operar los cambios diarios de ingreso, salida, aseo y mantencion. Solo la Administradora puede crear, editar numero o capacidad, desactivar o eliminar piezas en Ajustes.
+Detalle tecnico: el enum estado_habitacion en db/migrations/0001_init.sql define 'disponible', 'ocupada', 'en_aseo' y 'en_mantencion'. El trigger app.impedir_salto_estado_habitacion bloquea pasar de disponible a ocupada sin check-in o saltar desde en_aseo sin aseo. En db/migrations/0028_habitaciones_crud.sql, RLS y el trigger trg_habitacion_validar_permiso_edicion restringen a administradora crear, borrar o cambiar numero, capacidad y activa.
+2. Flujo de ingreso, salida y aseo post check-out: al tocar una pieza en Piezas se abre su ficha (RoomSheet) mostrando solo el boton que corresponde a su estado. Al marcar "Registrar ingreso" pasa a Ocupada. Al marcar "Registrar salida" pasa automaticamente a En aseo. Al marcar "Completar aseo" vuelve a Disponible.
+Detalle tecnico: app/src/components/RoomSheet.tsx inserta en checkin, checkout o aseo (tipo 'post_checkout') y actualiza habitacion.estado en SQLite. En Postgres, los triggers trg_checkin_ocupa, trg_checkout_aseo y trg_aseo_completado (0001_init.sql) mantienen la maquina de estados.
+3. Regla del aseo diario obligatorio: toda pieza ocupada aparece cada dia en la pestana "Aseo de hoy" hasta que alguien marca su limpieza diaria. Se puede marcar con un toque (aseo rapido) o con lista de tareas y observaciones (aseo detallado). Las piezas en aseo por salida tienen prioridad alta.
+Detalle tecnico: app/src/screens/AseoHoy.tsx consulta piezas ocupadas con aseo_hoy_count = 0 en el dia de America/Santiago (rangoHoySantiagoUTC). app/src/features/aseo/registrarAseo.ts inserta en la tabla aseo, que desde db/migrations/0027_aseo_detallado.sql es inmutable (append-only): si hay error se inserta una fila correctiva con aseo_corregido_id y justificacion (corregirAseo.ts).
+4. Mantencion: desde la ficha de una pieza disponible o en aseo se puede marcar "En mantencion" eligiendo motivo (Gas, Bano, Electricidad u Otro), lo que impide reservarla hasta liberarla de vuelta a Disponible.
+Detalle tecnico: app/src/components/RoomSheet.tsx actualiza habitacion.estado = 'en_mantencion' y motivo_mantencion. El CHECK motivo_solo_en_mantencion (0001_init.sql) exige motivo cuando esta en mantencion y lo prohibe en otros estados.
+
+c) Empresa, contrato y nomina (IMPLEMENTADO)
+1. Crear empresa y contrato versionado: la Administradora entra a Empresas, crea la empresa (razon social, RUT y contacto) y luego crea un contrato con vigencia desde, vigencia hasta opcional, cupo contratado (headcount), tarifa convenida, que comidas incluye y si la tarifa es neta o con IVA incluido. Si cambia la dotacion en el tiempo, se crea una nueva version del contrato cerrando la anterior en la fecha previa.
+Detalle tecnico: app/src/features/empresas/crearEmpresa.ts, app/src/features/reservaEmpresa/crearContratoEmpresa.ts y ajustarCantidadContrato.ts escriben en empresa, contrato_empresa y contrato_empresa_ajuste. En Postgres, 0001_init.sql impide vigencias solapadas por empresa mediante EXCLUDE USING gist.
+2. Reservar camas antes de tener los nombres: si una empresa contrata 10 cupos pero todavia no manda la lista de personas, la Administradora elige las camas libres y guarda esos cupos sin nombre. Las camas quedan bloqueadas para ese contrato y nadie puede hacer check-in en ellas hasta poner el nombre del trabajador.
+Detalle tecnico: app/src/features/nomina/cuposEmpresa.ts (reservarCuposEmpresa) inserta reservas con tipo_cliente = 'empresa', trabajador_id = null y cupo_numero correlativo, validando que no superen contrato_empresa.headcount. Al sincronizar, app/src/features/nomina/subirCuposEmpresa.ts envia el lote de forma atomica al RPC public.reservar_cupos_empresa (db/migrations/0023_cupos_empresa.sql). El trigger app.checkin_cupo_identificado impide check-in si trabajador_id es nulo.
+3. Completar la nomina despues: cuando llega la lista de trabajadores, la Administradora asigna cada nombre a un cupo reservado (o pega una lista completa en NominaScreen). El trabajador queda vinculado a esa cama y listo para recibir consumos.
+Detalle tecnico: identificarCupoEmpresa en cuposEmpresa.ts y el RPC public.identificar_cupo_empresa (0023_cupos_empresa.sql) asocian trabajador_id a la reserva y fijan trabajador.cama_id.
+4. Anonimizacion de datos: los trabajadores no se borran para no romper la contabilidad, sino que despues de terminar el contrato y cerrar su facturacion mensual mas el plazo de gracia (7 dias por defecto), el servidor reemplaza el nombre por "TRABAJADOR ANONIMIZADO (LEY 21.719)" y borra el RUT.
+Detalle tecnico: funcion app.purgar_datos_personales_facturados() en db/migrations/0018_cierre_facturacion_y_config.sql, ejecutada por pg_cron (purga-datos-ley21719).
+
+d) Registro de consumos del dia (IMPLEMENTADO)
+1. Como se registra: la Administradora o la Encargada abre "Comidas", elige la empresa y el servicio (Desayuno, Almuerzo, Cena o Colacion extra) y marca a los trabajadores uno por uno o en lote rapido. Si marca Colacion, elige un producto del catalogo (por ejemplo colacion fria) y el sistema guarda su precio en ese instante. La cama-noche se genera sola cada madrugada en el servidor.
+Detalle tecnico: app/src/screens/sprint2/ModuloConsumos.tsx, ConsumoScreen.tsx, app/src/features/consumo/registrarConsumo.ts y consumoRapido.ts insertan filas en public.consumo con uuid_idempotente unico por persona. En Postgres, db/migrations/0008_ledger_tipos.sql exige producto_extra_id solo cuando tipo_consumo = 'colacion' y crea el indice unico consumo_unico_por_tipo_dia en zona America/Santiago. La tarea pg_cron generar_cama_noche_nocturno (0009_conciliacion_por_tipo.sql) corre a las 04:00 UTC llamando public.generar_cama_noche().
+2. Por que el libro no se puede editar ni borrar: la tabla consumo funciona como un libro contable de papel donde no se arranca ni borra una hoja. Si alguien se equivoca al marcar, registra una correccion que agrega una fila nueva apuntando a la original con una justificacion escrita.
+Detalle tecnico: en db/migrations/0001_init.sql los triggers consumo_sin_update y consumo_sin_delete (app.bloquear_edicion_consumo) rechazan cualquier UPDATE o DELETE para todos los roles, reforzado por RLS sin politicas de modificacion y por 0021_privilegios_minimos.sql que revoca DELETE y TRUNCATE. Las correcciones se insertan con app/src/features/consumo/corregirConsumo.ts usando consumo_corregido_id y justificacion_correccion, y la vista public.v_consumo_vigente (0008) filtra las filas ya reemplazadas.
+
+e) Conciliacion y cierre mensual (PARCIAL en automatizacion nocturna por no estar versionada en git, IMPLEMENTADO en flujo funcional)
+1. Que compara con que: para cada contrato vigente, cada dia y cada servicio contratado (cama-noche, desayuno, almuerzo y cena), compara la cantidad contratada (siempre el headcount del contrato vigente) contra la cantidad realmente servida en v_consumo_vigente. Las colaciones extra no entran en esta regla porque se cobran segun consumo real.
+Detalle tecnico: public.recalcular_conciliacion en db/migrations/0009_conciliacion_por_tipo.sql lee public.tipo_consumo_config y escribe en public.conciliacion_diaria con clave unica (contrato_empresa_id, fecha, tipo).
+2. Cuando se calcula: existen dos vias. Primero, desde la pantalla de Conciliacion, la Administradora puede recalcular un dia o un periodo completo cuando tiene conexion (llamando los RPC recalcular_conciliacion y conciliar_periodo en app/src/features/conciliacion/useConciliacion.ts). Segundo, en la migracion local db/migrations/0034_conciliacion_nocturna.sql se agrego la tarea programada pg_cron conciliar_dia_anterior_nocturno que corre sola todos los dias a las 04:30 UTC (01:30 Chile verano / 00:30 Chile invierno) ejecutando public.conciliar_dia() para el dia anterior en America/Santiago. Ojo: este archivo 0034 esta actualmente sin versionar en git local y no existe todavia en origin/main.
+3. Como se justifica una diferencia: si comieron menos personas que las contratadas, la Administradora abre la diferencia y elige uno de cinco motivos fijos (Turno Extra, Almuerzo en Mina, Corte de Ruta, Ausencia Justificada u Otro motivo) mas el nombre del supervisor que autorizo. Esto funciona incluso sin senal, deja el dia en estado "Con diferencia justificada" y NO cambia el monto a cobrar.
+Detalle tecnico: app/src/features/conciliacion/justificarDescuadre.ts inserta en justificacion_descuadre y actualiza conciliacion_diaria.estado. En Postgres, el trigger trg_justificacion_descuadre_estado (0011_trigger_justificacion_estado.sql) asegura el cambio de estado al sincronizar.
+4. Cierre mensual, PDF de pre-factura y Excel: en el modal de cierre mensual (CierreMensualModal.tsx), la Administradora revisa el resumen del mes, registra el cierre (que guarda el total y echa a andar el reloj de anonimizacion de Ley 21.719) y descarga la pre-factura en PDF o la planilla Excel de dos hojas (Libro de Consumos y Auditoria de Descuadres).
+Detalle tecnico: app/src/features/cierre/useCierreMensual.ts calcula el total por contrato completo mas colaciones extra y app/src/features/cierre/registrarCierreFacturacion.ts inserta una fila inmutable en cierre_facturacion (0018). El Excel se genera con app/src/features/reportes/generarPlanillaExcel.ts.
+5. Si el PDF dice "mas IVA": NO usa la frase literal "mas IVA". El PDF de pre-factura (app/src/features/reportes/generarPreFacturaPdf.ts, lineas 74 a 120) adapta el desglose a la condicion tributaria del contrato: si el contrato es "neto" muestra "Tarifa neta (IVA se cobra aparte)", suma "IVA Debito Fiscal (19%)" y muestra "TOTAL GENERAL A FACTURAR (CON IVA)". Si es "con_iva" muestra "IVA (19% incluido en la tarifa)" y "TOTAL GENERAL A FACTURAR (IVA INCLUIDO)". Si no se definio muestra "IVA (19% referencial)". Por su parte, el voucher PDF de turista (generarVoucherTuristaPdf.ts) siempre dice "IVA incluido".
+
+f) Costos, stock, recetas y menu del dia (IMPLEMENTADO en codigo local, PARCIAL respecto a repositorio remoto)
+1. Compras y Promedio Movil Ponderado (PMP): solo la Administradora registra compras de insumos (monto, cantidad, unidad, proveedor, medio de pago y desglose neto/IVA opcional). Al guardar, el sistema convierte la unidad a unidad base (gramos, mililitros o unidades) y calcula el precio promedio ponderado automaticamente sobre el historico inmutable de compras.
+Detalle tecnico: app/src/features/costos/registrarCompraInsumo.ts y RegistrarCompraModal.tsx guardan en compra_insumo. El cliente actualiza insumo de forma optimista para mostrar el dato sin senal, pero app/src/lib/connector.ts omite subir ese cambio de insumo para que el trigger app.recalcular_costo_promedio() de Postgres (0001 y 0031) sea la unica fuente de verdad y no duplique el calculo.
+2. Margen y semaforo: el panel de Administracion separa el Margen Proyectado del mes completo del Margen Real a la fecha, muestra un semaforo con umbrales editables en config_costos (por defecto rojo bajo 15% y meta 30%) y calcula la tarifa minima sugerida por trabajador.
+Detalle tecnico: app/src/features/costos/calcularMargen.ts, margenContratos.ts, umbralesMargen.ts y app/src/screens/sprint4/DashboardAdmin.tsx.
+3. Stock, conteo semanal, recetas y menu del dia: el sistema incluye un modulo extendido que permite llevar conteos fisicos semanales en movimiento_stock (libro append-only), crear platos y recetas versionadas con mermas (plato, receta_version, receta_item), elegir el menu del dia en dos toques (menu_dia, visible tambien para la Encargada sin precios) y calcular stock teorico y varianza contra conteos reales.
+Detalle tecnico: migraciones db/migrations/0030_movimiento_stock.sql a 0033_vistas_stock_teorico.sql, pantallas ModuloCostos.tsx, ConteoSemanalScreen.tsx, StockInsumosScreen.tsx, PlatosRecetasScreen.tsx y MenuDiaWidget.tsx. Las funciones de conteo y recetas viven detras de los interruptores config_negocio.conteo_stock_habilitado y config_negocio.recetas_habilitado (apagados por defecto).
+4. Estado en el repositorio git: este modulo extendido (migraciones 0029 a 0033, 25 archivos de app/src/features/costos y pantallas de sprint4) FUE versionado localmente en el commit 271dc2a de la rama local cierre/entrega, pero esa rama TODAVIA NO ha sido subida al repositorio remoto (origin/main sigue en el commit 6bf1c1b, donde ese modulo no existe). En otras palabras: esta versionado solo en git local, no en GitHub.
+
+g) Trabajo sin conexion y sincronizacion (IMPLEMENTADO)
+1. Como guarda el celular: todo lo que la usuaria ve y registra se guarda primero en una base de datos SQLite dentro del propio celular (en el navegador), por lo que la pantalla responde al instante incluso con el telefono en modo avion.
+Detalle tecnico: app/src/lib/powersync.ts inicia PowerSyncDatabase sobre SQLite WASM (pension-myriam.db) con el esquema app/src/lib/schema.ts (28 tablas replicadas mas 1 tabla solo local llamada operacion_rechazada). La sesion cacheada en app/src/App.tsx permite seguir operando offline aunque venza el token.
+2. Como sincroniza: cada cambio local entra en una cola interna (ps_crud). Cuando vuelve la senal, el conector toma cada transaccion de la cola y la envia al servidor via PostgREST. Si falla por falta de red o error 5xx del servidor, la deja en la cola y reintenta despues.
+Detalle tecnico: SupabaseConnector.uploadData en app/src/lib/connector.ts. El aviso de conexion en SyncStatusBadge.tsx combina el evento offline del navegador (useConexionInterfaz.ts) con el estado de PowerSync y el conteo real de ps_crud para avisar de inmediato "Sin red" cuando se corta la senal (arreglo P-05 en cambios locales sin confirmar).
+3. Como se evitan duplicados: cada operacion reintentable genera un codigo unico antes de escribirse en el celular. Si se corta la senal justo cuando el servidor ya la guardo y el celular la reenvia despues, el servidor reconoce ese codigo repetido y el celular lo interpreta como exito sin duplicar ni molestar a la usuaria.
+Detalle tecnico: nuevoUuidIdempotente() en app/src/lib/idempotencia.ts. En connector.ts, clasificarErrorSync identifica el codigo 23505 que menciona uuid_idempotente como "duplicado_idempotente" y continua en silencio.
+4. Que pasa si dos celulares cambian lo mismo: gana el primero que llega al servidor segun las reglas de Postgres. Al segundo celular, el servidor le rechaza la operacion y el conector revierte automaticamente el cambio local en los conflictos conocidos (solape de reserva 23P01, cancelacion frente a check-in concurrente, cambio de habitacion rechazado o plato estandar duplicado) leyendo la verdad desde el servidor, para no dejar datos pegados ni trabar la cola.
+Detalle tecnico: manejo de conflictos en app/src/lib/connector.ts lineas 255 a 395 y subida atomica de cupos en app/src/features/nomina/subirCuposEmpresa.ts.
+5. Que ve la persona cuando el servidor rechaza una operacion hecha sin senal: el rechazo no se borra en silencio (incluyendo rechazos silenciosos por permisos RLS que PostgREST devolvia como HTTP 204 sin filas afectadas, ahora detectados con count exact en connector.ts). Queda guardado en la tabla local operacion_rechazada, el indicador superior cambia a rojo diciendo "N registro(s) necesitan revision" y al abrirlo muestra tarjetas en espanol simple (RegistroRechazado.tsx) explicando que paso, con boton para reintentar contratos (solo Administradora con red) o marcar "Ya revise este registro".
+Detalle tecnico: app/src/lib/connector.ts (exigirFilasAfectadas, tabla operacion_rechazada), app/src/components/SyncStatusBadge.tsx, SyncStatusModal.tsx y RegistroRechazado.tsx.
+
+h) Datos personales y Ley 21.719 (IMPLEMENTADO con matiz en bitacora de accesos)
+1. Que datos personales se capturan: nombre de turistas en reserva (sin RUT), nombre y RUT opcional de trabajadores en trabajador, nombre del supervisor en justificacion_descuadre, nombre y correo de las usuarias del sistema en usuario, contacto en empresa y nombre opcional en aseo. No se guardan datos de salud ni texto libre en descuadres (solo 5 motivos cerrados).
+Detalle tecnico: db/migrations/0001_init.sql, 0017_seguridad_cuentas.sql y pruebas en db/pgtap/13_minimizacion_datos.sql.
+2. Clausula de privacidad: aparece impresa en el comprobante PDF de turista, en la pre-factura PDF de empresas y en el mensaje de WhatsApp de confirmacion de reserva, informando para que se usan los datos, cuanto duran y el correo o telefono configurado para ejercer derechos ARCO en 30 dias corridos.
+Detalle tecnico: app/src/features/reportes/generarVoucherTuristaPdf.ts, generarPreFacturaPdf.ts, compartirWhatsApp.ts y pruebas en app/src/features/perfil/ley21719.test.ts.
+3. Tarea de purga y su horario: corre automaticamente todos los dias en el servidor. Anonimiza supervisores cuando pasaron los dias de gracia (7 por defecto, configurables entre 1 y 90 en config_negocio) desde el cierre mensual de ese mes. Anonimiza trabajadores cuando el contrato ya termino su vigencia y ademas el cierre de su ultimo mes supero los dias de gracia. Nunca toca la tabla consumo.
+Detalle tecnico: tarea pg_cron purga-datos-ley21719 programada en db/migrations/0013_purga_ley21719.sql con expresion '0 3 * * *' (03:00 UTC, equivalente a 00:00 en Santiago en verano o 23:00 del dia anterior en invierno), ejecutando app.purgar_datos_personales_facturados() cuya logica vigente vive en db/migrations/0018_cierre_facturacion_y_config.sql.
+4. Solicitud de eliminacion (derecho de supresion ARCO) y portabilidad: solo la Administradora, con conexion a Internet, entra a Mi Perfil y Ajustes -> Datos personales, busca a un trabajador o turista, puede descargar su ficha en JSON (acceso y portabilidad) o suprimir sus datos escribiendo un motivo obligatorio. El sistema reemplaza el nombre por "TRABAJADOR ANONIMIZADO (SOLICITUD TITULAR)" o "TURISTA ANONIMIZADO (SOLICITUD TITULAR)" y deja constancia inmutable.
+Detalle tecnico: app/src/features/privacidad/supresionDatos.ts llama a los RPC public.atender_derecho_supresion y public.registrar_acceso_datos_personales (db/migrations/0019_supresion_arco.sql).
+5. Bitacora de accesos: existe la tabla inmutable public.bitacora_acceso_datos_personales (solo lectura para Administradora, bloqueados UPDATE y DELETE por triggers en 0018). Registra purga_automatica, solicitud_derechos_arco, exportacion_pdf y exportacion_excel. Nota: la bitacora no se replica al celular (no esta en powersync/config.yaml) y las acciones carga_nomina y cierre_facturacion estan permitidas en el CHECK de la tabla, pero la lectura/escritura desde la app usa principalmente purga, supresion y exportacion de ficha.
+
+i) Cuentas y ayuda (IMPLEMENTADO)
+1. Alta de usuarios: solo la Administradora, con conexion a Internet, entra a Mi Perfil y Ajustes -> Cuentas Personal, ingresa nombre, correo, rol y contrasena de minimo 12 caracteres que no sea una contrasena filtrada conocida. La cuenta se crea en el servidor sin cerrar la sesion de la Administradora.
+Detalle tecnico: app/src/features/usuarios/GestionCuentasTab.tsx y useGestionUsuarios.ts llaman al RPC public.crear_cuenta_usuario (db/migrations/0014, 0017 y 0035_contrasenas_filtradas.sql, esta ultima sin versionar en git). La funcion valida rol administradora, largo >= 12 y tabla contrasena_filtrada (255 claves comunes y locales), inserta en auth.users (bcrypt), auth.identities y public.usuario.
+2. Tutorial interactivo: en la primera visita aparece una invitacion a un recorrido guiado de un minuto paso a paso sobre la pantalla real, y se puede repetir en cualquier momento desde el boton "?" o "Como funciona?" del encabezado o desde Ajustes -> Tutorial. Ademas hay botones circulares "?" en las tarjetas financieras que explican cada indicador con ejemplos sencillos.
+Detalle tecnico: app/src/features/tour/ (useTour.ts, tourConfig.ts con 11 pasos generales y 6 de administracion, TourWelcomeModal.tsx, TourMenuModal.tsx usando driver.js) y app/src/components/BotonExplicacion.tsx.
+3. Tarjeta que explica la conciliacion: la pantalla de conciliacion incluye un encabezado explicativo y una tarjeta destacada al final en lenguaje simple explicando que las diferencias se justifican con el supervisor pero el valor contratado no cambia.
+Detalle tecnico: app/src/screens/sprint2/ConciliacionScreen.tsx lineas 239 a 241, 456 a 458 y 586 a 591.
+4. Configuracion del negocio: la Administradora puede editar nombre de la pension, telefono WhatsApp, correo ARCO, tarifa base por noche y datos bancarios (banco, tipo de cuenta, titular, RUT), mas el interruptor del conteo semanal. El cambio se replica a los dos celulares y se refleja en los nuevos PDF y mensajes de WhatsApp.
+Detalle tecnico: tabla singleton public.config_negocio (db/migrations/0018), hook app/src/features/perfil/useConfigPension.ts y formulario en app/src/features/perfil/PerfilConfigModal.tsx (la Encargada lo ve en solo lectura).
+
+
+========================================================================
+SECCION 4. MODELO DE DATOS
+========================================================================
+
+1. Tablas en PostgreSQL (esquema public, 34 tablas en total, db/migrations/0001 a 0036) (IMPLEMENTADO)
+a) usuario (0001, 0017): cuentas de la app vinculadas a auth.users con rol (administradora o encargada), nombre y correo.
+b) habitacion (0001, 0028): piezas de la pension con numero unico, capacidad, estado (4 valores), motivo de mantencion y marca activa.
+c) cama (0001): camas pertenecientes a cada habitacion (numero unico por habitacion, borrado en cascada con la habitacion).
+d) empresa (0001): empresas contratistas con razon social, RUT unico y contacto (sin tarifas).
+e) contrato_empresa (0001, 0026): contratos versionados por empresa con vigencia, headcount, tarifa convenida, comidas incluidas y condicion tributaria.
+f) trabajador (0001): trabajadores de un contrato con nombre, RUT opcional, cama asignada y marca de anonimizacion.
+g) reserva (0001, 0003, 0022, 0023): reservas de turistas o cupos de empresa, con fechas, estado, datos de cancelacion y cupo_numero.
+h) checkin (0001): registro de llegada efectiva de una reserva (relacion 1 a 1 con reserva).
+i) checkout (0001): registro de salida efectiva de un check-in (su llave primaria es checkin_id, relacion 1 a 1 con checkin).
+j) aseo (0001, 0027): bitacora inmutable de aseos diarios y post check-out, rapido o detallado, con soporte de correccion por nueva fila.
+k) consumo (0001, 0008, 0029): libro contable inmutable (append-only) de raciones, cama-noche y colaciones extra servidas a trabajadores.
+l) conciliacion_diaria (0001, 0009): resumen diario por contrato y tipo comparando cantidad esperada (headcount) versus servida.
+m) justificacion_descuadre (0001): motivo tipificado y nombre de supervisor (anonimizable) para diferencias de conciliacion.
+n) insumo (0001, 0031): catalogo de insumos con unidad base y costo promedio movil ponderado (PMP) mantenido por trigger.
+o) compra_insumo (0001, 0024, 0031): historial inmutable de compras con monto, cantidad, proveedor, comprobante, neto/IVA y conversion a unidad base.
+p) bitacora_acceso_datos_personales (0001, 0013, 0018): auditoria inmutable de purgas automaticas, solicitudes ARCO y exportaciones.
+q) producto_extra (0008): catalogo de colaciones o platos especiales con precio unitario.
+r) tipo_consumo_config (0009): define que servicios facturan por contrato completo (cama_noche, desayuno, almuerzo, cena) y cuales por consumo real (colacion).
+s) config_negocio (0018, 0030, 0031): fila unica (singleton) con datos del negocio, banco, tarifa base, dias de gracia e interruptores de modulos.
+t) cierre_facturacion (0018): registro inmutable por contrato, ano y mes que fija el total facturado e inicia el plazo de gracia de anonimizacion.
+u) tarifa_general (0025): historial versionado de tarifas generales por tipo y vigencia (sin solapes).
+v) contrato_empresa_ajuste (0026): historial de cambios de dotacion entre dos versiones de contrato con fecha efectiva y motivo.
+w) habitacion_auditoria (0028): bitacora inmutable de creacion, edicion, desactivacion, reactivacion y eliminacion de habitaciones.
+x) conteo_insumo_config (0030): lista corta de insumos que entran en el conteo fisico semanal (copia nombre y unidad sin precios).
+y) movimiento_stock (0030, 0033): libro inmutable de conteos fisicos, ajustes y mermas de despensa con momento del dia.
+z) config_costos (0031): fila unica con umbrales financieros editables (margen objetivo, margen rojo, varianza, cobertura).
+aa) auditoria_config_costos (0031): bitacora inmutable de cambios en umbrales de costos e interruptores de negocio.
+ab) insumo_unidad_conversion (0031): factores de conversion desde unidades de compra (ej. saco, caja) a unidad base por insumo.
+ac) plato (0032): catalogo de platos por tipo de comida con marca de plato estandar unico por tipo.
+ad) receta_version (0032): versiones inmutables de recetas de un plato segun fecha de vigencia.
+ae) receta_item (0032): ingredientes inmutables de cada version de receta con cantidad neta y porcentaje de merma.
+af) menu_dia (0032): registro inmutable de que plato se sirvio en cada comida de cada fecha.
+ag) contrasena_filtrada (0035, sin versionar en git): lista interna de 255 contrasenas prohibidas por ser conocidas o locales.
+ah) respaldo_ejecucion (0036, sin versionar en git): bitacora inmutable de cada corrida de respaldo automatico con resultado, tamano y verificacion.
+
+2. Relaciones y restricciones de integridad principales (IMPLEMENTADO)
+a) Sin solape de contratos: EXCLUDE USING gist en contrato_empresa por empresa_id y rango de vigencia (0001).
+b) Sin solape de reservas en la misma cama: EXCLUDE USING gist reserva_no_solapa_cama en reserva cuando estado = 'confirmada' (0003).
+c) Sin solape de tarifas generales: EXCLUDE USING gist en tarifa_general por tipo y vigencia (0025).
+d) Idempotencia: columna uuid_idempotente con restriccion UNIQUE en reserva, checkin, checkout, aseo, consumo, compra_insumo, cierre_facturacion, movimiento_stock, insumo_unidad_conversion, plato, receta_version, receta_item y menu_dia (mas uuid_cancelacion y uuid_identificacion en reserva).
+e) Consumo unico por dia de negocio: indice unico parcial consumo_unico_por_tipo_dia en (trabajador_id, tipo_consumo, app.fecha_santiago(fecha_hora)) donde consumo_corregido_id es nulo (0008).
+f) Un solo cierre por mes y contrato: UNIQUE (contrato_empresa_id, periodo_anio, periodo_mes) en cierre_facturacion (0018).
+g) Un solo plato estandar activo por comida: indice unico parcial plato_estandar_unico_por_tipo (0032).
+h) Desglose coherente de compras: CHECK compra_insumo_desglose_coherente exige que neto mas IVA coincida con monto_total dentro de 1 peso (0024).
+
+3. Vistas, triggers y funciones SQL principales (IMPLEMENTADO)
+a) Vistas (5): public.v_consumo_vigente (0008), public.contrato_empresa_rest (0015 y 0026, oculta tarifas a la Encargada), app.v_consumo_real_insumo (0030 y 0031), app.v_consumo_teorico_diario (0033) y app.v_varianza_insumo_receta (0033).
+b) Triggers de inmutabilidad (bloquean UPDATE y DELETE): en consumo (0001), cierre_facturacion (0018), bitacora_acceso_datos_personales (0018), aseo (0027), habitacion_auditoria (0028), movimiento_stock (0030), auditoria_config_costos (0031), receta_version y receta_item (0032), menu_dia (0032) y respaldo_ejecucion (0036).
+c) Triggers operativos: maquina de estados de habitacion (trg_checkin_ocupa, trg_checkout_aseo, trg_aseo_completado, trg_impedir_salto_estado en 0001), validacion de cancelacion y cupos (0022 y 0023), calculo automatico de PMP en compra_insumo (trg_recalcular_costo en 0001 y 0031), actualizacion de conciliacion tras justificacion (0011) y auditoria/reglas de CRUD de habitaciones (0028).
+d) Funciones RPC publicas: recalcular_conciliacion (0009), generar_cama_noche (0009), conciliar_periodo (0012), conciliar_dia (0034), crear_cuenta_usuario (0014, 0017 y 0035), atender_derecho_supresion (0019), registrar_acceso_datos_personales (0019), reservar_cupos_empresa e identificar_cupo_empresa (0023) y eliminar_habitacion (0028).
+
+4. Tareas programadas pg_cron y sus horarios (2 IMPLEMENTADO en repo, 1 PARCIAL solo local sin versionar)
+pg_cron ejecuta en horario UTC (no admite zona horaria con nombre), mientras que la logica interna de las funciones calcula el dia de negocio en America/Santiago:
+a) purga-datos-ley21719 (db/migrations/0013_purga_ley21719.sql, logica en 0018): expresion '0 3 * * *' (03:00 UTC, 00:00 Chile verano o 23:00 del dia anterior en invierno). Ejecuta app.purgar_datos_personales_facturados().
+b) generar_cama_noche_nocturno (db/migrations/0009_conciliacion_por_tipo.sql): expresion '0 4 * * *' (04:00 UTC, 01:00 Chile verano o 00:00 invierno). Ejecuta public.generar_cama_noche().
+c) conciliar_dia_anterior_nocturno (db/migrations/0034_conciliacion_nocturna.sql, archivo local sin versionar en git): expresion '30 4 * * *' (04:30 UTC, 01:30 Chile verano o 00:30 invierno). Ejecuta public.conciliar_dia() para el dia anterior en America/Santiago.
+
+
+========================================================================
+SECCION 5. SEGURIDAD
+========================================================================
+
+1. Como se separan los roles en la base de datos (IMPLEMENTADO)
+No se confia solo en ocultar botones en el celular: la base de datos revisa en cada peticion quien es la persona y que rol tiene en la tabla usuario antes de entregar o modificar una sola fila.
+Detalle tecnico: las funciones app.uid(), app.rol() y app.es_administradora() (db/migrations/0001_init.sql) leen el sub del JWT emitido por GoTrue y buscan el rol en public.usuario (nunca en metadatos editables del JWT).
+a) Tablas bloqueadas por completo a la Encargada (ni siquiera puede leerlas por API): insumo, compra_insumo, insumo_unidad_conversion, config_costos, auditoria_config_costos, receta_version, receta_item, cierre_facturacion, bitacora_acceso_datos_personales, habitacion_auditoria y respaldo_ejecucion.
+b) Columnas economicas enmascaradas: en db/migrations/0015_seguridad_tarifa.sql y 0026_condiciones_economicas_contrato.sql se revoco el permiso de lectura directa de tarifa_convenida y condiciones economicas en contrato_empresa, exponiendolas solo por la vista contrato_empresa_rest que devuelve NULL si el usuario no es administradora.
+c) Privilegios minimos: db/migrations/0021_privilegios_minimos.sql revoco permisos amplios por defecto en public. El rol anon no tiene acceso a ninguna tabla, y authenticated no tiene DELETE ni TRUNCATE (solo se agrego DELETE a habitacion en 0028, controlado por RLS y eliminar_habitacion).
+d) Contrasenas seguras: db/migrations/0017 y 0035 exigen minimo 12 caracteres y rechazan contrasenas conocidas de la tabla contrasena_filtrada (incluso con numeros o simbolos al final como password1234).
+
+2. Que impide borrar o editar el libro de consumos (IMPLEMENTADO)
+Hay tres candados distintos puestos uno encima del otro, asi que ni la Administradora ni la Encargada pueden modificar ni eliminar un consumo ya registrado.
+Detalle tecnico:
+a) Candado 1 (Triggers): consumo_sin_update y consumo_sin_delete llaman app.bloquear_edicion_consumo() (0001_init.sql), que lanza error incluso si alguien intenta actualizar o borrar directamente en SQL.
+b) Candado 2 (RLS): public.consumo solo tiene politicas de SELECT e INSERT, ninguna de UPDATE ni DELETE (0001_init.sql).
+c) Candado 3 (Privilegios): 0021_privilegios_minimos.sql impide DELETE y TRUNCATE al rol authenticated. Todo esto esta cubierto por db/pgtap/01_consumo_inmutable.sql y 19_privilegios_minimos.sql.
+
+3. Que datos viajan al celular (IMPLEMENTADO)
+El servicio de sincronizacion (PowerSync) tiene permiso especial para leer toda la base de datos, por lo que no basta con RLS de Postgres. Por eso el archivo de reglas de sincronizacion separa exactamente que tablas y columnas bajan a cada celular segun el rol.
+Detalle tecnico: segun infra/powersync/config.yaml (probado por app/src/lib/aislamientoEncargada.test.ts):
+a) Bucket global operacion (viaja a los dos celulares): habitacion, cama, reserva, checkin, checkout, aseo, empresa, trabajador, consumo, conciliacion_diaria, justificacion_descuadre, producto_extra, tipo_consumo_config, contrato_empresa_ajuste, config_negocio, movimiento_stock, conteo_insumo_config, plato y menu_dia. Ninguna de estas tablas contiene costos ni tarifas de empresa.
+b) Solo celular de la Encargada: bucket contrato_empresa_encargada (solo id, empresa_id, vigencias y headcount, sin tarifa_convenida ni condiciones economicas) y bucket usuario_propio_encargada (solo su propia fila de usuario, no el directorio de cuentas).
+c) Solo celular de la Administradora: contrato_empresa_administradora (con tarifa_convenida y condiciones economicas), usuario_directorio_administradora (todas las cuentas), cierre_facturacion_administradora (con total_facturado) y costos_insumos (insumo, compra_insumo, insumo_unidad_conversion, config_costos, receta_version y receta_item).
+d) Nunca viajan a ningun celular: bitacora_acceso_datos_personales, tarifa_general, habitacion_auditoria, auditoria_config_costos, contrasena_filtrada y respaldo_ejecucion.
+
+
+========================================================================
+SECCION 6. DESPLIEGUE Y RESPALDOS
+========================================================================
+
+1. Despliegue, proxy y certificados (IMPLEMENTADO)
+El sistema se levanta completo con Docker Compose y Caddy maneja HTTPS y el ruteo hacia la aplicacion y los servicios internos. Ademas existe una carpeta instalacion/ pensada para instalar y operar todo en un computador local con doble clic.
+Detalle tecnico:
+a) Orquestacion: infra/docker-compose.yml (postgres, migrate, fijar-secretos, gotrue, postgrest, powersync, caddy y respaldo).
+b) Proxy y seguridad HTTP: infra/Caddyfile agrega cabeceras X-Content-Type-Options nosniff, Referrer-Policy same-origin, X-Frame-Options DENY, Content-Security-Policy (con permisos explicitos para SQLite WASM y blobs de PDF/Excel) y HSTS fuera de localhost.
+c) Certificados TLS: soporta modo sin TLS para desarrollo (infra/tls-ninguno.caddy), HTTPS local con autoridad interna de Caddy a demanda para localhost y red Wi-Fi (infra/tls-local.caddy, copiando instalacion/certificado-raiz-caddy.crt para instalar en los celulares) y HTTPS automatico con dominio real cuando SITE_DOMAIN es un dominio publico.
+
+2. Scripts de respaldo, restauracion y programacion automatica (PARCIAL)
+Existen dos mecanismos: scripts manuales y un servicio automatico dentro de Docker. Sin embargo, el cifrado viene apagado por defecto mientras no se configure una clave, y la copia externa a Google Drive con rclone no esta configurada ni activa.
+Detalle tecnico:
+a) Respaldo manual: instalacion/scripts/respaldar.sh (y respaldar.bat) ejecuta pg_dump -Fc hacia instalacion/respaldos/ con cifrado opcional mediante age (--cifrar).
+b) Restauracion manual: instalacion/scripts/restaurar.sh (y restaurar.bat) soporta archivos .dump, .dump.age y .dump.enc, detiene los servicios, ejecuta pg_restore y luego corre instalacion/scripts/comun/reparar-propietarios.sql (archivo local sin versionar) para devolver los esquemas auth, powersync y storage a sus duenos reales. Fue probada localmente el 30 de noviembre de 2026 (evidencia en auditoria/logs/cierre-restauracion-1.log y respaldos reales en instalacion/respaldos/).
+c) Respaldo diario automatico: servicio respaldo en infra/docker-compose.yml y script infra/respaldo/respaldo-diario.sh (sin versionar en git). Corre cada noche a las 02:30 hora Santiago, genera pg_dump -Fc, verifica lectura con pg_restore --list, cifra opcionalmente con age u openssl si hay clave en infra/.env, registra el resultado en public.respaldo_ejecucion (db/migrations/0036_respaldo_ejecucion.sql, sin versionar) y borra respaldos con mas de 14 dias.
+d) Lo que falta en respaldos: RESPALDO_CLAVE_PUBLICA_AGE, RESPALDO_CLAVE y RCLONE_REMOTO estan vacios en infra/.env.example, no existe rclone.conf ni rclone instalado en la imagen de Postgres, por lo que copia_externa queda siempre en false (comentado expresamente en infra/respaldo/respaldo-diario.sh lineas 54 a 74 y db/migrations/0036_respaldo_ejecucion.sql linea 44).
+
+3. Cortafuegos (NO EXISTE)
+No existe ningun archivo, script ni configuracion de Cloud Firewall ni de cortafuegos del sistema operativo (ni UFW, ni Terraform, ni scripts de DigitalOcean) en el repositorio.
+Detalle tecnico: busqueda completa en el codigo fuente (infra/, instalacion/, scripts/) y documentacion arrojo cero configuraciones de firewall. Lo unico implementado a nivel de red es que en infra/docker-compose.yml los puertos internos de postgres (5432), gotrue (9999), postgrest (3000) y powersync (8081) solo se publican en 127.0.0.1.
+
+4. Integracion continua (PARCIAL)
+Existe el archivo de flujo de trabajo para GitHub Actions, pero hoy es un archivo local sin versionar ni subir a GitHub y nunca se ha ejecutado en los servidores de GitHub.
+Detalle tecnico: .github/workflows/verificacion.yml (sin seguimiento en git) define 3 trabajos en ubuntu-24.04 (cliente con build y Vitest, base-de-datos con db/dev-run.sh y pgTAP, extremo-a-extremo con Docker Compose y Playwright). Sus propios comentarios (lineas 14 a 16) dejan constancia de que el tercer trabajo nunca ha corrido en GitHub todavia. Tampoco incluye despliegue automatico al Droplet.
+
+
+========================================================================
+SECCION 7. VERIFICACION CRUZADA
+========================================================================
+
+1. La pension tiene 12 habitaciones (9 dobles y 3 individuales) y la interfaz no fija numeros de habitacion.
+Estado: IMPLEMENTADO
+Evidencia: la interfaz consulta dinamicamente la tabla habitacion sin limite ni numeros fijos (app/src/lib/queries.ts, app/src/screens/Piezas.tsx lineas 107 a 112, app/src/screens/sprint4/MatrizRackSemanal.tsx lineas 62 a 66) y permite crear, editar y desactivar piezas en app/src/features/habitaciones/HabitacionesTab.tsx. Los datos de prueba principales db/seed-demo.sh (lineas 114 a 130) y db/reset-datos-dev.sql (lineas 35 a 40) cargan exactamente 12 piezas: 1 a 9 dobles (capacidad 2) y 10 a 12 individuales (capacidad 1). Matiz menor: db/seed-instalacion-demo.sql carga solo 6 piezas de demostracion y documentos viejos como README.md aun dicen 8.
+
+2. La reserva se crea directamente como Confirmada, sin abono ni plazo de pago.
+Estado: IMPLEMENTADO
+Evidencia: app/src/screens/Reservar.tsx inserta estado = 'confirmada', db/migrations/0001_init.sql fija default 'confirmada' sin tablas de pago ni vencimiento, y tanto generarVoucherTuristaPdf.ts (linea 113) como compartirWhatsApp.ts (linea 35) declaran que no se exige abono ni garantia.
+
+3. La conciliacion diaria se ejecuta sola cada noche.
+Estado: PARCIAL
+Evidencia: existe en db/migrations/0034_conciliacion_nocturna.sql la funcion public.conciliar_dia() y la tarea pg_cron conciliar_dia_anterior_nocturno ('30 4 * * *'), con prueba db/pgtap/33_conciliacion_nocturna.sql. Sin embargo, esos archivos estan solo en el disco local sin confirmar en git ni subir a GitHub. En origin/main la conciliacion dependia solo de botones manuales en linea (useConciliacion.ts).
+
+4. La empresa paga el cupo contratado completo y la diferencia solo se justifica, no cambia el monto.
+Estado: IMPLEMENTADO
+Evidencia: db/migrations/0009_conciliacion_por_tipo.sql fija cantidad_esperada igual a contrato_empresa.headcount, app/src/features/cierre/useCierreMensual.ts calcula totalContratoCompleto como dias por headcount por tarifa sin descontar raciones no servidas, y app/src/features/conciliacion/justificarDescuadre.ts solo guarda motivo y supervisor.
+
+5. El libro de consumos es inmutable: el borrado y la edicion devuelven error para los dos roles.
+Estado: IMPLEMENTADO
+Evidencia: triggers consumo_sin_update y consumo_sin_delete en db/migrations/0001_init.sql, RLS sin politicas de UPDATE ni DELETE, revocacion de DELETE y TRUNCATE en db/migrations/0021_privilegios_minimos.sql, y pruebas aprobadas en db/pgtap/01_consumo_inmutable.sql y db/pgtap/19_privilegios_minimos.sql.
+
+6. Los datos personales de trabajadores se anonimizan automaticamente al cerrar la facturacion.
+Estado: PARCIAL
+Evidencia: existe la tarea pg_cron purga-datos-ley21719 (db/migrations/0013_purga_ley21719.sql) y la funcion actualizada app.purgar_datos_personales_facturados() en db/migrations/0018_cierre_facturacion_y_config.sql (probada en db/pgtap/14_purga_ley21719.sql). Es parcial frente a la frase porque no ocurre inmediatamente al cerrar la facturacion: espera el plazo de gracia configurable (7 dias por defecto) y, para los trabajadores, ademas exige que el contrato ya haya terminado su vigencia (vigencia_hasta menor que hoy), para no borrar nombres en contratos largos de varios meses. Los supervisores si se anonimizan mes a mes tras el plazo de gracia.
+
+7. Hay respaldo diario cifrado a Google Drive y restauracion probada.
+Estado: PARCIAL
+Evidencia: existe el servicio automatico respaldo en infra/docker-compose.yml y el script infra/respaldo/respaldo-diario.sh (con bitacora en db/migrations/0036_respaldo_ejecucion.sql) y la restauracion fue probada localmente (auditoria/logs/cierre-restauracion-1.log, instalacion/scripts/restaurar.sh y reparar-propietarios.sql). Pero el cifrado esta desactivado por defecto (claves vacias en infra/.env.example), Google Drive con rclone no esta configurado ni instalado en el contenedor (copia_externa queda siempre en false) y los archivos nuevos estan sin versionar en git.
+
+8. El celular avisa cuando una operacion hecha sin senal fue rechazada al sincronizar.
+Estado: IMPLEMENTADO
+Evidencia: app/src/lib/connector.ts guarda los rechazos permanentes en la tabla local operacion_rechazada (incluyendo la correccion P-06 con count exact y exigirFilasAfectadas para detectar rechazos silenciosos 204 de RLS, en cambios locales sin confirmar), app/src/components/SyncStatusBadge.tsx muestra la alerta roja con el conteo y SyncStatusModal.tsx junto a RegistroRechazado.tsx muestran el detalle en espanol simple.
+
+9. Existe Cloud Firewall configurado.
+Estado: NO EXISTE
+Evidencia: no hay ningun archivo, script ni configuracion de firewall en infra/, instalacion/, scripts/ ni en la documentacion del repositorio. Solo existe publicacion local en 127.0.0.1 para los servicios internos en infra/docker-compose.yml.
+
+10. Existe integracion continua con GitHub Actions.
+Estado: PARCIAL
+Evidencia: existe el archivo .github/workflows/verificacion.yml con tres trabajos (cliente, base-de-datos y extremo-a-extremo), pero esta sin versionar en git local, nunca se ha subido a GitHub y su propia cabecera aclara que el trabajo E2E nunca ha corrido en GitHub.
+
+11. Los reportes PDF dicen que los precios son mas IVA.
+Estado: PARCIAL
+Evidencia: el comprobante PDF de turista (app/src/features/reportes/generarVoucherTuristaPdf.ts lineas 77, 81 y 113) dice exactamente lo contrario: "(IVA incluido)" y "Todas las tarifas de hospedaje incluyen IVA (19%)". La pre-factura PDF de empresas (app/src/features/reportes/generarPreFacturaPdf.ts lineas 74 a 120) no usa la frase "mas IVA", sino que se adapta a condicion_tributaria del contrato: cuando es "neto" indica "Tarifa neta (IVA se cobra aparte)" y desglosa "IVA Debito Fiscal (19%)", pero cuando es "con_iva" indica "IVA (19% incluido en la tarifa)".
+
+12. El nombre del negocio aparece como "Miriam" (con i) en pantallas, PDF y textos, y no como "Myriam".
+Estado: PARCIAL
+Evidencia: casi toda la interfaz visible, el titulo HTML (app/index.html), el manifest PWA (app/vite.config.ts), los dos PDF (generarVoucherTuristaPdf.ts y generarPreFacturaPdf.ts), el Excel (generarPlanillaExcel.ts) y WhatsApp dicen "Pension Senora Miriam" con i. Sin embargo, sobreviven 2 textos visibles con "myriam" en alta de cuentas: el placeholder "ej: rosa@pension-myriam.local" en app/src/features/usuarios/GestionCuentasTab.tsx linea 171 y el mensaje de error "ej: nombre@pension-myriam.local" en app/src/features/usuarios/useGestionUsuarios.ts linea 60, ademas de identificadores internos (PensionMyriam, pension-myriam.db, respaldos) y la portada de docs/Pruebaformativa_corregid2o_final - copia.md.
+
+13. Existe un recorrido de ayuda interactivo y una tarjeta de conciliacion que explica en lenguaje simple.
+Estado: IMPLEMENTADO
+Evidencia: recorrido interactivo con driver.js en app/src/features/tour/ (useTour.ts, tourConfig.ts, TourWelcomeModal.tsx, TourMenuModal.tsx) y botones de explicacion en app/src/components/BotonExplicacion.tsx. Tarjeta explicativa de conciliacion en lenguaje simple en app/src/screens/sprint2/ConciliacionScreen.tsx lineas 239 a 241, 456 a 458 y 586 a 591.
+
+14. Existe el catalogo de productos extra y la configuracion editable del negocio.
+Estado: IMPLEMENTADO
+Evidencia: catalogo en app/src/components/CatalogoExtrasModal.tsx, app/src/features/consumo/crearProductoExtra.ts y tabla producto_extra (db/migrations/0008). Configuracion editable en app/src/features/perfil/PerfilConfigModal.tsx, useConfigPension.ts y tabla singleton config_negocio replicada a ambos celulares (db/migrations/0018).
+
+15. El alta de cuentas funciona sin cerrar la sesion de la Administradora.
+Estado: IMPLEMENTADO
+Evidencia: app/src/features/usuarios/useGestionUsuarios.ts (lineas 107 a 118) invoca el RPC de Postgres crear_cuenta_usuario (db/migrations/0014, 0017 y 0035) en vez de supabase.auth.signUp, creando el usuario directamente en auth.users, auth.identities y public.usuario sin reemplazar el token activo de la Administradora.
+
+
+========================================================================
+SECCION 8. DIFERENCIAS
+========================================================================
+
+A) Cosas que existen en el codigo y NO estan en el informe (IMPLEMENTADO en codigo local)
+1. Modulo extendido de costos v2: conteo fisico semanal de despensa (movimiento_stock, conteo_insumo_config), conversion de unidades base (insumo_unidad_conversion), umbrales financieros editables con auditoria (config_costos, auditoria_config_costos), catalogo de platos, recetas versionadas con mermas, menu del dia en dos toques y calculo de stock teorico y varianza (db/migrations/0030 a 0033, app/src/features/costos/ y app/src/screens/sprint4/).
+2. CRUD completo de habitaciones en Ajustes con bitacora inmutable habitacion_auditoria (db/migrations/0028_habitaciones_crud.sql y app/src/features/habitaciones/HabitacionesTab.tsx).
+3. Reserva de cupos de empresa sin nombres previos e identificacion posterior de la nomina con subida atomica (db/migrations/0023_cupos_empresa.sql y app/src/features/nomina/cuposEmpresa.ts).
+4. Aseo detallado inmutable con lista de tareas, observaciones y correcciones por nueva fila (db/migrations/0027_aseo_detallado.sql y app/src/features/aseo/corregirAseo.ts).
+5. Condicion tributaria por contrato (neto o con_iva), comidas incluidas configurables y ajuste versionado de dotacion en contrato_empresa_ajuste (db/migrations/0026_condiciones_economicas_contrato.sql).
+6. Detalle tributario de compras de insumos (proveedor, medio de pago, comprobante, neto e IVA en db/migrations/0024_compra_insumo_detalle.sql) y tabla de tarifas generales versionadas (db/migrations/0025_tarifa_general.sql).
+7. Instalador local completo con doble clic (.bat, .ps1 y .sh en instalacion/) y modo HTTPS local con certificado propio de Caddy (infra/tls-local.caddy).
+
+B) Cosas que dice el informe y NO existen en el codigo (NO EXISTE o sin artefacto reproducible)
+1. Copia externa diaria de respaldos cifrados a Google Drive mediante rclone (en infra/respaldo/respaldo-diario.sh quedo solo el gancho preparado pero apagado, sin rclone instalado ni credenciales).
+2. Cloud Firewall configurado en servidor (no hay configuracion ni scripts de firewall en el repositorio).
+3. Scripts de pruebas de carga k6, colecciones de Bruno o Postman e informes reproducibles de las pruebas de rendimiento citadas en el informe (CP-14, CP-15 y CP-16 segun auditoria/CONTRADICCIONES.txt punto C-08).
+4. Pipeline de despliegue automatico y pruebas de humo post-despliegue en Droplet desde GitHub Actions (el archivo local .github/workflows/verificacion.yml solo valida build, pruebas y E2E en runner de GitHub).
+
+C) Cosas que cambiaron respecto de la documentacion del repositorio (CLAUDE.md, AGENTS.md, README.md, ARQUITECTURA_CONTEXTO.md, docs/plan-sprints.md)
+1. Cantidad de habitaciones: README.md (linea 9), docs/plan-sprints.md (linea 40), CLAUDE.md (linea 8) y AGENTS.md (linea 8) siguen diciendo "8 habitaciones", cuando el codigo es dinamico y la configuracion real cargada en db/seed-demo.sh y db/reset-datos-dev.sql es de 12 habitaciones (9 dobles y 3 individuales).
+2. PIN del modo administrativo: README.md (linea 34) dice "modo administrativo con PIN", pero en app/src no existe ningun PIN: el cambio de modo depende unicamente del rol administradora.
+3. ARQUITECTURA_CONTEXTO.md quedo congelado en la migracion 0014: afirma que solo hay 14 migraciones (hoy hay 36), 30 historias (hay 42 en el CSV), un solo bucket PowerSync con fuga de tarifa_convenida (hoy hay 7 buckets separados por rol en infra/powersync/config.yaml), que no existen config_negocio ni cierre_facturacion (existen desde 0018), que no existe playwright.config.ts (hoy existe en la raiz) y que no existe respaldo ni CI (hoy existen localmente).
+4. Historia_de_usuarios_v2.md versus CSV: CLAUDE.md, AGENTS.md y docs/plan-sprints.md dicen que las 42 historias estan en docs/Historia_de_usuarios_v2.md, pero ese archivo solo llega hasta HU-30. Las 42 historias completas solo estan en docs/historia_v2/historias_usuario.csv.
+5. AGENTS.md quedo atrasado respecto a CLAUDE.md: no incluye las actualizaciones de migraciones 0024 a 0036 ni la nota sobre las 12 habitaciones.
+6. Comando de Playwright en README.md: indica correr Playwright desde app/, pero hoy e2e/ y playwright.config.ts viven en la raiz del repositorio con su propio package.json.
+
+
+========================================================================
+SECCION 9. LO QUE PUEDO DECIR CON SEGURIDAD EN LA DEFENSA
+========================================================================
+
+Diez frases cortas y verdaderas sobre lo que hace el sistema (con su evidencia):
+1. El sistema funciona de verdad sin internet en el celular, guarda en SQLite local y sincroniza cuando vuelve la senal sin duplicar registros gracias a uuid_idempotente (app/src/lib/powersync.ts, app/src/lib/connector.ts, app/src/lib/idempotencia.ts).
+2. El libro de consumos es inmutable para los dos roles: cualquier intento de editar o borrar falla por triggers, RLS y privilegios minimos, y las correcciones siempre agregan una fila nueva justificada (db/migrations/0001_init.sql, 0021_privilegios_minimos.sql, db/pgtap/01_consumo_inmutable.sql).
+3. La separacion entre Administradora y Encargada esta protegida en tres capas: interfaz, reglas de sincronizacion PowerSync y seguridad por fila en Postgres, asi que ningun costo ni tarifa de empresa baja siquiera al celular de la Encargada (infra/powersync/config.yaml, db/migrations/0015_seguridad_tarifa.sql, app/src/lib/aislamientoEncargada.test.ts).
+4. La facturacion a empresas respeta el cupo contratado completo: las diferencias diarias se justifican con cinco motivos cerrados y el nombre del supervisor, sin alterar el monto pactado (db/migrations/0009_conciliacion_por_tipo.sql, app/src/features/cierre/useCierreMensual.ts, app/src/features/conciliacion/justificarDescuadre.ts).
+5. Las habitaciones siguen una maquina de estados estricta en base de datos: un check-out siempre obliga a pasar por En aseo antes de volver a estar Disponible, y toda pieza ocupada exige aseo diario (db/migrations/0001_init.sql, app/src/components/RoomSheet.tsx, app/src/screens/AseoHoy.tsx).
+6. Las reservas de turistas nacen directo como Confirmadas, sin abono ni pasarela de pago, impiden doble reserva sobre la misma cama y generan comprobante PDF y enlace directo a WhatsApp (app/src/screens/Reservar.tsx, db/migrations/0003_sync_sprint1.sql, app/src/features/reportes/generarVoucherTuristaPdf.ts, compartirWhatsApp.ts).
+7. Cumple con la Ley 21.719 mediante minimizacion de datos, clausula de privacidad en documentos, purga nocturna automatica tras el cierre y plazo de gracia, derecho de supresion ARCO con motivo obligatorio y bitacora inmutable (db/migrations/0013, 0018 y 0019, app/src/features/privacidad/supresionDatos.ts).
+8. La Administradora puede crear cuentas nuevas desde el celular sin perder su propia sesion, con politica de contrasenas de minimo 12 caracteres y bloqueo de claves filtradas (app/src/features/usuarios/useGestionUsuarios.ts, db/migrations/0017_seguridad_cuentas.sql, 0035_contrasenas_filtradas.sql).
+9. Cuando el servidor rechaza una operacion hecha sin senal, el celular revierte los conflictos conocidos y muestra un aviso claro en espanol simple sin perder la evidencia del rechazo (app/src/lib/connector.ts, app/src/components/SyncStatusBadge.tsx, app/src/components/RegistroRechazado.tsx).
+10. El sistema tiene configuracion editable del negocio replicada a los dos celulares, catalogo de productos extra, recorrido guiado interactivo y gestion dinamica de habitaciones sin limite fijo (db/migrations/0018 y 0028, app/src/features/tour/, app/src/components/CatalogoExtrasModal.tsx).
+
+Cinco cosas que NO debes afirmar porque no estan hechas (o no estan completas en produccion/GitHub):
+1. NO afirmes que existe Cloud Firewall configurado en DigitalOcean o en el servidor: no hay ninguna configuracion de firewall en el repositorio.
+2. NO afirmes que los respaldos diarios se suben cifrados a Google Drive: el cifrado viene apagado por defecto y la integracion con rclone a Google Drive no esta instalada ni configurada (copia_externa queda siempre en false).
+3. NO afirmes que la integracion continua en GitHub Actions ya esta corriendo en verde en GitHub: el archivo .github/workflows/verificacion.yml existe solo localmente sin versionar ni subir, y nunca ha corrido en GitHub.
+4. NO afirmes que todos los PDF dicen "mas IVA": el comprobante de turista dice "IVA incluido", y la pre-factura de empresas cambia segun si el contrato es neto o con IVA incluido.
+5. NO afirmes que todo el codigo auditado (costos con stock y recetas, conciliacion nocturna, respaldo automatico y CI) ya esta subido en la rama main de GitHub: hoy vive solo en la rama local cierre/entrega y en archivos locales sin confirmar, mientras origin/main sigue en el commit 6bf1c1b.

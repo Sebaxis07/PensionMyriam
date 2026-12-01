@@ -117,10 +117,20 @@ export function DashboardAdmin({
     }> = [];
 
     if (metricasConciliacion.pendientesJustificar > 0 && onIrAConciliacion) {
-      const n = metricasConciliacion.pendientesJustificar;
+      // P-10 (cierre de entrega): antes decía "Justificar N descuadres
+      // pendientes" mientras la tarjeta de Conciliación, tres bloques
+      // más abajo, decía "Sin diferencias este mes". Las dos cifras
+      // salían de la misma consulta pero contaban cosas distintas: N es
+      // raciones y la tarjeta cuenta días. Ahora ambas nombran su
+      // unidad, así que ya no se contradicen.
+      const raciones = metricasConciliacion.pendientesJustificar;
+      const dias = metricasConciliacion.diasConDescuadre.length;
       lista.push({
         id: "descuadres",
-        texto: n === 1 ? "Justificar 1 descuadre pendiente." : `Justificar ${n} descuadres pendientes.`,
+        texto:
+          raciones === 1
+            ? "Justificar 1 ración con diferencia."
+            : `Justificar ${raciones} raciones con diferencia, de ${dias} ${dias === 1 ? "día" : "días"}.`,
         boton: "Revisar",
         onClick: onIrAConciliacion
       });
@@ -257,8 +267,8 @@ export function DashboardAdmin({
           {!cargando && (
             <p className="text-xs text-brand-ink/80">
               {metricasConciliacion.pendientesJustificar > 0
-                ? `Hay ${metricasConciliacion.pendientesJustificar} descuadres por justificar.`
-                : "No tienes descuadres pendientes."}
+                ? `Hay ${metricasConciliacion.pendientesJustificar} raciones con diferencia por justificar, repartidas en ${metricasConciliacion.diasConDescuadre.length} ${metricasConciliacion.diasConDescuadre.length === 1 ? "día" : "días"}.`
+                : "No tienes diferencias por justificar."}
             </p>
           )}
         </div>
@@ -417,10 +427,32 @@ export function DashboardAdmin({
           <span className="text-xs font-bold uppercase tracking-wide text-brand-ink/75">
             Conciliación
           </span>
-          <p className="mt-1.5 font-display text-xl font-black text-brand-ink">
-            {metricasConciliacion.diasSinDiferencias} días
-          </p>
-          <p className="mt-0.5 text-xs text-brand-ink/75">Sin diferencias este mes.</p>
+          {/*
+            P-10: esta tarjeta mostraba siempre los días SIN diferencias
+            y el texto "Sin diferencias este mes", aunque arriba hubiera
+            un aviso de diferencias por justificar. Leído de corrido, el
+            panel se contradecía. Ahora, si hay días con diferencia, la
+            tarjeta muestra esos y lo dice. La buena noticia solo aparece
+            cuando de verdad no hay nada pendiente.
+          */}
+          {metricasConciliacion.diasConDescuadre.length > 0 ? (
+            <>
+              <p className="mt-1.5 font-display text-xl font-black text-brand-ink">
+                {metricasConciliacion.diasConDescuadre.length}{" "}
+                {metricasConciliacion.diasConDescuadre.length === 1 ? "día" : "días"}
+              </p>
+              <p className="mt-0.5 text-xs text-brand-ink/75">
+                Con diferencias por justificar. {metricasConciliacion.diasSinDiferencias} sin diferencias.
+              </p>
+            </>
+          ) : (
+            <>
+              <p className="mt-1.5 font-display text-xl font-black text-brand-ink">
+                {metricasConciliacion.diasSinDiferencias} días
+              </p>
+              <p className="mt-0.5 text-xs text-brand-ink/75">Sin diferencias este mes.</p>
+            </>
+          )}
         </button>
 
         <button
