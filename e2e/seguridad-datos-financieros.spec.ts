@@ -8,9 +8,7 @@
 // la app por completo.
 import { test, expect, type Page } from "@playwright/test";
 import { Client } from "pg";
-
-const DB_URL =
-  process.env.E2E_DB_URL ?? "postgres://postgres:changeme_dev_password@localhost:55432/postgres";
+import { API_BASE, BOTON_INICIO, DB_URL, EMAIL_ADMIN, EMAIL_ENCARGADA, PASSWORD, esperarSincronizado } from "./entorno";
 
 async function omitirTourDeBienvenida(page: Page) {
   await page.addInitScript(() => {
@@ -21,10 +19,10 @@ async function omitirTourDeBienvenida(page: Page) {
 async function login(page: Page, email: string) {
   await page.goto("/");
   await page.locator('input[type="email"]').fill(email);
-  await page.locator('input[type="password"]').fill("Paposo2026!");
+  await page.locator('input[type="password"]').fill(PASSWORD);
   await page.getByRole("button", { name: "Ingresar" }).click();
-  await expect(page.getByText("Habitaciones de la Pensión")).toBeVisible({ timeout: 15_000 });
-  await expect(page.getByText("Sincronizado")).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByRole("button", { name: BOTON_INICIO }).first()).toBeVisible({ timeout: 15_000 });
+  await esperarSincronizado(page);
 }
 
 /** Cierra sesión desde el menú de la app (deja el dispositivo "limpio" para el siguiente login). */
@@ -48,8 +46,8 @@ async function leerReplicaLocal(page: Page, sql: string): Promise<any[]> {
 /** Registra una compra real de insumo vía la UI (como lo haría la Administradora). */
 async function registrarCompra(page: Page, nombreInsumo: string, monto: string, cantidad: string) {
   await page.locator("#tour-nav-costos").click();
-  await expect(page.getByRole("button", { name: "+ Anotar Compra" })).toBeVisible({ timeout: 10_000 });
-  await page.getByRole("button", { name: "+ Anotar Compra" }).click();
+  await expect(page.getByRole("button", { name: /Anotar compra/i }).first()).toBeVisible({ timeout: 10_000 });
+  await page.getByRole("button", { name: /Anotar compra/i }).first().click();
   await page.getByPlaceholder("Ej. Pollo entero, Papas, Gas 45kg...").fill(nombreInsumo);
   await page.getByPlaceholder("Ej. 45000").fill(monto);
   await page.getByPlaceholder("Ej. 10").fill(cantidad);
@@ -64,7 +62,7 @@ test.describe.serial("Seguridad de datos financieros — Encargada nunca ve cost
     page
   }) => {
     await omitirTourDeBienvenida(page);
-    await login(page, "admin@pension-myriam.local");
+    await login(page, EMAIL_ADMIN);
     await registrarCompra(page, nombreInsumo, "20000", "10");
 
     // Los buckets empresa_tarifas/costos_insumos son adicionales al
@@ -97,7 +95,7 @@ test.describe.serial("Seguridad de datos financieros — Encargada nunca ve cost
     page
   }) => {
     await omitirTourDeBienvenida(page);
-    await login(page, "encargada@pension-myriam.local");
+    await login(page, EMAIL_ENCARGADA);
 
     // Dar tiempo a que la sincronización inicial de buckets termine.
     await page.waitForTimeout(3000);
@@ -117,6 +115,17 @@ test.describe.serial("Seguridad de datos financieros — Encargada nunca ve cost
     const compras = await leerReplicaLocal(page, "select count(*) as n from compra_insumo");
     expect(compras[0].n).toBe(0);
 
+    // Fase 1 v2 (0031): config_costos e insumo_unidad_conversion tampoco
+    // llegan nunca al SQLite de la Encargada.
+    const configCostos = await leerReplicaLocal(page, "select count(*) as n from config_costos");
+    expect(configCostos[0].n).toBe(0);
+
+    const conversiones = await leerReplicaLocal(
+      page,
+      "select count(*) as n from insumo_unidad_conversion"
+    );
+    expect(conversiones[0].n).toBe(0);
+
     // Tampoco ve ni siquiera el nombre del insumo que la Administradora
     // acaba de registrar — no es un filtro de columna, el bucket completo
     // nunca llega a este dispositivo.
@@ -130,7 +139,7 @@ test.describe.serial("Seguridad de datos financieros — Encargada nunca ve cost
     request
   }) => {
     await omitirTourDeBienvenida(page);
-    await login(page, "encargada@pension-myriam.local");
+    await login(page, EMAIL_ENCARGADA);
 
     const token: string | null = await page.evaluate(() => {
       for (let i = 0; i < localStorage.length; i++) {
@@ -149,7 +158,7 @@ test.describe.serial("Seguridad de datos financieros — Encargada nunca ve cost
     });
     expect(token).not.toBeNull();
 
-    const apiBase = process.env.E2E_POSTGREST_URL ?? "http://localhost:3001";
+    const apiBase = API_BASE;
 
     const directo = await request.get(`${apiBase}/contrato_empresa?select=tarifa_convenida`, {
       headers: { Authorization: `Bearer ${token}` }
@@ -169,13 +178,27 @@ test.describe.serial("Seguridad de datos financieros — Encargada nunca ve cost
     for (const fila of filas) {
       expect(fila.tarifa_convenida).toBeNull();
     }
+
+    // Fase 1 v2 (0031): consulta directa a PostgREST por config_costos e
+    // insumo_unidad_conversion con JWT de Encargada debe devolver 0 filas.
+    const respConfigCostos = await request.get(`${apiBase}/config_costos?select=*`, {
+      headers: { Authorization: `Bearer ${token}` }
+    });
+    expect(respConfigCostos.ok()).toBe(true);
+    expect(await respConfigCostos.json()).toEqual([]);
+
+    const respConversiones = await request.get(`${apiBase}/insumo_unidad_conversion?select=*`, {
+      headers: { Authorization: `Bearer ${token}` }
+    });
+    expect(respConversiones.ok()).toBe(true);
+    expect(await respConversiones.json()).toEqual([]);
   });
 
   test("Caso C: si la Administradora pasa a rol Encargada, su propio dispositivo pierde tarifa_convenida al reconectar", async ({
     page
   }) => {
     await omitirTourDeBienvenida(page);
-    await login(page, "admin@pension-myriam.local");
+    await login(page, EMAIL_ADMIN);
 
     // Confirma el punto de partida: con rol administradora, SÍ ve la tarifa.
     await expect(async () => {
@@ -230,7 +253,7 @@ test.describe.serial("Seguridad de datos financieros — Encargada nunca ve cost
     // corte/reconexión de señal — sin ninguna acción especial — ya
     // revoca el dato por sí solo? Esto NO usa __powersyncReconectar.
     await omitirTourDeBienvenida(page);
-    await login(page, "admin@pension-myriam.local");
+    await login(page, EMAIL_ADMIN);
 
     await expect(async () => {
       const contratos = await leerReplicaLocal(page, "select * from contrato_empresa");
@@ -270,7 +293,7 @@ test.describe.serial("Seguridad de datos financieros — Encargada nunca ve cost
     page
   }) => {
     await omitirTourDeBienvenida(page);
-    await login(page, "admin@pension-myriam.local");
+    await login(page, EMAIL_ADMIN);
 
     await expect(async () => {
       const contratos = await leerReplicaLocal(page, "select * from contrato_empresa");
@@ -278,7 +301,7 @@ test.describe.serial("Seguridad de datos financieros — Encargada nunca ve cost
     }).toPass({ timeout: 20_000 });
 
     await logout(page);
-    await login(page, "encargada@pension-myriam.local");
+    await login(page, EMAIL_ENCARGADA);
     await page.waitForTimeout(3000);
 
     // El dispositivo ya tuvo tarifa_convenida en SQLite bajo la sesión
@@ -299,7 +322,7 @@ test.describe.serial("Seguridad de datos financieros — Encargada nunca ve cost
     context
   }) => {
     await omitirTourDeBienvenida(page);
-    await login(page, "encargada@pension-myriam.local");
+    await login(page, EMAIL_ENCARGADA);
     await page.waitForTimeout(2000);
 
     await context.setOffline(true);
@@ -307,7 +330,7 @@ test.describe.serial("Seguridad de datos financieros — Encargada nunca ve cost
       // Operación legítima de la Encargada: debe seguir funcionando
       // offline pese a la corrección de seguridad (no se tocó RLS de
       // aseo/habitacion/checkin).
-      await expect(page.getByText("Habitaciones de la Pensión")).toBeVisible();
+      await expect(page.getByRole("button", { name: BOTON_INICIO }).first()).toBeVisible();
 
       const contratos = await leerReplicaLocal(page, "select * from contrato_empresa");
       for (const fila of contratos) {

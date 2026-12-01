@@ -1,0 +1,19 @@
+
+[admin-1280] lorem=false placeholder=false todo=false
+
+
+
+[encargada-360] botones visibles -> Empresas=0 Compras=0 Resumen=0
+[encargada-360] menciona margen=false menciona costo=false
+
+
+[encargada-1280] Empresas=0 Compras=0
+
+
+[404] HTTP=200 texto=PENSIÓN MIRIAM |  | Caleta Paposo | Error 404 | 404 | ¡Te desviaste del camino! |  | La habitación o página a la que intentas entrar no existe en la pensión. Quizás la dirección cambió o se escribió mal. |  | Pensión Familiar Señora Miria
+
+[offline] visible sinconexion=false sinsenal=false guardado=false
+
+
+[admin-1280] lorem=false placeholder=false todo=false
+

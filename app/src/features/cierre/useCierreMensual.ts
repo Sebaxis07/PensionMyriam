@@ -53,10 +53,18 @@ export interface EstadoCierreMensual {
   totalContratoCompleto: number;
   /** Lista para mostrar, ej. ["Alojamiento", "Desayuno", "Almuerzo"] — ver estimacionContrato.ts. */
   serviciosIncluidos: string[];
+  /** Condición tributaria del contrato ('neto' | 'con_iva' | null). */
+  condicionTributaria: CondicionTributariaContrato;
   /** Etiqueta legible, nunca infiere: "Condición tributaria no especificada" si es null. */
   condicionTributariaEtiqueta: string;
   totalColacionesExtras: number;
   granTotal: number;
+  /** Subtotal neto afecto a IVA (o base imponible). */
+  subtotalNeto: number;
+  /** Monto del IVA (19%). */
+  montoIva: number;
+  /** Total a facturar con IVA incluido. */
+  totalFinalConIva: number;
   colacionesDetalle: ColacionExtraResumen[];
   trabajadoresDetalle: ResumenTrabajadorConsumo[];
   justificacionesMes: JustificacionAuditoriaRow[];
@@ -167,9 +175,13 @@ export function useCierreMensual(
         tarifaPactadaDiaria: 0,
         totalContratoCompleto: 0,
         serviciosIncluidos: [],
+        condicionTributaria: null,
         condicionTributariaEtiqueta: etiquetaCondicionTributaria(null),
         totalColacionesExtras: 0,
         granTotal: 0,
+        subtotalNeto: 0,
+        montoIva: 0,
+        totalFinalConIva: 0,
         colacionesDetalle: [],
         trabajadoresDetalle: [],
         justificacionesMes: [],
@@ -281,6 +293,25 @@ export function useCierreMensual(
     const totalColacionesExtras = colacionesDetalle.reduce((sum, item) => sum + item.subtotal, 0);
     const granTotal = totalContratoCompleto + totalColacionesExtras;
 
+    const condicionTributaria = contrato.condicion_tributaria ?? null;
+    let subtotalNeto: number;
+    let montoIva: number;
+    let totalFinalConIva: number;
+
+    if (condicionTributaria === "con_iva") {
+      totalFinalConIva = granTotal;
+      subtotalNeto = Math.round(granTotal / 1.19);
+      montoIva = granTotal - subtotalNeto;
+    } else if (condicionTributaria === "neto") {
+      subtotalNeto = granTotal;
+      montoIva = Math.round(granTotal * 0.19);
+      totalFinalConIva = subtotalNeto + montoIva;
+    } else {
+      subtotalNeto = granTotal;
+      montoIva = Math.round(granTotal * 0.19);
+      totalFinalConIva = subtotalNeto + montoIva;
+    }
+
     const justificacionesMes: JustificacionAuditoriaRow[] = (justificaciones ?? []).map((j) => ({
       fecha: j.fecha,
       tipo: j.tipo,
@@ -302,9 +333,13 @@ export function useCierreMensual(
         almuerzo: Boolean(contrato.incluye_almuerzo),
         cena: Boolean(contrato.incluye_cena)
       }),
+      condicionTributaria,
       condicionTributariaEtiqueta: etiquetaCondicionTributaria(contrato.condicion_tributaria),
       totalColacionesExtras,
       granTotal,
+      subtotalNeto,
+      montoIva,
+      totalFinalConIva,
       colacionesDetalle,
       trabajadoresDetalle: Array.from(trabajadoresMap.values()).sort((a, b) =>
         a.nombre.localeCompare(b.nombre)

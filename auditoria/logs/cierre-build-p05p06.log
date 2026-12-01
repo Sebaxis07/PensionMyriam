@@ -1,0 +1,66 @@
+
+> pension-myriam-app@0.1.0 build
+> tsc --noEmit && vite build
+
+[36mvite v5.4.21 [32mbuilding for production...[36m[39m
+transforming...
+[32m✓[39m 289 modules transformed.
+rendering chunks...
+computing gzip size...
+[2mdist/[22m[32mregisterSW.js                                       [39m[1m[2m    0.13 kB[22m[1m[22m
+[2mdist/[22m[32mmanifest.webmanifest                                [39m[1m[2m    0.38 kB[22m[1m[22m
+[2mdist/[22m[32mindex.html                                          [39m[1m[2m    0.72 kB[22m[1m[22m[2m │ gzip:     0.40 kB[22m
+[2mdist/[22m[32massets/MemoryVFS-CyoKozhe.js                        [39m[1m[2m    1.85 kB[22m[1m[22m
+[2mdist/[22m[32massets/AccessHandlePoolVFS-Vb-OJChP.js              [39m[1m[2m    5.08 kB[22m[1m[22m
+[2mdist/[22m[32massets/dm-sans-latin-ext-400-normal-BtiwyxMk.woff2  [39m[1m[2m    7.36 kB[22m[1m[22m
+[2mdist/[22m[32massets/dm-sans-latin-ext-600-normal-4vooXBpG.woff2  [39m[1m[2m    7.42 kB[22m[1m[22m
+[2mdist/[22m[32massets/dm-sans-latin-ext-500-normal-BJfUCQsA.woff2  [39m[1m[2m    7.43 kB[22m[1m[22m
+[2mdist/[22m[32massets/dm-sans-latin-ext-700-normal-CJIcxD6K.woff2  [39m[1m[2m    7.45 kB[22m[1m[22m
+[2mdist/[22m[32massets/FacadeVFS-Br5cu6TO.js                        [39m[1m[2m    7.85 kB[22m[1m[22m
+[2mdist/[22m[32massets/OPFSCoopSyncVFS-kSDyPs9k.js                  [39m[1m[2m    9.20 kB[22m[1m[22m
+[2mdist/[22m[32massets/dm-sans-latin-ext-400-normal-BjWJ59Pq.woff   [39m[1m[2m    9.98 kB[22m[1m[22m
+[2mdist/[22m[32massets/dm-sans-latin-ext-700-normal-BLI3TTWz.woff   [39m[1m[2m   10.01 kB[22m[1m[22m
+[2mdist/[22m[32massets/dm-sans-latin-ext-600-normal-DRtaDpgU.woff   [39m[1m[2m   10.02 kB[22m[1m[22m
+[2mdist/[22m[32massets/dm-sans-latin-ext-500-normal-DR84L5F-.woff   [39m[1m[2m   10.07 kB[22m[1m[22m
+[2mdist/[22m[32massets/logo-Ce9d1JPH.webp                           [39m[1m[2m   11.77 kB[22m[1m[22m
+[2mdist/[22m[32massets/dm-sans-latin-600-normal-Aqo67rzb.woff2      [39m[1m[2m   14.14 kB[22m[1m[22m
+[2mdist/[22m[32massets/dm-sans-latin-400-normal-CW0RaeGs.woff2      [39m[1m[2m   14.20 kB[22m[1m[22m
+[2mdist/[22m[32massets/dm-sans-latin-500-normal-B9HHJjqV.woff2      [39m[1m[2m   14.30 kB[22m[1m[22m
+[2mdist/[22m[32massets/dm-sans-latin-700-normal-DvUfVpUG.woff2      [39m[1m[2m   14.35 kB[22m[1m[22m
+[2mdist/[22m[32massets/IDBBatchAtomicVFS-Bm1jtkJB.js                [39m[1m[2m   15.58 kB[22m[1m[22m
+[2mdist/[22m[32massets/dm-sans-latin-600-normal-BmdmIIQ2.woff       [39m[1m[2m   18.32 kB[22m[1m[22m
+[2mdist/[22m[32massets/dm-sans-latin-400-normal-BwCSEQnW.woff       [39m[1m[2m   18.36 kB[22m[1m[22m
+[2mdist/[22m[32massets/dm-sans-latin-700-normal-CUSSCpQX.woff       [39m[1m[2m   18.50 kB[22m[1m[22m
+[2mdist/[22m[32massets/dm-sans-latin-500-normal-Dr3UlScf.woff       [39m[1m[2m   18.52 kB[22m[1m[22m
+[2mdist/[22m[32massets/OPFSWriteAheadVFS-q0RV3jRc.js                [39m[1m[2m   28.24 kB[22m[1m[22m
+[2mdist/[22m[32massets/WASQLiteDB.worker-B2WqW23x.js                [39m[1m[2m  141.40 kB[22m[1m[22m
+[2mdist/[22m[32massets/SharedSyncImplementation.worker-Bnn55o22.js  [39m[1m[2m  172.38 kB[22m[1m[22m
+[2mdist/[22m[32massets/wa-sqlite-DR-3Ak0t.wasm                      [39m[1m[2m1,129.66 kB[22m[1m[22m
+[2mdist/[22m[32massets/mc-wa-sqlite-B5EwuptG.wasm                   [39m[1m[2m1,317.18 kB[22m[1m[22m
+[2mdist/[22m[32massets/wa-sqlite-async-BZ9gIHv7.wasm                [39m[1m[2m2,295.54 kB[22m[1m[22m
+[2mdist/[22m[32massets/mc-wa-sqlite-async-gzFY6s2-.wasm             [39m[1m[2m2,518.74 kB[22m[1m[22m
+[2mdist/[22m[35massets/index-CMwqHetI.css                           [39m[1m[2m   71.88 kB[22m[1m[22m[2m │ gzip:    12.75 kB[22m
+[2mdist/[22m[36massets/MemoryVFS-Btgsjn7J.js                        [39m[1m[2m    1.83 kB[22m[1m[22m[2m │ gzip:     0.82 kB[22m
+[2mdist/[22m[36massets/AccessHandlePoolVFS-Bs9xFsaq.js              [39m[1m[2m    5.07 kB[22m[1m[22m[2m │ gzip:     2.19 kB[22m
+[2mdist/[22m[36massets/FacadeVFS-Bq0ETXhR.js                        [39m[1m[2m    7.84 kB[22m[1m[22m[2m │ gzip:     2.37 kB[22m
+[2mdist/[22m[36massets/OPFSCoopSyncVFS-TpOOdprf.js                  [39m[1m[2m    9.19 kB[22m[1m[22m[2m │ gzip:     3.01 kB[22m
+[2mdist/[22m[36massets/IDBBatchAtomicVFS-CXC9tVfP.js                [39m[1m[2m   15.57 kB[22m[1m[22m[2m │ gzip:     5.04 kB[22m
+[2mdist/[22m[36massets/OPFSWriteAheadVFS-CHtNXUUO.js                [39m[1m[2m   28.23 kB[22m[1m[22m[2m │ gzip:     8.59 kB[22m
+[2mdist/[22m[36massets/wa-sqlite-D5ocM9af.js                        [39m[1m[2m   61.36 kB[22m[1m[22m[2m │ gzip:    20.34 kB[22m
+[2mdist/[22m[36massets/mc-wa-sqlite-DApvlUV9.js                     [39m[1m[2m   61.67 kB[22m[1m[22m[2m │ gzip:    20.41 kB[22m
+[2mdist/[22m[36massets/wa-sqlite-async-CbVSNJH6.js                  [39m[1m[2m   65.16 kB[22m[1m[22m[2m │ gzip:    21.50 kB[22m
+[2mdist/[22m[36massets/mc-wa-sqlite-async-CWIXFzAI.js               [39m[1m[2m   65.47 kB[22m[1m[22m[2m │ gzip:    21.56 kB[22m
+[2mdist/[22m[36massets/index-Djvy2c65.js                            [39m[1m[33m4,153.58 kB[39m[22m[2m │ gzip: 1,443.66 kB[22m
+[33m
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.[39m
+[32m✓ built in 12.57s[39m
+
+PWA v0.20.5
+mode      generateSW
+precache  27 entries (4817.37 KiB)
+files generated
+  dist/sw.js
+  dist/workbox-dcde9eb3.js

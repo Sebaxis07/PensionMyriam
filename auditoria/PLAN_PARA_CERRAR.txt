@@ -1,0 +1,152 @@
+PLAN PARA CERRAR EL PROYECTO
+Fecha de la auditoria: 30 de noviembre de 2026
+Defensa: 12 de diciembre de 2026
+Dias habiles disponibles: 12 corridos, es decir unas 9 jornadas utiles de trabajo
+Equipo: 3 personas (Sebastian Vasquez, Paolo Grassi, Benjamin Flores)
+Alcance congelado: no se agregan historias nuevas. Todo lo de abajo es terminar, verificar o documentar lo que ya existe.
+
+Capacidad estimada: 9 jornadas por 3 personas por 4 horas utiles da unas 108 horas de trabajo real. El esfuerzo total de todo lo detectado suma entre 90 y 135 horas, asi que no cabe completo. Por eso el plan se divide en tres bloques: lo que hay que hacer si o si, lo que conviene hacer, y lo que se declara como limite conocido.
+
+
+=====================================================================
+BLOQUE 1. OBLIGATORIO ANTES DE LA DEFENSA (unas 38 a 52 horas)
+=====================================================================
+
+Dia 1 (lunes 1 de diciembre)
+
+P-01. Confirmar y empujar todo lo que esta sin seguimiento. 1 a 2 horas. Sin dependencias. Responsable sugerido: lider.
+  Resuelve B-03 y habilita M-08. Son 86 archivos sin seguimiento y 45 modificados, incluidas 5 migraciones, 5 pruebas pgTAP y los dos fragmentos de TLS que monta Docker Compose. Antes de empujar, agregar a .gitignore los archivos de trabajo de la raiz (.env.local.backup, .tunnel-*.log, .vite-dev.log) para no subir secretos. Resuelve tambien M-06.
+  Criterio de hecho: git status limpio y una exportacion de HEAD que tenga 33 migraciones, 32 pruebas pgTAP y los 32 archivos de app/src/features/costos.
+  ESTE PASO ES PREREQUISITO DE TODO LO DEMAS. Mientras no este hecho, cualquier otro arreglo se hace sobre una base que no existe en el repositorio.
+
+P-02. Limpiar los datos de demostracion. 1 a 2 horas. Depende de P-01. Resuelve I-13.
+  Borrar la empresa asdsa y el plato dfsf, y revisar que los nombres sembrados sean presentables (hoy se leen Trabajador de ejemplo 1, Huesped de ejemplo en curso). Si la defensa se hace sobre esta instalacion, esto se ve en pantalla.
+  Criterio de hecho: recorrer las ocho pestanas y no encontrar ningun texto que delate una prueba.
+
+Dia 2 y 3 (2 y 3 de diciembre)
+
+P-03. Hacer ejecutable la suite Playwright. 2 a 3 horas. Depende de P-01. Resuelve B-01.
+  La via mas corta es mover e2e/ dentro de app/ o crear un package.json raiz con workspaces. Hay que elegir una y dejarla documentada en el README.
+  Criterio de hecho: npx playwright test lista las 12 pruebas sin error de modulo.
+
+P-04. Actualizar los selectores y las credenciales de las 12 pruebas. 6 a 10 horas. Depende de P-03. Resuelve B-02.
+  Cambiar Habitaciones por Piezas en los 10 archivos afectados y sacar las credenciales a variables de entorno, con valores por defecto que coincidan con db/seed-instalacion-demo.sql.
+  Criterio de hecho: la suite corre completa contra el stack levantado y se sabe cuantas pasan y cuantas fallan. No es obligatorio que pasen todas el dia 3, si es obligatorio saber el numero con evidencia.
+
+Dia 4 (4 de diciembre)
+
+P-05. Arreglar el aviso de falta de conexion. 3 a 5 horas. Puede hacerse en paralelo con P-04. Resuelve B-05.
+  Combinar navigator.onLine (que la aplicacion ya tiene en useConexionInterfaz) con el estado de PowerSync en SyncStatusBadge, para que el aviso aparezca en segundos y no nunca.
+  Criterio de hecho: repetir auditoria/e2e/latencia-indicador-offline.spec.ts y que el aviso aparezca en menos de 15 segundos.
+
+P-06. Detectar el rechazo silencioso de RLS. 4 a 6 horas. Puede hacerse en paralelo. Resuelve B-06.
+  En app/src/lib/connector.ts, pedir representacion o conteo exacto y tratar cero filas afectadas como rechazo permanente, para que quede en operacion_rechazada y se le muestre a la usuaria.
+  Criterio de hecho: repetir la prueba de auditoria/logs/api-roles-escritura.log y que el intento quede registrado.
+
+Dia 5 (5 de diciembre)
+
+P-07. Tarea automatica de conciliacion diaria. 2 a 4 horas. Depende de P-01. Resuelve I-01 y la contradiccion C-01.
+  Anadir una tarea pg_cron que recorra los contratos vigentes llamando a la funcion que ya existe y que ya es idempotente. Alternativa valida si no da el tiempo: corregir el informe para que describa la conciliacion como manual y en linea. Lo que no se puede hacer es dejar las dos versiones conviviendo.
+  Criterio de hecho: select de cron.job devuelve tres tareas, y una prueba pgTAP nueva verifica que la conciliacion del dia anterior queda calculada.
+
+P-08. Contrasenas comunes y cabeceras de seguridad. 5 a 7 horas. Resuelve I-02 y I-10.
+  Lista local de contrasenas filtradas en crear_cuenta_usuario, y cabeceras Strict-Transport-Security, X-Content-Type-Options, Referrer-Policy y Content-Security-Policy en el Caddyfile.
+  Criterio de hecho: password1234 rechazada, y curl de cabeceras que muestre las cuatro.
+
+Dia 6 (8 de diciembre)
+
+P-09. Accesibilidad de la pantalla de ingreso. 2 a 3 horas. Resuelve I-04 y cierra el escenario pendiente de HU-38.
+  Oscurecer el terracotta hasta pasar 4.5 de contraste y quitar maximum-scale de app/index.html.
+  Criterio de hecho: Lighthouse movil sin fallas de color-contrast ni de meta-viewport.
+
+P-10. Coherencia del texto de descuadres en Resumen. 2 a 3 horas. Resuelve I-07.
+  Separar conciliaciones pendientes de conciliaciones con diferencia, para que la tarjeta y el aviso digan lo mismo.
+
+P-11. Enlace de recuperacion de acceso. 1 hora. Resuelve I-05.
+  Una linea en la pantalla de ingreso con el contacto del equipo.
+
+Dia 7 (9 de diciembre)
+
+P-12. Integracion continua minima. 4 a 6 horas. Depende de P-01 y P-03. Resuelve B-04 y la contradiccion C-03.
+  Un flujo de GitHub Actions que corra npm ci, npm run build, npm run test y bash db/dev-run.sh en cada pull request.
+  Criterio de hecho: un pull request con la marca verde.
+
+P-13. Respaldo diario automatico. 4 a 6 horas. Resuelve I-08 y parte del SLA-03.
+  Tarea programada diaria que llame a instalacion/scripts/respaldar.sh --cifrar, mas una verificacion de que el archivo se genero y mas la copia fuera del equipo. Si rclone no alcanza a implementarse, usar una carpeta sincronizada y declararlo.
+
+
+=====================================================================
+BLOQUE 2. MUY RECOMENDADO SI DA EL TIEMPO (unas 25 a 40 horas)
+=====================================================================
+
+Dia 8 (10 de diciembre)
+
+P-14. Actualizar los manuales con capturas nuevas. 4 a 6 horas. Depende de P-02 y P-09. Resuelve I-12.
+  Cambiar Habitaciones por Piezas en docs/manual-usuario.md y en los manuales por rol, y regenerar las capturas. Nota: la fase B del encargo (manuales con capturas generadas por Playwright) encaja aqui, pero solo tiene sentido despues de P-04, porque reusa la misma infraestructura.
+
+P-15. Documento de SLA para la Administradora y carpeta de traspaso. 6 a 8 horas. Sin dependencias tecnicas.
+  Un documento corto en lenguaje simple con los tres compromisos y que significa cada uno, mas la carpeta de traspaso con accesos, contactos y donde viven las claves de cifrado del respaldo. Esto cierra dos faltantes del Anexo D y permite pedirle la aceptacion a la Administradora antes de la defensa.
+
+P-16. Diccionario de datos completo. 4 a 6 horas.
+  Generar desde la base la descripcion de las 33 tablas y 2 vistas. La mitad del trabajo ya esta hecha en los comentarios de columna de las migraciones.
+
+Dia 9 (11 de diciembre)
+
+P-17. Procedimiento de restauracion con su salida esperada. 2 horas. Resuelve I-09.
+  Documentar que pg_restore emite 43 errores benignos sobre el esquema vault y que eso no es una falla, y dejar el guion filtrando esa salida.
+
+P-18. Almacenamiento persistente del navegador. 2 a 3 horas. Resuelve I-15 y habilita CP-13.
+
+P-19. Medir los KPI con datos reales. 4 a 6 horas.
+  Dejar escritas las consultas de KPI-01, KPI-04 y KPI-07 en un archivo del repositorio y correrlas. KPI-07 ya es medible gracias a la pareja fecha_hora y created_at. Ver Anexo C de HALLAZGOS.txt.
+
+P-20. Division del paquete de JavaScript. 6 a 10 horas. Resuelve I-03.
+  Carga diferida de pdfmake, ExcelJS y el modulo de costos. Es el unico arreglo de rendimiento que mueve la aguja en celular. Si no cabe, pasa al bloque 3.
+
+
+=====================================================================
+BLOQUE 3. DECLARAR COMO LIMITE CONOCIDO EN LA DEFENSA
+=====================================================================
+
+Lo que sigue no cabe en 12 dias sin arriesgar lo demas. Se declara, con su razon y con el esfuerzo estimado, en vez de dejarlo como sorpresa.
+
+L-01. Desactivacion de cuentas (I-16, control C-04, caso CP-18). 5 a 8 horas.
+  Hoy una cuenta solo se elimina por SSH. Hay que decir que el control C-04 del Anexo 2 no esta implementado, no que esta pendiente de prueba.
+
+L-02. Actualizacion de zod y de react-router (I-11). 4 a 8 horas.
+  zod 3 a 4 es un cambio mayor que toca todos los esquemas de validacion. Declarar la vulnerabilidad conocida, su severidad y por que se posterga.
+
+L-03. tarifa_general sin interfaz (I-14). 8 a 12 horas si se completara.
+  Decidir y declarar: o se quita del alcance y se explica que quedo como base de datos preparada para una version futura, o se completa despues de la defensa.
+
+L-04. Pruebas de carga reproducibles (CP-14, CP-15, CP-16 y C-08). 6 a 10 horas.
+  Los numeros del informe pueden mantenerse citando la sesion en que se midieron, dejando claro que el guion de k6 no esta en el repositorio y por lo tanto no es reproducible por la comision.
+
+L-05. Pruebas de usabilidad y aceptacion con las usuarias (CP-23 y CP-25). Requieren a la Administradora y a la Encargada.
+  Son pruebas de campo, no de laboratorio. Declararlas como planificadas para la marcha blanca.
+
+L-06. Aviso de sesion vencida (I-06) y pagina de mantenimiento (M-03). 5 a 7 horas juntas.
+
+L-07. Estados de carga explicitos en siete pantallas (M-04). 4 a 6 horas.
+
+
+=====================================================================
+ORDEN Y DEPENDENCIAS EN UNA LINEA
+=====================================================================
+
+P-01 habilita todo lo demas.
+P-03 habilita P-04, y P-04 habilita que P-12 sirva de algo.
+P-02 y P-09 habilitan P-14, porque las capturas de los manuales tienen que salir de la version limpia y accesible.
+P-05 y P-06 son independientes entre si y del resto, y son los dos que mas protegen el argumento central del proyecto, que es no perder datos sin aviso cuando se corta la senal.
+P-07 obliga a una decision: automatizar la conciliacion o corregir el informe. Es la unica tarea del plan cuyo resultado cambia el texto de la entrega.
+
+
+=====================================================================
+TIEMPO TOTAL ESTIMADO
+=====================================================================
+
+Bloque 1 (obligatorio): 38 a 52 horas.
+Bloque 2 (muy recomendado): 25 a 40 horas.
+Bloque 3 (declarado como limite): 32 a 51 horas, fuera del plazo.
+
+Bloque 1 mas bloque 2 suman entre 63 y 92 horas, dentro de las 108 horas estimadas de capacidad. Queda margen, pero poco, y depende por completo de que P-01 se haga el primer dia.

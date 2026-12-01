@@ -18,8 +18,7 @@ import {
   IconChevronLeft,
   IconClose,
   IconPlus,
-  IconUser,
-  IconUsers
+  IconUser
 } from "../../components/Icons";
 import { fechaHoySantiago } from "../../lib/fechaNegocio";
 
@@ -180,7 +179,7 @@ export function NominaScreen({
   }
 
   return (
-    <div className="ui-operativa mx-auto flex w-full max-w-5xl flex-col gap-4">
+    <div className="ui-operativa mx-auto flex w-full max-w-5xl flex-col gap-3">
       {onVolver && (
         <button
           type="button"
@@ -188,40 +187,14 @@ export function NominaScreen({
           className="inline-flex w-fit items-center gap-1.5 rounded-xl bg-white border border-brand-border px-3 py-1.5 text-xs font-bold text-brand-ink hover:bg-brand-sand transition shadow-2xs"
         >
           <IconChevronLeft className="h-4 w-4" />
-          <span>Volver al menú de empresa</span>
+          <span>Volver</span>
         </button>
       )}
 
-      {/* 1. Cabecera Clara */}
-      <div className="rounded-3xl border border-brand-border/80 bg-brand-card p-5 sm:p-6 shadow-card space-y-3">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-brand-sand-deep text-brand-terracotta border border-brand-border/70">
-              <IconUsers className="h-5 w-5" />
-            </div>
-            <div>
-              <h2 className="font-display text-xl sm:text-2xl font-black text-brand-ink leading-tight">
-                Lista de Trabajadores
-              </h2>
-              <p className="text-xs sm:text-sm text-brand-muted">
-                {contrato ? `${empresaNombre ?? "Este contrato"} · ${contrato.headcount} personas contratadas` : "Cargando contrato…"}
-              </p>
-            </div>
-          </div>
-
-          <span className="self-start sm:self-auto rounded-full bg-brand-sand/70 px-3 py-1 text-xs font-bold text-brand-ink border border-brand-border/70">
-            {nomina.length} {nomina.length === 1 ? "persona registrada" : "personas registradas"}
-          </span>
-        </div>
-      </div>
-
-      {/* Panel de Cupos de Empresa */}
-      <CuposEmpresaPanel contrato={contrato} usuarioId={usuarioId} nomina={nomina} />
-
       {/* Mensajes de Éxito / Error */}
       {mensajeExito && (
-        <div className="flex items-center justify-between gap-3 rounded-2xl border border-emerald-300 bg-emerald-50 p-3.5 text-xs sm:text-sm font-semibold text-emerald-900 shadow-2xs animate-fadeIn">
-          <div className="flex items-center gap-2.5 min-w-0">
+        <div className="flex items-center justify-between gap-3 rounded-2xl border border-emerald-300 bg-emerald-50 p-3 text-xs sm:text-sm font-semibold text-emerald-900 shadow-2xs animate-fadeIn">
+          <div className="flex items-center gap-2 min-w-0">
             <IconCheckCircle className="h-5 w-5 text-emerald-700 shrink-0" />
             <span className="truncate">{mensajeExito}</span>
           </div>
@@ -236,23 +209,30 @@ export function NominaScreen({
       )}
 
       {error && (
-        <div role="alert" className="rounded-2xl border border-red-300 bg-red-50 p-3.5 text-xs sm:text-sm font-semibold text-red-700">
+        <div role="alert" className="rounded-2xl border border-red-300 bg-red-50 p-3 text-xs sm:text-sm font-semibold text-red-700">
           ⚠️ {error}
         </div>
       )}
 
-      {/* 2. Agregar Trabajadores */}
-      <div className="rounded-3xl border border-brand-border/80 bg-brand-card p-4 sm:p-5 shadow-card space-y-3.5">
-        <h3 className="font-display text-base sm:text-lg font-bold text-brand-ink">
-          Agregar trabajadores identificados
-        </h3>
+      {/* 1. Agregar Trabajadores (simple y directo) */}
+      <div className="rounded-2xl border border-brand-border/80 bg-brand-card p-3.5 sm:p-4 shadow-card space-y-2.5">
+        <div className="flex items-center justify-between gap-2">
+          <h3 className="font-display text-base font-bold text-brand-ink">
+            Agregar trabajador
+          </h3>
+          {contrato && (
+            <span className="text-xs font-bold text-brand-muted">
+              {nomina.length} de {contrato.headcount} anotados
+            </span>
+          )}
+        </div>
 
         {/* Formulario 1 por 1 */}
-        <form onSubmit={handleAgregarIndividual} className="flex flex-col sm:flex-row gap-2.5">
+        <form onSubmit={handleAgregarIndividual} className="flex flex-col sm:flex-row gap-2">
           <input
             type="text"
             aria-label="Nombre y apellido del trabajador"
-            placeholder="Escribe el nombre y apellido (ej: Manuel Rojas)"
+            placeholder="Nombre y apellido (ej: Manuel Rojas)"
             value={nombreIndividual}
             onChange={(e) => setNombreIndividual(e.target.value)}
             className="flex-1 rounded-xl border border-brand-border bg-white px-3.5 py-2.5 text-sm text-brand-ink placeholder:text-stone-400 focus:border-brand-terracotta focus:outline-none focus:ring-2 focus:ring-brand-terracotta/20 shadow-2xs"
@@ -261,29 +241,29 @@ export function NominaScreen({
           <button
             type="submit"
             disabled={guardandoNombres || !nombreIndividual.trim()}
-            className="min-h-[44px] inline-flex items-center justify-center gap-2 rounded-xl bg-brand-terracotta-deep px-5 py-2.5 text-xs sm:text-sm font-bold text-white shadow-brand hover:brightness-110 transition active:scale-95 disabled:opacity-50 shrink-0"
+            className="min-h-[44px] inline-flex items-center justify-center gap-1.5 rounded-xl bg-brand-terracotta-deep px-4 py-2.5 text-sm font-bold text-white shadow-brand hover:brightness-110 transition active:scale-95 disabled:opacity-50 shrink-0"
           >
             <IconPlus className="h-4 w-4" />
-            <span>{guardandoNombres ? "Guardando…" : "Agregar a la lista"}</span>
+            <span>{guardandoNombres ? "Guardando…" : "Agregar"}</span>
           </button>
         </form>
 
         {/* Opción para lista múltiple */}
-        <div className="pt-2 border-t border-brand-border/40">
+        <div className="pt-1">
           <button
             type="button"
             onClick={() => setMostrarPegarVarios(!mostrarPegarVarios)}
             className="text-xs font-bold text-brand-terracotta hover:underline"
           >
             {mostrarPegarVarios
-              ? "▲ Ocultar opción de pegar varios nombres"
-              : "▼ ¿Tienes varios nombres? Toca aquí para pegarlos juntos"}
+              ? "▲ Ocultar lista múltiple"
+              : "▼ Pegar varios nombres desde WhatsApp"}
           </button>
 
           {mostrarPegarVarios && (
-            <div className="mt-2.5 space-y-2.5 rounded-2xl border border-brand-border/70 bg-brand-sand/30 p-3.5 animate-fadeIn">
+            <div className="mt-2.5 space-y-2.5 rounded-2xl border border-brand-border/70 bg-brand-sand/30 p-3 animate-fadeIn">
               <p className="text-xs text-brand-muted">
-                Pega la lista de nombres uno debajo del otro:
+                Escribe o pega un nombre por línea:
               </p>
               <textarea
                 aria-label="Nombres de trabajadores, uno por línea"
@@ -299,18 +279,18 @@ export function NominaScreen({
                 disabled={guardandoNombres || !nombresMultiples.trim()}
                 className="rounded-xl bg-brand-ink px-4 py-2 text-xs font-bold text-white hover:bg-brand-terracotta-deep disabled:opacity-50 transition"
               >
-                {guardandoNombres ? "Agregando…" : "Cargar lista completa"}
+                {guardandoNombres ? "Agregando…" : "Agregar todos"}
               </button>
             </div>
           )}
         </div>
       </div>
 
-      {/* 3. Lista de Trabajadores con Asignación de Piezas */}
-      <div className="rounded-3xl border border-brand-border/80 bg-brand-card p-4 sm:p-5 shadow-card space-y-3.5">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pb-2.5 border-b border-brand-border/50">
-          <h3 className="font-display text-base sm:text-lg font-bold text-brand-ink">
-            Personas en esta Empresa
+      {/* 2. Lista de Trabajadores con Asignación de Piezas */}
+      <div className="rounded-2xl border border-brand-border/80 bg-brand-card p-3.5 sm:p-4 shadow-card space-y-3">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2 border-b border-brand-border/50">
+          <h3 className="font-display text-base font-bold text-brand-ink">
+            Lista de trabajadores {empresaNombre ? `· ${empresaNombre}` : ""}
           </h3>
 
           {/* Filtros */}
@@ -455,6 +435,9 @@ export function NominaScreen({
           )}
         </div>
       </div>
+
+      {/* 3. Opcional: Reservar camas sin nombres (colapsado y sin duplicar el resumen) */}
+      <CuposEmpresaPanel contrato={contrato} usuarioId={usuarioId} nomina={nomina} />
 
       {/* 4. Modal para Asignar Pieza */}
       {trabajadorSeleccionado && (

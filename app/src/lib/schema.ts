@@ -161,18 +161,25 @@ const trabajador = new Table({
 // registrado_por puede quedar vacío SOLO para cama_noche — es el único
 // tipo que se genera sin un clic humano detrás (pg_cron, ver
 // 0009_conciliacion_por_tipo.sql).
-const consumo = new Table({
-  trabajador_id: column.text,
-  tipo_consumo: column.text,
-  recargo: column.real,
-  producto_extra_id: column.text,
-  fecha_hora: column.text,
-  registrado_por: column.text,
-  uuid_idempotente: column.text,
-  consumo_corregido_id: column.text,
-  justificacion_correccion: column.text,
-  created_at: column.text
-});
+const consumo = new Table(
+  {
+    trabajador_id: column.text,
+    tipo_consumo: column.text,
+    recargo: column.real,
+    producto_extra_id: column.text,
+    fecha_hora: column.text,
+    registrado_por: column.text,
+    uuid_idempotente: column.text,
+    consumo_corregido_id: column.text,
+    justificacion_correccion: column.text,
+    created_at: column.text
+  },
+  {
+    indexes: {
+      corregido: ["consumo_corregido_id"]
+    }
+  }
+);
 
 // Catálogo de extras con tarifa diferencial (HU-15) — la Administradora
 // lo administra, el resto solo lo lee para mostrar nombre/precio.
@@ -215,13 +222,24 @@ const justificacion_descuadre = new Table({
   created_at: column.text
 });
 
-// Sprint 4 (EP-04): Control de costos de insumos y compras (PMP).
+// Sprint 4 (EP-04) + Migración 0031 (Fase 1 v2): Control de costos de
+// insumos, unidad base (g, ml, unidad), factores de conversión y PMP.
 const insumo = new Table({
   nombre: column.text,
   categoria: column.text,
   unidad_medida: column.text,
+  unidad_base: column.text, // 'g' | 'ml' | 'unidad'
   costo_promedio: column.real,
   cantidad_total: column.real
+});
+
+const insumo_unidad_conversion = new Table({
+  insumo_id: column.text,
+  unidad_compra: column.text,
+  factor_a_base: column.real,
+  creado_por: column.text,
+  uuid_idempotente: column.text,
+  created_at: column.text
 });
 
 const compra_insumo = new Table({
@@ -229,6 +247,9 @@ const compra_insumo = new Table({
   categoria: column.text,
   monto_total: column.real,
   cantidad: column.real,
+  unidad_compra: column.text,
+  cantidad_compra: column.real,
+  factor_conversion: column.real,
   rendimiento_estimado: column.real,
   fecha: column.text,
   registrado_por: column.text,
@@ -244,6 +265,21 @@ const compra_insumo = new Table({
   monto_neto: column.real,
   monto_iva: column.real,
   observaciones: column.text
+});
+
+// Migración 0031 (Fase 1 v2): umbrales financieros y supuestos de
+// costeo (fila única, id = 'singleton'). Exclusiva de la Administradora
+// (bucket costos_insumos); nunca se replica al celular de la Encargada.
+const config_costos = new Table({
+  margen_objetivo_pct: column.real,
+  margen_rojo_pct: column.real,
+  varianza_aceptable_pct: column.real,
+  varianza_alerta_pct: column.real,
+  cobertura_minima_conteo_pct: column.real,
+  supuesto_costo_diario: column.real,
+  minimo_rendimiento_declarado_pct: column.real,
+  actualizado_por: column.text,
+  updated_at: column.text
 });
 
 // Sprint 5 (HU-39): parámetros del negocio que la Administradora edita
@@ -262,8 +298,95 @@ const config_negocio = new Table({
   rut_titular: column.text,
   tarifa_base_noche: column.real,
   dias_gracia_anonimizacion: column.integer,
+  // Migración 0030: interruptor de la pantalla de conteo semanal
+  // (Fase 2). SQLite: boolean como 0/1. Apagado oculta la pantalla sin
+  // borrar ningún conteo ya registrado.
+  conteo_stock_habilitado: column.integer,
+  // Migración 0031 (Fase 1 v2): interruptores de recetas y compras por
+  // Encargada (apagados por defecto).
+  recetas_habilitado: column.integer,
+  compras_encargada_habilitado: column.integer,
   actualizado_por: column.text,
   updated_at: column.text
+});
+
+// Migración 0030 (Fase 2 de EP-04) — conteo físico de insumos.
+//
+// Las dos tablas llegan a los DOS celulares porque no tienen ni un
+// peso: `movimiento_stock` guarda cantidades contadas y
+// `conteo_insumo_config` guarda qué contar, con nombre y unidad
+// copiados de `insumo` (que sigue siendo solo de la Administradora,
+// porque lleva costo_promedio). El costo del consumo medido se calcula
+// cruzando las dos cosas, y ese cruce solo lo puede hacer el celular de
+// la Administradora: es el único que tiene la otra mitad.
+//
+// `movimiento_stock` es append-only, igual que `consumo` y `aseo`: una
+// corrección es un movimiento nuevo de tipo "ajuste", nunca un UPDATE.
+// El conector descarta PATCH/DELETE sobre esta tabla y la sube con un
+// INSERT plano (ver connector.ts).
+const movimiento_stock = new Table({
+  insumo_id: column.text,
+  tipo: column.text, // conteo | ajuste | merma
+  // En un conteo: lo que hay. En un ajuste o merma: la diferencia CON
+  // SIGNO. Nunca un total recalculado por el cliente — guardar deltas
+  // es lo que evita que dos celulares sin conexión se sobrescriban.
+  cantidad: column.real,
+  unidad: column.text,
+  fecha: column.text,
+  // Migración 0033 (Fase 3 v2): inicio_de_dia | cierre_de_dia
+  momento: column.text,
+  registrado_por: column.text,
+  motivo: column.text,
+  uuid_idempotente: column.text,
+  created_at: column.text
+});
+
+const conteo_insumo_config = new Table({
+  insumo_id: column.text,
+  nombre_visible: column.text,
+  unidad_medida: column.text,
+  orden: column.integer,
+  activo: column.integer, // SQLite: boolean como 0/1
+  creado_por: column.text,
+  created_at: column.text
+});
+
+// Migración 0032 (Fase 2 v2): platos, recetas versionadas y menú del día.
+// `plato` y `menu_dia` llegan a ambos roles (cero pesos); `receta_version`
+// y `receta_item` solo a la Administradora (bucket `costos_insumos`).
+const plato = new Table({
+  nombre: column.text,
+  tipo_comida: column.text, // desayuno | almuerzo | cena | colacion
+  activo: column.integer, // SQLite: boolean como 0/1
+  es_estandar: column.integer, // SQLite: boolean como 0/1
+  creado_por: column.text,
+  uuid_idempotente: column.text,
+  created_at: column.text
+});
+
+const receta_version = new Table({
+  plato_id: column.text,
+  vigente_desde: column.text,
+  creado_por: column.text,
+  uuid_idempotente: column.text,
+  created_at: column.text
+});
+
+const receta_item = new Table({
+  version_id: column.text,
+  insumo_id: column.text,
+  cantidad_neta: column.real,
+  merma_pct: column.real,
+  uuid_idempotente: column.text
+});
+
+const menu_dia = new Table({
+  fecha: column.text,
+  tipo_comida: column.text,
+  plato_id: column.text,
+  registrado_por: column.text,
+  uuid_idempotente: column.text,
+  created_at: column.text
 });
 
 // Sprint 5 (HU-33): el cierre de facturación de un período. Es el hecho
@@ -323,8 +446,16 @@ export const AppSchema = new Schema({
   conciliacion_diaria,
   justificacion_descuadre,
   insumo,
+  insumo_unidad_conversion,
   compra_insumo,
+  movimiento_stock,
+  conteo_insumo_config,
+  plato,
+  receta_version,
+  receta_item,
+  menu_dia,
   config_negocio,
+  config_costos,
   cierre_facturacion,
   operacion_rechazada
 });

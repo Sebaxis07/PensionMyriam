@@ -20,12 +20,7 @@
 //    Encargada reciba una denegación real del servidor.
 import { test, expect, type Page, type APIRequestContext } from "@playwright/test";
 import { Client } from "pg";
-
-const DB_URL =
-  process.env.E2E_DB_URL ?? "postgres://postgres:changeme_dev_password@localhost:55432/postgres";
-const API_BASE = process.env.E2E_POSTGREST_URL ?? "http://localhost:3001";
-const GOTRUE_URL = process.env.E2E_GOTRUE_URL ?? "http://localhost:9999";
-const ANON_KEY = process.env.E2E_ANON_KEY ?? "";
+import { ANON_KEY, API_BASE, BOTON_INICIO, DB_URL, EMAIL_ADMIN, EMAIL_ENCARGADA, GOTRUE_URL, PASSWORD, esperarSincronizado } from "./entorno";
 
 async function omitirTourDeBienvenida(page: Page) {
   await page.addInitScript(() => {
@@ -33,13 +28,13 @@ async function omitirTourDeBienvenida(page: Page) {
   });
 }
 
-async function login(page: Page, email: string, password = "Paposo2026!") {
+async function login(page: Page, email: string, password = PASSWORD) {
   await page.goto("/");
   await page.locator('input[type="email"]').fill(email);
   await page.locator('input[type="password"]').fill(password);
   await page.getByRole("button", { name: "Ingresar" }).click();
-  await expect(page.getByText("Habitaciones de la Pensión")).toBeVisible({ timeout: 15_000 });
-  await expect(page.getByText("Sincronizado")).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByRole("button", { name: BOTON_INICIO }).first()).toBeVisible({ timeout: 15_000 });
+  await esperarSincronizado(page);
 }
 
 /** Token de la sesión activa en el navegador, para pegarle directo a la API. */
@@ -95,7 +90,7 @@ async function borrarCuentaDePrueba(correo: string) {
 }
 
 test.describe.serial("Sprint 5 — cuentas y protección de datos (stack real)", () => {
-  const correoNuevo = `rosa.e2e.${Date.now()}@pension-myriam.local`;
+  const correoNuevo = `rosa.e2e.${Date.now()}@pension-local.test`;
   const claveNueva = "ClaveLargaSegura2026";
 
   test.afterAll(async () => {
@@ -110,7 +105,7 @@ test.describe.serial("Sprint 5 — cuentas y protección de datos (stack real)",
     request
   }) => {
     await omitirTourDeBienvenida(page);
-    await login(page, "admin@pension-myriam.local");
+    await login(page, EMAIL_ADMIN);
 
     const token = await tokenDeLaSesion(page);
     const respuesta = await rpcDirecto(request, token, "crear_cuenta_usuario", {
@@ -129,7 +124,7 @@ test.describe.serial("Sprint 5 — cuentas y protección de datos (stack real)",
     // "Dado que se crea la cuenta, cuando termina, entonces mi sesión
     // sigue activa": el token de la Administradora sigue sirviendo y la
     // app no la expulsó.
-    await expect(page.getByText("Habitaciones de la Pensión")).toBeVisible();
+    await expect(page.getByRole("button", { name: BOTON_INICIO }).first()).toBeVisible();
     const sigueValido = await request.get(`${API_BASE}/usuario?select=id&limit=1`, {
       headers: { Authorization: `Bearer ${token}` }
     });
@@ -156,10 +151,10 @@ test.describe.serial("Sprint 5 — cuentas y protección de datos (stack real)",
     request
   }) => {
     await omitirTourDeBienvenida(page);
-    await login(page, "encargada@pension-myriam.local");
+    await login(page, EMAIL_ENCARGADA);
     const token = await tokenDeLaSesion(page);
 
-    const correoIntruso = `intrusa.e2e.${Date.now()}@pension-myriam.local`;
+    const correoIntruso = `intrusa.e2e.${Date.now()}@pension-local.test`;
     const respuesta = await rpcDirecto(request, token, "crear_cuenta_usuario", {
       p_email: correoIntruso,
       p_password: claveNueva,
@@ -197,7 +192,7 @@ test.describe.serial("Sprint 5 — cuentas y protección de datos (stack real)",
     page
   }) => {
     await omitirTourDeBienvenida(page);
-    await login(page, "encargada@pension-myriam.local");
+    await login(page, EMAIL_ENCARGADA);
 
     await expect(async () => {
       const filas = await leerReplicaLocal(page, "select auth_uid, rol, nombre, email from usuario");
@@ -205,18 +200,18 @@ test.describe.serial("Sprint 5 — cuentas y protección de datos (stack real)",
       // usuario` sin filtro: acá llegaban TODAS las cuentas.
       expect(filas.length).toBe(1);
       expect(filas[0].rol).toBe("encargada");
-      expect(filas[0].email).toBe("encargada@pension-myriam.local");
+      expect(filas[0].email).toBe(EMAIL_ENCARGADA);
     }).toPass({ timeout: 20_000 });
 
     const correos = await leerReplicaLocal(page, "select email from usuario");
-    expect(correos.map((f) => f.email)).not.toContain("admin@pension-myriam.local");
+    expect(correos.map((f) => f.email)).not.toContain(EMAIL_ADMIN);
   });
 
   test("HU-36: la Administradora SÍ recibe el directorio completo, con correo y fecha de registro", async ({
     page
   }) => {
     await omitirTourDeBienvenida(page);
-    await login(page, "admin@pension-myriam.local");
+    await login(page, EMAIL_ADMIN);
 
     await expect(async () => {
       const filas = await leerReplicaLocal(
@@ -225,8 +220,8 @@ test.describe.serial("Sprint 5 — cuentas y protección de datos (stack real)",
       );
       expect(filas.length).toBeGreaterThanOrEqual(2);
       const correos = filas.map((f) => f.email);
-      expect(correos).toContain("admin@pension-myriam.local");
-      expect(correos).toContain("encargada@pension-myriam.local");
+      expect(correos).toContain(EMAIL_ADMIN);
+      expect(correos).toContain(EMAIL_ENCARGADA);
       // Los cuatro datos que pide el criterio deben estar disponibles sin red.
       for (const fila of filas) {
         expect(fila.nombre).toBeTruthy();
@@ -243,7 +238,7 @@ test.describe.serial("Sprint 5 — cuentas y protección de datos (stack real)",
     page
   }) => {
     await omitirTourDeBienvenida(page);
-    await login(page, "admin@pension-myriam.local");
+    await login(page, EMAIL_ADMIN);
 
     await expect(async () => {
       const filas = await leerReplicaLocal(page, "select id from usuario");
@@ -254,7 +249,7 @@ test.describe.serial("Sprint 5 — cuentas y protección de datos (stack real)",
     await db.connect();
     try {
       await db.query(
-        "update public.usuario set rol = 'encargada' where email = 'admin@pension-myriam.local'"
+        `update public.usuario set rol = 'encargada' where email = '${EMAIL_ADMIN}'`
       );
       // Los parámetros de bucket (usuario.rol) se resuelven en el
       // servicio en CADA conexión nueva, no quedan cacheados en el cliente.
@@ -265,12 +260,12 @@ test.describe.serial("Sprint 5 — cuentas y protección de datos (stack real)",
       await expect(async () => {
         const filas = await leerReplicaLocal(page, "select email from usuario");
         expect(filas.length).toBe(1);
-        expect(filas[0].email).toBe("admin@pension-myriam.local");
+        expect(filas[0].email).toBe(EMAIL_ADMIN);
       }).toPass({ timeout: 25_000 });
     } finally {
       // Fixture compartido por el resto de la suite: se restaura siempre.
       await db.query(
-        "update public.usuario set rol = 'administradora' where email = 'admin@pension-myriam.local'"
+        `update public.usuario set rol = 'administradora' where email = '${EMAIL_ADMIN}'`
       );
       await db.end();
     }
@@ -305,7 +300,7 @@ test.describe.serial("Sprint 5 — cuentas y protección de datos (stack real)",
     }
 
     await omitirTourDeBienvenida(page);
-    await login(page, "admin@pension-myriam.local");
+    await login(page, EMAIL_ADMIN);
     const token = await tokenDeLaSesion(page);
 
     const motivo = "Solicitud escrita del titular (prueba E2E)";
@@ -375,7 +370,7 @@ test.describe.serial("Sprint 5 — cuentas y protección de datos (stack real)",
     }
 
     await omitirTourDeBienvenida(page);
-    await login(page, "encargada@pension-myriam.local");
+    await login(page, EMAIL_ENCARGADA);
     const token = await tokenDeLaSesion(page);
 
     const respuesta = await rpcDirecto(request, token, "atender_derecho_supresion", {

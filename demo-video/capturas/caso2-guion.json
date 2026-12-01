@@ -1,0 +1,201 @@
+[
+ {
+  "ms": 19078,
+  "tipo": "titulo",
+  "clave": "Caso 2",
+  "titulo": "Cierre del mes",
+  "texto": "La factura que se puede demostrar · Minera Demo SpA"
+ },
+ {
+  "ms": 21060,
+  "tipo": "sub",
+  "texto": ""
+ },
+ {
+  "ms": 21472,
+  "tipo": "titulo",
+  "clave": "Caso 2 · Escena 1",
+  "titulo": "El cierre se bloquea",
+  "texto": "No se puede facturar un mes con días sin conciliar"
+ },
+ {
+  "ms": 23140,
+  "tipo": "sub",
+  "texto": ""
+ },
+ {
+  "ms": 23544,
+  "tipo": "sub",
+  "texto": "Entramos a Empresas y abrimos el contrato del mes."
+ },
+ {
+  "ms": 35060,
+  "tipo": "sub",
+  "texto": "Abrimos la ficha de la empresa."
+ },
+ {
+  "ms": 71911,
+  "tipo": "sub",
+  "texto": "Vamos directo a Cierre y reportes: es lo que la Administradora le manda a la contadora."
+ },
+ {
+  "ms": 80300,
+  "tipo": "sub",
+  "texto": "El sistema no deja preparar la factura: avisa que hay días pendientes y los lista uno por uno, con qué servicio falta en cada uno."
+ },
+ {
+  "ms": 87475,
+  "tipo": "sub",
+  "texto": "Esto es justamente lo que hoy se les escapa en el cuaderno: un día sin cuadrar que aparece recién cuando llega el reclamo de la empresa."
+ },
+ {
+  "ms": 90600,
+  "tipo": "titulo",
+  "clave": "Caso 2 · Escena 2",
+  "titulo": "Resolver el día pendiente",
+  "texto": "Conciliar el 2026-11-18 y justificar su diferencia"
+ },
+ {
+  "ms": 92271,
+  "tipo": "sub",
+  "texto": ""
+ },
+ {
+  "ms": 92679,
+  "tipo": "sub",
+  "texto": "El propio aviso ofrece el atajo para ir a revisar las diferencias."
+ },
+ {
+  "ms": 130511,
+  "tipo": "sub",
+  "texto": "Retrocedemos hasta el día que quedó pendiente."
+ },
+ {
+  "ms": 143555,
+  "tipo": "sub",
+  "texto": "Pedimos al sistema que recalcule las raciones de ese día contra el contrato vigente."
+ },
+ {
+  "ms": 156253,
+  "tipo": "sub",
+  "texto": "Ahí aparece la diferencia: dieciséis almuerzos contratados contra catorce servidos. El sistema la marca y pide explicarla."
+ },
+ {
+  "ms": 161814,
+  "tipo": "sub",
+  "texto": "Abrimos la justificación de ese día."
+ },
+ {
+  "ms": 168284,
+  "tipo": "sub",
+  "texto": "Motivo tipificado y nombre del supervisor que autorizó: los mismos dos datos que exige el sistema siempre."
+ },
+ {
+  "ms": 176772,
+  "tipo": "sub",
+  "texto": "Guardamos. El día queda cerrado con su explicación, sin tocar el monto facturado."
+ },
+ {
+  "ms": 188631,
+  "tipo": "sub",
+  "texto": "Volvemos al cierre del mes."
+ },
+ {
+  "ms": 197490,
+  "tipo": "sub",
+  "texto": "Ahora sí: el período quedó completo y el sistema habilita la preparación de la factura."
+ },
+ {
+  "ms": 202049,
+  "tipo": "titulo",
+  "clave": "Caso 2 · Escena 3",
+  "titulo": "Los documentos del cierre",
+  "texto": "Pre-factura en PDF y planilla Excel de dos hojas"
+ },
+ {
+  "ms": 203722,
+  "tipo": "sub",
+  "texto": ""
+ },
+ {
+  "ms": 204122,
+  "tipo": "sub",
+  "texto": "Este es el resumen del período: dotación pactada, días contratados, tarifa diaria y el total del contrato completo."
+ },
+ {
+  "ms": 210069,
+  "tipo": "sub",
+  "texto": "Generamos la pre-factura en PDF, que es lo que se revisa y se firma con la empresa."
+ },
+ {
+  "ms": 224273,
+  "tipo": "sub",
+  "texto": "Y la planilla Excel para la contadora: una hoja con el libro de consumos y otra con las diferencias justificadas."
+ },
+ {
+  "ms": 237262,
+  "tipo": "sub",
+  "texto": "Abrimos el PDF que acaba de generar el sistema."
+ },
+ {
+  "ms": 246342,
+  "tipo": "sub",
+  "texto": "Trae el detalle por trabajador, las justificaciones del mes con su motivo y su supervisor, y las líneas de firma para la pensión y para la empresa."
+ },
+ {
+  "ms": 257633,
+  "tipo": "sub",
+  "texto": "Y esta es la planilla que recibe la contadora. Primera hoja: el libro de consumos, fila por fila."
+ },
+ {
+  "ms": 265725,
+  "tipo": "sub",
+  "texto": "Segunda hoja: la auditoría de descuadres, con la fecha, lo pactado, lo servido, el motivo y el supervisor que lo autorizó."
+ },
+ {
+  "ms": 274687,
+  "tipo": "titulo",
+  "clave": "Caso 2 · Escena 4",
+  "titulo": "El panel de la Administradora",
+  "texto": "Margen proyectado del mes y semáforo de ganancia"
+ },
+ {
+  "ms": 276367,
+  "tipo": "sub",
+  "texto": ""
+ },
+ {
+  "ms": 276776,
+  "tipo": "sub",
+  "texto": "Volvemos a la aplicación, al panel que solo ve la Administradora."
+ },
+ {
+  "ms": 292815,
+  "tipo": "sub",
+  "texto": "Cambiamos al modo Administración."
+ },
+ {
+  "ms": 301275,
+  "tipo": "sub",
+  "texto": "Arriba, el margen estimado del mes y la tasa de conciliación: cuántos días quedaron cerrados sin diferencias pendientes."
+ },
+ {
+  "ms": 306416,
+  "tipo": "sub",
+  "texto": "Y el semáforo de ganancia. Ojo con esto: mientras no haya compras de mercadería anotadas, el costo que usa es una estimación del equipo, no un gasto real."
+ },
+ {
+  "ms": 312908,
+  "tipo": "sub",
+  "texto": "Esa es la diferencia con el cuaderno: cada peso de la factura se puede mostrar, día por día y persona por persona."
+ },
+ {
+  "ms": 316248,
+  "tipo": "sub",
+  "texto": ""
+ },
+ {
+  "ms": 317455,
+  "tipo": "fin"
+ }
+]

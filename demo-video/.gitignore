@@ -1,0 +1,7 @@
+# Enlace a app/node_modules para poder correr los scripts desde esta carpeta.
+node_modules/
+
+# Grabaciones originales de Playwright (pesadas; se regeneran).
+bruto/
+
+.ffmpeg-path

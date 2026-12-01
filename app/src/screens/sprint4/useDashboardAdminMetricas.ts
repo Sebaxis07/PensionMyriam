@@ -1,8 +1,8 @@
 import { useQuery } from "@powersync/react";
 import { useMemo } from "react";
-import { useMargenProyectado } from "../../features/costos/useMargenProyectado";
+import { useMargenAvanzado } from "../../features/costos/useMargenAvanzado";
 import { QUERY_PIEZAS, parametrosQueryPiezas, type PiezaRow } from "../../lib/queries";
-import { fechaHoySantiago, mesHoySantiago, sumarDiasYMD } from "../../lib/fechaNegocio";
+import { mesHoySantiago } from "../../lib/fechaNegocio";
 
 export interface DiaSemanaInfo {
   fechaIso: string;
@@ -22,16 +22,6 @@ export interface CeldaRackSemanal {
   tipoCliente?: string;
 }
 
-interface ReservaSemanaRow {
-  id: string;
-  habitacion_id: string;
-  tipo_cliente: string;
-  huesped_nombre: string;
-  fecha_inicio: string;
-  fecha_fin: string | null;
-  estado: string;
-}
-
 interface ConciliacionMesRow {
   id: string;
   fecha: string;
@@ -43,25 +33,36 @@ interface ConciliacionMesRow {
 }
 
 export function useDashboardAdminMetricas() {
-  // 1. KPI-06 / EP-04: Margen y Costos
-  const metricasMargen = useMargenProyectado();
+  // 1. Fuente única de verdad para ganancia, cobrado, gastado, proyección y tarifa mínima
+  const { metricasCapaA, cargando, ...margenAvanzado } = useMargenAvanzado();
 
-  // 2. EP-01 / EP-02: Habitaciones y ocupación actual
-  const { data: piezas } = useQuery<PiezaRow>(QUERY_PIEZAS, parametrosQueryPiezas());
-
-  // 3. Reservas para la matriz semanal de 7 días
-  const { data: reservasSemana } = useQuery<ReservaSemanaRow>(
-    `select r.id, c.habitacion_id, r.tipo_cliente, r.huesped_nombre,
-            r.fecha_inicio, r.fecha_fin, r.estado
-     from reserva r
-     join cama c on c.id = r.cama_id
-     where r.estado in ('confirmada')
-       and (r.fecha_fin is null or date(r.fecha_fin) >= date(?))
-       and date(r.fecha_inicio) <= date(?)`,
-    [fechaHoySantiago(), sumarDiasYMD(fechaHoySantiago(), 7)]
+  // Compatibilidad: proyectamos los campos de margen desde margenAvanzado para que
+  // ninguna tarjeta ni modal pueda mostrar cifras distintas para el mismo concepto.
+  const metricasMargen = useMemo(
+    () => ({
+      ...metricasCapaA,
+      ingresosDevengados: margenAvanzado.ingresosDevengadosTotal,
+      costoRealALaFecha: margenAvanzado.costoRealTotal,
+      margenRealMonto: margenAvanzado.margenRealMonto,
+      margenRealPorcentaje: margenAvanzado.margenRealPct,
+      estadoSemaforoReal: margenAvanzado.estadoSemaforoReal,
+      margenRealDisponible:
+        margenAvanzado.ingresosDevengadosTotal > 0 || margenAvanzado.costoRealTotal > 0,
+      ingresosTotales: margenAvanzado.ingresosProyectadosMes,
+      costosTotales: margenAvanzado.costoProyectadoMes,
+      margenNetoMonto: margenAvanzado.margenProyectadoMonto,
+      margenPorcentaje: margenAvanzado.margenProyectadoPct,
+      estadoSemaforo: margenAvanzado.estadoSemaforoProyectado,
+      costoDiarioTrabajador: margenAvanzado.costoDiarioPorPersona,
+      tarifaMinimaSugerida: margenAvanzado.tarifaMinimaSugerida
+    }),
+    [metricasCapaA, margenAvanzado]
   );
 
-  // 4. KPI-01 / EP-03: Conciliación B2B y raciones del mes
+  // 2. Habitaciones y ocupación actual
+  const { data: piezas } = useQuery<PiezaRow>(QUERY_PIEZAS, parametrosQueryPiezas());
+
+  // 3. Conciliación B2B del mes actual
   const { data: conciliacionesMes } = useQuery<ConciliacionMesRow>(
     `select cd.id, cd.fecha, cd.tipo, cd.cantidad_esperada, cd.cantidad_servida,
             cd.estado, jd.id as justificacion_id
@@ -72,106 +73,7 @@ export function useDashboardAdminMetricas() {
     [mesHoySantiago()]
   );
 
-  // Generar los próximos 7 días
-  const diasSemana = useMemo<DiaSemanaInfo[]>(() => {
-    const lista: DiaSemanaInfo[] = [];
-    const hoy = new Date();
-    for (let i = 0; i < 7; i++) {
-      const d = new Date(hoy);
-      d.setDate(hoy.getDate() + i);
-      const y = d.getFullYear();
-      const m = String(d.getMonth() + 1).padStart(2, "0");
-      const diaNum = String(d.getDate()).padStart(2, "0");
-      const fechaIso = `${y}-${m}-${diaNum}`;
-
-      const nombreDia =
-        i === 0
-          ? "Hoy"
-          : d.toLocaleDateString("es-CL", { weekday: "short" }).slice(0, 3).toUpperCase();
-
-      lista.push({
-        fechaIso,
-        nombreDia,
-        numeroDia: d.getDate(),
-        esHoy: i === 0
-      });
-    }
-    return lista;
-  }, []);
-
-  // Construir la matriz de N piezas × 7 días (N = las piezas que existan en la BD, nunca un número fijo)
-  const matrizRackSemanal = useMemo<Record<number, CeldaRackSemanal[]>>(() => {
-    const resultado: Record<number, CeldaRackSemanal[]> = {};
-    const listaPiezas = piezas ?? [];
-
-    listaPiezas.forEach((pieza) => {
-      const numPieza = pieza.numero;
-      resultado[numPieza] = diasSemana.map((dia) => {
-        // Si la pieza está en mantención
-        if (pieza.estado === "mantencion") {
-          return {
-            habitacionId: pieza.id,
-            habitacionNumero: numPieza,
-            fechaIso: dia.fechaIso,
-            estado: "mantencion"
-          };
-        }
-
-        // Si es hoy y tiene aseo pendiente
-        if (dia.esHoy && pieza.estado === "ocupada" && pieza.aseo_hoy_count === 0) {
-          return {
-            habitacionId: pieza.id,
-            habitacionNumero: numPieza,
-            fechaIso: dia.fechaIso,
-            estado: "aseo",
-            huesped: pieza.huesped_actual ?? undefined
-          };
-        }
-
-        // Buscar si hay reserva activa en este día
-        const reserva = reservasSemana?.find((r) => {
-          if (r.habitacion_id !== pieza.id) return false;
-          const inicio = r.fecha_inicio.slice(0, 10);
-          const fin = r.fecha_fin ? r.fecha_fin.slice(0, 10) : "9999-12-31";
-          return dia.fechaIso >= inicio && dia.fechaIso <= fin;
-        });
-
-        if (reserva) {
-          return {
-            habitacionId: pieza.id,
-            habitacionNumero: numPieza,
-            fechaIso: dia.fechaIso,
-            estado: reserva.tipo_cliente === "empresa" ? "empresa" : "turista",
-            huesped: reserva.huesped_nombre,
-            tipoCliente: reserva.tipo_cliente
-          };
-        }
-
-        // Si hoy está ocupada por check-in activo
-        if (dia.esHoy && pieza.estado === "ocupada") {
-          return {
-            habitacionId: pieza.id,
-            habitacionNumero: numPieza,
-            fechaIso: dia.fechaIso,
-            estado: pieza.reserva_tipo === "empresa" ? "empresa" : "turista",
-            huesped: pieza.huesped_actual ?? undefined,
-            tipoCliente: pieza.reserva_tipo ?? undefined
-          };
-        }
-
-        return {
-          habitacionId: pieza.id,
-          habitacionNumero: numPieza,
-          fechaIso: dia.fechaIso,
-          estado: "disponible"
-        };
-      });
-    });
-
-    return resultado;
-  }, [piezas, diasSemana, reservasSemana]);
-
-  // Métricas de Conciliación B2B
+  // Métricas de conciliación
   const metricasConciliacion = useMemo(() => {
     const filas = conciliacionesMes ?? [];
     if (filas.length === 0) {
@@ -182,7 +84,9 @@ export function useDashboardAdminMetricas() {
         pendientesJustificar: 0,
         racionesServidas: 0,
         racionesEsperadas: 0,
-        diasConDescuadre: []
+        diasConDescuadre: [] as string[],
+        diasSinDiferencias: 0,
+        totalDiasConciliados: 0
       };
     }
 
@@ -191,8 +95,10 @@ export function useDashboardAdminMetricas() {
     let racionesServidas = 0;
     let racionesEsperadas = 0;
     const diasConDescuadre: string[] = [];
+    const diasUnicos = new Set<string>();
 
     filas.forEach((f) => {
+      diasUnicos.add(f.fecha);
       racionesServidas += f.cantidad_servida;
       racionesEsperadas += f.cantidad_esperada;
 
@@ -214,6 +120,8 @@ export function useDashboardAdminMetricas() {
 
     const tasaConciliacion =
       filas.length > 0 ? Math.round((conciliadosCount / filas.length) * 100) : 100;
+    const totalDiasConciliados = diasUnicos.size;
+    const diasSinDiferencias = Math.max(0, totalDiasConciliados - diasConDescuadre.length);
 
     return {
       tasaConciliacion,
@@ -222,26 +130,22 @@ export function useDashboardAdminMetricas() {
       pendientesJustificar: pendientesCount,
       racionesServidas,
       racionesEsperadas,
-      diasConDescuadre
+      diasConDescuadre,
+      diasSinDiferencias,
+      totalDiasConciliados
     };
   }, [conciliacionesMes]);
 
-  // Métricas de Ocupación actual
+  // Métricas de ocupación actual
   const metricasOcupacion = useMemo(() => {
-    // No asumir una cantidad fija: la pensión puede tener cualquier
-    // número de habitaciones (ver db/migrations — habitacion no tiene
-    // un conteo fijo en el esquema). Mientras no hay datos, 0 en vez
-    // de un "8" que podría ser falso.
     const totalHabitaciones = piezas?.length ?? 0;
     const ocupadas = piezas?.filter((p) => p.estado === "ocupada").length ?? 0;
     const disponibles = piezas?.filter((p) => p.estado === "disponible").length ?? 0;
     const enMantencion = piezas?.filter((p) => p.estado === "mantencion").length ?? 0;
-
     const ocupadasEmpresa =
       piezas?.filter((p) => p.estado === "ocupada" && p.reserva_tipo === "empresa").length ?? 0;
     const ocupadasTurista =
       piezas?.filter((p) => p.estado === "ocupada" && p.reserva_tipo !== "empresa").length ?? 0;
-
     const porcentajeOcupacion =
       totalHabitaciones > 0 ? Math.round((ocupadas / totalHabitaciones) * 100) : 0;
 
@@ -257,11 +161,11 @@ export function useDashboardAdminMetricas() {
   }, [piezas]);
 
   return {
+    margenAvanzado,
     metricasMargen,
     metricasConciliacion,
     metricasOcupacion,
-    diasSemana,
-    matrizRackSemanal,
+    cargando,
     piezas: piezas ?? []
   };
 }

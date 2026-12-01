@@ -16,9 +16,7 @@
 //   3) `npm run dev` en app/ con app/.env apuntando a ese stack.
 import { test, expect, type Page } from "@playwright/test";
 import { Client } from "pg";
-
-const DB_URL =
-  process.env.E2E_DB_URL ?? "postgres://postgres:changeme_dev_password@localhost:55432/postgres";
+import { BOTON_INICIO, DB_URL, EMAIL_ENCARGADA, PASSWORD, esperarSincronizado } from "./entorno";
 
 async function omitirTourDeBienvenida(page: Page) {
   await page.addInitScript(() => {
@@ -33,11 +31,11 @@ test("HU-14: consumo masivo offline — recarga, reconecta, sin duplicados en Po
   await omitirTourDeBienvenida(page);
 
   await page.goto("/");
-  await page.locator('input[type="email"]').fill("encargada@pension-myriam.local");
-  await page.locator('input[type="password"]').fill("Paposo2026!");
+  await page.locator('input[type="email"]').fill(EMAIL_ENCARGADA);
+  await page.locator('input[type="password"]').fill(PASSWORD);
   await page.getByRole("button", { name: "Ingresar" }).click();
-  await expect(page.getByText("Habitaciones de la Pensión")).toBeVisible({ timeout: 15_000 });
-  await expect(page.getByText("Sincronizado")).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByRole("button", { name: BOTON_INICIO }).first()).toBeVisible({ timeout: 15_000 });
+  await esperarSincronizado(page);
 
   // Ir al panel de Consumos (nav con botón id="tour-nav-consumos", ver
   // Piezas.tsx) y elegir "Almuerzo" entre los botones de servicio.
@@ -85,7 +83,7 @@ test("HU-14: consumo masivo offline — recarga, reconecta, sin duplicados en Po
 
   // Reconectar: la cola sube sola (HU-28), sin botón.
   await context.setOffline(false);
-  await expect(page.getByText("Sincronizado")).toBeVisible({ timeout: 30_000 });
+  await esperarSincronizado(page);
 
   // Verificar directo en Postgres: exactamente 4 filas de almuerzo HOY
   // (día de negocio de Santiago, no date('now')/current_date — ver

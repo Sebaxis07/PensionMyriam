@@ -9,13 +9,15 @@ import { AseoHoy } from "./AseoHoy";
 import { Reservar } from "./Reservar";
 import { QUERY_PIEZAS, parametrosQueryPiezas, type PiezaRow } from "../lib/queries";
 import { useUsuarioActual } from "../lib/useUsuarioActual";
-import { IconBed, IconBriefcase, IconBroom, IconCalendar, IconChartBar, IconCheck, IconCheckCircle, IconHome, IconPlus, IconShoppingCart, IconUtensils, IconUser } from "../components/Icons";
+import { IconBed, IconBriefcase, IconBroom, IconCalendar, IconChartBar, IconCheck, IconCheckCircle, IconClipboardCheck, IconHome, IconPlus, IconShoppingCart, IconUtensils, IconUser } from "../components/Icons";
 import { Header, type TabType } from "../components/Header";
 import { ModuloEmpresas } from "./sprint2/ModuloEmpresas";
 import { ModuloConsumos } from "./sprint2/ModuloConsumos";
 import { RackHotelero } from "./RackHotelero";
 import { DashboardAdmin } from "./sprint4/DashboardAdmin";
 import { ModuloCostos } from "./sprint4/ModuloCostos";
+import { ConteoSemanalScreen } from "./sprint4/ConteoSemanalScreen";
+import { useConteoSemanal, useConteoStockHabilitado } from "../features/costos/useConteoStock";
 import { SyncStatusModal } from "../components/SyncStatusModal";
 import { useTour } from "../features/tour/useTour";
 import { TourMenuModal } from "../features/tour/TourMenuModal";
@@ -28,6 +30,7 @@ export function Piezas({ onLogout }: { onLogout?: () => void }) {
   const { data: piezas } = useQuery<PiezaRow>(QUERY_PIEZAS, parametrosQueryPiezas());
   const [tab, setTab] = useState<TabType>("inicio");
   const [modo, setModo] = useState<"operativo" | "admin">("operativo");
+  const [filtroEstadoPieza, setFiltroEstadoPieza] = useState<"todas" | "disponible" | "ocupada" | "aseo">("todas");
   const [piezaAbierta, setPiezaAbierta] = useState<PiezaRow | null>(null);
   const [preseleccionReserva, setPreseleccionReserva] = useState<string | null>(null);
   const [fechaPreseleccionadaReserva, setFechaPreseleccionadaReserva] = useState<string | undefined>(undefined);
@@ -38,6 +41,15 @@ export function Piezas({ onLogout }: { onLogout?: () => void }) {
   const [tabPerfilInicial, setTabPerfilInicial] = useState<TabActivoPerfil>("perfil");
 
   const { haVistoTour, marcarTourVisto, resetearTourVisto, iniciarTourGeneral, iniciarTourAdmin } = useTour();
+  const { habilitado: conteoHabilitado } = useConteoStockHabilitado();
+  const { pendientes: pendientesConteo } = useConteoSemanal();
+
+  // Si se apaga el interruptor mientras alguien estaba en "conteo", volver a inicio.
+  useEffect(() => {
+    if (!conteoHabilitado && tab === "conteo") {
+      setTab("inicio");
+    }
+  }, [conteoHabilitado, tab]);
 
   // Si es la primera visita, invitar amablemente al recorrido de 1 minuto
   useEffect(() => {
@@ -81,6 +93,16 @@ export function Piezas({ onLogout }: { onLogout?: () => void }) {
   const piezasPendientesAseo = useMemo(() => {
     return piezas?.filter((p) => (p.estado === "ocupada" && p.aseo_hoy_count === 0) || p.estado === "en_aseo") ?? [];
   }, [piezas]);
+
+  const piezasFiltradas = useMemo(() => {
+    if (!piezas) return [];
+    if (filtroEstadoPieza === "disponible") return piezas.filter((p) => p.estado === "disponible");
+    if (filtroEstadoPieza === "ocupada") return piezas.filter((p) => p.estado === "ocupada");
+    if (filtroEstadoPieza === "aseo") {
+      return piezas.filter((p) => p.estado === "en_aseo" || (p.estado === "ocupada" && p.aseo_hoy_count === 0));
+    }
+    return piezas;
+  }, [piezas, filtroEstadoPieza]);
 
   const porcentajeOcupacion = useMemo(() => {
     // No asumir una cantidad fija de habitaciones (CLAUDE.md): mientras
@@ -140,7 +162,7 @@ export function Piezas({ onLogout }: { onLogout?: () => void }) {
               id="tour-nav-habitaciones"
               activo={tab === "inicio" && modo === "operativo"}
               icon={<IconHome className="h-5 w-5" />}
-              label="Habitaciones"
+              label="Piezas"
               onClick={() => {
                 setTab("inicio");
                 setModo("operativo");
@@ -151,7 +173,7 @@ export function Piezas({ onLogout }: { onLogout?: () => void }) {
                 id="tour-nav-admin"
                 activo={tab === "inicio" && modo === "admin"}
                 icon={<IconChartBar className="h-5 w-5" />}
-                label="Administración"
+                label="Resumen"
                 onClick={() => {
                   setTab("inicio");
                   setModo("admin");
@@ -177,7 +199,7 @@ export function Piezas({ onLogout }: { onLogout?: () => void }) {
               id="tour-nav-consumos"
               activo={tab === "consumo"}
               icon={<IconUtensils className="h-5 w-5" />}
-              label="Consumos"
+              label="Comidas"
               onClick={() => setTab("consumo")}
             />
             {usuario.rol === "administradora" && (
@@ -194,8 +216,18 @@ export function Piezas({ onLogout }: { onLogout?: () => void }) {
                 id="tour-nav-costos"
                 activo={tab === "costos"}
                 icon={<IconShoppingCart className="h-5 w-5" />}
-                label="Compras y Costos"
+                label="Compras"
                 onClick={() => setTab("costos")}
+              />
+            )}
+            {conteoHabilitado && (
+              <SidebarButton
+                id="tour-nav-conteo"
+                activo={tab === "conteo"}
+                icon={<IconClipboardCheck className="h-5 w-5" />}
+                label="Conteo"
+                badge={pendientesConteo > 0 ? pendientesConteo : undefined}
+                onClick={() => setTab("conteo")}
               />
             )}
             <SidebarButton
@@ -264,6 +296,7 @@ export function Piezas({ onLogout }: { onLogout?: () => void }) {
                 <DashboardAdmin
                   usuarioId={usuario.id}
                   onIrACostos={() => setTab("costos")}
+                  onIrAConteo={() => setTab("conteo")}
                   onIrAConciliacion={() => setTab("empresas")}
                   onIrAEmpresas={() => setTab("empresas")}
                   onIrACalendario={() => setTab("rack")}
@@ -274,9 +307,83 @@ export function Piezas({ onLogout }: { onLogout?: () => void }) {
                   }}
                 />
               ) : (
-                <div className="ui-operativa space-y-6">
-                {/* Métricas destacadas de estado (2 cols en mobile, 4 cols en md/desktop) */}
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4">
+                <div className="ui-operativa space-y-4 md:space-y-6">
+                {/* Accesos rápidos en celular: Nueva reserva y Calendario a un toque */}
+                <div className="grid grid-cols-2 gap-2.5 lg:hidden">
+                  <button
+                    id="tour-nav-reservar-mobile"
+                    type="button"
+                    onClick={() => setTab("reservar")}
+                    className="flex min-h-12 items-center justify-center gap-2 rounded-2xl bg-brand-terracotta-deep px-3 py-2.5 text-sm font-bold text-white shadow-brand active:scale-95 transition"
+                  >
+                    <IconPlus className="h-4 w-4 shrink-0" />
+                    <span>Nueva reserva</span>
+                  </button>
+                  <button
+                    id="tour-nav-rack-mobile"
+                    type="button"
+                    onClick={() => setTab("rack")}
+                    className="flex min-h-12 items-center justify-center gap-2 rounded-2xl border border-brand-border bg-brand-card px-3 py-2.5 text-sm font-bold text-brand-ink shadow-card active:scale-95 transition"
+                  >
+                    <IconCalendar className="h-4 w-4 shrink-0 text-brand-terracotta" />
+                    <span>Calendario</span>
+                  </button>
+                </div>
+
+                {/* Filtros compactos en móvil (ahorran espacio y permiten filtrar piezas con 1 toque) */}
+                <div className="grid grid-cols-4 gap-1.5 md:hidden">
+                  <button
+                    type="button"
+                    onClick={() => setFiltroEstadoPieza("todas")}
+                    className={`rounded-xl border px-2 py-2 text-center transition ${
+                      filtroEstadoPieza === "todas"
+                        ? "border-brand-terracotta bg-brand-terracotta-deep text-white shadow-sm"
+                        : "border-brand-border/80 bg-brand-card text-brand-ink"
+                    }`}
+                  >
+                    <p className="font-display text-lg font-black leading-none">{piezas?.length ?? 0}</p>
+                    <p className="mt-0.5 text-[11px] font-bold">Todas</p>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setFiltroEstadoPieza("disponible")}
+                    className={`rounded-xl border px-2 py-2 text-center transition ${
+                      filtroEstadoPieza === "disponible"
+                        ? "border-emerald-600 bg-emerald-600 text-white shadow-sm"
+                        : "border-brand-border/80 bg-brand-card text-emerald-800"
+                    }`}
+                  >
+                    <p className="font-display text-lg font-black leading-none">{stats.disponibles}</p>
+                    <p className="mt-0.5 text-[11px] font-bold">Libres</p>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setFiltroEstadoPieza("ocupada")}
+                    className={`rounded-xl border px-2 py-2 text-center transition ${
+                      filtroEstadoPieza === "ocupada"
+                        ? "border-amber-600 bg-amber-500 text-white shadow-sm"
+                        : "border-brand-border/80 bg-brand-card text-amber-900"
+                    }`}
+                  >
+                    <p className="font-display text-lg font-black leading-none">{stats.ocupadas}</p>
+                    <p className="mt-0.5 text-[11px] font-bold">Ocupadas</p>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setFiltroEstadoPieza("aseo")}
+                    className={`rounded-xl border px-2 py-2 text-center transition ${
+                      filtroEstadoPieza === "aseo"
+                        ? "border-red-600 bg-red-600 text-white shadow-sm"
+                        : "border-brand-border/80 bg-brand-card text-red-700"
+                    }`}
+                  >
+                    <p className="font-display text-lg font-black leading-none">{pendientesAseo}</p>
+                    <p className="mt-0.5 text-[11px] font-bold">Aseo</p>
+                  </button>
+                </div>
+
+                {/* Métricas destacadas de estado en tablet/desktop */}
+                <div className="hidden md:grid md:grid-cols-4 gap-4">
                   <StatTile
                     n={stats.disponibles}
                     label="Disponibles"
@@ -310,29 +417,40 @@ export function Piezas({ onLogout }: { onLogout?: () => void }) {
                 {/* Layout Desktop: Habitaciones (izquierda) + Centro de Operaciones (derecha) */}
                 <div className="xl:grid xl:grid-cols-12 xl:gap-6 items-start">
                   {/* Cuadrícula de habitaciones (cantidad flexible, no fija) */}
-                  <div className="xl:col-span-8 space-y-3.5">
+                  <div className="xl:col-span-8 space-y-3">
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-2">
                         <IconBed className="h-5 w-5 text-brand-terracotta" />
                         <h2 className="font-display text-base md:text-lg font-bold text-brand-ink">
-                          Habitaciones de la Pensión
+                          Toca una pieza
                         </h2>
-                        <span className="rounded-full bg-brand-sand-deep px-2.5 py-0.5 text-sm font-semibold text-brand-muted border border-brand-border/70">
-                          {piezas?.length ?? 8} habitaciones
+                        <span className="rounded-full bg-brand-sand-deep px-2.5 py-0.5 text-xs font-semibold text-brand-muted border border-brand-border/70">
+                          {piezasFiltradas.length}
                         </span>
                       </div>
-                      <span className="hidden sm:inline text-sm text-brand-muted">
-                        Toca una habitación para ver sus acciones
-                      </span>
+                      {filtroEstadoPieza !== "todas" && (
+                        <button
+                          type="button"
+                          onClick={() => setFiltroEstadoPieza("todas")}
+                          className="text-xs font-bold text-brand-terracotta underline"
+                        >
+                          Ver todas
+                        </button>
+                      )}
                     </div>
 
                     <div className="grid grid-cols-1 min-[480px]:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-3 md:gap-4">
-                      {piezas?.map((p) => (
+                      {piezasFiltradas.map((p) => (
                         <RoomCard key={p.id} pieza={p} onTap={() => setPiezaAbierta(p)} />
                       ))}
                       {!piezas?.length && (
                         <div className="col-span-full rounded-2xl border border-brand-border/70 bg-brand-card p-6 text-center text-sm text-brand-muted">
                           Sin piezas cargadas todavía (esperando primera sincronización).
+                        </div>
+                      )}
+                      {!!piezas?.length && piezasFiltradas.length === 0 && (
+                        <div className="col-span-full rounded-2xl border border-brand-border/70 bg-brand-card p-6 text-center text-sm text-brand-muted">
+                          No hay piezas en este estado.
                         </div>
                       )}
                     </div>
@@ -504,7 +622,14 @@ export function Piezas({ onLogout }: { onLogout?: () => void }) {
             )}
 
             {tab === "costos" && usuario.rol === "administradora" && (
-              <ModuloCostos usuarioId={usuario.id} />
+              <ModuloCostos usuarioId={usuario.id} onIrAConteo={() => setTab("conteo")} />
+            )}
+
+            {tab === "conteo" && conteoHabilitado && (
+              <ConteoSemanalScreen
+                usuarioId={usuario.id}
+                esAdmin={usuario.rol === "administradora"}
+              />
             )}
 
             {tab === "reservar" && (
@@ -522,22 +647,15 @@ export function Piezas({ onLogout }: { onLogout?: () => void }) {
           </div>
         </main>
 
-        {/* Barra de navegación inferior (visible SOLO en mobile < md:) */}
+        {/* Barra de navegación inferior fija sin scroll horizontal (visible SOLO en mobile < lg:) */}
         <nav aria-label="Navegación principal" className="ui-operativa sticky bottom-0 z-10 flex lg:hidden border-t border-brand-border/80 bg-brand-card/95 pb-safe pt-1 shadow-lg backdrop-blur-md">
-          <div className="flex w-full items-center gap-1 overflow-x-auto px-1">
+          <div className={`grid w-full px-1 ${usuario.rol === "administradora" || conteoHabilitado ? "grid-cols-5" : "grid-cols-4"}`}>
             <NavButton
               id="tour-nav-habitaciones-mobile"
               activo={tab === "inicio"}
               icon={<IconHome className="h-5 w-5" />}
-              label="Inicio"
+              label="Piezas"
               onClick={() => setTab("inicio")}
-            />
-            <NavButton
-              id="tour-nav-rack-mobile"
-              activo={tab === "rack"}
-              icon={<IconCalendar className="h-5 w-5" />}
-              label="Calendario"
-              onClick={() => setTab("rack")}
             />
             <NavButton
               id="tour-nav-aseo-mobile"
@@ -551,41 +669,54 @@ export function Piezas({ onLogout }: { onLogout?: () => void }) {
               id="tour-nav-consumos-mobile"
               activo={tab === "consumo"}
               icon={<IconUtensils className="h-5 w-5" />}
-              label="Consumos"
+              label="Comidas"
               onClick={() => setTab("consumo")}
             />
-            {usuario.rol === "administradora" && (
-              <NavButton
-                id="tour-nav-empresas-mobile"
-                activo={tab === "empresas"}
-                icon={<IconBriefcase className="h-5 w-5" />}
-                label="Empresas"
-                onClick={() => setTab("empresas")}
-              />
+            {usuario.rol === "administradora" ? (
+              <>
+                <NavButton
+                  id="tour-nav-empresas-mobile"
+                  activo={tab === "empresas"}
+                  icon={<IconBriefcase className="h-5 w-5" />}
+                  label="Empresas"
+                  onClick={() => setTab("empresas")}
+                />
+                <NavButton
+                  id="tour-nav-costos-mobile"
+                  activo={tab === "costos"}
+                  icon={<IconShoppingCart className="h-5 w-5" />}
+                  label="Compras"
+                  onClick={() => setTab("costos")}
+                />
+              </>
+            ) : (
+              <>
+                {conteoHabilitado && (
+                  <NavButton
+                    id="tour-nav-conteo-mobile"
+                    activo={tab === "conteo"}
+                    icon={<IconClipboardCheck className="h-5 w-5" />}
+                    label="Conteo"
+                    badge={pendientesConteo > 0 ? pendientesConteo : undefined}
+                    onClick={() => setTab("conteo")}
+                  />
+                )}
+                <NavButton
+                  id="tour-nav-reservar-mobile-tab"
+                  activo={tab === "reservar"}
+                  icon={<IconPlus className="h-5 w-5" />}
+                  label="Reservar"
+                  onClick={() => setTab("reservar")}
+                />
+              </>
             )}
-            {usuario.rol === "administradora" && (
-              <NavButton
-                id="tour-nav-costos-mobile"
-                activo={tab === "costos"}
-                icon={<IconShoppingCart className="h-5 w-5" />}
-                label="Costos"
-                onClick={() => setTab("costos")}
-              />
-            )}
-            <NavButton
-              id="tour-nav-reservar-mobile"
-              activo={tab === "reservar"}
-              icon={<IconPlus className="h-5 w-5" />}
-              label="Reservar"
-              onClick={() => setTab("reservar")}
-            />
           </div>
         </nav>
       </div>
 
       {/* Modal / Bottom Sheet de Habitación */}
       {piezaAbierta && (
-        <RoomSheet onIrAEmpresas={() => { setPiezaAbierta(null); setTab("empresas"); }}
+        <RoomSheet onIrAEmpresas={usuario.rol === "administradora" ? () => { setPiezaAbierta(null); setTab("empresas"); } : undefined}
           pieza={piezaAbierta}
           usuarioId={usuario.id}
           onClose={() => setPiezaAbierta(null)}
@@ -740,7 +871,7 @@ function NavButton({
     <button
       id={id}
       onClick={onClick}
-      className={`relative flex min-h-[52px] min-w-[64px] shrink-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-xl py-1 transition-all ${
+      className={`relative flex min-h-[54px] min-w-0 w-full flex-col items-center justify-center gap-0.5 rounded-xl py-1 transition-all ${
         activo
           ? "font-bold text-brand-terracotta"
           : "font-medium text-brand-muted hover:text-brand-ink"

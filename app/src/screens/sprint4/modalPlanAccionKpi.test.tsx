@@ -31,6 +31,7 @@ const MARGEN: MetricasMargenInfo = {
   estadoSemaforo: "verde",
   ingresosTotales: 46515000,
   costosTotales: 26054000,
+  comprasALaFecha: 8684000,
   costoDiarioTrabajador: 13500,
   tarifaMinimaSugerida: 19500
 };

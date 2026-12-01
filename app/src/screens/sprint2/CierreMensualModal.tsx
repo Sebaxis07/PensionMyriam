@@ -1,6 +1,7 @@
 import { AvisoInterfaz, describirErrorUi } from "../../components/MensajeInterfaz";
 import { Dialogo } from "../../components/Dialogo";
 import { useEffect, useState } from "react";
+import { useQuery } from "@powersync/react";
 import { useCierreMensual } from "../../features/cierre/useCierreMensual";
 import {
   registrarCierreFacturacion,
@@ -73,6 +74,15 @@ export function CierreMensualModal({
   const cierre = useCierreMensual(contratoEmpresaId, anio, mes);
   const periodoTexto = `${NOMBRES_MESES[mes - 1]} ${anio}`;
 
+  // Vigencia real del contrato: conciliar_periodo no puede procesar días
+  // fuera de ella (recalcular_conciliacion exige un contrato vigente ese
+  // día, ver 0009_conciliacion_por_tipo.sql) — hay que acotar el rango.
+  const { data: vigenciaRows } = useQuery<{ vigencia_desde: string; vigencia_hasta: string | null }>(
+    "select vigencia_desde, vigencia_hasta from contrato_empresa where id = ?",
+    [contratoEmpresaId]
+  );
+  const vigenciaContrato = vigenciaRows?.[0];
+
   // HU-33: registrar el cierre de facturación del período. Es el hecho
   // que arranca el plazo de retención de datos personales — sin él, la
   // purga automática no puede distinguir un período facturado de uno
@@ -111,7 +121,7 @@ export function CierreMensualModal({
         contratoEmpresaId,
         anio,
         mes,
-        totalFacturado: cierre.granTotal,
+        totalFacturado: cierre.totalFinalConIva,
         cerradoPor: usuarioActual.id
       });
       setCierreRegistrado(fila);
@@ -127,11 +137,27 @@ export function CierreMensualModal({
     setProcesandoPeriodo(true);
     try {
       const mesPadded = String(mes).padStart(2, "0");
-      const primerDia = `${anio}-${mesPadded}-01`;
+      const primerDiaMes = `${anio}-${mesPadded}-01`;
       const hoyStr = fechaHoySantiago();
-      const ultimoDia = `${anio}-${mesPadded}-${new Date(anio, mes, 0).getDate()}`;
-      const fin = hoyStr < ultimoDia ? hoyStr : ultimoDia;
-      await conciliarPeriodo(contratoEmpresaId, primerDia, fin);
+      const ultimoDiaMes = `${anio}-${mesPadded}-${new Date(anio, mes, 0).getDate()}`;
+
+      // Acotar al solape entre el mes mostrado y la vigencia real del
+      // contrato (y nunca más allá de hoy) — fuera de ese rango no hay
+      // contrato vigente que conciliar.
+      const desde = vigenciaContrato?.vigencia_desde && vigenciaContrato.vigencia_desde > primerDiaMes
+        ? vigenciaContrato.vigencia_desde
+        : primerDiaMes;
+      let hasta = hoyStr < ultimoDiaMes ? hoyStr : ultimoDiaMes;
+      if (vigenciaContrato?.vigencia_hasta && vigenciaContrato.vigencia_hasta < hasta) {
+        hasta = vigenciaContrato.vigencia_hasta;
+      }
+
+      if (desde > hasta) {
+        setErrorReporte("Este contrato no estuvo vigente en ningún día de este mes.");
+        return;
+      }
+
+      await conciliarPeriodo(contratoEmpresaId, desde, hasta);
     } catch (e) {
       console.error(e);
       setErrorReporte("No se pudieron revisar los días del mes. Revisa la conexión e intenta nuevamente.");
@@ -385,10 +411,32 @@ export function CierreMensualModal({
                   </div>
                 )}
 
+                {/* Desglose tributario e IVA */}
+                <div className="grid grid-cols-2 gap-1.5 text-sm border-b border-brand-border/60 pb-3">
+                  <span className="text-brand-ink/80">Condición tributaria:</span>
+                  <span className="font-semibold text-brand-ink text-right text-xs self-center">
+                    {cierre.condicionTributariaEtiqueta}
+                  </span>
+
+                  <span className="text-brand-ink/80">Subtotal Neto:</span>
+                  <span className="font-semibold text-brand-ink text-right">
+                    {formatearMonedaCLP(cierre.subtotalNeto)}
+                  </span>
+
+                  <span className="text-brand-ink/80">
+                    IVA (19% {cierre.condicionTributaria === "con_iva" ? "incluido" : "adicional"}):
+                  </span>
+                  <span className="font-semibold text-brand-ink text-right">
+                    {formatearMonedaCLP(cierre.montoIva)}
+                  </span>
+                </div>
+
                 <div className="flex items-center justify-between pt-1">
-                  <span className="font-display text-sm font-bold text-brand-ink">Total a Facturar:</span>
+                  <span className="font-display text-sm font-bold text-brand-ink">
+                    Total a Facturar {cierre.condicionTributaria === "con_iva" ? "(IVA incl.)" : "(con IVA)"}:
+                  </span>
                   <span className="font-display text-xl font-bold text-brand-terracotta-deep">
-                    {formatearMonedaCLP(cierre.granTotal)}
+                    {formatearMonedaCLP(cierre.totalFinalConIva)}
                   </span>
                 </div>
               </div>

@@ -1,0 +1,124 @@
+RECORRIDOS POR ROL, RESULTADOS DE EJECUCION
+Fecha: 30 de noviembre de 2026
+Entorno: stack de infra/docker-compose.yml levantado en esta maquina. Caddy sirve app/dist en https://localhost con su CA interna. Los cinco contenedores estaban sanos durante todas las pruebas.
+Herramienta: Playwright 1.64.1 con Microsoft Edge, porque esta maquina no tiene Chrome ni los navegadores propios de Playwright instalados.
+Guiones de la auditoria: auditoria/e2e/recorrido-roles.spec.ts y auditoria/e2e/latencia-indicador-offline.spec.ts, con auditoria/e2e/playwright.auditoria.config.ts.
+Bitacoras: auditoria/logs/playwright-auditoria.log, auditoria/logs/recorrido-consola.log, auditoria/logs/latencia-offline.log.
+Capturas: auditoria/capturas/.
+
+Cuentas usadas (las que crea db/seed-instalacion-demo.sql):
+  Administradora: admin.demo@pension-local.test
+  Encargada: encargada.demo@pension-local.test
+
+Advertencia importante sobre el alcance de esta fase: los recorridos de esta auditoria fueron de navegacion y lectura. No se registraron consumos, reservas ni aseos nuevos, para no escribir en el libro inmutable del entorno de trabajo. Los flujos que exigen escritura se marcan abajo como No verificado por navegador, con la nota de que prueba automatica si los cubre. La unica escritura que esta auditoria provoco fue la creacion de una cuenta de prueba (ver paso ADM-09), que se elimino de inmediato.
+
+
+=====================================================================
+ROL ADMINISTRADORA
+=====================================================================
+
+ADM-01. Iniciar sesion
+Resultado: FUNCIONO. Ingreso con correo y contrasena, llegada a la pantalla Piezas en menos de 60 segundos incluida la primera bajada de PowerSync.
+Evidencia: auditoria/capturas/admin-1280-01-piezas.png y admin-360-01-inicio.png.
+
+ADM-02. Cerrar sesion
+Resultado: FUNCIONO parcialmente verificado. El boton Cerrar sesion existe y esta visible en el menu de la cuenta (confirmado en el recorrido). No se ejecuto el cierre de sesion completo con reingreso.
+Evidencia: app/src/components/Header.tsx linea 221, visible en admin-1280-01-piezas.png.
+
+ADM-03. Recuperar acceso
+Resultado: NO FUNCIONA porque no existe. La pantalla de ingreso no ofrece ningun enlace de recuperacion ni explica el procedimiento. Ver hallazgo I-05.
+
+ADM-04. Modo Dia a Dia y Modo Administracion (HU-30)
+Resultado: FUNCIONO. El cambio de modo es inmediato. El modo administrativo muestra ganancia estimada del mes, cobrado, gastado, semaforo por empresa, tarjeta de conciliacion y ocupacion.
+Evidencia: auditoria/capturas/admin-1280-02-resumen-admin.png.
+Observacion: la pantalla se contradice sobre los descuadres. Ver hallazgo I-07.
+
+ADM-05. Recorrido por las ocho pestanas
+Resultado: FUNCIONO. Piezas, Resumen, Calendario, Aseo de hoy, Comidas, Empresas, Compras y Nueva reserva abrieron sin errores de consola y sin textos de relleno.
+Evidencia: auditoria/capturas/admin-1280-01 a admin-1280-08. La bitacora registra lorem igual a falso, placeholder igual a falso y todo igual a falso, y cero errores de consola.
+
+ADM-06. Registrar el consumo de una jornada completa
+Resultado: NO VERIFICADO POR NAVEGADOR (decision de no escribir en el ledger del entorno de trabajo).
+Lo que si esta verificado: app/src/features/consumo/consumoRapido.test.ts y registrarConsumo.test.ts pasan en Vitest, y db/pgtap/07_consumo_unico_y_vigente.sql con 6 aserciones pasa. La pantalla de registro masivo se vio funcionando con tres trabajadores pendientes y botones Servir almuerzo.
+Evidencia: auditoria/capturas/encargada-360-02-comidas.png, auditoria/logs/vitest.log, auditoria/logs/pgtap.log.
+
+ADM-07. Ver un descuadre, justificarlo y comprobar que la correccion es un movimiento nuevo
+Resultado: VERIFICADO EN PARTE, por API y por base de datos, no por navegador.
+Lo verificado: contra la API real, UPDATE y DELETE sobre consumo devuelven 403 permission denied para los dos roles. En la base existen los triggers consumo_sin_update y consumo_sin_delete, la columna consumo_corregido_id y la restriccion correccion_requiere_justificacion, que obliga a que toda correccion lleve justificacion. Hay 4 correcciones y 34 justificaciones de descuadre en el entorno auditado.
+Evidencia: auditoria/logs/api-roles-escritura.log, seccion LEDGER INMUTABLE.
+
+ADM-08. Cierre y conciliacion del dia y del mes
+Resultado: NO VERIFICADO POR NAVEGADOR.
+Lo verificado: db/pgtap/08_conciliacion.sql con 17 aserciones y db/pgtap/18_cierre_facturacion.sql con 8 aserciones pasan. En la base hay 672 conciliaciones diarias, de las cuales 558 estan conciliadas, 34 con diferencia justificada y 80 pendientes.
+Hallazgo asociado: no existe tarea automatica de conciliacion. Ver I-01.
+
+ADM-09. Crear una cuenta de usuaria
+Resultado: FUNCIONO, con una falla de politica. La funcion crear_cuenta_usuario rechazo una contrasena de 6 caracteres con el mensaje correcto, y acepto password1234. La cuenta creada por la auditoria (aud.comun@x.test) fue eliminada de public.usuario y de auth.users al terminar la prueba, y la base volvio a tener exactamente 3 cuentas.
+Evidencia: auditoria/logs/api-roles-escritura.log, seccion CONTRASENA DEBIL. Ver hallazgo I-02.
+
+ADM-10. Costeo por racion y pre factura
+Resultado: NO VERIFICADO POR NAVEGADOR en su flujo de exportacion.
+Lo verificado: la pestana Compras abrio correctamente, pgtap/10_pmp_insumo.sql con 5 aserciones pasa, y generarPreFacturaPdf.test.ts y generarPlanillaExcel.test.ts pasan en Vitest. No se descargaron los archivos desde el navegador.
+Evidencia: auditoria/capturas/admin-1280-07-compras.png.
+
+ADM-11. PDF, Excel y mensaje de WhatsApp para la contadora
+Resultado: VERIFICADO POR PRUEBA AUTOMATICA, no por descarga manual. Las tres salidas existen y estan cubiertas: generarPreFacturaPdf.test.ts, generarPlanillaExcel.test.ts, compartirWhatsApp.test.ts y resumenDiaTexto.test.ts (8 pruebas).
+
+ADM-12. Bitacora e historial
+Resultado: FUNCIONO. Contra la API, la Administradora lee bitacora_acceso_datos_personales (con registros de purga automatica) y auditoria_config_costos. La Encargada recibe lista vacia en ambas.
+Evidencia: auditoria/logs/api-roles-lectura.log.
+
+
+=====================================================================
+ROL ENCARGADA DE REGISTRO
+=====================================================================
+
+ENC-01. Iniciar sesion
+Resultado: FUNCIONO en 360 y en 1280 pixeles.
+Evidencia: encargada-360-01-inicio.png y encargada-1280-01-inicio.png.
+
+ENC-02. Lo que NO puede ver
+Resultado: FUNCIONO. En los dos tamanos, el conteo de botones Empresas, Compras y Resumen fue 0. En la pantalla Comidas, el texto completo de la pagina no contiene ni margen ni costo.
+Evidencia: auditoria/logs/recorrido-consola.log, lineas [encargada-360] y [encargada-1280].
+
+ENC-03. Registro de raciones del dia
+Resultado: LA PANTALLA FUNCIONA. Se vio el panel con el menu del dia, los cuatro servicios con su contador, el buscador, los filtros Faltan, Listos y Todos, y tarjetas por trabajador con boton grande Servir almuerzo. No se ejecuto el registro.
+Evidencia: encargada-360-02-comidas.png.
+
+ENC-04. Aseo diario
+Resultado: FUNCIONO la visualizacion. El indicador de la barra marcaba 1 pendiente y la pieza ocupada mostraba la etiqueta Aseo hoy pendiente.
+Evidencia: admin-360-03-aseo.png y offline-01-sin-conexion.png.
+
+ENC-05. Intento de acceder a lo que no le corresponde
+Resultado: FUNCIONO el bloqueo, en los dos caminos probados.
+Por interfaz: no existen los botones. La aplicacion tiene una sola ruta (/) con todo el contenido dentro de app/src/screens/Piezas.tsx, asi que no hay URLs internas que forzar. Esto es un dato de arquitectura, no una debilidad.
+Por API directa: con el token de la Encargada, insumo, compra_insumo, config_costos, receta_item, bitacora_acceso_datos_personales y auditoria_config_costos devuelven lista vacia, y crear_cuenta_usuario, atender_derecho_supresion y eliminar_habitacion devuelven 403.
+Evidencia: auditoria/logs/api-roles-lectura.log y api-roles-escritura.log.
+Salvedad: un intento de escritura que RLS filtra devuelve HTTP 204, que es una respuesta de exito. Ver hallazgo B-06.
+
+ENC-06. Trabajar sin conexion
+Resultado: PARCIAL CON FALLA. Se corto la red del navegador y la aplicacion siguio navegable, mostrando datos desde la base local, que es el comportamiento esperado. Lo que no ocurrio es el aviso: el indicador siguio diciendo Al dia durante 120 segundos de corte y nunca mostro Sin red.
+Evidencia: auditoria/capturas/offline-00-antes.png, offline-01-sin-conexion.png, offline-02-comidas-sin-conexion.png, offline-03-reconectado.png, y las 24 mediciones de auditoria/logs/latencia-offline.log.
+Ver hallazgo B-05.
+
+
+=====================================================================
+ROLES DEL INFORME QUE NO EXISTEN EN EL SISTEMA
+=====================================================================
+
+El informe nombra cinco tipos de usuaria. En el codigo y en la base solo hay dos roles reales, declarados en la columna usuario.rol y usados por app.rol(), app.es_administradora(), las politicas RLS, los buckets de PowerSync y los condicionales de la interfaz.
+
+Administradora. Existe. Cubierta.
+Encargada de Registro. Existe. Cubierta.
+Supervision (el supervisor de faena que autoriza un descuadre). NO es un rol del sistema y no deberia serlo: se guarda como texto dentro de justificacion_descuadre y se anonimiza con la purga de la Ley 21.719. Correcto por diseno.
+Contadora externa. NO es un rol del sistema. Recibe los archivos PDF y Excel por fuera, sin cuenta. Correcto por diseno y coherente con la minimizacion de datos.
+Administracion tecnica (el equipo del proyecto). NO es un rol de la aplicacion. Opera por SSH y por los guiones de instalacion/. Es una decision razonable, pero conviene declararla explicitamente en el informe porque hoy queda implicita.
+
+No sobra ningun rol. Faltan cero roles operativos. Lo que falta es dejar escrito que tres de los cinco actores del informe son actores de negocio, no cuentas del sistema.
+
+
+=====================================================================
+NOTA SOBRE LAS PRUEBAS E2E DEL PROPIO PROYECTO
+=====================================================================
+
+Se intento ejecutar la suite del repositorio y no fue posible. Ver hallazgos B-01 y B-02 con el detalle y la salida de error exacta en auditoria/logs/e2e-proyecto-intento.log. Por eso los recorridos de esta fase se hicieron con guiones nuevos escritos para la auditoria, que viven en auditoria/e2e/ y no tocan nada del proyecto.

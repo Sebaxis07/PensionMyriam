@@ -59,6 +59,66 @@ export function construirDocDefinicionPreFactura(datos: DatosPreFactura): TDocum
     { text: formatearMonedaCLP(e.subtotal), style: "tdNum" }
   ]);
 
+  // Desglose de IVA según condición tributaria
+  const condicion = cierre.condicionTributaria ?? null;
+  const subtotalNeto =
+    cierre.subtotalNeto ??
+    (condicion === "con_iva" ? Math.round(cierre.granTotal / 1.19) : cierre.granTotal);
+  const montoIva =
+    cierre.montoIva ??
+    (condicion === "con_iva" ? cierre.granTotal - subtotalNeto : Math.round(subtotalNeto * 0.19));
+  const totalFinalConIva =
+    cierre.totalFinalConIva ??
+    (condicion === "con_iva" ? cierre.granTotal : subtotalNeto + montoIva);
+
+  let filasTotales: any[];
+  if (condicion === "con_iva") {
+    filasTotales = [
+      [
+        { text: "Subtotal Neto (Servicios + Extras)", style: "tdTotalLabel" },
+        { text: formatearMonedaCLP(subtotalNeto), style: "tdNum" }
+      ],
+      [
+        { text: "IVA (19% incluido en la tarifa)", style: "tdTotalLabel" },
+        { text: formatearMonedaCLP(montoIva), style: "tdNum" }
+      ],
+      [
+        { text: "TOTAL GENERAL A FACTURAR (IVA INCLUIDO)", style: "thGranTotal" },
+        { text: formatearMonedaCLP(totalFinalConIva), style: "tdGranTotal" }
+      ]
+    ];
+  } else if (condicion === "neto") {
+    filasTotales = [
+      [
+        { text: "Subtotal Neto (Servicios + Extras)", style: "tdTotalLabel" },
+        { text: formatearMonedaCLP(subtotalNeto), style: "tdNum" }
+      ],
+      [
+        { text: "IVA Débito Fiscal (19%)", style: "tdTotalLabel" },
+        { text: formatearMonedaCLP(montoIva), style: "tdNum" }
+      ],
+      [
+        { text: "TOTAL GENERAL A FACTURAR (CON IVA)", style: "thGranTotal" },
+        { text: formatearMonedaCLP(totalFinalConIva), style: "tdGranTotal" }
+      ]
+    ];
+  } else {
+    filasTotales = [
+      [
+        { text: "Subtotal Servicios y Extras", style: "tdTotalLabel" },
+        { text: formatearMonedaCLP(subtotalNeto), style: "tdNum" }
+      ],
+      [
+        { text: "IVA (19% referencial)", style: "tdTotalLabel" },
+        { text: formatearMonedaCLP(montoIva), style: "tdNum" }
+      ],
+      [
+        { text: "TOTAL GENERAL ESTIMADO (CON IVA)", style: "thGranTotal" },
+        { text: formatearMonedaCLP(totalFinalConIva), style: "tdGranTotal" }
+      ]
+    ];
+  }
+
   return {
     pageSize: "LETTER",
     pageMargins: [35, 35, 35, 35],
@@ -148,7 +208,13 @@ export function construirDocDefinicionPreFactura(datos: DatosPreFactura): TDocum
                 style: "tdTexto"
               },
               { text: String(cierre.totalDiasContrato), style: "tdNum" },
-              { text: formatearMonedaCLP(cierre.tarifaPactadaDiaria), style: "tdNum" },
+              {
+                text:
+                  condicion === "neto"
+                    ? `${formatearMonedaCLP(cierre.tarifaPactadaDiaria)} más IVA`
+                    : formatearMonedaCLP(cierre.tarifaPactadaDiaria),
+                style: "tdNum"
+              },
               { text: formatearMonedaCLP(cierre.totalContratoCompleto), style: "tdNumTotal" }
             ]
           ]
@@ -187,18 +253,13 @@ export function construirDocDefinicionPreFactura(datos: DatosPreFactura): TDocum
 
       { text: "", margin: [0, 10, 0, 0] },
 
-      // Total a Facturar
+      // Total a Facturar con desglose de IVA
       {
         table: {
           widths: ["*", "auto"],
-          body: [
-            [
-              { text: "TOTAL GENERAL A FACTURAR (EXENTO DE IVA)", style: "thGranTotal" },
-              { text: formatearMonedaCLP(cierre.granTotal), style: "tdGranTotal" }
-            ]
-          ]
+          body: filasTotales
         },
-        layout: "noBorders"
+        layout: "lightHorizontalLines"
       },
 
       { text: "", margin: [0, 15, 0, 0] },

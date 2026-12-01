@@ -1,0 +1,4261 @@
+>>> Corrida 1 de 2 (desde cero)
+=== Levantando Postgres desechable (intento) ===
+Esperando a que Postgres acepte conexiones...
+=== Aplicando migraciones ===
+  -> db/migrations/0001_init.sql
+BEGIN
+psql:/proc/self/fd/0:22: NOTICE:  extension "uuid-ossp" already exists, skipping
+CREATE EXTENSION
+CREATE EXTENSION
+CREATE EXTENSION
+ALTER ROLE
+ALTER ROLE
+CREATE TYPE
+CREATE TYPE
+CREATE TYPE
+CREATE TYPE
+CREATE TYPE
+CREATE TYPE
+CREATE TYPE
+CREATE TYPE
+CREATE TYPE
+CREATE TABLE
+CREATE SCHEMA
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE INDEX
+CREATE TABLE
+CREATE TABLE
+CREATE INDEX
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE INDEX
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE TRIGGER
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+COMMIT
+  -> db/migrations/0002_powersync_setup.sql
+BEGIN
+DO
+GRANT
+GRANT
+ALTER DEFAULT PRIVILEGES
+ALTER ROLE
+GRANT ROLE
+CREATE SCHEMA
+CREATE PUBLICATION
+COMMIT
+  -> db/migrations/0003_sync_sprint1.sql
+BEGIN
+ALTER TABLE
+ALTER PUBLICATION
+COMMIT
+  -> db/migrations/0004_sync_usuario.sql
+BEGIN
+ALTER PUBLICATION
+COMMIT
+  -> db/migrations/0005_empresas_consumo.sql
+BEGIN
+CREATE FUNCTION
+CREATE INDEX
+CREATE VIEW
+ALTER VIEW
+GRANT
+COMMIT
+  -> db/migrations/0006_conciliacion.sql
+BEGIN
+CREATE FUNCTION
+GRANT
+COMMIT
+  -> db/migrations/0007_sync_sprint2.sql
+BEGIN
+ALTER PUBLICATION
+COMMIT
+  -> db/migrations/0008_ledger_tipos.sql
+BEGIN
+CREATE TABLE
+ALTER TABLE
+CREATE POLICY
+CREATE POLICY
+GRANT
+GRANT
+CREATE TYPE
+DROP INDEX
+DROP VIEW
+ALTER TABLE
+ALTER TABLE
+DROP TYPE
+CREATE VIEW
+ALTER VIEW
+GRANT
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+CREATE INDEX
+COMMIT
+  -> db/migrations/0009_conciliacion_por_tipo.sql
+BEGIN
+CREATE TABLE
+INSERT 0 5
+ALTER TABLE
+CREATE POLICY
+GRANT
+DELETE 0
+DELETE 0
+ALTER TABLE
+ALTER TABLE
+UPDATE 0
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+CREATE FUNCTION
+CREATE FUNCTION
+GRANT
+GRANT
+ schedule 
+----------
+        1
+(1 row)
+
+COMMIT
+  -> db/migrations/0010_sync_producto_extra.sql
+BEGIN
+ALTER PUBLICATION
+COMMIT
+  -> db/migrations/0011_trigger_justificacion_estado.sql
+CREATE FUNCTION
+psql:/proc/self/fd/0:17: NOTICE:  trigger "trg_justificacion_descuadre_estado" for relation "public.justificacion_descuadre" does not exist, skipping
+DROP TRIGGER
+CREATE TRIGGER
+UPDATE 0
+  -> db/migrations/0012_conciliar_periodo.sql
+CREATE FUNCTION
+GRANT
+  -> db/migrations/0013_purga_ley21719.sql
+ALTER TABLE
+ALTER TABLE
+CREATE FUNCTION
+CREATE FUNCTION
+DO
+  -> db/migrations/0014_crear_usuario.sql
+BEGIN
+CREATE FUNCTION
+CREATE FUNCTION
+GRANT
+GRANT
+COMMIT
+  -> db/migrations/0015_seguridad_tarifa.sql
+BEGIN
+REVOKE
+GRANT
+CREATE VIEW
+GRANT
+COMMIT
+  -> db/migrations/0016_publicacion_costos.sql
+BEGIN
+ALTER PUBLICATION
+COMMIT
+  -> db/migrations/0017_seguridad_cuentas.sql
+BEGIN
+ALTER TABLE
+CREATE INDEX
+UPDATE 0
+CREATE FUNCTION
+DROP FUNCTION
+REVOKE
+GRANT
+COMMIT
+  -> db/migrations/0018_cierre_facturacion_y_config.sql
+BEGIN
+CREATE TABLE
+INSERT 0 1
+ALTER TABLE
+CREATE POLICY
+CREATE POLICY
+GRANT
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE TABLE
+CREATE INDEX
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE TRIGGER
+ALTER TABLE
+CREATE POLICY
+CREATE POLICY
+GRANT
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE TRIGGER
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+CREATE FUNCTION
+REVOKE
+GRANT
+ALTER PUBLICATION
+ALTER TABLE
+COMMIT
+  -> db/migrations/0019_supresion_arco.sql
+BEGIN
+DROP FUNCTION
+CREATE FUNCTION
+REVOKE
+GRANT
+CREATE FUNCTION
+REVOKE
+GRANT
+COMMIT
+  -> db/migrations/0020_producto_extra_rol.sql
+BEGIN
+DROP POLICY
+CREATE POLICY
+COMMIT
+  -> db/migrations/0021_privilegios_minimos.sql
+BEGIN
+REVOKE
+ALTER DEFAULT PRIVILEGES
+ALTER DEFAULT PRIVILEGES
+ALTER DEFAULT PRIVILEGES
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+COMMIT
+  -> db/migrations/0022_cancelacion_reserva.sql
+BEGIN
+ALTER TABLE
+ALTER TABLE
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE TRIGGER
+NOTIFY
+COMMIT
+  -> db/migrations/0023_cupos_empresa.sql
+BEGIN
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+CREATE INDEX
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE TRIGGER
+REVOKE
+REVOKE
+GRANT
+GRANT
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE TRIGGER
+NOTIFY
+COMMIT
+  -> db/migrations/0024_compra_insumo_detalle.sql
+BEGIN
+CREATE TYPE
+ALTER TABLE
+COMMENT
+COMMENT
+COMMENT
+ALTER TABLE
+COMMIT
+  -> db/migrations/0025_tarifa_general.sql
+BEGIN
+CREATE TYPE
+CREATE TABLE
+CREATE INDEX
+ALTER TABLE
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+GRANT
+GRANT
+COMMIT
+  -> db/migrations/0026_condiciones_economicas_contrato.sql
+BEGIN
+ALTER TABLE
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+REVOKE
+GRANT
+DROP VIEW
+CREATE VIEW
+GRANT
+CREATE TABLE
+CREATE INDEX
+CREATE INDEX
+ALTER TABLE
+CREATE POLICY
+CREATE POLICY
+GRANT
+COMMIT
+  -> db/migrations/0027_aseo_detallado.sql
+CREATE TYPE
+ALTER TABLE
+COMMENT
+COMMENT
+COMMENT
+CREATE FUNCTION
+CREATE TRIGGER
+DROP POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE TRIGGER
+  -> db/migrations/0028_habitaciones_crud.sql
+BEGIN
+ALTER TABLE
+COMMENT
+COMMENT
+CREATE TABLE
+CREATE INDEX
+CREATE INDEX
+ALTER TABLE
+CREATE POLICY
+CREATE POLICY
+GRANT
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE FUNCTION
+REVOKE
+GRANT
+DROP POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE FUNCTION
+CREATE TRIGGER
+GRANT
+NOTIFY
+COMMIT
+  -> db/migrations/0029_indice_consumo_corregido.sql
+BEGIN
+CREATE INDEX
+COMMIT
+ANALYZE
+  -> db/migrations/0030_movimiento_stock.sql
+BEGIN
+ALTER TABLE
+COMMENT
+CREATE TABLE
+CREATE INDEX
+COMMENT
+CREATE TYPE
+CREATE TABLE
+CREATE INDEX
+COMMENT
+COMMENT
+CREATE VIEW
+COMMENT
+ALTER TABLE
+ALTER TABLE
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+GRANT
+GRANT
+GRANT
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE TRIGGER
+ALTER PUBLICATION
+COMMIT
+  -> db/migrations/0031_unidades_base_y_umbrales.sql
+BEGIN
+ALTER TABLE
+COMMENT
+COMMENT
+CREATE TABLE
+COMMENT
+INSERT 0 1
+ALTER TABLE
+psql:/proc/self/fd/0:70: NOTICE:  policy "config_costos_select" for relation "public.config_costos" does not exist, skipping
+DROP POLICY
+CREATE POLICY
+psql:/proc/self/fd/0:74: NOTICE:  policy "config_costos_update" for relation "public.config_costos" does not exist, skipping
+DROP POLICY
+CREATE POLICY
+GRANT
+CREATE FUNCTION
+psql:/proc/self/fd/0:93: NOTICE:  trigger "config_costos_sin_insert_extra" for relation "public.config_costos" does not exist, skipping
+DROP TRIGGER
+CREATE TRIGGER
+DROP TRIGGER
+psql:/proc/self/fd/0:98: NOTICE:  trigger "config_costos_sin_delete" for relation "public.config_costos" does not exist, skipping
+CREATE TRIGGER
+CREATE FUNCTION
+psql:/proc/self/fd/0:116: NOTICE:  trigger "config_costos_sella_auditoria" for relation "public.config_costos" does not exist, skipping
+DROP TRIGGER
+CREATE TRIGGER
+CREATE TABLE
+COMMENT
+ALTER TABLE
+psql:/proc/self/fd/0:138: NOTICE:  policy "auditoria_config_costos_select" for relation "public.auditoria_config_costos" does not exist, skipping
+DROP POLICY
+CREATE POLICY
+GRANT
+CREATE FUNCTION
+psql:/proc/self/fd/0:151: NOTICE:  trigger "auditoria_config_costos_sin_update" for relation "public.auditoria_config_costos" does not exist, skipping
+DROP TRIGGER
+CREATE TRIGGER
+DROP TRIGGER
+psql:/proc/self/fd/0:156: NOTICE:  trigger "auditoria_config_costos_sin_delete" for relation "public.auditoria_config_costos" does not exist, skipping
+CREATE TRIGGER
+CREATE FUNCTION
+psql:/proc/self/fd/0:214: NOTICE:  trigger "trg_auditoria_config_costos" for relation "public.config_costos" does not exist, skipping
+DROP TRIGGER
+CREATE TRIGGER
+CREATE FUNCTION
+DROP TRIGGER
+psql:/proc/self/fd/0:256: NOTICE:  trigger "trg_auditoria_flags_negocio" for relation "public.config_negocio" does not exist, skipping
+CREATE TRIGGER
+DROP VIEW
+ALTER TABLE
+ALTER TABLE
+COMMENT
+ALTER TABLE
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+CREATE FUNCTION
+UPDATE 0
+UPDATE 0
+UPDATE 0
+UPDATE 0
+UPDATE 0
+UPDATE 0
+UPDATE 0
+CREATE TABLE
+CREATE INDEX
+COMMENT
+ALTER TABLE
+DROP POLICY
+psql:/proc/self/fd/0:404: NOTICE:  policy "insumo_unidad_conversion_admin_only" for relation "public.insumo_unidad_conversion" does not exist, skipping
+CREATE POLICY
+GRANT
+CREATE VIEW
+GRANT
+COMMENT
+ALTER TABLE
+DO
+DO
+COMMIT
+  -> db/migrations/0032_platos_recetas_menu.sql
+BEGIN
+CREATE TABLE
+CREATE INDEX
+COMMENT
+ALTER TABLE
+DROP POLICY
+psql:/proc/self/fd/0:39: NOTICE:  policy "plato_select" for relation "public.plato" does not exist, skipping
+CREATE POLICY
+DROP POLICY
+psql:/proc/self/fd/0:43: NOTICE:  policy "plato_admin_insert" for relation "public.plato" does not exist, skipping
+CREATE POLICY
+DROP POLICY
+psql:/proc/self/fd/0:47: NOTICE:  policy "plato_admin_update" for relation "public.plato" does not exist, skipping
+CREATE POLICY
+GRANT
+CREATE TABLE
+CREATE INDEX
+COMMENT
+CREATE TABLE
+COMMENT
+CREATE FUNCTION
+psql:/proc/self/fd/0:93: NOTICE:  trigger "receta_version_sin_update" for relation "public.receta_version" does not exist, skipping
+DROP TRIGGER
+CREATE TRIGGER
+psql:/proc/self/fd/0:98: NOTICE:  trigger "receta_version_sin_delete" for relation "public.receta_version" does not exist, skipping
+DROP TRIGGER
+CREATE TRIGGER
+psql:/proc/self/fd/0:103: NOTICE:  trigger "receta_item_sin_update" for relation "public.receta_item" does not exist, skipping
+DROP TRIGGER
+CREATE TRIGGER
+psql:/proc/self/fd/0:108: NOTICE:  trigger "receta_item_sin_delete" for relation "public.receta_item" does not exist, skipping
+DROP TRIGGER
+CREATE TRIGGER
+ALTER TABLE
+ALTER TABLE
+DROP POLICY
+psql:/proc/self/fd/0:117: NOTICE:  policy "receta_version_admin_select" for relation "public.receta_version" does not exist, skipping
+CREATE POLICY
+DROP POLICY
+psql:/proc/self/fd/0:121: NOTICE:  policy "receta_version_admin_insert" for relation "public.receta_version" does not exist, skipping
+CREATE POLICY
+psql:/proc/self/fd/0:125: NOTICE:  policy "receta_item_admin_select" for relation "public.receta_item" does not exist, skipping
+DROP POLICY
+CREATE POLICY
+DROP POLICY
+psql:/proc/self/fd/0:129: NOTICE:  policy "receta_item_admin_insert" for relation "public.receta_item" does not exist, skipping
+CREATE POLICY
+GRANT
+GRANT
+CREATE TABLE
+CREATE INDEX
+COMMENT
+psql:/proc/self/fd/0:165: NOTICE:  trigger "menu_dia_sin_update" for relation "public.menu_dia" does not exist, skipping
+psql:/proc/self/fd/0:170: NOTICE:  trigger "menu_dia_sin_delete" for relation "public.menu_dia" does not exist, skipping
+CREATE FUNCTION
+DROP TRIGGER
+CREATE TRIGGER
+DROP TRIGGER
+CREATE TRIGGER
+ALTER TABLE
+psql:/proc/self/fd/0:177: NOTICE:  policy "menu_dia_select" for relation "public.menu_dia" does not exist, skipping
+DROP POLICY
+CREATE POLICY
+psql:/proc/self/fd/0:181: NOTICE:  policy "menu_dia_insert" for relation "public.menu_dia" does not exist, skipping
+DROP POLICY
+CREATE POLICY
+GRANT
+DO
+DO
+DO
+DO
+COMMIT
+  -> db/migrations/0033_vistas_stock_teorico.sql
+BEGIN
+ALTER TABLE
+COMMENT
+CREATE VIEW
+GRANT
+COMMENT
+CREATE VIEW
+GRANT
+COMMENT
+COMMIT
+=== Migraciones aplicadas limpias. Destruyendo contenedor. ===
+>>> Corrida 2 de 2 (desde cero, contenedor nuevo otra vez)
+=== Levantando Postgres desechable (intento) ===
+Esperando a que Postgres acepte conexiones...
+=== Aplicando migraciones ===
+  -> db/migrations/0001_init.sql
+BEGIN
+psql:/proc/self/fd/0:22: NOTICE:  extension "uuid-ossp" already exists, skipping
+CREATE EXTENSION
+CREATE EXTENSION
+CREATE EXTENSION
+ALTER ROLE
+ALTER ROLE
+CREATE TYPE
+CREATE TYPE
+CREATE TYPE
+CREATE TYPE
+CREATE TYPE
+CREATE TYPE
+CREATE TYPE
+CREATE TYPE
+CREATE TYPE
+CREATE TABLE
+CREATE SCHEMA
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE INDEX
+CREATE TABLE
+CREATE TABLE
+CREATE INDEX
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE INDEX
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE TRIGGER
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+COMMIT
+  -> db/migrations/0002_powersync_setup.sql
+BEGIN
+DO
+GRANT
+GRANT
+ALTER DEFAULT PRIVILEGES
+ALTER ROLE
+GRANT ROLE
+CREATE SCHEMA
+CREATE PUBLICATION
+COMMIT
+  -> db/migrations/0003_sync_sprint1.sql
+BEGIN
+ALTER TABLE
+ALTER PUBLICATION
+COMMIT
+  -> db/migrations/0004_sync_usuario.sql
+BEGIN
+ALTER PUBLICATION
+COMMIT
+  -> db/migrations/0005_empresas_consumo.sql
+BEGIN
+CREATE FUNCTION
+CREATE INDEX
+CREATE VIEW
+ALTER VIEW
+GRANT
+COMMIT
+  -> db/migrations/0006_conciliacion.sql
+BEGIN
+CREATE FUNCTION
+GRANT
+COMMIT
+  -> db/migrations/0007_sync_sprint2.sql
+BEGIN
+ALTER PUBLICATION
+COMMIT
+  -> db/migrations/0008_ledger_tipos.sql
+BEGIN
+CREATE TABLE
+ALTER TABLE
+CREATE POLICY
+CREATE POLICY
+GRANT
+GRANT
+CREATE TYPE
+DROP INDEX
+DROP VIEW
+ALTER TABLE
+ALTER TABLE
+DROP TYPE
+CREATE VIEW
+ALTER VIEW
+GRANT
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+CREATE INDEX
+COMMIT
+  -> db/migrations/0009_conciliacion_por_tipo.sql
+BEGIN
+CREATE TABLE
+INSERT 0 5
+ALTER TABLE
+CREATE POLICY
+GRANT
+DELETE 0
+DELETE 0
+ALTER TABLE
+ALTER TABLE
+UPDATE 0
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+CREATE FUNCTION
+CREATE FUNCTION
+GRANT
+GRANT
+ schedule 
+----------
+        1
+(1 row)
+
+COMMIT
+  -> db/migrations/0010_sync_producto_extra.sql
+BEGIN
+ALTER PUBLICATION
+COMMIT
+  -> db/migrations/0011_trigger_justificacion_estado.sql
+CREATE FUNCTION
+DROP TRIGGER
+psql:/proc/self/fd/0:17: NOTICE:  trigger "trg_justificacion_descuadre_estado" for relation "public.justificacion_descuadre" does not exist, skipping
+CREATE TRIGGER
+UPDATE 0
+  -> db/migrations/0012_conciliar_periodo.sql
+CREATE FUNCTION
+GRANT
+  -> db/migrations/0013_purga_ley21719.sql
+ALTER TABLE
+ALTER TABLE
+CREATE FUNCTION
+CREATE FUNCTION
+DO
+  -> db/migrations/0014_crear_usuario.sql
+BEGIN
+CREATE FUNCTION
+CREATE FUNCTION
+GRANT
+GRANT
+COMMIT
+  -> db/migrations/0015_seguridad_tarifa.sql
+BEGIN
+REVOKE
+GRANT
+CREATE VIEW
+GRANT
+COMMIT
+  -> db/migrations/0016_publicacion_costos.sql
+BEGIN
+ALTER PUBLICATION
+COMMIT
+  -> db/migrations/0017_seguridad_cuentas.sql
+BEGIN
+ALTER TABLE
+CREATE INDEX
+UPDATE 0
+CREATE FUNCTION
+DROP FUNCTION
+REVOKE
+GRANT
+COMMIT
+  -> db/migrations/0018_cierre_facturacion_y_config.sql
+BEGIN
+CREATE TABLE
+INSERT 0 1
+ALTER TABLE
+CREATE POLICY
+CREATE POLICY
+GRANT
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE TABLE
+CREATE INDEX
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE TRIGGER
+ALTER TABLE
+CREATE POLICY
+CREATE POLICY
+GRANT
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE TRIGGER
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+CREATE FUNCTION
+REVOKE
+GRANT
+ALTER PUBLICATION
+ALTER TABLE
+COMMIT
+  -> db/migrations/0019_supresion_arco.sql
+BEGIN
+DROP FUNCTION
+CREATE FUNCTION
+REVOKE
+GRANT
+CREATE FUNCTION
+REVOKE
+GRANT
+COMMIT
+  -> db/migrations/0020_producto_extra_rol.sql
+BEGIN
+DROP POLICY
+CREATE POLICY
+COMMIT
+  -> db/migrations/0021_privilegios_minimos.sql
+BEGIN
+REVOKE
+ALTER DEFAULT PRIVILEGES
+ALTER DEFAULT PRIVILEGES
+ALTER DEFAULT PRIVILEGES
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+COMMIT
+  -> db/migrations/0022_cancelacion_reserva.sql
+BEGIN
+ALTER TABLE
+ALTER TABLE
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE TRIGGER
+NOTIFY
+COMMIT
+  -> db/migrations/0023_cupos_empresa.sql
+BEGIN
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+CREATE INDEX
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE TRIGGER
+REVOKE
+REVOKE
+GRANT
+GRANT
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE TRIGGER
+NOTIFY
+COMMIT
+  -> db/migrations/0024_compra_insumo_detalle.sql
+BEGIN
+CREATE TYPE
+ALTER TABLE
+COMMENT
+COMMENT
+COMMENT
+ALTER TABLE
+COMMIT
+  -> db/migrations/0025_tarifa_general.sql
+BEGIN
+CREATE TYPE
+CREATE TABLE
+CREATE INDEX
+ALTER TABLE
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+GRANT
+GRANT
+COMMIT
+  -> db/migrations/0026_condiciones_economicas_contrato.sql
+BEGIN
+ALTER TABLE
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+REVOKE
+GRANT
+DROP VIEW
+CREATE VIEW
+GRANT
+CREATE TABLE
+CREATE INDEX
+CREATE INDEX
+ALTER TABLE
+CREATE POLICY
+CREATE POLICY
+GRANT
+COMMIT
+  -> db/migrations/0027_aseo_detallado.sql
+CREATE TYPE
+ALTER TABLE
+COMMENT
+COMMENT
+COMMENT
+CREATE FUNCTION
+CREATE TRIGGER
+DROP POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE TRIGGER
+  -> db/migrations/0028_habitaciones_crud.sql
+BEGIN
+ALTER TABLE
+COMMENT
+COMMENT
+CREATE TABLE
+CREATE INDEX
+CREATE INDEX
+ALTER TABLE
+CREATE POLICY
+CREATE POLICY
+GRANT
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE FUNCTION
+REVOKE
+GRANT
+DROP POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE FUNCTION
+CREATE TRIGGER
+GRANT
+NOTIFY
+COMMIT
+  -> db/migrations/0029_indice_consumo_corregido.sql
+BEGIN
+CREATE INDEX
+COMMIT
+ANALYZE
+  -> db/migrations/0030_movimiento_stock.sql
+BEGIN
+ALTER TABLE
+COMMENT
+CREATE TABLE
+CREATE INDEX
+COMMENT
+CREATE TYPE
+CREATE TABLE
+CREATE INDEX
+COMMENT
+COMMENT
+CREATE VIEW
+COMMENT
+ALTER TABLE
+ALTER TABLE
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+GRANT
+GRANT
+GRANT
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE TRIGGER
+ALTER PUBLICATION
+COMMIT
+  -> db/migrations/0031_unidades_base_y_umbrales.sql
+BEGIN
+ALTER TABLE
+COMMENT
+COMMENT
+CREATE TABLE
+COMMENT
+INSERT 0 1
+ALTER TABLE
+DROP POLICY
+psql:/proc/self/fd/0:70: NOTICE:  policy "config_costos_select" for relation "public.config_costos" does not exist, skipping
+CREATE POLICY
+psql:/proc/self/fd/0:74: NOTICE:  policy "config_costos_update" for relation "public.config_costos" does not exist, skipping
+DROP POLICY
+CREATE POLICY
+GRANT
+CREATE FUNCTION
+DROP TRIGGER
+psql:/proc/self/fd/0:93: NOTICE:  trigger "config_costos_sin_insert_extra" for relation "public.config_costos" does not exist, skipping
+CREATE TRIGGER
+psql:/proc/self/fd/0:98: NOTICE:  trigger "config_costos_sin_delete" for relation "public.config_costos" does not exist, skipping
+DROP TRIGGER
+CREATE TRIGGER
+CREATE FUNCTION
+psql:/proc/self/fd/0:116: NOTICE:  trigger "config_costos_sella_auditoria" for relation "public.config_costos" does not exist, skipping
+DROP TRIGGER
+CREATE TRIGGER
+CREATE TABLE
+COMMENT
+ALTER TABLE
+DROP POLICY
+psql:/proc/self/fd/0:138: NOTICE:  policy "auditoria_config_costos_select" for relation "public.auditoria_config_costos" does not exist, skipping
+CREATE POLICY
+GRANT
+CREATE FUNCTION
+psql:/proc/self/fd/0:151: NOTICE:  trigger "auditoria_config_costos_sin_update" for relation "public.auditoria_config_costos" does not exist, skipping
+DROP TRIGGER
+CREATE TRIGGER
+psql:/proc/self/fd/0:156: NOTICE:  trigger "auditoria_config_costos_sin_delete" for relation "public.auditoria_config_costos" does not exist, skipping
+DROP TRIGGER
+CREATE TRIGGER
+CREATE FUNCTION
+psql:/proc/self/fd/0:214: NOTICE:  trigger "trg_auditoria_config_costos" for relation "public.config_costos" does not exist, skipping
+DROP TRIGGER
+CREATE TRIGGER
+CREATE FUNCTION
+psql:/proc/self/fd/0:256: NOTICE:  trigger "trg_auditoria_flags_negocio" for relation "public.config_negocio" does not exist, skipping
+DROP TRIGGER
+CREATE TRIGGER
+DROP VIEW
+ALTER TABLE
+ALTER TABLE
+COMMENT
+ALTER TABLE
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+CREATE FUNCTION
+UPDATE 0
+UPDATE 0
+UPDATE 0
+UPDATE 0
+UPDATE 0
+UPDATE 0
+UPDATE 0
+CREATE TABLE
+CREATE INDEX
+COMMENT
+ALTER TABLE
+DROP POLICY
+psql:/proc/self/fd/0:404: NOTICE:  policy "insumo_unidad_conversion_admin_only" for relation "public.insumo_unidad_conversion" does not exist, skipping
+CREATE POLICY
+GRANT
+CREATE VIEW
+GRANT
+COMMENT
+ALTER TABLE
+DO
+DO
+COMMIT
+  -> db/migrations/0032_platos_recetas_menu.sql
+BEGIN
+CREATE TABLE
+CREATE INDEX
+COMMENT
+ALTER TABLE
+psql:/proc/self/fd/0:39: NOTICE:  policy "plato_select" for relation "public.plato" does not exist, skipping
+DROP POLICY
+CREATE POLICY
+psql:/proc/self/fd/0:43: NOTICE:  policy "plato_admin_insert" for relation "public.plato" does not exist, skipping
+DROP POLICY
+CREATE POLICY
+psql:/proc/self/fd/0:47: NOTICE:  policy "plato_admin_update" for relation "public.plato" does not exist, skipping
+DROP POLICY
+CREATE POLICY
+GRANT
+CREATE TABLE
+CREATE INDEX
+COMMENT
+CREATE TABLE
+COMMENT
+CREATE FUNCTION
+DROP TRIGGER
+psql:/proc/self/fd/0:93: NOTICE:  trigger "receta_version_sin_update" for relation "public.receta_version" does not exist, skipping
+CREATE TRIGGER
+DROP TRIGGER
+psql:/proc/self/fd/0:98: NOTICE:  trigger "receta_version_sin_delete" for relation "public.receta_version" does not exist, skipping
+CREATE TRIGGER
+psql:/proc/self/fd/0:103: NOTICE:  trigger "receta_item_sin_update" for relation "public.receta_item" does not exist, skipping
+DROP TRIGGER
+CREATE TRIGGER
+psql:/proc/self/fd/0:108: NOTICE:  trigger "receta_item_sin_delete" for relation "public.receta_item" does not exist, skipping
+DROP TRIGGER
+CREATE TRIGGER
+ALTER TABLE
+ALTER TABLE
+DROP POLICY
+psql:/proc/self/fd/0:117: NOTICE:  policy "receta_version_admin_select" for relation "public.receta_version" does not exist, skipping
+CREATE POLICY
+psql:/proc/self/fd/0:121: NOTICE:  policy "receta_version_admin_insert" for relation "public.receta_version" does not exist, skipping
+DROP POLICY
+CREATE POLICY
+DROP POLICY
+psql:/proc/self/fd/0:125: NOTICE:  policy "receta_item_admin_select" for relation "public.receta_item" does not exist, skipping
+CREATE POLICY
+psql:/proc/self/fd/0:129: NOTICE:  policy "receta_item_admin_insert" for relation "public.receta_item" does not exist, skipping
+DROP POLICY
+CREATE POLICY
+GRANT
+GRANT
+CREATE TABLE
+CREATE INDEX
+COMMENT
+CREATE FUNCTION
+psql:/proc/self/fd/0:165: NOTICE:  trigger "menu_dia_sin_update" for relation "public.menu_dia" does not exist, skipping
+DROP TRIGGER
+CREATE TRIGGER
+psql:/proc/self/fd/0:170: NOTICE:  trigger "menu_dia_sin_delete" for relation "public.menu_dia" does not exist, skipping
+DROP TRIGGER
+CREATE TRIGGER
+ALTER TABLE
+DROP POLICY
+psql:/proc/self/fd/0:177: NOTICE:  policy "menu_dia_select" for relation "public.menu_dia" does not exist, skipping
+CREATE POLICY
+psql:/proc/self/fd/0:181: NOTICE:  policy "menu_dia_insert" for relation "public.menu_dia" does not exist, skipping
+DROP POLICY
+CREATE POLICY
+GRANT
+DO
+DO
+DO
+DO
+COMMIT
+  -> db/migrations/0033_vistas_stock_teorico.sql
+BEGIN
+ALTER TABLE
+COMMENT
+CREATE VIEW
+GRANT
+COMMENT
+CREATE VIEW
+GRANT
+COMMENT
+COMMIT
+=== Migraciones aplicadas limpias. Destruyendo contenedor. ===
+>>> Las migraciones corrieron limpias dos veces desde cero. OK.
+=== Levantando Postgres para pgTAP (se deja arriba para los tests) ===
+Esperando a que Postgres acepte conexiones...
+  -> db/migrations/0001_init.sql
+BEGIN
+psql:/proc/self/fd/0:22: NOTICE:  extension "uuid-ossp" already exists, skipping
+CREATE EXTENSION
+CREATE EXTENSION
+CREATE EXTENSION
+ALTER ROLE
+ALTER ROLE
+CREATE TYPE
+CREATE TYPE
+CREATE TYPE
+CREATE TYPE
+CREATE TYPE
+CREATE TYPE
+CREATE TYPE
+CREATE TYPE
+CREATE TYPE
+CREATE TABLE
+CREATE SCHEMA
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE INDEX
+CREATE TABLE
+CREATE TABLE
+CREATE INDEX
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE INDEX
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE TRIGGER
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+COMMIT
+  -> db/migrations/0002_powersync_setup.sql
+BEGIN
+DO
+GRANT
+GRANT
+ALTER DEFAULT PRIVILEGES
+ALTER ROLE
+GRANT ROLE
+CREATE SCHEMA
+CREATE PUBLICATION
+COMMIT
+  -> db/migrations/0003_sync_sprint1.sql
+BEGIN
+ALTER TABLE
+ALTER PUBLICATION
+COMMIT
+  -> db/migrations/0004_sync_usuario.sql
+BEGIN
+ALTER PUBLICATION
+COMMIT
+  -> db/migrations/0005_empresas_consumo.sql
+BEGIN
+CREATE FUNCTION
+CREATE INDEX
+CREATE VIEW
+ALTER VIEW
+GRANT
+COMMIT
+  -> db/migrations/0006_conciliacion.sql
+BEGIN
+CREATE FUNCTION
+GRANT
+COMMIT
+  -> db/migrations/0007_sync_sprint2.sql
+BEGIN
+ALTER PUBLICATION
+COMMIT
+  -> db/migrations/0008_ledger_tipos.sql
+BEGIN
+CREATE TABLE
+ALTER TABLE
+CREATE POLICY
+CREATE POLICY
+GRANT
+GRANT
+CREATE TYPE
+DROP INDEX
+DROP VIEW
+ALTER TABLE
+ALTER TABLE
+DROP TYPE
+CREATE VIEW
+ALTER VIEW
+GRANT
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+CREATE INDEX
+COMMIT
+  -> db/migrations/0009_conciliacion_por_tipo.sql
+BEGIN
+CREATE TABLE
+INSERT 0 5
+ALTER TABLE
+CREATE POLICY
+GRANT
+DELETE 0
+DELETE 0
+ALTER TABLE
+ALTER TABLE
+UPDATE 0
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+CREATE FUNCTION
+CREATE FUNCTION
+GRANT
+GRANT
+ schedule 
+----------
+        1
+(1 row)
+
+COMMIT
+  -> db/migrations/0010_sync_producto_extra.sql
+BEGIN
+ALTER PUBLICATION
+COMMIT
+  -> db/migrations/0011_trigger_justificacion_estado.sql
+CREATE FUNCTION
+psql:/proc/self/fd/0:17: NOTICE:  trigger "trg_justificacion_descuadre_estado" for relation "public.justificacion_descuadre" does not exist, skipping
+DROP TRIGGER
+CREATE TRIGGER
+UPDATE 0
+  -> db/migrations/0012_conciliar_periodo.sql
+CREATE FUNCTION
+GRANT
+  -> db/migrations/0013_purga_ley21719.sql
+ALTER TABLE
+ALTER TABLE
+CREATE FUNCTION
+CREATE FUNCTION
+DO
+  -> db/migrations/0014_crear_usuario.sql
+BEGIN
+CREATE FUNCTION
+CREATE FUNCTION
+GRANT
+GRANT
+COMMIT
+  -> db/migrations/0015_seguridad_tarifa.sql
+BEGIN
+REVOKE
+GRANT
+CREATE VIEW
+GRANT
+COMMIT
+  -> db/migrations/0016_publicacion_costos.sql
+BEGIN
+ALTER PUBLICATION
+COMMIT
+  -> db/migrations/0017_seguridad_cuentas.sql
+BEGIN
+ALTER TABLE
+CREATE INDEX
+UPDATE 0
+CREATE FUNCTION
+DROP FUNCTION
+REVOKE
+GRANT
+COMMIT
+  -> db/migrations/0018_cierre_facturacion_y_config.sql
+BEGIN
+CREATE TABLE
+INSERT 0 1
+ALTER TABLE
+CREATE POLICY
+CREATE POLICY
+GRANT
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE TABLE
+CREATE INDEX
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE TRIGGER
+ALTER TABLE
+CREATE POLICY
+CREATE POLICY
+GRANT
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE TRIGGER
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+CREATE FUNCTION
+REVOKE
+GRANT
+ALTER PUBLICATION
+ALTER TABLE
+COMMIT
+  -> db/migrations/0019_supresion_arco.sql
+BEGIN
+DROP FUNCTION
+CREATE FUNCTION
+REVOKE
+GRANT
+CREATE FUNCTION
+REVOKE
+GRANT
+COMMIT
+  -> db/migrations/0020_producto_extra_rol.sql
+BEGIN
+DROP POLICY
+CREATE POLICY
+COMMIT
+  -> db/migrations/0021_privilegios_minimos.sql
+BEGIN
+REVOKE
+ALTER DEFAULT PRIVILEGES
+ALTER DEFAULT PRIVILEGES
+ALTER DEFAULT PRIVILEGES
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+COMMIT
+  -> db/migrations/0022_cancelacion_reserva.sql
+BEGIN
+ALTER TABLE
+ALTER TABLE
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE TRIGGER
+NOTIFY
+COMMIT
+  -> db/migrations/0023_cupos_empresa.sql
+BEGIN
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+CREATE INDEX
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE TRIGGER
+REVOKE
+REVOKE
+GRANT
+GRANT
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE TRIGGER
+NOTIFY
+COMMIT
+  -> db/migrations/0024_compra_insumo_detalle.sql
+BEGIN
+CREATE TYPE
+ALTER TABLE
+COMMENT
+COMMENT
+COMMENT
+ALTER TABLE
+COMMIT
+  -> db/migrations/0025_tarifa_general.sql
+BEGIN
+CREATE TYPE
+CREATE TABLE
+CREATE INDEX
+ALTER TABLE
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+GRANT
+GRANT
+COMMIT
+  -> db/migrations/0026_condiciones_economicas_contrato.sql
+BEGIN
+ALTER TABLE
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+REVOKE
+GRANT
+DROP VIEW
+CREATE VIEW
+GRANT
+CREATE TABLE
+CREATE INDEX
+CREATE INDEX
+ALTER TABLE
+CREATE POLICY
+CREATE POLICY
+GRANT
+COMMIT
+  -> db/migrations/0027_aseo_detallado.sql
+CREATE TYPE
+ALTER TABLE
+COMMENT
+COMMENT
+COMMENT
+CREATE FUNCTION
+CREATE TRIGGER
+DROP POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE TRIGGER
+  -> db/migrations/0028_habitaciones_crud.sql
+BEGIN
+ALTER TABLE
+COMMENT
+COMMENT
+CREATE TABLE
+CREATE INDEX
+CREATE INDEX
+ALTER TABLE
+CREATE POLICY
+CREATE POLICY
+GRANT
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE FUNCTION
+REVOKE
+GRANT
+DROP POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE FUNCTION
+CREATE TRIGGER
+GRANT
+NOTIFY
+COMMIT
+  -> db/migrations/0029_indice_consumo_corregido.sql
+BEGIN
+CREATE INDEX
+COMMIT
+ANALYZE
+  -> db/migrations/0030_movimiento_stock.sql
+BEGIN
+ALTER TABLE
+COMMENT
+CREATE TABLE
+CREATE INDEX
+COMMENT
+CREATE TYPE
+CREATE TABLE
+CREATE INDEX
+COMMENT
+COMMENT
+CREATE VIEW
+COMMENT
+ALTER TABLE
+ALTER TABLE
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+GRANT
+GRANT
+GRANT
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE TRIGGER
+ALTER PUBLICATION
+COMMIT
+  -> db/migrations/0031_unidades_base_y_umbrales.sql
+BEGIN
+ALTER TABLE
+COMMENT
+COMMENT
+CREATE TABLE
+COMMENT
+INSERT 0 1
+ALTER TABLE
+psql:/proc/self/fd/0:70: NOTICE:  policy "config_costos_select" for relation "public.config_costos" does not exist, skipping
+DROP POLICY
+CREATE POLICY
+DROP POLICY
+psql:/proc/self/fd/0:74: NOTICE:  policy "config_costos_update" for relation "public.config_costos" does not exist, skipping
+CREATE POLICY
+GRANT
+CREATE FUNCTION
+psql:/proc/self/fd/0:93: NOTICE:  trigger "config_costos_sin_insert_extra" for relation "public.config_costos" does not exist, skipping
+DROP TRIGGER
+CREATE TRIGGER
+DROP TRIGGER
+psql:/proc/self/fd/0:98: NOTICE:  trigger "config_costos_sin_delete" for relation "public.config_costos" does not exist, skipping
+CREATE TRIGGER
+CREATE FUNCTION
+psql:/proc/self/fd/0:116: NOTICE:  trigger "config_costos_sella_auditoria" for relation "public.config_costos" does not exist, skipping
+DROP TRIGGER
+CREATE TRIGGER
+CREATE TABLE
+COMMENT
+ALTER TABLE
+DROP POLICY
+psql:/proc/self/fd/0:138: NOTICE:  policy "auditoria_config_costos_select" for relation "public.auditoria_config_costos" does not exist, skipping
+CREATE POLICY
+GRANT
+CREATE FUNCTION
+psql:/proc/self/fd/0:151: NOTICE:  trigger "auditoria_config_costos_sin_update" for relation "public.auditoria_config_costos" does not exist, skipping
+DROP TRIGGER
+CREATE TRIGGER
+DROP TRIGGER
+psql:/proc/self/fd/0:156: NOTICE:  trigger "auditoria_config_costos_sin_delete" for relation "public.auditoria_config_costos" does not exist, skipping
+CREATE TRIGGER
+CREATE FUNCTION
+DROP TRIGGER
+psql:/proc/self/fd/0:214: NOTICE:  trigger "trg_auditoria_config_costos" for relation "public.config_costos" does not exist, skipping
+CREATE TRIGGER
+CREATE FUNCTION
+DROP TRIGGER
+psql:/proc/self/fd/0:256: NOTICE:  trigger "trg_auditoria_flags_negocio" for relation "public.config_negocio" does not exist, skipping
+CREATE TRIGGER
+DROP VIEW
+ALTER TABLE
+ALTER TABLE
+COMMENT
+ALTER TABLE
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+CREATE FUNCTION
+UPDATE 0
+UPDATE 0
+UPDATE 0
+UPDATE 0
+UPDATE 0
+UPDATE 0
+UPDATE 0
+CREATE TABLE
+CREATE INDEX
+COMMENT
+ALTER TABLE
+psql:/proc/self/fd/0:404: NOTICE:  policy "insumo_unidad_conversion_admin_only" for relation "public.insumo_unidad_conversion" does not exist, skipping
+DROP POLICY
+CREATE POLICY
+GRANT
+CREATE VIEW
+GRANT
+COMMENT
+ALTER TABLE
+DO
+DO
+COMMIT
+  -> db/migrations/0032_platos_recetas_menu.sql
+BEGIN
+CREATE TABLE
+CREATE INDEX
+COMMENT
+ALTER TABLE
+DROP POLICY
+psql:/proc/self/fd/0:39: NOTICE:  policy "plato_select" for relation "public.plato" does not exist, skipping
+CREATE POLICY
+psql:/proc/self/fd/0:43: NOTICE:  policy "plato_admin_insert" for relation "public.plato" does not exist, skipping
+DROP POLICY
+CREATE POLICY
+psql:/proc/self/fd/0:47: NOTICE:  policy "plato_admin_update" for relation "public.plato" does not exist, skipping
+DROP POLICY
+CREATE POLICY
+GRANT
+CREATE TABLE
+CREATE INDEX
+COMMENT
+CREATE TABLE
+COMMENT
+CREATE FUNCTION
+psql:/proc/self/fd/0:93: NOTICE:  trigger "receta_version_sin_update" for relation "public.receta_version" does not exist, skipping
+DROP TRIGGER
+CREATE TRIGGER
+DROP TRIGGER
+psql:/proc/self/fd/0:98: NOTICE:  trigger "receta_version_sin_delete" for relation "public.receta_version" does not exist, skipping
+CREATE TRIGGER
+psql:/proc/self/fd/0:103: NOTICE:  trigger "receta_item_sin_update" for relation "public.receta_item" does not exist, skipping
+DROP TRIGGER
+CREATE TRIGGER
+psql:/proc/self/fd/0:108: NOTICE:  trigger "receta_item_sin_delete" for relation "public.receta_item" does not exist, skipping
+DROP TRIGGER
+CREATE TRIGGER
+ALTER TABLE
+ALTER TABLE
+DROP POLICY
+psql:/proc/self/fd/0:117: NOTICE:  policy "receta_version_admin_select" for relation "public.receta_version" does not exist, skipping
+CREATE POLICY
+psql:/proc/self/fd/0:121: NOTICE:  policy "receta_version_admin_insert" for relation "public.receta_version" does not exist, skipping
+DROP POLICY
+CREATE POLICY
+psql:/proc/self/fd/0:125: NOTICE:  policy "receta_item_admin_select" for relation "public.receta_item" does not exist, skipping
+DROP POLICY
+CREATE POLICY
+psql:/proc/self/fd/0:129: NOTICE:  policy "receta_item_admin_insert" for relation "public.receta_item" does not exist, skipping
+DROP POLICY
+CREATE POLICY
+GRANT
+GRANT
+CREATE TABLE
+CREATE INDEX
+COMMENT
+CREATE FUNCTION
+psql:/proc/self/fd/0:165: NOTICE:  trigger "menu_dia_sin_update" for relation "public.menu_dia" does not exist, skipping
+DROP TRIGGER
+CREATE TRIGGER
+psql:/proc/self/fd/0:170: NOTICE:  trigger "menu_dia_sin_delete" for relation "public.menu_dia" does not exist, skipping
+DROP TRIGGER
+CREATE TRIGGER
+ALTER TABLE
+DROP POLICY
+psql:/proc/self/fd/0:177: NOTICE:  policy "menu_dia_select" for relation "public.menu_dia" does not exist, skipping
+CREATE POLICY
+psql:/proc/self/fd/0:181: NOTICE:  policy "menu_dia_insert" for relation "public.menu_dia" does not exist, skipping
+DROP POLICY
+CREATE POLICY
+GRANT
+DO
+DO
+DO
+DO
+COMMIT
+  -> db/migrations/0033_vistas_stock_teorico.sql
+BEGIN
+ALTER TABLE
+COMMENT
+CREATE VIEW
+GRANT
+COMMENT
+CREATE VIEW
+GRANT
+COMMENT
+COMMIT
+=== Habilitando pgtap y corriendo pgTAP ===
+CREATE EXTENSION
+--- db/pgtap/01_consumo_inmutable.sql ---
+BEGIN
+ plan 
+------
+ 1..4
+(1 row)
+
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+                       throws_ok                        
+--------------------------------------------------------
+ ok 1 - UPDATE directo sobre consumo debe ser rechazado
+(1 row)
+
+                       throws_ok                        
+--------------------------------------------------------
+ ok 2 - DELETE directo sobre consumo debe ser rechazado
+(1 row)
+
+                               lives_ok                                
+-----------------------------------------------------------------------
+ ok 3 - Una corrección vía INSERT con justificación sí debe permitirse
+(1 row)
+
+                                              throws_ok                                              
+-----------------------------------------------------------------------------------------------------
+ ok 4 - Una corrección sin justificación debe violar el constraint correccion_requiere_justificacion
+(1 row)
+
+ finish 
+--------
+(0 rows)
+
+ROLLBACK
+--- db/pgtap/02_rls_insumo_compra.sql ---
+BEGIN
+ plan 
+------
+ 1..4
+(1 row)
+
+INSERT 0 2
+INSERT 0 2
+INSERT 0 1
+SET
+                    set_config                    
+--------------------------------------------------
+ {"sub" : "00000000-0000-0000-0000-0000000000a1"}
+(1 row)
+
+                          lives_ok                          
+------------------------------------------------------------
+ ok 1 - Administradora debe poder insertar en compra_insumo
+(1 row)
+
+                     is                      
+---------------------------------------------
+ ok 2 - Administradora debe poder ver insumo
+(1 row)
+
+RESET
+SET
+                    set_config                    
+--------------------------------------------------
+ {"sub" : "00000000-0000-0000-0000-0000000000a2"}
+(1 row)
+
+                                      is                                      
+------------------------------------------------------------------------------
+ ok 3 - Encargada NO debe ver filas de insumo (bloqueado por RLS, decisión E)
+(1 row)
+
+                                        throws_ok                                         
+------------------------------------------------------------------------------------------
+ ok 4 - Encargada NO debe poder insertar en compra_insumo (bloqueado por RLS, decisión E)
+(1 row)
+
+RESET
+ finish 
+--------
+(0 rows)
+
+ROLLBACK
+--- db/pgtap/03_idempotencia.sql ---
+BEGIN
+ plan 
+------
+ 1..3
+(1 row)
+
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+                                 lives_ok                                  
+---------------------------------------------------------------------------
+ ok 1 - Primer registro de aseo con uuid_idempotente nuevo debe insertarse
+(1 row)
+
+                                   lives_ok                                    
+-------------------------------------------------------------------------------
+ ok 2 - Reintento con la misma uuid_idempotente vía ON CONFLICT no debe fallar
+(1 row)
+
+                                      is                                       
+-------------------------------------------------------------------------------
+ ok 3 - El reintento no debe duplicar la fila: debe seguir existiendo solo una
+(1 row)
+
+ finish 
+--------
+(0 rows)
+
+ROLLBACK
+--- db/pgtap/04_exclude_contrato_vigencia.sql ---
+BEGIN
+ plan 
+------
+ 1..4
+(1 row)
+
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+                            lives_ok                            
+----------------------------------------------------------------
+ ok 1 - Primer contrato de la empresa debe crearse sin problema
+(1 row)
+
+                                            throws_ok                                             
+--------------------------------------------------------------------------------------------------
+ ok 2 - Un contrato con vigencia solapada para la misma empresa debe ser rechazado por el EXCLUDE
+(1 row)
+
+                                 lives_ok                                 
+--------------------------------------------------------------------------
+ ok 3 - Un contrato con vigencia consecutiva (sin solape) debe permitirse
+(1 row)
+
+INSERT 0 1
+                               lives_ok                               
+----------------------------------------------------------------------
+ ok 4 - Vigencias solapadas de EMPRESAS DISTINTAS sí deben permitirse
+(1 row)
+
+ finish 
+--------
+(0 rows)
+
+ROLLBACK
+--- db/pgtap/05_exclude_reserva_cama.sql ---
+BEGIN
+ plan 
+------
+ 1..4
+(1 row)
+
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+                            lives_ok                            
+----------------------------------------------------------------
+ ok 1 - Primera reserva sobre la cama debe crearse sin problema
+(1 row)
+
+                                           throws_ok                                            
+------------------------------------------------------------------------------------------------
+ ok 2 - Una reserva con fechas que se cruzan en la misma cama debe ser rechazada por el EXCLUDE
+(1 row)
+
+                                    lives_ok                                     
+---------------------------------------------------------------------------------
+ ok 3 - Una reserva consecutiva (sin solape) sobre la misma cama debe permitirse
+(1 row)
+
+INSERT 0 1
+                           lives_ok                           
+--------------------------------------------------------------
+ ok 4 - Fechas que se cruzan en OTRA cama sí deben permitirse
+(1 row)
+
+ finish 
+--------
+(0 rows)
+
+ROLLBACK
+--- db/pgtap/06_maquina_estados_habitacion.sql ---
+BEGIN
+ plan  
+-------
+ 1..12
+(1 row)
+
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+INSERT 0 2
+INSERT 0 2
+                          lives_ok                          
+------------------------------------------------------------
+ ok 1 - Check-in sobre habitación Disponible debe aceptarse
+(1 row)
+
+                              is                               
+---------------------------------------------------------------
+ ok 2 - El check-in debe dejar la habitación en estado Ocupada
+(1 row)
+
+                            throws_ok                             
+------------------------------------------------------------------
+ ok 3 - Check-in bloqueado si la habitación ya no está Disponible
+(1 row)
+
+                           lives_ok                           
+--------------------------------------------------------------
+ ok 4 - Check-out debe aceptarse sobre una habitación Ocupada
+(1 row)
+
+                          is                          
+------------------------------------------------------
+ ok 5 - El check-out debe dejar la habitación En aseo
+(1 row)
+
+                             is                             
+------------------------------------------------------------
+ ok 6 - El check-out debe cerrar la reserva como Finalizada
+(1 row)
+
+UPDATE 1
+                             throws_ok                             
+-------------------------------------------------------------------
+ ok 7 - Salto directo de Ocupada a Disponible debe estar bloqueado
+(1 row)
+
+                     lives_ok                     
+--------------------------------------------------
+ ok 8 - Aseo diario debe registrarse sin problema
+(1 row)
+
+                                is                                
+------------------------------------------------------------------
+ ok 9 - El aseo diario NO debe cambiar el estado de la habitación
+(1 row)
+
+UPDATE 1
+                         lives_ok                         
+----------------------------------------------------------
+ ok 10 - Aseo post_checkout debe registrarse sin problema
+(1 row)
+
+                                is                                 
+-------------------------------------------------------------------
+ ok 11 - El aseo post_checkout debe dejar la habitación Disponible
+(1 row)
+
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+                               throws_ok                                
+------------------------------------------------------------------------
+ ok 12 - Check-in bloqueado si la habitación está En Mantención (HU-10)
+(1 row)
+
+ finish 
+--------
+(0 rows)
+
+ROLLBACK
+--- db/pgtap/07_consumo_unico_y_vigente.sql ---
+BEGIN
+ plan 
+------
+ 1..6
+(1 row)
+
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+                         lives_ok                          
+-----------------------------------------------------------
+ ok 1 - Primer registro de almuerzo del día debe aceptarse
+(1 row)
+
+                                  throws_ok                                   
+------------------------------------------------------------------------------
+ ok 2 - Un segundo almuerzo del mismo trabajador el mismo día debe rechazarse
+(1 row)
+
+                             lives_ok                              
+-------------------------------------------------------------------
+ ok 3 - Una ración distinta (cena) el mismo día sí debe permitirse
+(1 row)
+
+                                      lives_ok                                      
+------------------------------------------------------------------------------------
+ ok 4 - Una corrección explícita del mismo trabajador/ración/día sí debe permitirse
+(1 row)
+
+                                              is                                               
+-----------------------------------------------------------------------------------------------
+ ok 5 - v_consumo_vigente debe mostrar solo 1 fila de almuerzo (la corrección, no el original)
+(1 row)
+
+                                    is                                     
+---------------------------------------------------------------------------
+ ok 6 - La fila vigente de almuerzo debe ser la corrección, no el original
+(1 row)
+
+ finish 
+--------
+(0 rows)
+
+ROLLBACK
+--- db/pgtap/08_conciliacion.sql ---
+BEGIN
+ plan  
+-------
+ 1..17
+(1 row)
+
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+INSERT 0 2
+INSERT 0 1
+INSERT 0 3
+                                              is                                              
+----------------------------------------------------------------------------------------------
+ ok 1 - generar_cama_noche debe generar solo para los trabajadores con cama asignada (2 de 3)
+(1 row)
+
+                                             is                                             
+--------------------------------------------------------------------------------------------
+ ok 2 - generar_cama_noche debe ser idempotente (0 filas nuevas al reprocesar el mismo día)
+(1 row)
+
+INSERT 0 6
+                         lives_ok                         
+----------------------------------------------------------
+ ok 3 - recalcular_conciliacion debe ejecutarse sin error
+(1 row)
+
+                                           is                                           
+----------------------------------------------------------------------------------------
+ ok 4 - Debe generar 4 filas (una por tipo de contrato completo), ninguna para colacion
+(1 row)
+
+                                                is                                                 
+---------------------------------------------------------------------------------------------------
+ ok 5 - colacion no debe tener fila de conciliación (se factura por consumo real, no por contrato)
+(1 row)
+
+                                            is                                             
+-------------------------------------------------------------------------------------------
+ ok 6 - cama_noche: esperado=headcount (3) aunque solo 2 trabajadores tengan cama asignada
+(1 row)
+
+                                     is                                      
+-----------------------------------------------------------------------------
+ ok 7 - cama_noche: servido=2 (solo los que tienen cama) — descuadre visible
+(1 row)
+
+                               is                               
+----------------------------------------------------------------
+ ok 8 - cama_noche con descuadre sin justificar queda Pendiente
+(1 row)
+
+                                               is                                                
+-------------------------------------------------------------------------------------------------
+ ok 9 - Las 3 raciones base también usan headcount (3) como esperado, no el conteo de comensales
+(1 row)
+
+INSERT 0 1
+ recalcular_conciliacion 
+-------------------------
+ 
+(1 row)
+
+                                          is                                           
+---------------------------------------------------------------------------------------
+ ok 10 - Justificar cama_noche no cambia cantidad_esperada (sigue siendo el headcount)
+(1 row)
+
+                                    is                                     
+---------------------------------------------------------------------------
+ ok 11 - Justificar cama_noche pasa el estado a Con diferencia justificada
+(1 row)
+
+INSERT 0 9
+ recalcular_conciliacion 
+-------------------------
+ 
+(1 row)
+
+                                    is                                     
+---------------------------------------------------------------------------
+ ok 12 - Cuando comen los 3 (=headcount), las 3 raciones quedan Conciliado
+(1 row)
+
+INSERT 0 1
+                             lives_ok                              
+-------------------------------------------------------------------
+ ok 13 - colacion con producto_extra debe registrarse sin problema
+(1 row)
+
+                                          throws_ok                                          
+---------------------------------------------------------------------------------------------
+ ok 14 - colacion SIN producto_extra debe rechazarse (constraint colacion_requiere_producto)
+(1 row)
+
+ recalcular_conciliacion 
+-------------------------
+ 
+(1 row)
+
+                                         is                                          
+-------------------------------------------------------------------------------------
+ ok 15 - Registrar una colacion no debe crear una fila de conciliación para ese tipo
+(1 row)
+
+                                              is                                               
+-----------------------------------------------------------------------------------------------
+ ok 16 - cama_noche generada automáticamente debe quedar sin registrado_por (system-generated)
+(1 row)
+
+                                                         throws_ok                                                          
+----------------------------------------------------------------------------------------------------------------------------
+ ok 17 - Cualquier tipo que no sea cama_noche sigue exigiendo registrado_por (constraint, ahora que la columna es nullable)
+(1 row)
+
+ finish 
+--------
+(0 rows)
+
+ROLLBACK
+--- db/pgtap/09_zona_horaria_checkout.sql ---
+BEGIN
+ plan 
+------
+ 1..5
+(1 row)
+
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+                                                   is                                                   
+--------------------------------------------------------------------------------------------------------
+ ok 1 - app.fecha_santiago(00:30 UTC) debe dar el día de Santiago anterior (21:30 del día 24, no el 25)
+(1 row)
+
+INSERT 0 1
+INSERT 0 1
+                                             lives_ok                                             
+--------------------------------------------------------------------------------------------------
+ ok 2 - Check-out en la ventana 00:00-03:00 UTC (noche de Chile) no debe violar fechas_coherentes
+(1 row)
+
+                                             is                                              
+---------------------------------------------------------------------------------------------
+ ok 3 - fecha_fin debe quedar en el mismo día de Santiago que fecha_inicio (24), no en el 25
+(1 row)
+
+                                                     is                                                      
+-------------------------------------------------------------------------------------------------------------
+ ok 4 - Justo antes de la transición de abril (03:30 UTC = 23:30 del día 4 en -04:00), sigue siendo el día 4
+(1 row)
+
+                                       is                                        
+---------------------------------------------------------------------------------
+ ok 5 - Una hora después (04:30 UTC = 00:30 del día 5 en -04:00), ya es el día 5
+(1 row)
+
+ finish 
+--------
+(0 rows)
+
+ROLLBACK
+--- db/pgtap/10_pmp_insumo.sql ---
+BEGIN
+ plan 
+------
+ 1..5
+(1 row)
+
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+                                     is                                     
+----------------------------------------------------------------------------
+ ok 1 - Primera compra: PMP recalculado correctamente por el trigger (1100)
+(1 row)
+
+                         is                         
+----------------------------------------------------
+ ok 2 - cantidad_total acumulada correctamente (20)
+(1 row)
+
+INSERT 0 1
+                                                     is                                                     
+------------------------------------------------------------------------------------------------------------
+ ok 3 - Segunda compra consecutiva: PMP sigue el cálculo ponderado correcto (1160), sin duplicar la primera
+(1 row)
+
+SET
+                    set_config                    
+--------------------------------------------------
+ {"sub" : "00000000-0000-0000-0000-00000000aa01"}
+(1 row)
+
+UPDATE 1
+RESET
+INSERT 0 1
+                                                                             isnt                                                                             
+--------------------------------------------------------------------------------------------------------------------------------------------------------------
+ ok 4 - Si el PATCH optimista del cliente llegara a sincronizarse, la compra queda contada dos veces (PMP ya no es 1200) — por eso connector.ts debe omitirlo
+(1 row)
+
+                                           is                                           
+----------------------------------------------------------------------------------------
+ ok 5 - Las 3 compras quedan como filas separadas del histórico, ninguna se sobrescribe
+(1 row)
+
+ finish 
+--------
+(0 rows)
+
+ROLLBACK
+--- db/pgtap/11_seguridad_tarifa.sql ---
+BEGIN
+ plan 
+------
+ 1..8
+(1 row)
+
+INSERT 0 2
+INSERT 0 2
+INSERT 0 1
+INSERT 0 1
+SET
+                    set_config                    
+--------------------------------------------------
+ {"sub" : "00000000-0000-0000-0000-00000000c002"}
+(1 row)
+
+                                                throws_ok                                                 
+----------------------------------------------------------------------------------------------------------
+ ok 1 - Encargada: SELECT directo a la tabla base contrato_empresa debe ser rechazado (permission denied)
+(1 row)
+
+                                                is                                                 
+---------------------------------------------------------------------------------------------------
+ ok 2 - Encargada: la vista contrato_empresa_rest SÍ responde, pero tarifa_convenida llega en null
+(1 row)
+
+                                                      is                                                      
+--------------------------------------------------------------------------------------------------------------
+ ok 3 - Encargada: los datos operativos (headcount) de la vista SÍ llegan completos — no se restringió de más
+(1 row)
+
+RESET
+SET
+                    set_config                    
+--------------------------------------------------
+ {"sub" : "00000000-0000-0000-0000-00000000c001"}
+(1 row)
+
+                            is                             
+-----------------------------------------------------------
+ ok 4 - Administradora: la vista SÍ entrega la tarifa real
+(1 row)
+
+                                                                          throws_ok                                                                           
+--------------------------------------------------------------------------------------------------------------------------------------------------------------
+ ok 5 - Administradora: leer tarifa_convenida DIRECTO de la tabla base también se rechaza — ni ella tiene ese grant de columna, solo la vista la desenmascara
+(1 row)
+
+                                                                     lives_ok                                                                      
+---------------------------------------------------------------------------------------------------------------------------------------------------
+ ok 6 - Las columnas no sensibles SÍ se pueden leer directo de la tabla base (grant de columna) — necesario para que WHERE/RLS funcionen en UPDATE
+(1 row)
+
+                                                   lives_ok                                                   
+--------------------------------------------------------------------------------------------------------------
+ ok 7 - Administradora: UPDATE sobre contrato_empresa sigue funcionando (grant de columna cubre id/headcount)
+(1 row)
+
+RESET
+                                              is                                              
+----------------------------------------------------------------------------------------------
+ ok 8 - El UPDATE de la Administradora efectivamente se aplicó (verificado como superusuario)
+(1 row)
+
+ finish 
+--------
+(0 rows)
+
+ROLLBACK
+--- db/pgtap/12_seed_zona_horaria.sql ---
+BEGIN
+ plan 
+------
+ 1..3
+(1 row)
+
+                                                            is                                                             
+---------------------------------------------------------------------------------------------------------------------------
+ ok 1 - Causa del defecto: bajo TimeZone=UTC (el del contenedor), ese instante real lee como el día 25 — "mañana" en Chile
+(1 row)
+
+                                              is                                               
+-----------------------------------------------------------------------------------------------
+ ok 2 - Corrección: el mismo instante bajo America/Santiago da el día correcto de negocio (24)
+(1 row)
+
+                                                 is                                                 
+----------------------------------------------------------------------------------------------------
+ ok 3 - La corrección usa el mismo criterio de día de negocio que app.fecha_santiago, no uno propio
+(1 row)
+
+ finish 
+--------
+(0 rows)
+
+ROLLBACK
+--- db/pgtap/13_minimizacion_datos.sql ---
+BEGIN
+ plan 
+------
+ 1..9
+(1 row)
+
+                                                               set_eq                                                               
+------------------------------------------------------------------------------------------------------------------------------------
+ ok 1 - trabajador debe tener EXACTAMENTE las columnas mínimas (HU-31): nada de salud, nacionalidad, foto ni contacto de emergencia
+(1 row)
+
+                                 col_is_null                                 
+-----------------------------------------------------------------------------
+ ok 2 - trabajador.rut debe ser opcional: "si la empresa lo entrega" (HU-31)
+(1 row)
+
+                                            hasnt_column                                            
+----------------------------------------------------------------------------------------------------
+ ok 3 - reserva no debe tener columna de RUT del huésped: el extranjero no lo entrega (HU-01/HU-31)
+(1 row)
+
+                                                     col_type_is                                                      
+----------------------------------------------------------------------------------------------------------------------
+ ok 4 - justificacion_descuadre.motivo debe ser un enum cerrado, no texto libre donde escribir un diagnóstico (HU-31)
+(1 row)
+
+                                                   set_eq                                                   
+------------------------------------------------------------------------------------------------------------
+ ok 5 - los motivos de descuadre deben ser los 5 tipificados acordados en la reunión 2, sin ninguno clínico
+(1 row)
+
+                                                    set_eq                                                     
+---------------------------------------------------------------------------------------------------------------
+ ok 6 - justificacion_descuadre no debe tener campos de observación libre donde quepa un dato de salud (HU-31)
+(1 row)
+
+                                                       is_empty                                                        
+-----------------------------------------------------------------------------------------------------------------------
+ ok 7 - ninguna tabla debe tener columnas de datos sensibles (salud, biometría, creencias) — Ley 21.719 art. 2 letra g
+(1 row)
+
+                                                       is_empty                                                        
+-----------------------------------------------------------------------------------------------------------------------
+ ok 8 - el esquema public no debe guardar contraseñas, hashes ni tokens: eso es responsabilidad de GoTrue (auth.users)
+(1 row)
+
+                                           set_eq                                           
+--------------------------------------------------------------------------------------------
+ ok 9 - la bitácora debe limitarse a quién/qué/cuándo, sin copiar el dato personal afectado
+(1 row)
+
+ finish 
+--------
+(0 rows)
+
+ROLLBACK
+--- db/pgtap/14_purga_ley21719.sql ---
+BEGIN
+ plan  
+-------
+ 1..14
+(1 row)
+
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+INSERT 0 3
+INSERT 0 3
+INSERT 0 2
+INSERT 0 2
+INSERT 0 2
+INSERT 0 2
+                      lives_ok                      
+----------------------------------------------------
+ ok 1 - la purga automática debe correr sin errores
+(1 row)
+
+                                            is                                             
+-------------------------------------------------------------------------------------------
+ ok 2 - contrato con período cerrado hace más de 7 días: el nombre debe quedar anonimizado
+(1 row)
+
+                               is                                
+-----------------------------------------------------------------
+ ok 3 - contrato con período cerrado: el RUT debe quedar en nulo
+(1 row)
+
+                         isnt                         
+------------------------------------------------------
+ ok 4 - debe quedar sellada la fecha de anonimización
+(1 row)
+
+                                               is                                               
+------------------------------------------------------------------------------------------------
+ ok 5 - contrato terminado pero NUNCA facturado: no se debe anonimizar nada (HU-33, criterio 2)
+(1 row)
+
+                                 is                                 
+--------------------------------------------------------------------
+ ok 6 - contrato terminado sin facturar: el RUT debe seguir intacto
+(1 row)
+
+                                      is                                      
+------------------------------------------------------------------------------
+ ok 7 - supervisor de un mes sin cierre de facturación: no se debe anonimizar
+(1 row)
+
+                                   is                                   
+------------------------------------------------------------------------
+ ok 8 - período cerrado HOY: dentro del plazo de gracia no se anonimiza
+(1 row)
+
+                                              is                                               
+-----------------------------------------------------------------------------------------------
+ ok 9 - supervisor del mes con facturación cerrada hace más de 7 días: debe quedar anonimizado
+(1 row)
+
+                                    is                                     
+---------------------------------------------------------------------------
+ ok 10 - el ledger debe conservar sus filas tras la anonimización (RNF-03)
+(1 row)
+
+                                                         is                                                          
+---------------------------------------------------------------------------------------------------------------------
+ ok 11 - cantidades y tipos del ledger quedan intactos: solo cambian los datos de identificación (HU-33, criterio 3)
+(1 row)
+
+                                                    is                                                    
+----------------------------------------------------------------------------------------------------------
+ ok 12 - la purga debe dejar un evento en la bitácora firmado como proceso automático (HU-33, criterio 4)
+(1 row)
+
+                                                   is                                                   
+--------------------------------------------------------------------------------------------------------
+ ok 13 - correr la purga dos veces no debe volver a contar filas ya anonimizadas (idempotencia, RNF-06)
+(1 row)
+
+                                               throws_ok                                                
+--------------------------------------------------------------------------------------------------------
+ ok 14 - la bitácora debe ser inmutable: no se puede editar un evento ya registrado (HU-33, criterio 4)
+(1 row)
+
+ finish 
+--------
+(0 rows)
+
+ROLLBACK
+--- db/pgtap/15_supresion_arco.sql ---
+BEGIN
+ plan 
+------
+ 1..9
+(1 row)
+
+INSERT 0 2
+INSERT 0 2
+INSERT 0 1
+INSERT 0 1
+INSERT 0 2
+INSERT 0 1
+SET
+                    set_config                    
+--------------------------------------------------
+ {"sub" : "00000000-0000-0000-0000-00000000e002"}
+(1 row)
+
+                                                   throws_ok                                                   
+---------------------------------------------------------------------------------------------------------------
+ ok 1 - la Encargada NO debe poder ejecutar la supresión, ni invocando el RPC directamente (HU-34, criterio 2)
+(1 row)
+
+                                 is                                 
+--------------------------------------------------------------------
+ ok 2 - tras el intento de la Encargada el dato debe seguir intacto
+(1 row)
+
+RESET
+SET
+                    set_config                    
+--------------------------------------------------
+ {"sub" : "00000000-0000-0000-0000-00000000e001"}
+(1 row)
+
+                         lives_ok                          
+-----------------------------------------------------------
+ ok 3 - la Administradora debe poder ejecutar la supresión
+(1 row)
+
+                                      is                                      
+------------------------------------------------------------------------------
+ ok 4 - el registro del titular se anonimiza de inmediato (HU-34, criterio 1)
+(1 row)
+
+                   is                    
+-----------------------------------------
+ ok 5 - el RUT del titular queda en nulo
+(1 row)
+
+                                              throws_ok                                               
+------------------------------------------------------------------------------------------------------
+ ok 6 - la supresión debe exigir un motivo: la constancia tiene que decir por qué (HU-34, criterio 1)
+(1 row)
+
+RESET
+                                         is                                          
+-------------------------------------------------------------------------------------
+ ok 7 - debe quedar constancia en la bitácora con motivo y fecha (HU-34, criterio 1)
+(1 row)
+
+                       is_empty                        
+-------------------------------------------------------
+ ok 8 - la bitácora no debe copiar el nombre suprimido
+(1 row)
+
+                                 is                                 
+--------------------------------------------------------------------
+ ok 9 - la supresión no altera el libro contable inmutable (RNF-03)
+(1 row)
+
+ finish 
+--------
+(0 rows)
+
+ROLLBACK
+--- db/pgtap/16_seguridad_cuentas.sql ---
+BEGIN
+ plan 
+------
+ 1..7
+(1 row)
+
+INSERT 0 2
+INSERT 0 2
+                                           has_column                                            
+-------------------------------------------------------------------------------------------------
+ ok 1 - usuario debe tener el correo: HU-36 pide mostrarlo y auth.users no se replica al celular
+(1 row)
+
+                                is                                
+------------------------------------------------------------------
+ ok 2 - el correo debe quedar disponible en la fila de aplicación
+(1 row)
+
+                                                   throws_ok                                                    
+----------------------------------------------------------------------------------------------------------------
+ ok 3 - un mismo correo no puede quedar en dos cuentas, ni cambiando mayúsculas (GoTrue normaliza a minúsculas)
+(1 row)
+
+SET
+                    set_config                    
+--------------------------------------------------
+ {"sub" : "00000000-0000-0000-0000-00000000f002"}
+(1 row)
+
+                                              throws_ok                                              
+-----------------------------------------------------------------------------------------------------
+ ok 4 - REGRESIÓN: la Encargada NO debe poder crear cuentas, menos aún de rol administradora (HU-35)
+(1 row)
+
+                                     is                                      
+-----------------------------------------------------------------------------
+ ok 5 - tras el intento de la Encargada no debe existir ninguna cuenta nueva
+(1 row)
+
+RESET
+SET
+                    set_config                    
+--------------------------------------------------
+ {"sub" : "00000000-0000-0000-0000-00000000f001"}
+(1 row)
+
+                                                            throws_ok                                                            
+---------------------------------------------------------------------------------------------------------------------------------
+ ok 6 - una contraseña de menos de 12 caracteres debe rechazarse (HU-35: política propia sobre el mínimo de 8 de OWASP ASVS 5.0)
+(1 row)
+
+                            throws_ok                            
+-----------------------------------------------------------------
+ ok 7 - un rol fuera de administradora/encargada debe rechazarse
+(1 row)
+
+RESET
+ finish 
+--------
+(0 rows)
+
+ROLLBACK
+--- db/pgtap/17_config_negocio.sql ---
+BEGIN
+ plan  
+-------
+ 1..14
+(1 row)
+
+INSERT 0 2
+INSERT 0 2
+INSERT 0 1
+INSERT 0 1
+                                     is                                     
+----------------------------------------------------------------------------
+ ok 1 - config_negocio debe existir con su fila única de valores de fábrica
+(1 row)
+
+                                        is                                        
+----------------------------------------------------------------------------------
+ ok 2 - la tarifa base de fábrica debe ser la vigente del negocio ($15.000/noche)
+(1 row)
+
+                                                       is                                                        
+-----------------------------------------------------------------------------------------------------------------
+ ok 3 - el plazo de gracia de fábrica debe ser el propuesto de 7 días (HU-33, por validar con la Administradora)
+(1 row)
+
+                                   throws_ok                                    
+--------------------------------------------------------------------------------
+ ok 4 - una tarifa base de 0 debe rechazarse: saldría impresa en un comprobante
+(1 row)
+
+                    throws_ok                    
+-------------------------------------------------
+ ok 5 - una tarifa base negativa debe rechazarse
+(1 row)
+
+                                        throws_ok                                         
+------------------------------------------------------------------------------------------
+ ok 6 - un plazo de gracia de 0 días debe rechazarse: anonimizaría de inmediato al cerrar
+(1 row)
+
+                                     throws_ok                                     
+-----------------------------------------------------------------------------------
+ ok 7 - un plazo de gracia de más de 90 días debe rechazarse: retención indefinida
+(1 row)
+
+                                            throws_ok                                             
+--------------------------------------------------------------------------------------------------
+ ok 8 - el canal de contacto ARCO debe ser un correo válido: va impreso en el comprobante (HU-32)
+(1 row)
+
+                         throws_ok                          
+------------------------------------------------------------
+ ok 9 - no se puede crear una segunda fila de configuración
+(1 row)
+
+                        throws_ok                        
+---------------------------------------------------------
+ ok 10 - no se puede borrar la configuración del negocio
+(1 row)
+
+SET
+                    set_config                    
+--------------------------------------------------
+ {"sub" : "00000000-0000-0000-0000-000000009002"}
+(1 row)
+
+                                           is                                           
+----------------------------------------------------------------------------------------
+ ok 11 - la Encargada debe poder LEER la configuración: el comprobante que emite la usa
+(1 row)
+
+                                       lives_ok                                        
+---------------------------------------------------------------------------------------
+ ok 12 - el UPDATE de la Encargada no falla con error: RLS lo deja sin filas que tocar
+(1 row)
+
+RESET
+                                             is                                             
+--------------------------------------------------------------------------------------------
+ ok 13 - la Encargada NO debe poder editar la configuración: el valor queda intacto (HU-39)
+(1 row)
+
+SET
+                    set_config                    
+--------------------------------------------------
+ {"sub" : "00000000-0000-0000-0000-000000009002"}
+(1 row)
+
+                               lives_ok                                
+-----------------------------------------------------------------------
+ ok 14 - la Encargada debe poder dar de alta un producto extra (HU-41)
+(1 row)
+
+RESET
+ finish 
+--------
+(0 rows)
+
+ROLLBACK
+--- db/pgtap/18_cierre_facturacion.sql ---
+BEGIN
+ plan 
+------
+ 1..8
+(1 row)
+
+INSERT 0 2
+INSERT 0 2
+INSERT 0 1
+INSERT 0 1
+SET
+                    set_config                    
+--------------------------------------------------
+ {"sub" : "00000000-0000-0000-0000-00000000c001"}
+(1 row)
+
+                                      lives_ok                                      
+------------------------------------------------------------------------------------
+ ok 1 - la Administradora debe poder registrar el cierre de facturación del período
+(1 row)
+
+                                                   throws_ok                                                   
+---------------------------------------------------------------------------------------------------------------
+ ok 2 - un período de un contrato se cierra UNA vez: un segundo cierre no puede mover el reloj de la retención
+(1 row)
+
+                                            throws_ok                                             
+--------------------------------------------------------------------------------------------------
+ ok 3 - reenviar el mismo cierre (mismo uuid_idempotente) no debe crear una segunda fila (RNF-06)
+(1 row)
+
+RESET
+                                       throws_ok                                       
+---------------------------------------------------------------------------------------
+ ok 4 - no se puede adelantar cerrado_at: sería adelantar la purga de datos personales
+(1 row)
+
+                                   throws_ok                                   
+-------------------------------------------------------------------------------
+ ok 5 - no se puede borrar un cierre de facturación: es evidencia de auditoría
+(1 row)
+
+SET
+                    set_config                    
+--------------------------------------------------
+ {"sub" : "00000000-0000-0000-0000-00000000c002"}
+(1 row)
+
+                                                 is                                                 
+----------------------------------------------------------------------------------------------------
+ ok 6 - la Encargada NO debe ver los cierres de facturación: llevan el monto facturado (decisión E)
+(1 row)
+
+                               throws_ok                               
+-----------------------------------------------------------------------
+ ok 7 - la Encargada NO debe poder cerrar la facturación de un período
+(1 row)
+
+RESET
+                     throws_ok                     
+---------------------------------------------------
+ ok 8 - el mes del período debe estar entre 1 y 12
+(1 row)
+
+ finish 
+--------
+(0 rows)
+
+ROLLBACK
+--- db/pgtap/19_privilegios_minimos.sql ---
+BEGIN
+ plan  
+-------
+ 1..12
+(1 row)
+
+                                                                 is_empty                                                                  
+-------------------------------------------------------------------------------------------------------------------------------------------
+ ok 1 - ninguna tabla debe conceder TRUNCATE a los roles de la app: es la única escritura que ignora RLS y no dispara los triggers de fila
+(1 row)
+
+                          is_empty                           
+-------------------------------------------------------------
+ ok 2 - anon sigue sin privilegio de DELETE en ninguna tabla
+(1 row)
+
+                                                  is                                                  
+------------------------------------------------------------------------------------------------------
+ ok 3 - authenticated solo tiene DELETE en habitacion (CAMBIO-01); ninguna otra tabla debe concederlo
+(1 row)
+
+                                                                          is_empty                                                                           
+-------------------------------------------------------------------------------------------------------------------------------------------------------------
+ ok 4 - usuario es de solo lectura para la app: el alta va por el RPC crear_cuenta_usuario, así nadie puede ascenderse a administradora con un PATCH (HU-35)
+(1 row)
+
+                                                           is_empty                                                           
+------------------------------------------------------------------------------------------------------------------------------
+ ok 5 - la bitácora de datos personales solo se lee desde el cliente: se escribe por funciones SECURITY DEFINER (HU-33/HU-34)
+(1 row)
+
+                               is_empty                                
+-----------------------------------------------------------------------
+ ok 6 - tipo_consumo_config es un catálogo de solo lectura para la app
+(1 row)
+
+                                                   is_empty                                                    
+---------------------------------------------------------------------------------------------------------------
+ ok 7 - config_negocio es una fila única: la app solo la lee y la actualiza, nunca la crea ni la borra (HU-39)
+(1 row)
+
+                                               is_empty                                               
+------------------------------------------------------------------------------------------------------
+ ok 8 - una petición sin sesión (anon) no debe tener ningún privilegio sobre el esquema de la pensión
+(1 row)
+
+                                                                     is_empty                                                                      
+---------------------------------------------------------------------------------------------------------------------------------------------------
+ ok 9 - los privilegios por defecto del esquema no deben volver a conceder nada a anon: así una tabla nueva no reintroduce el problema en silencio
+(1 row)
+
+                         isnt_empty                          
+-------------------------------------------------------------
+ ok 10 - la Encargada debe seguir pudiendo registrar consumo
+(1 row)
+
+                                                                isnt_empty                                                                
+------------------------------------------------------------------------------------------------------------------------------------------
+ ok 11 - el upsert del conector necesita UPDATE; la inmutabilidad la sostienen RLS (sin policy de update) y el trigger consumo_sin_update
+(1 row)
+
+                                                          is_empty                                                           
+-----------------------------------------------------------------------------------------------------------------------------
+ ok 12 - tarifa_convenida debe seguir sin privilegio de LECTURA por columna tras rehacer los privilegios (regresión de 0015)
+(1 row)
+
+ finish 
+--------
+(0 rows)
+
+ROLLBACK
+--- db/pgtap/20_cancelacion_reserva.sql ---
+BEGIN
+ plan  
+-------
+ 1..16
+(1 row)
+
+INSERT 0 2
+INSERT 0 2
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+SET
+                   set_config                   
+------------------------------------------------
+ {"sub":"00000000-0000-0000-0000-00000000ca02"}
+(1 row)
+
+                  throws_ok                  
+---------------------------------------------
+ ok 1 - no se cancela sin motivo ni respaldo
+(1 row)
+
+              throws_ok               
+--------------------------------------
+ ok 2 - no se suplanta a otra usuaria
+(1 row)
+
+                        lives_ok                        
+--------------------------------------------------------
+ ok 3 - la Encargada puede cancelar antes de la llegada
+(1 row)
+
+                    is                    
+------------------------------------------
+ ok 4 - reserva conservada como cancelada
+(1 row)
+
+              is              
+------------------------------
+ ok 5 - se conserva el motivo
+(1 row)
+
+                          is                          
+------------------------------------------------------
+ ok 6 - cancelar no cambia el estado de la habitación
+(1 row)
+
+                      lives_ok                       
+-----------------------------------------------------
+ ok 7 - reenviar la misma cancelación es idempotente
+(1 row)
+
+                      throws_ok                      
+-----------------------------------------------------
+ ok 8 - no se sobrescribe el respaldo de cancelación
+(1 row)
+
+                  throws_ok                  
+---------------------------------------------
+ ok 9 - no se reactiva una reserva cancelada
+(1 row)
+
+                      throws_ok                       
+------------------------------------------------------
+ ok 10 - no se hace check-in de una reserva cancelada
+(1 row)
+
+                            lives_ok                            
+----------------------------------------------------------------
+ ok 11 - las mismas fechas quedan disponibles para otra reserva
+(1 row)
+
+                  lives_ok                   
+---------------------------------------------
+ ok 12 - la nueva reserva sí admite check-in
+(1 row)
+
+                 throws_ok                  
+--------------------------------------------
+ ok 13 - no se cancela después del check-in
+(1 row)
+
+                          is                           
+-------------------------------------------------------
+ ok 14 - rechazar la cancelación conserva la ocupación
+(1 row)
+
+                   set_config                   
+------------------------------------------------
+ {"sub":"00000000-0000-0000-0000-00000000ca01"}
+(1 row)
+
+                          lives_ok                           
+-------------------------------------------------------------
+ ok 15 - la Administradora puede cancelar una reserva futura
+(1 row)
+
+RESET
+SET
+                     throws_ok                     
+---------------------------------------------------
+ ok 16 - sin sesión no se pueden cancelar reservas
+(1 row)
+
+RESET
+ finish 
+--------
+(0 rows)
+
+ROLLBACK
+--- db/pgtap/21_alta_contrato_sin_lectura_tarifa.sql ---
+BEGIN
+ plan 
+------
+ 1..4
+(1 row)
+
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+SET
+                   set_config                   
+------------------------------------------------
+ {"sub":"00000000-0000-0000-0000-00000000cb01"}
+(1 row)
+
+                            throws_ok                             
+------------------------------------------------------------------
+ ok 1 - el upsert anterior exige leer la tarifa protegida y falla
+(1 row)
+
+                      lives_ok                       
+-----------------------------------------------------
+ ok 2 - el alta sin sobrescritura sí está autorizada
+(1 row)
+
+                             lives_ok                              
+-------------------------------------------------------------------
+ ok 3 - reenviar el mismo ID no duplica ni sobrescribe el contrato
+(1 row)
+
+                  is                   
+---------------------------------------
+ ok 4 - la tarifa original se conserva
+(1 row)
+
+RESET
+ finish 
+--------
+(0 rows)
+
+ROLLBACK
+--- db/pgtap/22_cupos_empresa.sql ---
+BEGIN
+ plan  
+-------
+ 1..21
+(1 row)
+
+INSERT 0 2
+INSERT 0 2
+INSERT 0 2
+INSERT 0 2
+CREATE TABLE
+INSERT 0 5
+INSERT 0 5
+INSERT 0 5
+GRANT
+CREATE FUNCTION
+SET
+                   set_config                   
+------------------------------------------------
+ {"sub":"00000000-0000-0000-0000-00000000cc01"}
+(1 row)
+
+                       lives_ok                       
+------------------------------------------------------
+ ok 1 - reserva cuatro camas durante toda la vigencia
+(1 row)
+
+                  is                   
+---------------------------------------
+ ok 2 - no crea trabajadores ficticios
+(1 row)
+
+                  is                  
+--------------------------------------
+ ok 3 - los cupos no generan consumos
+(1 row)
+
+                    is                    
+------------------------------------------
+ ok 4 - cuatro reservas reales sin nombre
+(1 row)
+
+                 lives_ok                 
+------------------------------------------
+ ok 5 - reintentar el lote es idempotente
+(1 row)
+
+                  is                  
+--------------------------------------
+ ok 6 - el reintento no duplica camas
+(1 row)
+
+                      throws_ok                       
+------------------------------------------------------
+ ok 7 - no permite más cupos que personas contratadas
+(1 row)
+
+                     throws_ok                      
+----------------------------------------------------
+ ok 8 - el cupo sin identificar no permite check-in
+(1 row)
+
+                      lives_ok                       
+-----------------------------------------------------
+ ok 9 - identifica una persona real sin otra reserva
+(1 row)
+
+                    is                    
+------------------------------------------
+ ok 10 - conserva la misma reserva y cama
+(1 row)
+
+              lives_ok              
+------------------------------------
+ ok 11 - identificar es idempotente
+(1 row)
+
+                     throws_ok                      
+----------------------------------------------------
+ ok 12 - dos teléfonos no identifican el mismo cupo
+(1 row)
+
+                       is                        
+-------------------------------------------------
+ ok 13 - el rechazo no deja una persona huérfana
+(1 row)
+
+                       lives_ok                       
+------------------------------------------------------
+ ok 14 - la persona identificada puede hacer check-in
+(1 row)
+
+                   set_config                   
+------------------------------------------------
+ {"sub":"00000000-0000-0000-0000-00000000cc02"}
+(1 row)
+
+                    lives_ok                    
+------------------------------------------------
+ ok 15 - la Encargada puede completar la nómina
+(1 row)
+
+RESET
+SET
+                throws_ok                
+-----------------------------------------
+ ok 16 - sin sesión no se reservan cupos
+(1 row)
+
+RESET
+CREATE FUNCTION
+SET
+                   set_config                   
+------------------------------------------------
+ {"sub":"00000000-0000-0000-0000-00000000cc01"}
+(1 row)
+
+                               throws_ok                               
+-----------------------------------------------------------------------
+ ok 17 - el mismo bloqueo de reservas impide ocupar una cama reservada
+(1 row)
+
+                       is                       
+------------------------------------------------
+ ok 18 - un conflicto revierte el lote completo
+(1 row)
+
+                           throws_ok                           
+---------------------------------------------------------------
+ ok 19 - no permite registrar el lote a nombre de otra usuaria
+(1 row)
+
+                            is                            
+----------------------------------------------------------
+ ok 20 - los cupos no aparecen en la nómina como personas
+(1 row)
+
+                  throws_ok                  
+---------------------------------------------
+ ok 21 - no acepta fechas fuera del contrato
+(1 row)
+
+RESET
+ finish 
+--------
+(0 rows)
+
+ROLLBACK
+--- db/pgtap/23_compra_insumo_detalle.sql ---
+BEGIN
+ plan 
+------
+ 1..6
+(1 row)
+
+INSERT 0 1
+INSERT 0 1
+INSERT 0 2
+INSERT 0 1
+                           is                            
+---------------------------------------------------------
+ ok 1 - El proveedor del comprobante real queda guardado
+(1 row)
+
+                                  is                                   
+-----------------------------------------------------------------------
+ ok 2 - El medio de pago queda guardado con el valor real de la boleta
+(1 row)
+
+                                       lives_ok                                        
+---------------------------------------------------------------------------------------
+ ok 3 - Una compra sin proveedor/medio de pago/IVA sigue siendo válida (todo opcional)
+(1 row)
+
+                                 throws_ok                                 
+---------------------------------------------------------------------------
+ ok 4 - El check constraint rechaza un neto+IVA que no cuadra con el total
+(1 row)
+
+                                   lives_ok                                   
+------------------------------------------------------------------------------
+ ok 5 - Un desglose neto+IVA correcto (con $1 de redondeo tolerado) se acepta
+(1 row)
+
+                                                              is                                                              
+------------------------------------------------------------------------------------------------------------------------------
+ ok 6 - El PMP del Diesel se calcula con monto_total, no con monto_neto (el IVA informado es solo referencia del comprobante)
+(1 row)
+
+ finish 
+--------
+(0 rows)
+
+ROLLBACK
+--- db/pgtap/24_tarifa_general.sql ---
+BEGIN
+ plan 
+------
+ 1..7
+(1 row)
+
+INSERT 0 2
+INSERT 0 2
+SET
+                    set_config                    
+--------------------------------------------------
+ {"sub" : "00000000-0000-0000-0000-0000000000c1"}
+(1 row)
+
+                       lives_ok                       
+------------------------------------------------------
+ ok 1 - Administradora puede agregar una tarifa nueva
+(1 row)
+
+                                 throws_ok                                 
+---------------------------------------------------------------------------
+ ok 2 - No se permiten dos vigencias superpuestas del mismo tipo de tarifa
+(1 row)
+
+                                                  lives_ok                                                   
+-------------------------------------------------------------------------------------------------------------
+ ok 3 - Cerrar la vigencia_hasta de la tarifa anterior es un UPDATE permitido (no cambia el monto histórico)
+(1 row)
+
+                                        lives_ok                                        
+----------------------------------------------------------------------------------------
+ ok 4 - Tras cerrar la vigencia previa, sí se puede agregar la versión nueva sin solape
+(1 row)
+
+                                                     throws_ok                                                      
+--------------------------------------------------------------------------------------------------------------------
+ ok 5 - El monto de una tarifa histórica no se puede corregir en sitio (ni la Administradora) — solo vigencia_hasta
+(1 row)
+
+RESET
+SET
+                    set_config                    
+--------------------------------------------------
+ {"sub" : "00000000-0000-0000-0000-0000000000c2"}
+(1 row)
+
+                                               ok                                               
+------------------------------------------------------------------------------------------------
+ ok 6 - Encargada puede leer el catálogo de tarifas (lo necesita para cobrar extras/colaciones)
+(1 row)
+
+                                  throws_ok                                  
+-----------------------------------------------------------------------------
+ ok 7 - Encargada no puede agregar tarifas nuevas (RLS: solo Administradora)
+(1 row)
+
+RESET
+ finish 
+--------
+(0 rows)
+
+ROLLBACK
+--- db/pgtap/25_condiciones_economicas_contrato.sql ---
+BEGIN
+ plan  
+-------
+ 1..11
+(1 row)
+
+INSERT 0 2
+INSERT 0 2
+INSERT 0 1
+INSERT 0 1
+                                                                        is                                                                         
+---------------------------------------------------------------------------------------------------------------------------------------------------
+ ok 1 - Un contrato creado sin especificar servicios conserva el supuesto implícito previo: todo incluido (mismo criterio que tipo_consumo_config)
+(1 row)
+
+                                       is                                        
+---------------------------------------------------------------------------------
+ ok 2 - La condición tributaria nunca se infiere: default null (no especificada)
+(1 row)
+
+                         throws_ok                         
+-----------------------------------------------------------
+ ok 3 - condicion_tributaria solo acepta neto/con_iva/null
+(1 row)
+
+SET
+                    set_config                    
+--------------------------------------------------
+ {"sub" : "00000000-0000-0000-0000-00000000c102"}
+(1 row)
+
+                                                    throws_ok                                                    
+-----------------------------------------------------------------------------------------------------------------
+ ok 4 - Encargada: SELECT directo de incluye_desayuno sobre la tabla base se rechaza, igual que tarifa_convenida
+(1 row)
+
+                                          is                                           
+---------------------------------------------------------------------------------------
+ ok 5 - Encargada: la vista REST enmascara incluye_desayuno igual que tarifa_convenida
+(1 row)
+
+                               is                               
+----------------------------------------------------------------
+ ok 6 - Encargada: la vista REST enmascara condicion_tributaria
+(1 row)
+
+                                      throws_ok                                       
+--------------------------------------------------------------------------------------
+ ok 7 - Encargada no puede registrar un ajuste de contrato (RLS: solo Administradora)
+(1 row)
+
+RESET
+SET
+                    set_config                    
+--------------------------------------------------
+ {"sub" : "00000000-0000-0000-0000-00000000c101"}
+(1 row)
+
+                                        is                                         
+-----------------------------------------------------------------------------------
+ ok 8 - Administradora: la vista REST SÍ entrega el valor real de incluye_desayuno
+(1 row)
+
+INSERT 0 1
+                                 lives_ok                                  
+---------------------------------------------------------------------------
+ ok 9 - Administradora puede registrar un ajuste de contrato con su motivo
+(1 row)
+
+                                        throws_ok                                        
+-----------------------------------------------------------------------------------------
+ ok 10 - El motivo del ajuste no puede quedar vacío (check de negocio, no solo NOT NULL)
+(1 row)
+
+                                         throws_ok                                          
+--------------------------------------------------------------------------------------------
+ ok 11 - contrato_empresa_ajuste es append-only: ni la Administradora tiene grant de UPDATE
+(1 row)
+
+RESET
+ finish 
+--------
+(0 rows)
+
+ROLLBACK
+--- db/pgtap/26_aseo_detallado.sql ---
+BEGIN
+ plan  
+-------
+ 1..12
+(1 row)
+
+INSERT 0 1
+INSERT 0 1
+INSERT 0 2
+INSERT 0 3
+                                                            lives_ok                                                            
+--------------------------------------------------------------------------------------------------------------------------------
+ ok 1 - Un registro de aseo sin cama/tareas/observaciones/pendiente/responsable_declarado debe insertarse igual (todo opcional)
+(1 row)
+
+                      is                      
+----------------------------------------------
+ ok 2 - modalidad por defecto debe ser rapido
+(1 row)
+
+                     is                      
+---------------------------------------------
+ ok 3 - pendiente por defecto debe ser false
+(1 row)
+
+                                 lives_ok                                  
+---------------------------------------------------------------------------
+ ok 4 - Registro detallado con cama propia de la habitación debe aceptarse
+(1 row)
+
+                                  throws_ok                                   
+------------------------------------------------------------------------------
+ ok 5 - cama_id que no pertenece a la habitación del registro debe rechazarse
+(1 row)
+
+                                   lives_ok                                    
+-------------------------------------------------------------------------------
+ ok 6 - Registrar aseo de la cama 2 no debe fallar ni requerir tocar la cama 1
+(1 row)
+
+                                                 is                                                 
+----------------------------------------------------------------------------------------------------
+ ok 7 - El registro de la cama 1 sigue existiendo solo, sin duplicarse por el registro de la cama 2
+(1 row)
+
+                           throws_ok                            
+----------------------------------------------------------------
+ ok 8 - Corrección sin justificacion_correccion debe rechazarse
+(1 row)
+
+                      lives_ok                      
+----------------------------------------------------
+ ok 9 - Corrección con justificación debe aceptarse
+(1 row)
+
+                                             is                                              
+---------------------------------------------------------------------------------------------
+ ok 10 - La corrección NO borra ni reemplaza la fila original: ambas deben seguir existiendo
+(1 row)
+
+                                        throws_ok                                        
+-----------------------------------------------------------------------------------------
+ ok 11 - UPDATE directo sobre aseo debe rechazarse (ledger inmutable, igual que consumo)
+(1 row)
+
+                     throws_ok                     
+---------------------------------------------------
+ ok 12 - DELETE directo sobre aseo debe rechazarse
+(1 row)
+
+ finish 
+--------
+(0 rows)
+
+ROLLBACK
+--- db/pgtap/27_habitaciones_crud.sql ---
+BEGIN
+ plan  
+-------
+ 1..18
+(1 row)
+
+INSERT 0 2
+INSERT 0 2
+SET
+                   set_config                   
+------------------------------------------------
+ {"sub":"00000000-0000-0000-0000-00000000d001"}
+(1 row)
+
+                      lives_ok                       
+-----------------------------------------------------
+ ok 1 - la Administradora puede crear una habitación
+(1 row)
+
+                   is                    
+-----------------------------------------
+ ok 2 - la creación queda en la bitácora
+(1 row)
+
+                   set_config                   
+------------------------------------------------
+ {"sub":"00000000-0000-0000-0000-00000000d002"}
+(1 row)
+
+                        throws_ok                        
+---------------------------------------------------------
+ ok 3 - la Encargada no puede crear una habitación (RLS)
+(1 row)
+
+                             is                              
+-------------------------------------------------------------
+ ok 4 - el intento rechazado de la Encargada no creó la fila
+(1 row)
+
+                               throws_ok                               
+-----------------------------------------------------------------------
+ ok 5 - la Encargada no puede editar la capacidad (trigger de permiso)
+(1 row)
+
+                           is                            
+---------------------------------------------------------
+ ok 6 - la capacidad no cambió tras el intento rechazado
+(1 row)
+
+                   set_config                   
+------------------------------------------------
+ {"sub":"00000000-0000-0000-0000-00000000d001"}
+(1 row)
+
+                      lives_ok                      
+----------------------------------------------------
+ ok 7 - la Administradora puede editar la capacidad
+(1 row)
+
+                   is                   
+----------------------------------------
+ ok 8 - la edición queda en la bitácora
+(1 row)
+
+                  lives_ok                   
+---------------------------------------------
+ ok 9 - se puede volver a subir la capacidad
+(1 row)
+
+INSERT 0 2
+INSERT 0 2
+                               throws_ok                                
+------------------------------------------------------------------------
+ ok 10 - no se puede desactivar una pieza con reservas futuras/en curso
+(1 row)
+
+                                      throws_ok                                      
+-------------------------------------------------------------------------------------
+ ok 11 - no se puede reducir la capacidad por debajo de las camas con reserva activa
+(1 row)
+
+                            throws_ok                             
+------------------------------------------------------------------
+ ok 12 - no se puede eliminar una pieza con historial de reservas
+(1 row)
+
+UPDATE 2
+                       lives_ok                       
+------------------------------------------------------
+ ok 13 - sin reservas activas, sí se puede desactivar
+(1 row)
+
+                      is                       
+-----------------------------------------------
+ ok 14 - la desactivación queda en la bitácora
+(1 row)
+
+                                    throws_ok                                    
+---------------------------------------------------------------------------------
+ ok 15 - una reserva cancelada sigue siendo historial: tampoco se puede eliminar
+(1 row)
+
+INSERT 0 1
+                          lives_ok                           
+-------------------------------------------------------------
+ ok 16 - una pieza sin ningún historial sí se puede eliminar
+(1 row)
+
+                   is                   
+----------------------------------------
+ ok 17 - la fila eliminada ya no existe
+(1 row)
+
+                                   is                                    
+-------------------------------------------------------------------------
+ ok 18 - la eliminación queda en la bitácora aunque la fila ya no exista
+(1 row)
+
+RESET
+ finish 
+--------
+(0 rows)
+
+ROLLBACK
+--- db/pgtap/28_indice_consumo_corregido.sql ---
+BEGIN
+ plan 
+------
+ 1..3
+(1 row)
+
+                          has_index                          
+-------------------------------------------------------------
+ ok 1 - consumo debe tener indice sobre consumo_corregido_id
+(1 row)
+
+                                is                                
+------------------------------------------------------------------
+ ok 2 - El indice debe ser parcial (solo las filas de correccion)
+(1 row)
+
+                        has_index                         
+----------------------------------------------------------
+ ok 3 - consumo_unico_por_tipo_dia debe seguir existiendo
+(1 row)
+
+ finish 
+--------
+(0 rows)
+
+ROLLBACK
+--- db/pgtap/29_movimiento_stock.sql ---
+BEGIN
+ plan  
+-------
+ 1..14
+(1 row)
+
+INSERT 0 2
+INSERT 0 2
+INSERT 0 2
+INSERT 0 2
+SET
+                    set_config                    
+--------------------------------------------------
+ {"sub" : "00000000-0000-0000-0000-00000000bb02"}
+(1 row)
+
+                                  lives_ok                                   
+-----------------------------------------------------------------------------
+ ok 1 - La Encargada puede registrar un conteo (solo cantidades, sin costos)
+(1 row)
+
+                                   throws_ok                                    
+--------------------------------------------------------------------------------
+ ok 2 - La Encargada no puede registrar un conteo a nombre de la Administradora
+(1 row)
+
+                                throws_ok                                 
+--------------------------------------------------------------------------
+ ok 3 - UPDATE sobre movimiento_stock rechazado (sin privilegio de tabla)
+(1 row)
+
+                                throws_ok                                 
+--------------------------------------------------------------------------
+ ok 4 - DELETE sobre movimiento_stock rechazado (sin privilegio de tabla)
+(1 row)
+
+                                  is                                   
+-----------------------------------------------------------------------
+ ok 5 - La Encargada no ve ninguna fila de insumo (no accede a costos)
+(1 row)
+
+                                   is                                    
+-------------------------------------------------------------------------
+ ok 6 - La vista de consumo real tampoco le devuelve nada a la Encargada
+(1 row)
+
+RESET
+                             throws_ok                             
+-------------------------------------------------------------------
+ ok 7 - Un uuid_idempotente repetido no crea un segundo movimiento
+(1 row)
+
+INSERT 0 2
+UPDATE 1
+INSERT 0 1
+                                            is                                            
+------------------------------------------------------------------------------------------
+ ok 8 - Las compras del período excluyen la del mismo día del conteo anterior (40, no 45)
+(1 row)
+
+                                         is                                          
+-------------------------------------------------------------------------------------
+ ok 9 - Consumo real = conteo anterior + compras del período − conteo actual (42 kg)
+(1 row)
+
+                            is                             
+-----------------------------------------------------------
+ ok 10 - Costo real medido = consumo real × PMP ($252.000)
+(1 row)
+
+INSERT 0 1
+                                      is                                      
+------------------------------------------------------------------------------
+ ok 11 - Un insumo con un solo conteo no entra en la vista (falta el segundo)
+(1 row)
+
+                throws_ok                
+-----------------------------------------
+ ok 12 - Un conteo no puede ser negativo
+(1 row)
+
+           throws_ok            
+--------------------------------
+ ok 13 - Una merma exige motivo
+(1 row)
+
+                                           throws_ok                                            
+------------------------------------------------------------------------------------------------
+ ok 14 - No se puede contar en una unidad distinta a la del insumo (restaría peras de manzanas)
+(1 row)
+
+ finish 
+--------
+(0 rows)
+
+ROLLBACK
+--- db/pgtap/30_unidades_base_y_umbrales.sql ---
+BEGIN
+ plan  
+-------
+ 1..12
+(1 row)
+
+INSERT 0 2
+INSERT 0 2
+                                              is                                              
+----------------------------------------------------------------------------------------------
+ ok 1 - Los interruptores recetas_habilitado y compras_encargada_habilitado arrancan apagados
+(1 row)
+
+                            is                             
+-----------------------------------------------------------
+ ok 2 - config_costos arranca con margen_objetivo_pct = 30
+(1 row)
+
+SET
+                    set_config                    
+--------------------------------------------------
+ {"sub" : "00000000-0000-0000-0000-00000000c102"}
+(1 row)
+
+                             is                             
+------------------------------------------------------------
+ ok 3 - Encargada no ve ninguna fila de config_costos (RLS)
+(1 row)
+
+                          is                          
+------------------------------------------------------
+ ok 4 - Encargada no ve auditoria_config_costos (RLS)
+(1 row)
+
+                    set_config                    
+--------------------------------------------------
+ {"sub" : "00000000-0000-0000-0000-00000000c101"}
+(1 row)
+
+UPDATE 1
+                                      is                                       
+-------------------------------------------------------------------------------
+ ok 5 - Actualizar config_costos genera una entrada en auditoria_config_costos
+(1 row)
+
+UPDATE 1
+                                              is                                              
+----------------------------------------------------------------------------------------------
+ ok 6 - Cambiar interruptores en config_negocio genera una entrada en auditoria_config_costos
+(1 row)
+
+                          throws_ok                          
+-------------------------------------------------------------
+ ok 7 - No se permite margen_rojo_pct >= margen_objetivo_pct
+(1 row)
+
+RESET
+                   throws_ok                   
+-----------------------------------------------
+ ok 8 - auditoria_config_costos bloquea DELETE
+(1 row)
+
+INSERT 0 1
+INSERT 0 1
+                              is                               
+---------------------------------------------------------------
+ ok 9 - PMP se calcula en unidad_base (2 kg a $10.000 => $5/g)
+(1 row)
+
+INSERT 0 1
+                                              throws_ok                                              
+-----------------------------------------------------------------------------------------------------
+ ok 10 - No se permiten dos factores con el mismo nombre de unidad (case-insensitive) para un insumo
+(1 row)
+
+SET
+                    set_config                    
+--------------------------------------------------
+ {"sub" : "00000000-0000-0000-0000-00000000c102"}
+(1 row)
+
+                                  throws_ok                                   
+------------------------------------------------------------------------------
+ ok 11 - Encargada no puede insertar en insumo_unidad_conversion (Decisión E)
+(1 row)
+
+RESET
+                                                is                                                
+--------------------------------------------------------------------------------------------------
+ ok 12 - Escalar cantidad_total * 1000 y costo_promedio / 1000 preserva el valor total al centavo
+(1 row)
+
+ finish 
+--------
+(0 rows)
+
+ROLLBACK
+--- db/pgtap/31_platos_recetas_menu.sql ---
+BEGIN
+ plan  
+-------
+ 1..14
+(1 row)
+
+INSERT 0 2
+INSERT 0 2
+INSERT 0 1
+SET
+                    set_config                    
+--------------------------------------------------
+ {"sub" : "00000000-0000-0000-0000-00000000d201"}
+(1 row)
+
+                            lives_ok                             
+-----------------------------------------------------------------
+ ok 1 - Administradora puede crear un plato estándar de almuerzo
+(1 row)
+
+                                   throws_ok                                    
+--------------------------------------------------------------------------------
+ ok 2 - No se permiten dos platos estándar activos para el mismo tipo de comida
+(1 row)
+
+                                    lives_ok                                     
+---------------------------------------------------------------------------------
+ ok 3 - receta_version acepta fechas pasadas para cubrir consumos ya registrados
+(1 row)
+
+                  throws_ok                   
+----------------------------------------------
+ ok 4 - receta_version rechaza fechas futuras
+(1 row)
+
+                                 lives_ok                                 
+--------------------------------------------------------------------------
+ ok 5 - Administradora puede agregar ingredientes a una versión de receta
+(1 row)
+
+                throws_ok                
+-----------------------------------------
+ ok 6 - merma_pct debe ser menor que 100
+(1 row)
+
+                    set_config                    
+--------------------------------------------------
+ {"sub" : "00000000-0000-0000-0000-00000000d202"}
+(1 row)
+
+                        is                         
+---------------------------------------------------
+ ok 7 - Encargada puede leer el catálogo de platos
+(1 row)
+
+                             throws_ok                             
+-------------------------------------------------------------------
+ ok 8 - Encargada no puede crear platos (RLS: solo Administradora)
+(1 row)
+
+                             is                              
+-------------------------------------------------------------
+ ok 9 - Encargada no ve ninguna fila de receta_version (RLS)
+(1 row)
+
+                            is                             
+-----------------------------------------------------------
+ ok 10 - Encargada no ve ninguna fila de receta_item (RLS)
+(1 row)
+
+                                       lives_ok                                       
+--------------------------------------------------------------------------------------
+ ok 11 - Encargada puede registrar el menú del día con fecha y created_at del celular
+(1 row)
+
+                               throws_ok                                
+------------------------------------------------------------------------
+ ok 12 - Encargada no puede registrar menu_dia a nombre de otra persona
+(1 row)
+
+RESET
+               throws_ok               
+---------------------------------------
+ ok 13 - receta_version bloquea UPDATE
+(1 row)
+
+            throws_ok            
+---------------------------------
+ ok 14 - menu_dia bloquea DELETE
+(1 row)
+
+ finish 
+--------
+(0 rows)
+
+ROLLBACK
+--- db/pgtap/32_stock_teorico_y_varianza.sql ---
+BEGIN
+ plan  
+-------
+ 1..11
+(1 row)
+
+INSERT 0 2
+INSERT 0 2
+INSERT 0 1
+INSERT 0 1
+INSERT 0 5
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+INSERT 0 20
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+SET
+                    set_config                    
+--------------------------------------------------
+ {"sub" : "00000000-0000-0000-0000-00000000e301"}
+(1 row)
+
+                                  is                                   
+-----------------------------------------------------------------------
+ ok 1 - Golden: consumo teórico total = 3.000 g (20 almuerzos x 150 g)
+(1 row)
+
+                                                  is                                                   
+-------------------------------------------------------------------------------------------------------
+ ok 2 - Golden: consumo teórico diario (2026-11-03) = 750 g (5 almuerzos x 150 g, cama_noche excluida)
+(1 row)
+
+                                  is                                   
+-----------------------------------------------------------------------
+ ok 3 - Golden: consumo real bruto = 10.000 + 5.000 - 11.200 = 3.800 g
+(1 row)
+
+                           is                            
+---------------------------------------------------------
+ ok 4 - Golden: mermas registradas en el período = 200 g
+(1 row)
+
+                                 is                                 
+--------------------------------------------------------------------
+ ok 5 - Golden: consumo real neto de mermas = 3.800 - 200 = 3.600 g
+(1 row)
+
+                              is                               
+---------------------------------------------------------------
+ ok 6 - Golden: varianza sin explicar = 3.600 - 3.000 = +600 g
+(1 row)
+
+                            is                             
+-----------------------------------------------------------
+ ok 7 - Golden: varianza en pesos = 600 g x $2/g = +$1.200
+(1 row)
+
+                       is                       
+------------------------------------------------
+ ok 8 - Golden: varianza en porcentaje = +20.0%
+(1 row)
+
+                        throws_ok                         
+----------------------------------------------------------
+ ok 9 - momento solo acepta inicio_de_dia o cierre_de_dia
+(1 row)
+
+                    set_config                    
+--------------------------------------------------
+ {"sub" : "00000000-0000-0000-0000-00000000e302"}
+(1 row)
+
+                                            is                                            
+------------------------------------------------------------------------------------------
+ ok 10 - Encargada no ve filas en app.v_consumo_teorico_diario (RLS via security_invoker)
+(1 row)
+
+                                            is                                            
+------------------------------------------------------------------------------------------
+ ok 11 - Encargada no ve filas en app.v_varianza_insumo_receta (RLS via security_invoker)
+(1 row)
+
+ finish 
+--------
+(0 rows)
+
+ROLLBACK
+=== Limpiando contenedor de desarrollo ===
+>>> pgTAP OK. Sprint 0 / esquema: listo para Docker Compose.
+EXIT=0

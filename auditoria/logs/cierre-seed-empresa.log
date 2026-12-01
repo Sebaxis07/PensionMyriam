@@ -1,0 +1,7 @@
+=== Empresa, contrato, nomina y consumos de demo ===
+BEGIN
+SET
+ERROR:  duplicate key value violates unique constraint "cama_habitacion_id_numero_key"
+DETAIL:  Key (habitacion_id, numero)=(f4defbc5-b55c-489b-bb57-4234ad141936, 2) already exists.
+CONTEXT:  SQL statement "insert into public.cama (habitacion_id, numero) values (v_pieza5, 2), (v_pieza5, 3)"
+PL/pgSQL function inline_code_block line 38 at SQL statement

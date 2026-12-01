@@ -1,6 +1,8 @@
 import { useState, useMemo } from "react";
 import { useQuery } from "@powersync/react";
 import { ConsumoScreen } from "./ConsumoScreen";
+import { AvisoCoberturaEncargada } from "../sprint4/AvisoCoberturaEncargada";
+import { MenuDiaWidget } from "../sprint4/MenuDiaWidget";
 import { IconBriefcase, IconSearch, IconUtensils } from "../../components/Icons";
 
 type ContratoActivoRow = {
@@ -43,77 +45,83 @@ export function ModuloConsumos({
 
   if (!contratos?.length) {
     return (
-      <div className="ui-operativa mx-auto max-w-xl rounded-3xl border border-brand-border/70 bg-brand-card p-10 text-center shadow-card">
-        <div className="ui-operativa mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-brand-sand/60 text-brand-ink/80">
+      <div className="ui-operativa mx-auto max-w-xl rounded-3xl border border-brand-border/70 bg-brand-card p-8 text-center shadow-card">
+        <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-brand-sand/60 text-brand-ink/80">
           <IconUtensils className="h-7 w-7" />
         </div>
         <h3 className="mt-4 font-display text-xl font-bold text-brand-ink">
-          Sin contratos de empresas activos
+          Sin empresas activas
         </h3>
         <p className="mt-1 text-sm text-brand-ink/80">
-          Para registrar consumos de raciones debe existir al menos un contrato de empresa vigente con su nómina.
+          Primero crea una empresa con contrato y sus trabajadores para poder anotar comidas.
         </p>
       </div>
     );
   }
 
   return (
-    <div className="ui-operativa mx-auto flex w-full max-w-4xl flex-col gap-4">
-      {/* Selector de Empresa Contratista */}
-      <div className="rounded-3xl border border-brand-border/80 bg-brand-card p-4 sm:p-5 shadow-card space-y-3">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
-            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-brand-terracotta-deep/15 text-brand-terracotta-deep border border-brand-terracotta/20">
-              <IconBriefcase className="h-6 w-6" />
+    <div className="ui-operativa mx-auto flex w-full max-w-4xl flex-col gap-3">
+      {usuarioRol === "encargada" && <AvisoCoberturaEncargada />}
+      <MenuDiaWidget usuarioId={usuarioId} />
+
+      {/* Selector compacto de Empresa (1 sola fila limpia) */}
+      <div className="rounded-2xl border border-brand-border/80 bg-brand-card px-3.5 py-2.5 shadow-card space-y-2.5">
+        <div className="flex items-center justify-between gap-2.5">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-terracotta-deep/12 text-brand-terracotta-deep border border-brand-terracotta/20">
+              <IconBriefcase className="h-5 w-5" />
             </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <span className="text-xs font-bold uppercase tracking-wider text-brand-terracotta-deep bg-brand-sand/60 px-2 py-0.5 rounded-full border border-brand-border/60">
-                  Empresa Contratista
-                </span>
-                {contratos.length > 1 && (
-                  <span className="text-xs font-semibold text-brand-ink/80">
-                    ({contratos.length} empresas vigentes)
-                  </span>
-                )}
-              </div>
-              <h2 className="font-display text-lg sm:text-xl font-bold text-brand-ink leading-tight mt-0.5">
+            <div className="min-w-0">
+              {/*
+                M-07 (cierre de entrega): antes esto era `truncate`, que
+                en un celular de 360 px cortaba el nombre en "Empresa
+                Demo..." sin forma de ver el resto. Ahora el nombre baja
+                de línea (hasta dos) y además queda completo en el
+                atributo title para quien use lector de pantalla o
+                apoye el dedo encima.
+              */}
+              <h2
+                title={contratoActivo?.razon_social}
+                className="font-display text-base sm:text-lg font-bold text-brand-ink leading-tight line-clamp-2 break-words"
+              >
                 {contratoActivo?.razon_social}
               </h2>
-              <p className="text-sm text-brand-ink/80">
-                Dotación contratada: <strong className="text-brand-ink">{contratoActivo?.headcount} trabajadores</strong> en nómina
+              <p className="text-xs font-semibold text-brand-muted truncate">
+                {contratoActivo?.headcount} personas
+                {contratos.length > 1 ? ` · ${contratos.length} empresas` : ""}
               </p>
             </div>
           </div>
 
           {contratos.length > 1 && (
             <button
+              type="button"
               onClick={() => setMostrarSelector(!mostrarSelector)}
-              className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-brand-border bg-brand-sand/40 px-3.5 py-2 text-sm font-bold text-brand-ink hover:bg-brand-sand transition-colors self-start sm:self-center"
+              className="shrink-0 inline-flex min-h-10 items-center justify-center gap-1.5 rounded-xl border border-brand-border bg-brand-sand/50 px-3 py-1.5 text-xs sm:text-sm font-bold text-brand-ink hover:bg-brand-sand active:scale-95 transition"
             >
-              <IconSearch className="h-3.5 w-3.5 text-brand-ink/80" />
-              <span>{mostrarSelector ? "Cerrar lista" : "Cambiar de empresa"}</span>
+              <IconSearch className="h-3.5 w-3.5 text-brand-terracotta-deep" />
+              <span>{mostrarSelector ? "Cerrar" : "Cambiar"}</span>
             </button>
           )}
         </div>
 
-        {/* Píldoras rápidas si hay 2 o 3 empresas para cambio inmediato */}
+        {/* Píldoras rápidas si hay 2 a 4 empresas */}
         {contratos.length > 1 && contratos.length <= 4 && !mostrarSelector && (
-          <div className="flex flex-wrap items-center gap-1.5 pt-1 border-t border-brand-border/40">
-            <span className="text-xs font-bold text-brand-ink/80 mr-1">Cambio rápido:</span>
+          <div className="flex flex-wrap items-center gap-1.5 pt-2 border-t border-brand-border/40">
             {contratos.map((c) => {
               const esActivo = c.id === contratoActivo?.id;
               return (
                 <button
                   key={c.id}
+                  type="button"
                   onClick={() => setContratoIdSeleccionado(c.id)}
-                  className={`rounded-xl px-3 py-1.5 text-sm font-bold transition-all ${
+                  className={`rounded-xl px-2.5 py-1 text-xs font-bold transition-all ${
                     esActivo
                       ? "bg-brand-terracotta-deep text-white shadow-sm"
                       : "bg-brand-sand/40 text-brand-ink hover:bg-brand-sand border border-brand-border/60"
                   }`}
                 >
-                  {c.razon_social} ({c.headcount} trab.)
+                  {c.razon_social} ({c.headcount})
                 </button>
               );
             })}

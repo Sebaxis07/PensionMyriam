@@ -93,6 +93,25 @@ sync_rules:
           # márgenes; editarla sigue siendo exclusivo de la
           # Administradora (policy config_negocio_update).
           - select * from config_negocio
+          # Migración 0030 (Fase 2 de EP-04): conteo físico de
+          # insumos. Van en el bucket GLOBAL, para los dos roles, y eso
+          # es deliberado: ninguna de las dos tablas tiene un peso.
+          # `movimiento_stock` guarda cantidades contadas y
+          # `conteo_insumo_config` guarda qué contar, con el nombre y la
+          # unidad copiados. La Encargada necesita exactamente eso para
+          # poder contar sin recibir `insumo` (que sí lleva
+          # costo_promedio y sigue restringido al bucket
+          # costos_insumos, más abajo). El costo del consumo medido se
+          # calcula cruzando estas filas con `insumo` — un cruce que
+          # solo puede hacer el celular de la Administradora, porque es
+          # el único que tiene la otra mitad.
+          - select * from movimiento_stock
+          - select * from conteo_insumo_config
+          # Migración 0032 (Fase 2 v2): catálogo de platos y menú del día.
+          # Sin montos ni recetas: ambos roles los necesitan (la Encargada
+          # elige el menú del día en 2 toques sin ver precios ni ingredientes).
+          - select * from plato
+          - select * from menu_dia
           # Sprint 4 (EP-04): insumo/compra_insumo ya estaban
           # correctamente restringidos solo a Administradora por RLS en
           # Postgres (decisión E), pero PowerSync los replica a TODOS
@@ -155,11 +174,16 @@ sync_rules:
         data:
           - SELECT * FROM cierre_facturacion WHERE bucket.puede_ver = 1
 
-      # insumo/compra_insumo (Sprint 4, HU-22/23): costos de mercadería
-      # y PMP — "la Encargada no ve costos ni márgenes" (CLAUDE.md,
-      # decisión E). Mismo patrón que empresa_tarifas.
+      # insumo/compra_insumo (Sprint 4, HU-22/23) + Fase 1 v2 (0031):
+      # costos de mercadería, PMP, factores de conversión y umbrales
+      # financieros (`config_costos`) — "la Encargada no ve costos ni
+      # márgenes" (CLAUDE.md, decisión E).
       costos_insumos:
         parameters: SELECT 1 as puede_ver FROM usuario WHERE usuario.auth_uid = request.user_id() AND usuario.rol = 'administradora'
         data:
           - SELECT * FROM insumo WHERE bucket.puede_ver = 1
           - SELECT * FROM compra_insumo WHERE bucket.puede_ver = 1
+          - SELECT * FROM insumo_unidad_conversion WHERE bucket.puede_ver = 1
+          - SELECT * FROM config_costos WHERE bucket.puede_ver = 1
+          - SELECT * FROM receta_version WHERE bucket.puede_ver = 1
+          - SELECT * FROM receta_item WHERE bucket.puede_ver = 1

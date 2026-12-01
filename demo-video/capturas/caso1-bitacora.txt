@@ -1,0 +1,38 @@
+--- ESCENA: Caso 1 — Un día con descuadre
+--- ESCENA: Caso 1 · Escena 1 — La empresa y su nómina
+OK    1 Entramos al módulo de Empresas y Contratos.
+OK    2 Buscamos la empresa contratista que estamos atendiendo.
+OK    3 Esta es la ficha del contrato: dieciséis trabajadores pactados y la tarifa acordada por persona y por día. Esa tarifa es la base de la factura.
+OK    4 Abrimos la nómina para ver a quiénes cubre este contrato.
+OK    5 La nómina llegó en dos tandas: diez personas del Turno A y seis del Turno B que entraron después. Las dieciséis pertenecen al mismo contrato.
+OK    6 La regla del negocio: la empresa contrató dieciséis cupos, así que paga por dieciséis, coman dieciséis o coman catorce.
+--- ESCENA: Caso 1 · Escena 2 — Registro masivo del almuerzo
+OK    7 Vamos al módulo de Consumos, donde se anota cada ración servida.
+OK    8 Elegimos la empresa que estamos atendiendo en el comedor.
+OK    9 Elegimos el servicio: almuerzo. El sistema muestra cuántos van servidos de los dieciséis contratados.
+OK    10 En vez de marcar uno por uno, marcamos a toda la cuadrilla pendiente de una vez.
+OK    11 Hoy faltaron dos personas, así que las desmarcamos: el registro tiene que reflejar lo que realmente pasó en el mesón.
+OK    12 Quedan catorce marcados de dieciséis. Registramos las catorce raciones en un solo toque.
+--- ESCENA: Caso 1 · Escena 3 — El sistema detecta la diferencia
+OK    13 El sistema no deja pasar la diferencia en silencio: avisa que quedaron dos personas sin almuerzo y pide el motivo.
+OK    14 El motivo se elige de una lista cerrada, no se escribe libre. Acá corresponde Turno Extra.
+OK    15 Y anotamos el nombre del supervisor de la empresa que lo autorizó. Sin ese nombre, el sistema no guarda la justificación.
+OK    16 Guardamos. Ojo: el monto facturado no cambia, siguen siendo dieciséis cupos. Lo que cambia es que la diferencia queda explicada.
+OK    17 El día queda con su diferencia justificada: motivo tipificado y nombre de quien autorizó.
+--- ESCENA: Caso 1 · Escena 4 — Un error de digitación
+OK    18 Supongamos que una ración quedó anotada en la persona equivocada. Filtramos por los que ya quedaron registrados.
+OK    19 Abrimos el detalle de consumos de ese trabajador.
+OK    20 Acá está el almuerzo que le registramos hoy. Fíjense que no hay ningún botón para borrarlo: solo para corregirlo.
+OK    21 Pedimos la corrección.
+OK    22 El sistema exige un motivo escrito. Sin motivo, el botón de confirmar queda bloqueado.
+OK    23 Escribimos qué pasó realmente.
+OK    24 Confirmamos. El registro original se conserva y se agrega una fila de corrección enlazada a él, con su motivo y su hora.
+OK    25 El original sigue ahí, no desapareció. Esto es un libro contable: nada se borra y cada arreglo deja huella de quién lo hizo y por qué.
+--- ESCENA: Caso 1 · Escena 5 — El texto diario para WhatsApp
+OK    26 Pedimos el resumen del día.
+OK    27 El sistema arma el texto solo: las raciones servidas, la dotación contratada y la nota de que las diferencias quedan justificadas en el sistema.
+OK    28 Queda listo para copiar y pegar en WhatsApp, sin escribir nada a mano.
+OK    29 Caso 1 listo: la empresa paga por los dieciséis contratados aunque coman catorce, y ninguna diferencia pasa sin explicación.
+
+ERRORES DE CONSOLA:
+(ninguno)

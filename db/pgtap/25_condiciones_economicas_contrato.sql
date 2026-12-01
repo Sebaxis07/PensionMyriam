@@ -18,8 +18,9 @@ insert into public.empresa (id, razon_social) values
 
 -- Contrato "antiguo" (como si viniera de antes de esta migración): no
 -- se pasan incluye_*/condicion_tributaria, deben tomar sus defaults.
-insert into public.contrato_empresa (id, empresa_id, vigencia_desde, headcount, tarifa_convenida, creado_por) values
-  ('30000000-0000-0000-0000-00000000c101', '20000000-0000-0000-0000-00000000c101', current_date, 10, 25000, '10000000-0000-0000-0000-00000000c101');
+-- Fechas fijas (sin current_date) para no solapar con el contrato 2.
+insert into public.contrato_empresa (id, empresa_id, vigencia_desde, vigencia_hasta, headcount, tarifa_convenida, creado_por) values
+  ('30000000-0000-0000-0000-00000000c101', '20000000-0000-0000-0000-00000000c101', date '2026-01-01', date '2026-01-31', 10, 25000, '10000000-0000-0000-0000-00000000c101');
 
 select is(
   (select incluye_desayuno and incluye_almuerzo and incluye_cena
@@ -36,7 +37,7 @@ select is(
 
 select throws_ok(
   $$ insert into public.contrato_empresa (empresa_id, vigencia_desde, headcount, tarifa_convenida, creado_por, condicion_tributaria)
-     values ('20000000-0000-0000-0000-00000000c101', current_date, 1, 1, '10000000-0000-0000-0000-00000000c101', 'otra_cosa') $$,
+     values ('20000000-0000-0000-0000-00000000c101', date '2026-03-01', 1, 1, '10000000-0000-0000-0000-00000000c101', 'otra_cosa') $$,
   null,
   'condicion_tributaria solo acepta neto/con_iva/null'
 );
@@ -68,7 +69,7 @@ select is(
 select throws_ok(
   $$ insert into public.contrato_empresa_ajuste
        (contrato_anterior_id, contrato_nuevo_id, cantidad_anterior, cantidad_nueva, fecha_efectiva, motivo, registrado_por)
-     values ('30000000-0000-0000-0000-00000000c101', '30000000-0000-0000-0000-00000000c101', 10, 8, current_date, 'prueba', '10000000-0000-0000-0000-00000000c102') $$,
+     values ('30000000-0000-0000-0000-00000000c101', '30000000-0000-0000-0000-00000000c101', 10, 8, date '2026-02-01', 'prueba', '10000000-0000-0000-0000-00000000c102') $$,
   null,
   'Encargada no puede registrar un ajuste de contrato (RLS: solo Administradora)'
 );
@@ -89,19 +90,19 @@ select is(
 -- Contrato "nuevo" (resultado de un ajuste), con menos trabajadores,
 -- cena no incluida y tarifa neta.
 insert into public.contrato_empresa (id, empresa_id, vigencia_desde, headcount, tarifa_convenida, creado_por, incluye_cena, condicion_tributaria) values
-  ('30000000-0000-0000-0000-00000000c102', '20000000-0000-0000-0000-00000000c101', current_date + 10, 8, 25000, '10000000-0000-0000-0000-00000000c101', false, 'neto');
+  ('30000000-0000-0000-0000-00000000c102', '20000000-0000-0000-0000-00000000c101', date '2026-02-01', 8, 25000, '10000000-0000-0000-0000-00000000c101', false, 'neto');
 
 select lives_ok(
   $$ insert into public.contrato_empresa_ajuste
        (contrato_anterior_id, contrato_nuevo_id, cantidad_anterior, cantidad_nueva, fecha_efectiva, motivo, registrado_por)
-     values ('30000000-0000-0000-0000-00000000c101', '30000000-0000-0000-0000-00000000c102', 10, 8, current_date + 10, 'La empresa redujo su dotación en faena', '10000000-0000-0000-0000-00000000c101') $$,
+     values ('30000000-0000-0000-0000-00000000c101', '30000000-0000-0000-0000-00000000c102', 10, 8, date '2026-02-01', 'La empresa redujo su dotación en faena', '10000000-0000-0000-0000-00000000c101') $$,
   'Administradora puede registrar un ajuste de contrato con su motivo'
 );
 
 select throws_ok(
   $$ insert into public.contrato_empresa_ajuste
        (contrato_anterior_id, contrato_nuevo_id, cantidad_anterior, cantidad_nueva, fecha_efectiva, motivo, registrado_por)
-     values ('30000000-0000-0000-0000-00000000c101', '30000000-0000-0000-0000-00000000c102', 10, 8, current_date + 10, '   ', '10000000-0000-0000-0000-00000000c101') $$,
+     values ('30000000-0000-0000-0000-00000000c101', '30000000-0000-0000-0000-00000000c102', 10, 8, date '2026-02-01', '   ', '10000000-0000-0000-0000-00000000c101') $$,
   null,
   'El motivo del ajuste no puede quedar vacío (check de negocio, no solo NOT NULL)'
 );

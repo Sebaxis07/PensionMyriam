@@ -13,15 +13,26 @@ export default defineConfig({
       manifest: {
         name: "Pensión Señora Miriam",
         short_name: "Pensión Miriam",
-        description: "Reservas, habitaciones y consumos — Pensión Señora Miriam",
-        // Colores de marca (Guiaestilos/.../styles.css): terracotta y sand.
-        theme_color: "#D9583B",
+        description: "Reservas, piezas y consumos — Pensión Señora Miriam",
+        // P-09: el manifiesto declaraba lang "en" en una aplicación que
+        // es solo en español de Chile (hallazgo M-02). El idioma
+        // declarado es lo que usa el lector de pantalla para elegir
+        // pronunciación.
+        lang: "es-CL",
+        dir: "ltr",
+        // Colores de marca (Guiaestilos/.../styles.css): terracotta y
+        // sand. El terracota se oscureció en P-09 por contraste, ver
+        // app/tailwind.config.js.
+        theme_color: "#BD4126",
         background_color: "#e1dcd2",
         display: "standalone",
         start_url: "/",
         icons: [
           { src: "pwa-192.png", sizes: "192x192", type: "image/png" },
-          { src: "pwa-512.png", sizes: "512x512", type: "image/png" }
+          { src: "pwa-512.png", sizes: "512x512", type: "image/png" },
+          // P-09: icono enmascarable, para que Android no recorte el
+          // logo dentro de su propia silueta al instalar la aplicación.
+          { src: "pwa-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" }
         ]
       },
       workbox: {

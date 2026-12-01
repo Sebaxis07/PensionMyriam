@@ -1,27 +1,43 @@
 import { Dialogo } from "../../components/Dialogo";
 import { useMemo, useState, type FormEvent } from "react";
+import { useQuery } from "@powersync/react";
 import { useEmpresas } from "../../features/empresas/useEmpresas";
 import { crearEmpresa } from "../../features/empresas/crearEmpresa";
+import { conciliarPeriodo } from "../../features/conciliacion/useConciliacion";
 import {
+  IconAlertTriangle,
   IconBriefcase,
   IconCalendar,
   IconCheck,
+  IconCheckCircle,
   IconChevronRight,
+  IconClipboardCheck,
   IconClose,
   IconPlus,
+  IconRefresh,
   IconSearch,
   IconUser,
   IconUsers
 } from "../../components/Icons";
 import { formatearMonedaCLP } from "../../lib/pdf/pdfMakeConfig";
-import { fechaHoySantiago } from "../../lib/fechaNegocio";
+import { fechaHoySantiago, mesHoySantiago } from "../../lib/fechaNegocio";
 
 interface EmpresasScreenProps {
-  onSeleccionarEmpresa?: (empresaId: string, contratoId?: string) => void;
+  onSeleccionarEmpresa?: (
+    empresaId: string,
+    contratoId?: string,
+    tabInicial?: "nomina" | "conciliacion" | "cierre"
+  ) => void;
   onNuevoContrato?: (empresaId: string) => void;
 }
 
-type FiltroContrato = "todas" | "activas" | "sin_contrato";
+type FiltroContrato = "todas" | "activas" | "descuadres" | "sin_contrato";
+
+interface DescuadrePorEmpresaRow {
+  empresa_id: string;
+  contrato_empresa_id: string;
+  pendientes: number;
+}
 
 function formatearFechaCorta(fechaIso: string | null | undefined): string {
   if (!fechaIso) return "Indefinida";
@@ -54,7 +70,87 @@ export function EmpresasScreen({ onSeleccionarEmpresa, onNuevoContrato }: Empres
   const [error, setError] = useState<string | null>(null);
   const [guardando, setGuardando] = useState(false);
 
+  // Detección rápida de descuadres por empresa (mes actual)
+  const [detectando, setDetectando] = useState(false);
+  const [yaDetecto, setYaDetecto] = useState(false);
+  const [avisoDeteccion, setAvisoDeteccion] = useState<string | null>(null);
+
   const hoy = fechaHoySantiago();
+  const mesActual = mesHoySantiago();
+
+  const { data: descuadresRaw } = useQuery<DescuadrePorEmpresaRow>(
+    `select ce.empresa_id,
+            cd.contrato_empresa_id,
+            count(*) as pendientes
+       from conciliacion_diaria cd
+       join contrato_empresa ce on ce.id = cd.contrato_empresa_id
+       left join justificacion_descuadre jd on jd.conciliacion_diaria_id = cd.id
+      where strftime('%Y-%m', cd.fecha) = ?
+        and cd.cantidad_esperada <> cd.cantidad_servida
+        and coalesce(cd.estado, '') not in ('conciliado', 'con_diferencia_justificada')
+        and jd.id is null
+      group by ce.empresa_id, cd.contrato_empresa_id`,
+    [mesActual]
+  );
+
+  // Mapa empresa_id -> { pendientes, contratoId }
+  const descuadresPorEmpresa = useMemo(() => {
+    const mapa = new Map<string, { pendientes: number; contratoId: string }>();
+    for (const r of descuadresRaw ?? []) {
+      const actual = mapa.get(r.empresa_id);
+      const n = Number(r.pendientes || 0);
+      if (n <= 0) continue;
+      if (actual) {
+        actual.pendientes += n;
+      } else {
+        mapa.set(r.empresa_id, { pendientes: n, contratoId: r.contrato_empresa_id });
+      }
+    }
+    return mapa;
+  }, [descuadresRaw]);
+
+  const empresasConDescuadres = useMemo(() => {
+    return empresas
+      .filter((e) => (descuadresPorEmpresa.get(e.id)?.pendientes ?? 0) > 0)
+      .map((e) => ({
+        empresa: e,
+        pendientes: descuadresPorEmpresa.get(e.id)!.pendientes,
+        contratoId: descuadresPorEmpresa.get(e.id)!.contratoId
+      }))
+      .sort((a, b) => b.pendientes - a.pendientes);
+  }, [empresas, descuadresPorEmpresa]);
+
+  async function handleDetectarDescuadres() {
+    setDetectando(true);
+    setAvisoDeteccion(null);
+    const primerDiaMes = `${mesActual}-01`;
+    const activas = empresas.filter(
+      (e) =>
+        e.contrato_id &&
+        e.vigencia_desde &&
+        e.vigencia_desde <= hoy &&
+        (!e.vigencia_hasta || e.vigencia_hasta >= primerDiaMes)
+    );
+
+    let falloConexion = false;
+    for (const emp of activas) {
+      try {
+        const desde = emp.vigencia_desde && emp.vigencia_desde > primerDiaMes ? emp.vigencia_desde : primerDiaMes;
+        const hasta = emp.vigencia_hasta && emp.vigencia_hasta < hoy ? emp.vigencia_hasta : hoy;
+        if (desde <= hasta && emp.contrato_id) {
+          await conciliarPeriodo(emp.contrato_id, desde, hasta);
+        }
+      } catch {
+        falloConexion = true;
+      }
+    }
+
+    setYaDetecto(true);
+    setDetectando(false);
+    if (falloConexion) {
+      setAvisoDeteccion("Sin señal: mostrando los descuadres guardados en este celular.");
+    }
+  }
 
   // Métricas agregadas
   const stats = useMemo(() => {
@@ -95,10 +191,11 @@ export function EmpresasScreen({ onSeleccionarEmpresa, onNuevoContrato }: Empres
         (!e.vigencia_hasta || e.vigencia_hasta >= hoy);
 
       if (filtro === "activas") return tieneVigente;
+      if (filtro === "descuadres") return (descuadresPorEmpresa.get(e.id)?.pendientes ?? 0) > 0;
       if (filtro === "sin_contrato") return !tieneVigente;
       return true;
     });
-  }, [empresas, busqueda, filtro, hoy]);
+  }, [empresas, busqueda, filtro, hoy, descuadresPorEmpresa]);
 
   async function handleGuardar(e: FormEvent) {
     e.preventDefault();
@@ -122,68 +219,147 @@ export function EmpresasScreen({ onSeleccionarEmpresa, onNuevoContrato }: Empres
   }
 
   return (
-    <div className="ui-operativa mx-auto flex w-full max-w-5xl flex-col gap-6">
-      {/* 1. Tarjetas de Métricas Ejecutivas */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 md:gap-4">
+    <div className="ui-operativa mx-auto flex w-full max-w-5xl flex-col gap-4">
+      {/* 1. Tarjetas de Métricas (solo tablet/desktop para ir directo a la lista en celular) */}
+      <div className="hidden sm:grid sm:grid-cols-3 gap-3 md:gap-4">
         <div className="flex items-center gap-3.5 rounded-2xl border border-brand-border/80 bg-brand-card p-4 shadow-card">
-          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-brand-sand-deep text-brand-terracotta-deep">
-            <IconBriefcase className="h-6 w-6" />
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-brand-sand-deep text-brand-terracotta-deep">
+            <IconBriefcase className="h-5 w-5" />
           </div>
           <div>
-            <p className="text-xs font-extrabold uppercase tracking-wider text-brand-ink/80">
-              Empresas Registradas
+            <p className="text-xs font-extrabold uppercase tracking-wider text-brand-muted">
+              Empresas
             </p>
             <p className="font-display text-2xl font-black text-brand-ink">
               {stats.totalEmpresas}
             </p>
-            <p className="text-xs text-brand-ink/80">Clientes corporativos</p>
           </div>
         </div>
 
         <div className="flex items-center gap-3.5 rounded-2xl border border-brand-border/80 bg-brand-card p-4 shadow-card">
-          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700">
-            <IconCalendar className="h-6 w-6" />
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700">
+            <IconCalendar className="h-5 w-5" />
           </div>
           <div>
-            <p className="text-xs font-extrabold uppercase tracking-wider text-brand-ink/80">
-              Contratos Vigentes
+            <p className="text-xs font-extrabold uppercase tracking-wider text-brand-muted">
+              Con contrato activo
             </p>
             <p className="font-display text-2xl font-black text-emerald-800">
               {stats.contratosActivos}
             </p>
-            <p className="text-xs text-emerald-700 font-medium">Operando actualmente</p>
           </div>
         </div>
 
         <div className="flex items-center gap-3.5 rounded-2xl border border-brand-border/80 bg-brand-card p-4 shadow-card">
-          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-amber-50 text-amber-700">
-            <IconUsers className="h-6 w-6" />
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-amber-50 text-amber-700">
+            <IconUsers className="h-5 w-5" />
           </div>
           <div>
-            <p className="text-xs font-extrabold uppercase tracking-wider text-brand-ink/80">
-              Dotación Contratada
+            <p className="text-xs font-extrabold uppercase tracking-wider text-brand-muted">
+              Personas contratadas
             </p>
             <p className="font-display text-2xl font-black text-brand-ink">
-              {stats.dotacionTotal} <span className="text-sm font-bold text-brand-ink/80">cupos</span>
+              {stats.dotacionTotal}
             </p>
-            <p className="text-xs text-brand-ink/80">Trabajadores pactados</p>
           </div>
         </div>
       </div>
 
-      {/* 2. Barra de Control: Búsqueda, Filtros y Botón de Alta */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl border border-brand-border/80 bg-brand-card p-4 shadow-card">
-        <div className="flex flex-1 flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+      {/* 1B. Detector rápido de descuadres (evita entrar empresa por empresa) */}
+      <div className="rounded-2xl border border-brand-border/80 bg-brand-card p-3.5 sm:p-4 shadow-card space-y-3">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+          <div className="flex items-center gap-2.5">
+            <div
+              className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${
+                empresasConDescuadres.length > 0
+                  ? "bg-amber-100 text-amber-900"
+                  : "bg-emerald-100 text-emerald-800"
+              }`}
+            >
+              {empresasConDescuadres.length > 0 ? (
+                <IconAlertTriangle className="h-5 w-5" />
+              ) : (
+                <IconClipboardCheck className="h-5 w-5" />
+              )}
+            </div>
+            <div>
+              <p className="font-display text-sm sm:text-base font-black text-brand-ink">
+                {empresasConDescuadres.length > 0
+                  ? `${empresasConDescuadres.length} ${empresasConDescuadres.length === 1 ? "empresa tiene" : "empresas tienen"} descuadres este mes`
+                  : "Cuadratura de empresas al día"}
+              </p>
+              <p className="text-xs text-brand-ink/75">
+                {empresasConDescuadres.length > 0
+                  ? "Toca una empresa abajo para ir directo a justificar."
+                  : "Revisa todas las empresas activas con un toque."}
+              </p>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            disabled={detectando}
+            onClick={handleDetectarDescuadres}
+            className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-brand-terracotta-deep px-4 py-2 text-xs sm:text-sm font-bold text-white shadow-brand transition active:scale-95 disabled:opacity-60"
+          >
+            <IconRefresh className={`h-4 w-4 ${detectando ? "animate-spin" : ""}`} />
+            <span>{detectando ? "Revisando..." : "Detectar descuadres"}</span>
+          </button>
+        </div>
+
+        {avisoDeteccion && (
+          <p className="rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-950">
+            {avisoDeteccion}
+          </p>
+        )}
+
+        {yaDetecto && empresasConDescuadres.length === 0 && (
+          <div className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-bold text-emerald-900">
+            <IconCheckCircle className="h-4 w-4 shrink-0 text-emerald-700" />
+            <span>Todas las empresas están cuadradas sin diferencias pendientes.</span>
+          </div>
+        )}
+
+        {empresasConDescuadres.length > 0 && (
+          <div className="space-y-2 pt-1">
+            {empresasConDescuadres.map(({ empresa, pendientes, contratoId }) => (
+              <button
+                key={empresa.id}
+                type="button"
+                onClick={() => onSeleccionarEmpresa?.(empresa.id, contratoId, "conciliacion")}
+                className="flex w-full min-h-12 items-center justify-between gap-2 rounded-xl border border-amber-300 bg-amber-50/70 px-3.5 py-2.5 text-left transition hover:bg-amber-100/70 active:scale-[0.99]"
+              >
+                <div className="min-w-0">
+                  <p className="truncate font-display text-sm font-black text-brand-ink">
+                    {empresa.razon_social}
+                  </p>
+                  <p className="text-xs font-semibold text-amber-950">
+                    {pendientes} {pendientes === 1 ? "descuadre por justificar" : "descuadres por justificar"}
+                  </p>
+                </div>
+                <span className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-white border border-amber-300 px-2.5 py-1.5 text-xs font-black text-brand-terracotta-deep">
+                  <span>Ir a cuadrar</span>
+                  <IconChevronRight className="h-3.5 w-3.5" />
+                </span>
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+
+      {/* 2. Barra de Control: Botón Nueva Empresa + Buscador + Filtros */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 rounded-2xl border border-brand-border/80 bg-brand-card p-3 sm:p-4 shadow-card">
+        <div className="flex flex-1 flex-col sm:flex-row items-stretch sm:items-center gap-2">
           {/* Campo de Búsqueda */}
           <div className="relative flex-1 max-w-md">
-            <IconSearch className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-brand-ink/80" />
+            <IconSearch className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-brand-muted" />
             <input
               type="text"
               aria-label="Buscar empresa por nombre, RUT o contacto"
-              placeholder="Buscar empresa, RUT o contacto…"
+              placeholder="Buscar empresa…"
               value={busqueda}
               onChange={(e) => setBusqueda(e.target.value)}
-              className="w-full rounded-xl border border-brand-border bg-white pl-9 pr-3.5 py-2 text-sm font-semibold text-brand-ink placeholder:text-stone-400 focus:border-brand-terracotta focus:outline-none focus:ring-2 focus:ring-brand-terracotta/20"
+              className="w-full rounded-xl border border-brand-border bg-white pl-9 pr-8 py-2 text-sm font-semibold text-brand-ink placeholder:text-stone-400 focus:border-brand-terracotta focus:outline-none focus:ring-2 focus:ring-brand-terracotta/20"
             />
             {busqueda && (
               <button
@@ -197,13 +373,13 @@ export function EmpresasScreen({ onSeleccionarEmpresa, onNuevoContrato }: Empres
           </div>
 
           {/* Filtros de Estado */}
-          <div className="flex items-center gap-1 overflow-x-auto text-sm pb-1 sm:pb-0">
+          <div className="grid grid-cols-2 sm:flex items-center gap-1 text-xs sm:text-sm">
             <button
               type="button"
               onClick={() => setFiltro("todas")}
-              className={`rounded-lg px-2.5 py-1.5 font-bold transition ${
+              className={`rounded-xl px-2.5 py-2 font-bold transition ${
                 filtro === "todas"
-                  ? "bg-brand-sand/80 text-brand-terracotta-deep shadow-sm"
+                  ? "bg-brand-sand-deep text-brand-terracotta-deep shadow-sm"
                   : "text-brand-ink/80 hover:bg-brand-sand/30"
               }`}
             >
@@ -212,24 +388,35 @@ export function EmpresasScreen({ onSeleccionarEmpresa, onNuevoContrato }: Empres
             <button
               type="button"
               onClick={() => setFiltro("activas")}
-              className={`rounded-lg px-2.5 py-1.5 font-bold transition ${
+              className={`rounded-xl px-2.5 py-2 font-bold transition ${
                 filtro === "activas"
                   ? "bg-emerald-100 text-emerald-800 shadow-sm"
                   : "text-brand-ink/80 hover:bg-brand-sand/30"
               }`}
             >
-              Vigentes ({stats.contratosActivos})
+              Activas ({stats.contratosActivos})
+            </button>
+            <button
+              type="button"
+              onClick={() => setFiltro("descuadres")}
+              className={`rounded-xl px-2.5 py-2 font-bold transition ${
+                filtro === "descuadres"
+                  ? "bg-amber-100 text-amber-900 shadow-sm"
+                  : "text-brand-ink/80 hover:bg-brand-sand/30"
+              }`}
+            >
+              Descuadres ({empresasConDescuadres.length})
             </button>
             <button
               type="button"
               onClick={() => setFiltro("sin_contrato")}
-              className={`rounded-lg px-2.5 py-1.5 font-bold transition ${
+              className={`rounded-xl px-2.5 py-2 font-bold transition ${
                 filtro === "sin_contrato"
                   ? "bg-stone-200 text-stone-800 shadow-sm"
                   : "text-brand-ink/80 hover:bg-brand-sand/30"
               }`}
             >
-              Sin Contrato ({stats.totalEmpresas - stats.contratosActivos})
+              Sin contrato ({stats.totalEmpresas - stats.contratosActivos})
             </button>
           </div>
         </div>
@@ -241,10 +428,10 @@ export function EmpresasScreen({ onSeleccionarEmpresa, onNuevoContrato }: Empres
             setError(null);
             setMostrarModalAlta(true);
           }}
-          className="inline-flex items-center justify-center gap-2 rounded-xl bg-brand-terracotta-deep px-4 py-2.5 text-sm font-bold text-white shadow-brand hover:bg-brand-terracotta-deep transition active:scale-95 shrink-0"
+          className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-brand-terracotta-deep px-4 py-2.5 text-sm font-bold text-white shadow-brand transition active:scale-95 shrink-0"
         >
           <IconPlus className="h-4 w-4" />
-          <span>Nueva Empresa</span>
+          <span>Nueva empresa</span>
         </button>
       </div>
 
@@ -293,82 +480,90 @@ export function EmpresasScreen({ onSeleccionarEmpresa, onNuevoContrato }: Empres
                     </div>
                   </div>
 
-                  {/* Insignia de Estado */}
-                  <span
-                    className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-bold ${
-                      tieneVigente
-                        ? "bg-emerald-100 text-emerald-800 border border-emerald-300"
-                        : tieneContrato
-                        ? "bg-amber-100 text-amber-900 border border-amber-300"
-                        : "bg-stone-200 text-stone-700 border border-stone-300"
-                    }`}
-                  >
+                  {/* Insignia de Estado + alerta de descuadres si aplica */}
+                  <div className="flex flex-col items-end gap-1 shrink-0">
                     <span
-                      className={`h-1.5 w-1.5 rounded-full ${
+                      className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-bold ${
                         tieneVigente
-                          ? "bg-emerald-600 motion-safe:animate-pulse"
+                          ? "bg-emerald-100 text-emerald-800 border border-emerald-300"
                           : tieneContrato
-                          ? "bg-amber-600"
-                          : "bg-stone-500"
+                          ? "bg-amber-100 text-amber-900 border border-amber-300"
+                          : "bg-stone-200 text-stone-700 border border-stone-300"
                       }`}
-                    />
-                    <span>
-                      {tieneVigente
-                        ? "Vigente"
-                        : tieneContrato
-                        ? "No vigente"
-                        : "Sin contrato"}
+                    >
+                      <span
+                        className={`h-1.5 w-1.5 rounded-full ${
+                          tieneVigente
+                            ? "bg-emerald-600 motion-safe:animate-pulse"
+                            : tieneContrato
+                            ? "bg-amber-600"
+                            : "bg-stone-500"
+                        }`}
+                      />
+                      <span>
+                        {tieneVigente
+                          ? "Vigente"
+                          : tieneContrato
+                          ? "No vigente"
+                          : "Sin contrato"}
+                      </span>
                     </span>
-                  </span>
+                    {(descuadresPorEmpresa.get(emp.id)?.pendientes ?? 0) > 0 && (
+                      <span className="inline-flex items-center gap-1 rounded-full border border-red-300 bg-red-100 px-2 py-0.5 text-[11px] font-black text-red-900">
+                        {descuadresPorEmpresa.get(emp.id)!.pendientes}{" "}
+                        {descuadresPorEmpresa.get(emp.id)!.pendientes === 1 ? "descuadre" : "descuadres"}
+                      </span>
+                    )}
+                  </div>
                 </div>
 
-                {/* Resumen del Contrato / Dotación */}
+                {/* Resumen del Contrato */}
                 {tieneContrato ? (
-                  <div className="mt-4 rounded-2xl border border-brand-border/60 bg-white p-3.5 space-y-2">
+                  <div className="mt-3 rounded-2xl border border-brand-border/60 bg-white p-3 space-y-2">
                     <div className="grid grid-cols-3 gap-2 text-center text-sm">
-                      <div className="p-1.5 rounded-xl bg-brand-sand-deep/60">
-                        <span className="text-xs uppercase font-bold text-brand-ink/80 block">
-                          Dotación
+                      <div className="p-1.5 rounded-xl bg-brand-sand-deep/50">
+                        <span className="text-[11px] font-bold text-brand-muted block">
+                          Personas
                         </span>
                         <span className="font-display text-base font-black text-brand-ink">
                           {emp.headcount ?? "-"}
                         </span>
-                        <span className="text-xs text-brand-ink/80 block">trabajadores</span>
+                        <span className="text-[11px] text-brand-muted block">en contrato</span>
                       </div>
 
-                      <div className="p-1.5 rounded-xl bg-brand-sand-deep/60">
-                        <span className="text-xs uppercase font-bold text-brand-ink/80 block">
-                          Tarifa Pactada
+                      <div className="p-1.5 rounded-xl bg-brand-sand-deep/50">
+                        <span className="text-[11px] font-bold text-brand-muted block">
+                          Precio diario
                         </span>
                         <span className="font-display text-base font-black text-brand-terracotta-deep">
                           {emp.tarifa_convenida ? formatearMonedaCLP(emp.tarifa_convenida) : "-"}
                         </span>
-                        <span className="text-xs text-brand-ink/80 block">por día / cupo</span>
+                        <span className="text-[11px] text-brand-muted block">por persona</span>
                       </div>
 
-                      <div className="p-1.5 rounded-xl bg-brand-sand-deep/60">
-                        <span className="text-xs uppercase font-bold text-brand-ink/80 block">
-                          Nómina Activa
+                      <div className="p-1.5 rounded-xl bg-brand-sand-deep/50">
+                        <span className="text-[11px] font-bold text-brand-muted block">
+                          Anotados
                         </span>
                         <span className="font-display text-base font-black text-emerald-800">
                           {emp.total_trabajadores ?? 0}
                         </span>
-                        <span className="text-xs text-brand-ink/80 block">
+                        <span className="text-[11px] text-brand-muted block">
                           {emp.camas_asignadas ?? 0} con cama
                         </span>
                       </div>
                     </div>
 
-                    <div className="flex items-center justify-between text-xs text-brand-ink/80 pt-1 border-t border-brand-border/40 px-1">
-                      <span>Vigencia:</span>
+                    <div className="flex items-center justify-between text-xs text-brand-muted pt-1 border-t border-brand-border/40 px-1">
+                      <span>Fechas:</span>
                       <span className="font-semibold text-brand-ink">
                         {formatearFechaCorta(emp.vigencia_desde)} → {formatearFechaCorta(emp.vigencia_hasta)}
                       </span>
                     </div>
                   </div>
                 ) : (
-                  <div className="mt-4 rounded-2xl border border-dashed border-brand-border bg-brand-sand-deep/40 p-3.5 text-center text-sm text-brand-ink/80">
-                    No tiene contratos vigentes. Pulsa "+ Nuevo Contrato" para asignar dotación y tarifa.
+                  <div className="mt-3 rounded-2xl border border-dashed border-brand-border bg-brand-sand-deep/40 p-3 text-center text-xs sm:text-sm text-brand-ink/80">
+                    Todavía no tiene contrato. Toca "Nuevo contrato" para agregar precio y personas.
                   </div>
                 )}
               </div>

@@ -1,0 +1,12 @@
+
+Running 6 tests using 1 worker
+
+  ok 1 ..\auditoria\e2e\recorrido-roles.spec.ts:49:7 › Recorrido de auditoria › Administradora, escritorio 1280 (34.3s)
+  ok 2 ..\auditoria\e2e\recorrido-roles.spec.ts:79:7 › Recorrido de auditoria › Administradora, celular 360 (12.9s)
+  ok 3 ..\auditoria\e2e\recorrido-roles.spec.ts:93:7 › Recorrido de auditoria › Encargada, celular 360, sin Empresas ni Compras (8.9s)
+  ok 4 ..\auditoria\e2e\recorrido-roles.spec.ts:119:7 › Recorrido de auditoria › Encargada, escritorio 1280 (8.9s)
+  ok 5 ..\auditoria\e2e\recorrido-roles.spec.ts:134:7 › Recorrido de auditoria › Ruta inexistente 404 (4.2s)
+  ok 6 ..\auditoria\e2e\recorrido-roles.spec.ts:145:7 › Recorrido de auditoria › Sin conexion: indicador y operacion local (30.0s)
+
+  6 passed (1.7m)
+EXIT=0

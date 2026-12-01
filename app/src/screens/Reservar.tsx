@@ -434,20 +434,20 @@ export function Reservar({
   return (
     <div className="ui-operativa mx-auto max-w-5xl space-y-6">
       {/* Encabezado Principal */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-2 border-b border-brand-border/60">
-        <div>
-          <h2 className="font-display text-2xl font-black text-brand-ink">
-            Nueva Reserva de Pasajero
+      <div className="flex items-center justify-between gap-2 pb-1">
+        <div className="min-w-0">
+          <h2 className="hidden md:block font-display text-2xl font-black text-brand-ink">
+            Nueva reserva
           </h2>
-          <p className="mt-0.5 text-sm text-brand-ink/80">
-            Elige las fechas, una habitación disponible y el nombre del huésped.
+          <p className="text-sm text-brand-ink/80">
+            Sigue los 3 pasos para guardar la reserva.
           </p>
         </div>
 
-        <div className="flex items-center gap-2 self-start sm:self-auto">
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-300 bg-emerald-50 px-3 py-1 text-sm font-bold text-emerald-800">
+        <div className="flex items-center gap-2 shrink-0">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-300 bg-emerald-50 px-3 py-1 text-xs sm:text-sm font-bold text-emerald-800">
             <span className="h-2 w-2 rounded-full bg-emerald-600 motion-safe:animate-pulse" />
-            {totalLibres} de {habitaciones.length || 8} piezas libres
+            {totalLibres} libres
           </span>
         </div>
       </div>

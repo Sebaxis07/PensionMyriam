@@ -1,9 +1,20 @@
 <!doctype html>
-<html lang="es">
+<html lang="es-CL">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
-    <meta name="theme-color" content="#D9583B" />
+    <!--
+      P-09 (cierre de entrega): sin maximum-scale. La versión anterior
+      fijaba maximum-scale=1, que impide ampliar la pantalla con los
+      dedos. Lighthouse lo marcaba como falla de accesibilidad y, para
+      una usuaria que trabaja de pie con el celular en la mano, poder
+      agrandar la letra no es un lujo (hallazgo I-04).
+    -->
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#BD4126" />
+    <meta
+      name="description"
+      content="Reservas, piezas, consumos y conciliación de la Pensión Señora Miriam, en Paposo. Funciona sin señal y sincroniza cuando vuelve."
+    />
     <link rel="icon" href="/favicon.png" type="image/png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <title>Pensión Señora Miriam</title>

@@ -1,5 +1,56 @@
 {$SITE_DOMAIN} {
+	# Cómo se sirve TLS. Por defecto importa tls-ninguno.caddy, que no
+	# configura nada: el flujo de desarrollo del equipo (SITE_DOMAIN=:8080,
+	# todo por HTTP) queda intacto. El instalador de /instalacion fija
+	# CADDY_TLS_SNIPPET=tls-local.caddy, que activa la CA interna de Caddy
+	# con certificados a demanda (ver ese archivo).
+	#
+	# Es un "import" y no un {$CADDY_TLS_INTERNAL} con el texto "tls
+	# internal" adentro porque esa forma NO funciona: con una dirección de
+	# sitio sin nombre de host (":443"), "tls internal" deja a Caddy sin
+	# ningún nombre para el cual emitir certificado, y TODO handshake
+	# termina en "tlsv1 alert internal error" (la página nunca carga). Hace
+	# falta el bloque con on_demand, que no cabe en una sola línea.
+	import {$CADDY_TLS_SNIPPET:tls-ninguno.caddy}
+
 	encode gzip
+
+	# -----------------------------------------------------------------
+	# P-08 (cierre de entrega). Cabeceras de seguridad.
+	#
+	# La auditoría del 30 de noviembre midió las cabeceras reales con
+	# `curl -I` y no había ninguna (hallazgo I-10). Van a nivel de sitio,
+	# así que cubren tanto la PWA como lo que se proxea a GoTrue,
+	# PostgREST y PowerSync.
+	#
+	# Sobre la política de contenido: la PWA necesita permisos que no son
+	# los de una página estática cualquiera.
+	#   'wasm-unsafe-eval' y worker-src blob:  SQLite corre como WASM
+	#       dentro de Web Workers que PowerSync crea desde blobs. Sin
+	#       esto la base local no arranca y la aplicación queda sin
+	#       datos, que es justo lo que este proyecto no puede permitirse.
+	#   style-src 'unsafe-inline'  Tailwind y los estilos en línea de
+	#       React. Sin inline scripts: script-src no lo lleva.
+	#   connect-src wss:  el canal de sincronización de PowerSync.
+	#   blob: en img-src y en connect-src  el PDF de pdfmake y el Excel
+	#       de ExcelJS se arman en memoria y se descargan como blob.
+	#   frame-ancestors 'none'  reemplaza a X-Frame-Options en los
+	#       navegadores actuales, y se deja además la cabecera antigua
+	#       para los que todavía no la miran.
+	header {
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "same-origin"
+		X-Frame-Options "DENY"
+		Content-Security-Policy "default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' blob: data: https: wss:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+		-Server
+	}
+
+	# HSTS solo fuera de localhost. Enviarla en localhost obligaría al
+	# navegador del equipo a usar HTTPS en TODOS los puertos de localhost
+	# durante un año, y rompería el servidor de Vite en
+	# http://localhost:5173 sin que quede claro por qué.
+	@dominio_real not host localhost 127.0.0.1 ::1
+	header @dominio_real Strict-Transport-Security "max-age=31536000; includeSubDomains"
 
 	@origin_dev header_regexp Origin ^https?://(localhost|127\.0\.0\.1)(:\d+)?$
 
@@ -20,7 +71,7 @@
 	header @origin_dev {
 		Access-Control-Allow-Origin "{header.Origin}"
 		Access-Control-Allow-Methods "GET, POST, PUT, PATCH, DELETE, OPTIONS"
-		Access-Control-Allow-Headers "Authorization, Content-Type, apikey, x-client-info, x-supabase-api-version, prefer, content-profile, accept-profile, range, x-upsert, if-match, if-none-match"
+		Access-Control-Allow-Headers "Authorization, Content-Type, apikey, x-client-info, x-supabase-api-version, prefer, content-profile, accept-profile, range, x-upsert, if-match, if-none-match, x-user-agent"
 		Access-Control-Expose-Headers "content-range, content-location, content-profile, accept-profile"
 		Access-Control-Allow-Credentials "true"
 		Access-Control-Max-Age "3600"

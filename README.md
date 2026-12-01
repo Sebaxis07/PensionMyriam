@@ -6,7 +6,7 @@ Aplicación web progresiva (PWA) para administrar reservas, habitaciones, consum
 
 ## Problema y enfoque
 
-La pensión registra hoy sus consumos en un cuaderno físico y concilia manualmente contra la nómina de cada empresa contratista al cierre del mes, lo que produce descuadres difíciles de rastrear. A esto se suman la administración manual de las 8 habitaciones y una conectividad móvil que en Paposo se corta por horas o incluso días, mientras el Wi‑Fi de la casa es estable.
+La pensión registra hoy sus consumos en un cuaderno físico y concilia manualmente contra la nómina de cada empresa contratista al cierre del mes, lo que produce descuadres difíciles de rastrear. A esto se suman la administración manual de las 12 habitaciones (9 dobles y 3 individuales) y una conectividad móvil que en Paposo se corta por horas o incluso días, mientras el Wi‑Fi de la casa es estable.
 
 El sistema aborda esto con:
 
@@ -31,7 +31,7 @@ Registro de cama-noche, desayuno, almuerzo, cena y colación/plato especial por 
 Registro de compras de insumos con costeo por Promedio Móvil Ponderado sobre el histórico de compras, categorización y rendimiento estimado, proyección de margen y tarifa mínima sugerida, con alerta visual cuando el margen cae bajo el umbral definido.
 
 ### Reportes y administración
-Cierre mensual con pre-factura en PDF (firma física) y planilla Excel de dos hojas (consumos y auditoría de descuadres) para la contadora externa, resumen diario para WhatsApp, panel con doble modo (operativo / administrativo con PIN), gestión de cuentas de usuario (Administradora / Encargada) y un recorrido guiado por las pantallas.
+Cierre mensual con pre-factura en PDF (firma física) y planilla Excel de dos hojas (consumos y auditoría de descuadres) para la contadora externa, resumen diario para WhatsApp, panel con doble modo (operativo y administrativo controlado por rol, sin PIN), gestión de cuentas de usuario (Administradora y Encargada) y un recorrido guiado por las pantallas.
 
 ### Protección de datos y seguridad
 Minimización de datos capturados, cláusulas de privacidad en comprobantes, anonimización automática programada de nombre y RUT de trabajadores a los 7 días de cerrada la facturación del contrato (en cumplimiento de la Ley N.º 21.719), y una función protegida para atender solicitudes individuales de eliminación de datos.
@@ -71,6 +71,12 @@ Persistencia local en SQLite (WASM) vía PowerSync, cola de sincronización con 
 
 ## Instalación y ejecución local
 
+> **Atajo**: en un computador donde ya se instaló una vez, no hace falta nada
+> de lo de abajo. En Windows, doble clic en `instalacion\levantar.bat`; en
+> Linux/macOS, `bash instalacion/scripts/levantar.sh` (`--dev` para el
+> servidor de Vite con recarga en caliente). La primera instalación completa,
+> con sus requisitos, está en [INSTALACION_LOCAL.md](INSTALACION_LOCAL.md).
+
 ```bash
 git clone https://github.com/Sebaxis07/PensionMyriam.git
 cd PensionMyriam
@@ -100,7 +106,7 @@ bash db/dev-run.sh
 |---|---|---|
 | Vitest | Lógica de hooks y features del cliente (`app/src/features/**/*.test.ts`) | `cd app && npm run test` |
 | pgTAP | Reglas críticas de base de datos: inmutabilidad del libro de consumos, RLS, idempotencia, máquina de estados, purga Ley 21.719, entre otras (`db/pgtap/`) | `bash db/dev-run.sh` |
-| Playwright | Flujos E2E, incluida la emulación de pérdida de red (`e2e/`, con configuraciones específicas por sprint en `app/playwright.*.config.ts`) | `cd app && npx playwright test -c playwright.config.ts` (y los demás archivos `playwright.*.config.ts` según el flujo a probar) |
+| Playwright | Flujos E2E, incluida la emulación de pérdida de red (`e2e/`, 13 archivos con credenciales centralizadas en `e2e/entorno.ts`) | Desde la raíz del repositorio: `npm run test:e2e` (equivalente a `npx playwright test -c playwright.config.ts`) |
 
 No se reportan aquí porcentajes de cobertura ni conteos de pruebas aprobadas: esos números no están consolidados en el repositorio y no deben inferirse de los nombres de archivo.
 
@@ -109,11 +115,13 @@ No se reportan aquí porcentajes de cobertura ni conteos de pruebas aprobadas: e
 ```
 app/            PWA (React + Vite): screens, features por módulo, lib de PDF/sync
 db/
-  migrations/   Esquema SQL incremental (Postgres)
-  pgtap/        Pruebas de base de datos por regla de negocio
-infra/          docker-compose.yml, Caddyfile, configuración de PowerSync
-e2e/            Especificaciones Playwright multi-sprint
-docs/           Historias de usuario, plan de sprints, documentación de diseño y auditoría
+  migrations/   36 migraciones SQL incrementales (0001 a 0036)
+  pgtap/        35 pruebas de base de datos por regla de negocio
+infra/          docker-compose.yml, Caddyfile, PowerSync, respaldo cifrado (respaldo/) y cortafuegos (firewall/)
+pruebas-carga/  Scripts k6 (CP-14, CP-15, CP-16) y colección Postman
+.github/        Integración continua (workflows/verificacion.yml)
+e2e/            Especificaciones Playwright ejecutadas desde la raíz (npm run test:e2e)
+docs/           Historias de usuario (fuente oficial de 42 HU en docs/historia_v2/historias_usuario.csv), plan de sprints y diseño
 ```
 
 ## Documentación

@@ -1,0 +1,127 @@
+
+> pension-myriam-app@0.1.0 test
+> vitest run
+
+
+[1m[7m[36m RUN [39m[27m[22m [36mv2.1.9 [39m[90md:/programacion/PensionMyriam/app[39m
+
+ [32m✓[39m src/features/costos/costoRaciones.test.ts [2m([22m[2m17 tests[22m[2m)[22m[90m 5[2mms[22m[39m
+ [32m✓[39m src/features/costos/consumoRealInsumo.test.ts [2m([22m[2m19 tests[22m[2m)[22m[90m 7[2mms[22m[39m
+ [32m✓[39m src/features/costos/margenContratos.test.ts [2m([22m[2m4 tests[22m[2m)[22m[90m 7[2mms[22m[39m
+ [32m✓[39m src/features/costos/calcularMargen.test.ts [2m([22m[2m13 tests[22m[2m)[22m[90m 8[2mms[22m[39m
+ [32m✓[39m src/features/costos/stockInsumos.test.ts [2m([22m[2m9 tests[22m[2m)[22m[90m 14[2mms[22m[39m
+(node:21624) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ [32m✓[39m src/lib/fechaNegocio.test.ts [2m([22m[2m20 tests[22m[2m)[22m[90m 67[2mms[22m[39m
+ [32m✓[39m src/features/costos/registrarCompraInsumo.test.ts [2m([22m[2m8 tests[22m[2m)[22m[90m 38[2mms[22m[39m
+ [32m✓[39m src/features/privacidad/supresionDatos.test.ts [2m([22m[2m11 tests[22m[2m)[22m[90m 13[2mms[22m[39m
+ [32m✓[39m src/features/cierre/registrarCierreFacturacion.test.ts [2m([22m[2m12 tests[22m[2m)[22m[90m 20[2mms[22m[39m
+ [32m✓[39m src/features/reportes/generarPreFacturaPdf.test.ts [2m([22m[2m6 tests[22m[2m)[22m[90m 43[2mms[22m[39m
+(node:8664) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:18384) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ [32m✓[39m src/features/tour/tour.test.ts [2m([22m[2m8 tests[22m[2m)[22m[90m 7[2mms[22m[39m
+ [32m✓[39m src/features/perfil/perfilConfig.test.ts [2m([22m[2m16 tests[22m[2m)[22m[90m 47[2mms[22m[39m
+[90mstderr[2m | src/lib/connector.uploadData.test.ts[2m > [22m[2mSupabaseConnector.uploadData — reversión local en rechazo 23P01 (HU-42)[2m > [22m[2mborra la reserva local y limpia cama_id del trabajador cuando el rechazo es 23P01
+[22m[39m[PowerSync] Rechazo permanente en reserva (PUT), guardado en operacion_rechazada: conflicting key value violates exclusion constraint "reserva_no_solapa_cama"
+
+[90mstderr[2m | src/lib/connector.uploadData.test.ts[2m > [22m[2mSupabaseConnector.uploadData — reversión local en rechazo 23P01 (HU-42)[2m > [22m[2mNO revierte nada para un rechazo permanente que no es el EXCLUDE de reserva (ej. check constraint en consumo)
+[22m[39m[PowerSync] Rechazo permanente en consumo (PUT), guardado en operacion_rechazada: check constraint violated
+
+ [32m✓[39m src/lib/connector.uploadData.test.ts [2m([22m[2m8 tests[22m[2m)[22m[90m 18[2mms[22m[39m
+[90mstderr[2m | src/features/costos/recetas.test.ts[2m > [22m[2mFase 2 — Platos, recetas versionadas y menú del día[2m > [22m[2mconnector: rechazo por plato_estandar_unico_por_tipo (23505) NO traba ps_crud, revierte local y registra aviso
+[22m[39m[PowerSync] Rechazo permanente en plato (PATCH), guardado en operacion_rechazada: Otro celular ya marcó otro plato como estándar para esta comida. Se mantuvo el del servidor sin detener la sincronización.
+
+ [32m✓[39m src/features/costos/recetas.test.ts [2m([22m[2m8 tests[22m[2m)[22m[90m 27[2mms[22m[39m
+ [32m✓[39m src/features/reservaEmpresa/ajustarCantidadContrato.test.ts [2m([22m[2m8 tests[22m[2m)[22m[90m 18[2mms[22m[39m
+ [32m✓[39m src/features/aseo/registrarAseo.test.ts [2m([22m[2m13 tests[22m[2m)[22m[90m 18[2mms[22m[39m
+ [32m✓[39m src/features/nomina/asignarTrabajador.test.ts [2m([22m[2m10 tests[22m[2m)[22m[90m 17[2mms[22m[39m
+ [32m✓[39m src/features/reservaEmpresa/estimacionContrato.test.ts [2m([22m[2m12 tests[22m[2m)[22m[90m 8[2mms[22m[39m
+ [32m✓[39m src/lib/aislamientoEncargada.test.ts [2m([22m[2m3 tests[22m[2m)[22m[90m 6[2mms[22m[39m
+ [32m✓[39m src/features/costos/costos.test.ts [2m([22m[2m9 tests[22m[2m)[22m[90m 5[2mms[22m[39m
+ [32m✓[39m src/features/consumo/registrarConsumo.test.ts [2m([22m[2m10 tests[22m[2m)[22m[90m 47[2mms[22m[39m
+ [32m✓[39m src/features/conciliacion/justificarDescuadre.test.ts [2m([22m[2m5 tests[22m[2m)[22m[90m 11[2mms[22m[39m
+[90mstderr[2m | src/lib/connector.cancelacion.test.ts[2m > [22m[2mConflictos al sincronizar cancelaciones[2m > [22m[2mrestaura la reserva del servidor y conserva el rechazo visible
+[22m[39m[PowerSync] Rechazo permanente en reserva (PATCH), guardado en operacion_rechazada: El huésped ya ingresó. Registra su salida en Habitaciones.
+
+[90mstderr[2m | src/lib/connector.cancelacion.test.ts[2m > [22m[2mConflictos al sincronizar cancelaciones[2m > [22m[2msi no puede recuperar el estado, mantiene la operación para reintentar
+[22m[39m[PowerSync] Error subiendo transacción (se reintentará): Error: Sin conexión
+    at [90md:\programacion\PensionMyriam\app\[39msrc\lib\connector.cancelacion.test.ts:23:117
+    at [90mfile:///d:/programacion/PensionMyriam/app/[39mnode_modules/[4m@vitest/runner[24m/dist/index.js:146:14
+    at [90mfile:///d:/programacion/PensionMyriam/app/[39mnode_modules/[4m@vitest/runner[24m/dist/index.js:533:11
+    at runWithTimeout [90m(file:///d:/programacion/PensionMyriam/app/[39mnode_modules/[4m@vitest/runner[24m/dist/index.js:39:7[90m)[39m
+    at runTest [90m(file:///d:/programacion/PensionMyriam/app/[39mnode_modules/[4m@vitest/runner[24m/dist/index.js:1056:17[90m)[39m
+[90m    at processTicksAndRejections (node:internal/process/task_queues:104:5)[39m
+    at runSuite [90m(file:///d:/programacion/PensionMyriam/app/[39mnode_modules/[4m@vitest/runner[24m/dist/index.js:1205:15[90m)[39m
+    at runSuite [90m(file:///d:/programacion/PensionMyriam/app/[39mnode_modules/[4m@vitest/runner[24m/dist/index.js:1205:15[90m)[39m
+    at runFiles [90m(file:///d:/programacion/PensionMyriam/app/[39mnode_modules/[4m@vitest/runner[24m/dist/index.js:1262:5[90m)[39m
+    at startTests [90m(file:///d:/programacion/PensionMyriam/app/[39mnode_modules/[4m@vitest/runner[24m/dist/index.js:1271:3[90m)[39m
+
+[90mstderr[2m | src/lib/connector.cancelacion.test.ts[2m > [22m[2mConflictos al sincronizar cancelaciones[2m > [22m[2mun check-in rechazado por cancelación no deja la habitación ocupada
+[22m[39m[PowerSync] Rechazo permanente en checkin (PUT), guardado en operacion_rechazada: Esta reserva no está confirmada. Revisa si fue cancelada.
+
+ [32m✓[39m src/lib/connector.cancelacion.test.ts [2m([22m[2m3 tests[22m[2m)[22m[90m 16[2mms[22m[39m
+ [32m✓[39m src/features/reservaEmpresa/reintentarContratoRechazado.test.ts [2m([22m[2m5 tests[22m[2m)[22m[90m 10[2mms[22m[39m
+ [32m✓[39m src/features/reservaEmpresa/crearContratoEmpresa.test.ts [2m([22m[2m5 tests[22m[2m)[22m[90m 8[2mms[22m[39m
+ [32m✓[39m src/features/costos/periodoMargen.test.ts [2m([22m[2m11 tests[22m[2m)[22m[90m 6[2mms[22m[39m
+ [32m✓[39m src/features/costos/unidadesBase.test.ts [2m([22m[2m5 tests[22m[2m)[22m[90m 27[2mms[22m[39m
+(node:22452) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:8416) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ [32m✓[39m src/features/reservas/cancelarReserva.test.ts [2m([22m[2m6 tests[22m[2m)[22m[90m 9[2mms[22m[39m
+ [32m✓[39m src/features/reservas/compartirWhatsApp.test.ts [2m([22m[2m2 tests[22m[2m)[22m[90m 22[2mms[22m[39m
+ [32m✓[39m src/features/reportes/generarVoucherTuristaPdf.test.ts [2m([22m[2m2 tests[22m[2m)[22m[90m 31[2mms[22m[39m
+ [32m✓[39m src/features/costos/useUmbralesCostos.test.ts [2m([22m[2m4 tests[22m[2m)[22m[90m 6[2mms[22m[39m
+ [32m✓[39m src/features/consumo/consumoRapido.test.ts [2m([22m[2m2 tests[22m[2m)[22m[90m 38[2mms[22m[39m
+ [32m✓[39m src/features/sync/operacionesRechazadas.test.ts [2m([22m[2m3 tests[22m[2m)[22m[90m 4[2mms[22m[39m
+ [32m✓[39m src/features/aseo/prioridadAseo.test.ts [2m([22m[2m6 tests[22m[2m)[22m[90m 3[2mms[22m[39m
+ [32m✓[39m src/lib/connector.test.ts [2m([22m[2m9 tests[22m[2m)[22m[90m 5[2mms[22m[39m
+ [32m✓[39m src/features/perfil/ley21719.test.ts [2m([22m[2m13 tests[22m[2m)[22m[90m 42[2mms[22m[39m
+ [32m✓[39m src/features/consumo/consumoDiseno.test.ts [2m([22m[2m2 tests[22m[2m)[22m[90m 7[2mms[22m[39m
+ [32m✓[39m src/features/aseo/corregirAseo.test.ts [2m([22m[2m3 tests[22m[2m)[22m[90m 12[2mms[22m[39m
+ [32m✓[39m src/features/usuarios/gestionUsuarios.test.ts [2m([22m[2m14 tests[22m[2m)[22m[90m 34[2mms[22m[39m
+ [32m✓[39m src/features/empresas/crearEmpresa.test.ts [2m([22m[2m4 tests[22m[2m)[22m[90m 12[2mms[22m[39m
+ [32m✓[39m src/features/consumo/crearProductoExtra.test.ts [2m([22m[2m4 tests[22m[2m)[22m[90m 13[2mms[22m[39m
+ [32m✓[39m src/features/reservas/conflictoReserva.test.ts [2m([22m[2m4 tests[22m[2m)[22m[90m 4[2mms[22m[39m
+ [32m✓[39m src/features/nomina/subirCuposEmpresa.test.ts [2m([22m[2m2 tests[22m[2m)[22m[90m 4[2mms[22m[39m
+ [32m✓[39m src/screens/NotFound.test.ts [2m([22m[2m1 test[22m[2m)[22m[90m 2[2mms[22m[39m
+ [32m✓[39m src/lib/sqlFechaHoraNormalizada.test.ts [2m([22m[2m2 tests[22m[2m)[22m[33m 1980[2mms[22m[39m
+   [33m[2m✓[22m[39m sqlFechaHoraNormalizada (defecto de formato T vs espacio)[2m > [22muna fila ya sincronizada (espacio) SÍ cuenta como 'de hoy' con la comparación normalizada [33m1422[2mms[22m[39m
+   [33m[2m✓[22m[39m sqlFechaHoraNormalizada (defecto de formato T vs espacio)[2m > [22muna fila fuera del rango del día sigue excluida después de normalizar (no se vuelve permisiva de más) [33m557[2mms[22m[39m
+ [32m✓[39m src/lib/offlineConfigCostos.test.ts [2m([22m[2m1 test[22m[2m)[22m[33m 1989[2mms[22m[39m
+   [33m[2m✓[22m[39m Modo avión — cambio de umbral en config_costos y sincronización al reconectar[2m > [22mpersiste el cambio offline en SQLite, sobrevive a reabrir y sube PATCH al reconectar [33m1989[2mms[22m[39m
+ [32m✓[39m src/lib/operacionRechazadaPersistencia.test.ts [2m([22m[2m4 tests[22m[2m)[22m[33m 3295[2mms[22m[39m
+   [33m[2m✓[22m[39m HU-42 — operacion_rechazada: visible, persistente y resoluble[2m > [22muna operación rechazada queda visible (consultable) de inmediato, sin filtrar por 'resuelta' [33m1451[2mms[22m[39m
+   [33m[2m✓[22m[39m HU-42 — operacion_rechazada: visible, persistente y resoluble[2m > [22msobrevive a cerrar y reabrir la app (local-only: no sincroniza, pero sí persiste en disco) [33m1112[2mms[22m[39m
+   [33m[2m✓[22m[39m HU-42 — operacion_rechazada: visible, persistente y resoluble[2m > [22mmarcar como resuelto NO borra el registro: el historial queda conservado para auditoría [33m363[2mms[22m[39m
+   [33m[2m✓[22m[39m HU-42 — operacion_rechazada: visible, persistente y resoluble[2m > [22mlocal-only: NO genera ninguna fila en ps_crud (nunca intenta sincronizar la evidencia del rechazo) [33m368[2mms[22m[39m
+ [32m✓[39m src/lib/offlinePersistencia.test.ts [2m([22m[2m5 tests[22m[2m)[22m[33m 3828[2mms[22m[39m
+   [33m[2m✓[22m[39m HU-27 — operación sin conexión (persistencia local real)[2m > [22mregistra un check-in localmente SIN llamar nunca a .connect() y en menos de 1 segundo [33m1443[2mms[22m[39m
+   [33m[2m✓[22m[39m HU-27 — operación sin conexión (persistencia local real)[2m > [22mregistra consumo/cambio de estado localmente sin lanzar errores de conexión [33m646[2mms[22m[39m
+   [33m[2m✓[22m[39m HU-27 — operación sin conexión (persistencia local real)[2m > [22mla información persiste tras cerrar y reabrir la base (simula cerrar/reabrir la app) [33m836[2mms[22m[39m
+   [33m[2m✓[22m[39m HU-28 — cola de sincronización persistente[2m > [22mlas operaciones quedan en una cola CRUD persistente mientras no hay conexión, y sobreviven a cerrar/reabrir [33m632[2mms[22m[39m
+ [32m✓[39m src/features/reportes/generarPlanillaExcel.test.ts [2m([22m[2m1 test[22m[2m)[22m[90m 4[2mms[22m[39m
+ [32m✓[39m src/features/consumo/resumenDiaTexto.test.ts [2m([22m[2m8 tests[22m[2m)[22m[90m 35[2mms[22m[39m
+ [32m✓[39m src/features/cierre/useCierreMensual.test.ts [2m([22m[2m3 tests[22m[2m)[22m[90m 53[2mms[22m[39m
+ [32m✓[39m src/features/aseo/useHistorialAseo.test.ts [2m([22m[2m7 tests[22m[2m)[22m[90m 25[2mms[22m[39m
+ [32m✓[39m src/components/RegistroRechazado.test.tsx [2m([22m[2m6 tests[22m[2m)[22m[33m 681[2mms[22m[39m
+   [33m[2m✓[22m[39m Presentación de HU-42[2m > [22midentifica el registro y explica el conflicto sin códigos internos [33m546[2mms[22m[39m
+ [32m✓[39m src/screens/sprint4/ep04Fase2.test.tsx [2m([22m[2m8 tests[22m[2m)[22m[33m 669[2mms[22m[39m
+   [33m[2m✓[22m[39m EP-04 Fase 2 (10.1) — ConteoSemanalScreen[2m > [22mmuestra sinListaDefinida sin campos y sin cifras de dinero; Admin ve botón de configurar [33m303[2mms[22m[39m
+ [32m✓[39m src/screens/sprint4/modalPlanAccionKpi.test.tsx [2m([22m[2m7 tests[22m[2m)[22m[33m 993[2mms[22m[39m
+   [33m[2m✓[22m[39m HU-37 — modal de la tarjeta de Conciliación[2m > [22mcon raciones descuadradas dice cuántas son [33m684[2mms[22m[39m
+ [32m✓[39m src/components/SyncStatusBadge.test.tsx [2m([22m[2m15 tests[22m[2m)[22m[33m 1258[2mms[22m[39m
+   [33m[2m✓[22m[39m SyncStatusBadge (HU-29)[2m > [22msin red con pendientes: informa guardado local y nunca simula un envío [33m598[2mms[22m[39m
+ [32m✓[39m src/screens/sprint4/coherenciaResumenDetalle.test.tsx [2m([22m[2m2 tests[22m[2m)[22m[33m 605[2mms[22m[39m
+   [33m[2m✓[22m[39m Coherencia Resumen del mes vs Ver detalle de costos (fuente única de verdad)[2m > [22mmuestra exactamente las mismas cifras de ganancia, cobrado y gastado en Resumen y en Detalle [33m468[2mms[22m[39m
+ [32m✓[39m src/screens/sprint4/ep04Ui.test.tsx [2m([22m[2m18 tests[22m[2m)[22m[33m 1383[2mms[22m[39m
+   [33m[2m✓[22m[39m EP-04 UI — TarjetaGananciaMes (los dos márgenes separados)[2m > [22mpermite alternar al margen proyectado del mes completo sin mezclar cortes [33m751[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m58 passed[39m[22m[90m (58)[39m
+[2m      Tests [22m [1m[32m426 passed[39m[22m[90m (426)[39m
+[2m   Start at [22m 11:43:18
+[2m   Duration [22m 42.49s[2m (transform 12.01s, setup 0ms, collect 102.39s, tests 17.56s, environment 236.27s, prepare 18.88s)[22m
+
+EXIT=0

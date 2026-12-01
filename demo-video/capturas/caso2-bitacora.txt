@@ -1,0 +1,34 @@
+--- ESCENA: Caso 2 — Cierre del mes
+--- ESCENA: Caso 2 · Escena 1 — El cierre se bloquea
+OK    1 Entramos a Empresas y abrimos el contrato del mes.
+OK    2 Abrimos la ficha de la empresa.
+OK    3 Vamos directo a Cierre y reportes: es lo que la Administradora le manda a la contadora.
+OK    4 El sistema no deja preparar la factura: avisa que hay días pendientes y los lista uno por uno, con qué servicio falta en cada uno.
+OK    5 Esto es justamente lo que hoy se les escapa en el cuaderno: un día sin cuadrar que aparece recién cuando llega el reclamo de la empresa.
+--- ESCENA: Caso 2 · Escena 2 — Resolver el día pendiente
+OK    6 El propio aviso ofrece el atajo para ir a revisar las diferencias.
+OK    7 Retrocedemos hasta el día que quedó pendiente.
+OK    8 Pedimos al sistema que recalcule las raciones de ese día contra el contrato vigente.
+OK    9 Ahí aparece la diferencia: dieciséis almuerzos contratados contra catorce servidos. El sistema la marca y pide explicarla.
+OK    10 Abrimos la justificación de ese día.
+OK    11 Motivo tipificado y nombre del supervisor que autorizó: los mismos dos datos que exige el sistema siempre.
+OK    12 Guardamos. El día queda cerrado con su explicación, sin tocar el monto facturado.
+OK    13 Volvemos al cierre del mes.
+OK    14 Ahora sí: el período quedó completo y el sistema habilita la preparación de la factura.
+--- ESCENA: Caso 2 · Escena 3 — Los documentos del cierre
+OK    15 Este es el resumen del período: dotación pactada, días contratados, tarifa diaria y el total del contrato completo.
+OK    16 Generamos la pre-factura en PDF, que es lo que se revisa y se firma con la empresa.
+OK    17 Y la planilla Excel para la contadora: una hoja con el libro de consumos y otra con las diferencias justificadas.
+OK    18 Abrimos el PDF que acaba de generar el sistema.
+OK    19 Trae el detalle por trabajador, las justificaciones del mes con su motivo y su supervisor, y las líneas de firma para la pensión y para la empresa.
+OK    20 Y esta es la planilla que recibe la contadora. Primera hoja: el libro de consumos, fila por fila.
+OK    21 Segunda hoja: la auditoría de descuadres, con la fecha, lo pactado, lo servido, el motivo y el supervisor que lo autorizó.
+--- ESCENA: Caso 2 · Escena 4 — El panel de la Administradora
+OK    22 Volvemos a la aplicación, al panel que solo ve la Administradora.
+OK    23 Cambiamos al modo Administración.
+OK    24 Arriba, el margen estimado del mes y la tasa de conciliación: cuántos días quedaron cerrados sin diferencias pendientes.
+OK    25 Y el semáforo de ganancia. Ojo con esto: mientras no haya compras de mercadería anotadas, el costo que usa es una estimación del equipo, no un gasto real.
+OK    26 Esa es la diferencia con el cuaderno: cada peso de la factura se puede mostrar, día por día y persona por persona.
+
+ERRORES DE CONSOLA:
+(ninguno)

@@ -12,6 +12,7 @@ import { PDFParse } from "pdf-parse";
 import * as fs from "fs";
 import * as path from "path";
 import * as os from "os";
+import { BOTON_INICIO, EMAIL_ADMIN, PASSWORD, esperarSincronizado } from "./entorno";
 
 const EMPRESA = "Minera Paposo Demo Ltda.";
 
@@ -23,11 +24,11 @@ async function omitirTourDeBienvenida(page: Page) {
 
 async function loginAdmin(page: Page) {
   await page.goto("/");
-  await page.locator('input[type="email"]').fill("admin@pension-myriam.local");
-  await page.locator('input[type="password"]').fill("Paposo2026!");
+  await page.locator('input[type="email"]').fill(EMAIL_ADMIN);
+  await page.locator('input[type="password"]').fill(PASSWORD);
   await page.getByRole("button", { name: "Ingresar" }).click();
-  await expect(page.getByText("Habitaciones de la Pensión")).toBeVisible({ timeout: 15_000 });
-  await expect(page.getByText("Sincronizado")).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByRole("button", { name: BOTON_INICIO }).first()).toBeVisible({ timeout: 15_000 });
+  await esperarSincronizado(page);
 }
 
 /** Navega hasta la pestaña "Cierre y Facturación" de la empresa de demo. */
@@ -144,7 +145,7 @@ test.describe.serial("HU-18/19/20: cierre mensual y sus reportes (pre-factura y 
     // el mismo estado ya cerrado desde la réplica local, sin volver a
     // depender de la red ni de "Conciliar" otra vez.
     await page.reload();
-    await expect(page.getByText("Habitaciones de la Pensión")).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByRole("button", { name: BOTON_INICIO }).first()).toBeVisible({ timeout: 15_000 });
     await irACierreDeLaEmpresaDemo(page);
     await expect(page.getByText("Mes 100% Conciliado y Validado")).toBeVisible({ timeout: 15_000 });
   });

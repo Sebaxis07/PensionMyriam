@@ -1,0 +1,14 @@
+=== Usuarias de demo ===
+INSERT 0 1
+  usuario 'María (Administradora)' creado (ac0236c8-afb0-4998-913c-00b0e7c977f1)
+INSERT 0 1
+  usuario 'Encargada de Registro' creado (63bb0876-d9ad-40df-893a-3868ef690adf)
+=== Reiniciando piezas, camas, reservas, check-in/out y aseo ===
+BEGIN
+SET
+TRUNCATE TABLE
+DELETE 0
+DELETE 1
+DELETE 2
+ERROR:  update or delete on table "cama" violates foreign key constraint "trabajador_cama_id_fkey" on table "trabajador"
+DETAIL:  Key (id)=(120018ba-5a22-4c37-874a-302890ed7101) is still referenced from table "trabajador".

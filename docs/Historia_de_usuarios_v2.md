@@ -1,5 +1,7 @@
 Historias de usuario
 
+NOTA DE FUENTE VIGENTE: este archivo conserva el detalle narrativo de las 30 historias iniciales (HU-01 a HU-30, epicas EP-01 a EP-06). La fuente oficial vigente con las 42 historias de usuario completas (HU-01 a HU-42, epicas EP-01 a EP-10) es el archivo docs/historia_v2/historias_usuario.csv.
+
 Roles del sistema
 
 | **Rol**                        | **Descripción**                                                                                           | **Responsabilidades principales**                                                                                                                                                              |

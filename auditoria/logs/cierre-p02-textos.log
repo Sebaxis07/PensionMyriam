@@ -1,0 +1,65 @@
+Error: Playwright Test did not expect test() to be called here.
+Most common reasons include:
+- You are calling test() in a configuration file.
+- You are calling test() in a file that is imported by the configuration file.
+- You have two different versions of @playwright/test. This usually happens
+  when one of the dependencies in your package.json depends on @playwright/test.
+- You are calling test() from an async test.describe() block. Only sync ones are supported.
+
+   at latencia-indicador-offline.spec.ts:22
+
+  20 | }
+  21 |
+> 22 | test("latencia del aviso de sin conexion", async ({ browser }) => {
+     |     ^
+  23 |   test.setTimeout(300000);
+  24 |   const ctx = await browser.newContext({ viewport: { width: 360, height: 740 }, ignoreHTTPSErrors: true });
+  25 |   const page = await ctx.newPage();
+    at _TestTypeImpl._currentSuite (d:\programacion\PensionMyriam\app\node_modules\playwright\lib\common\index.js:2235:13)
+    at _TestTypeImpl._createTest (d:\programacion\PensionMyriam\app\node_modules\playwright\lib\common\index.js:2249:24)
+    at d:\programacion\PensionMyriam\app\node_modules\playwright\lib\common\index.js:1169:12
+    at Object.<anonymous> (D:\programacion\PensionMyriam\auditoria\e2e\latencia-indicador-offline.spec.ts:22:5)
+Error: Playwright Test did not expect test.describe() to be called here.
+Most common reasons include:
+- You are calling test.describe() in a configuration file.
+- You are calling test.describe() in a file that is imported by the configuration file.
+- You have two different versions of @playwright/test. This usually happens
+  when one of the dependencies in your package.json depends on @playwright/test.
+- You are calling test.describe() from an async test.describe() block. Only sync ones are supported.
+
+   at recorrido-roles.spec.ts:48
+
+  46 | }
+  47 |
+> 48 | test.describe("Recorrido de auditoria", () => {
+     |      ^
+  49 |   test("Administradora, escritorio 1280", async ({ browser }) => {
+  50 |     const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, ignoreHTTPSErrors: true });
+  51 |     const page = await ctx.newPage();
+    at _TestTypeImpl._currentSuite (d:\programacion\PensionMyriam\app\node_modules\playwright\lib\common\index.js:2235:13)
+    at _TestTypeImpl._describe (d:\programacion\PensionMyriam\app\node_modules\playwright\lib\common\index.js:2277:24)
+    at Function.describe (d:\programacion\PensionMyriam\app\node_modules\playwright\lib\common\index.js:1169:12)
+    at Object.<anonymous> (D:\programacion\PensionMyriam\auditoria\e2e\recorrido-roles.spec.ts:48:6)
+Error: Playwright Test did not expect test() to be called here.
+Most common reasons include:
+- You are calling test() in a configuration file.
+- You are calling test() in a file that is imported by the configuration file.
+- You have two different versions of @playwright/test. This usually happens
+  when one of the dependencies in your package.json depends on @playwright/test.
+- You are calling test() from an async test.describe() block. Only sync ones are supported.
+
+   at verificacion-textos.spec.ts:54
+
+  52 | }
+  53 |
+> 54 | test("P-02: ninguna pestaña muestra textos de prueba", async ({ browser }) => {
+     |     ^
+  55 |   test.setTimeout(300000);
+  56 |   fs.appendFileSync(BITACORA, `\n=== corrida ${new Date().toISOString()} ===\n`);
+  57 |   const problemas: string[] = [];
+    at _TestTypeImpl._currentSuite (d:\programacion\PensionMyriam\app\node_modules\playwright\lib\common\index.js:2235:13)
+    at _TestTypeImpl._createTest (d:\programacion\PensionMyriam\app\node_modules\playwright\lib\common\index.js:2249:24)
+    at d:\programacion\PensionMyriam\app\node_modules\playwright\lib\common\index.js:1169:12
+    at Object.<anonymous> (D:\programacion\PensionMyriam\auditoria\e2e\verificacion-textos.spec.ts:54:5)
+Error: No tests found
+

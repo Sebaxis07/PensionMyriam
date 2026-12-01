@@ -4,6 +4,16 @@ import { supabase } from "./supabase";
 import { subirCuposEmpresa } from "../features/nomina/subirCuposEmpresa";
 import { POWERSYNC_URL } from "./env";
 
+// Tablas de solo inserción que no otorgan GRANT UPDATE en Postgres:
+// se descartan PATCH/DELETE y se envían con INSERT plano (un reintento
+// choca con uuid_idempotente -> duplicado_idempotente, RNF-06).
+const TABLAS_APPEND_ONLY_INSERT_PLANO = new Set([
+  "movimiento_stock",
+  "receta_version",
+  "receta_item",
+  "menu_dia"
+]);
+
 // Tablas cuya PK real en Postgres no se llama "id" (ver comentario en
 // uploadData). Se agrega una entrada acá si un sprint futuro suma otra
 // tabla con el mismo patrón 1:1-sin-surrogate.
@@ -48,6 +58,52 @@ export function clasificarErrorSync(opError: any): ClasificacionError {
   }
 
   return "rechazo_permanente";
+}
+
+/**
+ * P-06 (cierre de entrega). Rechazo silencioso por permisos.
+ *
+ * Cuando una policy de RLS no deja tocar una fila, Postgres no lanza
+ * error: simplemente no hay fila que actualizar o borrar. PostgREST
+ * traduce eso a un 204 sin cuerpo, que supabase-js entrega como éxito.
+ * La auditoría del 30 de noviembre lo comprobó contra el servidor real
+ * (hallazgo B-06, evidencia en auditoria/logs/api-roles-escritura.log):
+ * un PATCH de la Encargada sobre `config_costos` devolvió 204 y el dato
+ * no cambió, sin que nadie se enterara. Eso contradice RNF-09 y el
+ * criterio de HU-42, que prometen que ninguna operación se pierde sin
+ * aviso.
+ *
+ * La solución es pedir el conteo exacto de filas afectadas y tratar el
+ * cero como rechazo permanente, para que pase por el mismo camino que
+ * cualquier otro rechazo y quede en `operacion_rechazada`.
+ *
+ * El texto menciona "permiso" a propósito: describirRechazo() en
+ * RegistroRechazado.tsx lo reconoce y le muestra a la usuaria el mensaje
+ * simple de autorización, sin códigos internos.
+ */
+export function errorSinFilasAfectadas(tabla: string, operacion: "actualizar" | "borrar"): Error {
+  const error: any = new Error(
+    `El servidor no aplicó el cambio en "${tabla}": la operación no alcanzó ninguna fila. ` +
+      `Lo más probable es que esta cuenta no tenga permiso para ${operacion} ese dato, ` +
+      `o que otra persona lo haya cambiado antes.`
+  );
+  error.code = "PGRST-SIN-FILAS";
+  error.status = 403;
+  return error;
+}
+
+/**
+ * Lanza el rechazo cuando el servidor informó cero filas afectadas.
+ * Un `count` nulo o indefinido NO se trata como rechazo: significa que
+ * el servidor no informó el conteo, y en ese caso se prefiere no
+ * inventar un rechazo que no se puede demostrar.
+ */
+export function exigirFilasAfectadas(
+  count: number | null | undefined,
+  tabla: string,
+  operacion: "actualizar" | "borrar"
+): void {
+  if (count === 0) throw errorSinFilasAfectadas(tabla, operacion);
 }
 
 /**
@@ -120,6 +176,12 @@ export class SupabaseConnector implements PowerSyncBackendConnector {
           op.opData = { ...(op.opData ?? {}), cantidad_total: 0, costo_promedio: 0 };
         }
 
+        // Migraciones 0030/0032: libros de solo inserción sin GRANT UPDATE.
+        // Un PATCH o DELETE sobre estas tablas nunca es válido y se descarta.
+        if (TABLAS_APPEND_ONLY_INSERT_PLANO.has(op.table) && op.op !== UpdateType.PUT) {
+          continue;
+        }
+
         if (op.op === UpdateType.DELETE && ["reserva", "trabajador", "checkin"].includes(op.table)) {
           const {data,error} = await supabase.from(op.table).select("id").eq("id",op.id).maybeSingle();
           if(error) throw error;
@@ -130,6 +192,19 @@ export class SupabaseConnector implements PowerSyncBackendConnector {
         try {
           switch (op.op) {
             case UpdateType.PUT:
+              // `movimiento_stock` se manda como INSERT plano, no como
+              // upsert. El upsert genera `ON CONFLICT (id) DO UPDATE`,
+              // que exige privilegio de UPDATE sobre la tabla y además
+              // entra por un camino que la RLS de esta tabla no tiene
+              // policy para resolver. Con un INSERT plano, el reintento
+              // de un envío cortado choca contra el unique de
+              // `uuid_idempotente`, que es la señal que
+              // `clasificarErrorSync` ya reconoce como "esto ya se
+              // aplicó" y descarta en silencio (RNF-06).
+              if (TABLAS_APPEND_ONLY_INSERT_PLANO.has(op.table)) {
+                await table.insert({ ...(op.opData ?? {}), id: op.id }).throwOnError();
+                break;
+              }
               await table
                 .upsert(pk === "id" ? { ...(op.opData ?? {}), id: op.id } : { ...(op.opData ?? {}) }, {
                   onConflict: pk,
@@ -140,12 +215,26 @@ export class SupabaseConnector implements PowerSyncBackendConnector {
                 })
                 .throwOnError();
               break;
-            case UpdateType.PATCH:
-              await table.update(op.opData ?? {}).eq(pk, op.id).throwOnError();
+            case UpdateType.PATCH: {
+              // P-06: `count: "exact"` agrega el encabezado Prefer:
+              // count=exact, con el que PostgREST informa cuántas filas
+              // tocó. Sin esto, una fila que RLS filtra se veía igual
+              // que un cambio aplicado.
+              const respuesta: any = await table
+                .update(op.opData ?? {}, { count: "exact" })
+                .eq(pk, op.id)
+                .throwOnError();
+              exigirFilasAfectadas(respuesta?.count, op.table, "actualizar");
               break;
-            case UpdateType.DELETE:
-              await table.delete().eq(pk, op.id).throwOnError();
+            }
+            case UpdateType.DELETE: {
+              const respuesta: any = await table
+                .delete({ count: "exact" })
+                .eq(pk, op.id)
+                .throwOnError();
+              exigirFilasAfectadas(respuesta?.count, op.table, "borrar");
               break;
+            }
           }
         } catch (opError: any) {
           const clasificacion = clasificarErrorSync(opError);
@@ -210,6 +299,38 @@ export class SupabaseConnector implements PowerSyncBackendConnector {
                 [real.numero, real.capacidad, real.estado, real.motivo_mantencion, real.activa ? 1 : 0, op.id]
               );
             }
+          }
+
+          // Fase 2 (0032): si el servidor rechaza marcar un plato estándar
+          // por el índice único parcial `plato_estandar_unico_por_tipo`
+          // (23505), revertimos al estado real del servidor, dejamos aviso
+          // claro en `operacion_rechazada` y seguimos con la cola sin trabarla.
+          if (
+            op.table === "plato" &&
+            String(opError?.code ?? "") === "23505" &&
+            /plato_estandar_unico_por_tipo/i.test(String(opError?.message ?? ""))
+          ) {
+            try {
+              const { data: real, error: errPlato } = await supabase
+                .from("plato")
+                .select("nombre,tipo_comida,activo,es_estandar")
+                .eq("id", op.id)
+                .maybeSingle();
+              if (!errPlato && real) {
+                await database.execute(
+                  "update plato set nombre = ?, tipo_comida = ?, activo = ?, es_estandar = ? where id = ?",
+                  [real.nombre, real.tipo_comida, real.activo ? 1 : 0, real.es_estandar ? 1 : 0, op.id]
+                );
+              }
+            } catch {
+              // Si no se pudo refrescar el estado local, igual seguimos con
+              // el registro en operacion_rechazada sin trabar la cola ps_crud.
+            }
+            opError = {
+              ...opError,
+              message:
+                "Otro celular ya marcó otro plato como estándar para esta comida. Se mantuvo el del servidor sin detener la sincronización."
+            };
           }
 
           // Rechazo permanente genuino (HU-42): no queda solo en consola.

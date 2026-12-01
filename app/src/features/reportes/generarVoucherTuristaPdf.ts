@@ -24,6 +24,8 @@ export function construirDocDefinicionVoucher(datos: DatosVoucherTurista): TDocu
   const tarifaPorNoche = datos.tarifaNoche ?? config.tarifaBaseNoche;
   const noches = Math.max(1, datos.nochesEstimadas ?? 1);
   const total = noches * tarifaPorNoche;
+  const subtotalNeto = Math.round(total / 1.19);
+  const montoIva = total - subtotalNeto;
 
   return {
     pageSize: "LETTER",
@@ -72,9 +74,11 @@ export function construirDocDefinicionVoucher(datos: DatosVoucherTurista): TDocu
             [{ text: "Fecha de llegada", style: "th" }, { text: datos.fechaInicio, style: "td" }],
             [{ text: "Fecha de salida estimada", style: "th" }, { text: datos.fechaFin || "Por definir", style: "td" }],
             [{ text: "Cantidad de noches", style: "th" }, { text: `${noches} noche(s)`, style: "td" }],
-            [{ text: "Tarifa por noche", style: "th" }, { text: formatearMonedaCLP(tarifaPorNoche), style: "td" }],
+            [{ text: "Tarifa por noche", style: "th" }, { text: `${formatearMonedaCLP(tarifaPorNoche)} (IVA incluido)`, style: "td" }],
+            [{ text: "Subtotal Neto", style: "th" }, { text: formatearMonedaCLP(subtotalNeto), style: "td" }],
+            [{ text: "IVA (19%)", style: "th" }, { text: formatearMonedaCLP(montoIva), style: "td" }],
             [
-              { text: "Total Estimado de Estadía", style: "thTotal" },
+              { text: "Total Estimado de Estadía (IVA incluido)", style: "thTotal" },
               { text: formatearMonedaCLP(total), style: "tdTotal" }
             ]
           ]
@@ -106,7 +110,7 @@ export function construirDocDefinicionVoucher(datos: DatosVoucherTurista): TDocu
                     style: "textoBanco"
                   },
                   {
-                    text: "Nota: No exigimos abono ni garantía obligatoria. Puede abonar previamente o pagar en efectivo / transferencia al momento de su llegada.",
+                    text: "Nota: Todas las tarifas de hospedaje incluyen IVA (19%). No exigimos abono ni garantía obligatoria. Puede abonar previamente o pagar en efectivo / transferencia al momento de su llegada.",
                     style: "notaBanco"
                   }
                 ]

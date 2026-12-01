@@ -1,0 +1,29 @@
+consumo de prueba: 47e672fb-8be7-46e7-b42d-69391a2a346a
+########## LEDGER INMUTABLE (consumo) ##########
+ADMIN      PATCH  consumo?id=eq.47e672fb-8be7-46e7-b42d-69391a2a346a         HTTP=400  resp={"code":"PGRST204","details":null,"hint":null,"message":"Could not find the 'observacion' column of 'consumo' in the schema cache"}
+ADMIN      DELETE consumo?id=eq.47e672fb-8be7-46e7-b42d-69391a2a346a         HTTP=403  resp={"code":"42501","details":null,"hint":null,"message":"permission denied for table consumo"}
+ENCARGADA  PATCH  consumo?id=eq.47e672fb-8be7-46e7-b42d-69391a2a346a         HTTP=400  resp={"code":"PGRST204","details":null,"hint":null,"message":"Could not find the 'observacion' column of 'consumo' in the schema cache"}
+ENCARGADA  DELETE consumo?id=eq.47e672fb-8be7-46e7-b42d-69391a2a346a         HTTP=403  resp={"code":"42501","details":null,"hint":null,"message":"permission denied for table consumo"}
+
+########## ESCRITURA DE COSTOS (solo Administradora) ##########
+ENCARGADA  POST   compra_insumo                                              HTTP=400  resp={"code":"22P02","details":null,"hint":null,"message":"invalid input value for enum categoria_compra: \"otros\""}
+ENCARGADA  POST   insumo                                                     HTTP=400  resp={"code":"PGRST204","details":null,"hint":null,"message":"Could not find the 'unidad' column of 'insumo' in the schema cache"}
+ENCARGADA  PATCH  config_costos?id=eq.singleton                              HTTP=204  resp=
+
+########## ASEO APPEND-ONLY ##########
+ADMIN      PATCH  aseo?id=eq.72b2acfd-0ea6-4f0f-a5d6-91ad300ea025            HTTP=204  resp=
+ADMIN      DELETE aseo?id=eq.72b2acfd-0ea6-4f0f-a5d6-91ad300ea025            HTTP=403  resp={"code":"42501","details":null,"hint":null,"message":"permission denied for table aseo"}
+
+########## FUNCIONES PROTEGIDAS (RPC) ##########
+ENCARGADA  RPC    crear_cuenta_usuario                                       HTTP=403  resp={"code":"42501","details":null,"hint":null,"message":"Solo la Administradora tiene autorización para crear nuevas cuentas."}
+ENCARGADA  RPC    atender_derecho_supresion                                  HTTP=403  resp={"code":"42501","details":null,"hint":null,"message":"La supresión de datos personales es facultad exclusiva de la Administradora (Ley 21.719)."}
+ENCARGADA  RPC    eliminar_habitacion                                        HTTP=403  resp={"code":"42501","details":null,"hint":null,"message":"Solo la Administradora puede eliminar habitaciones."}
+ADMIN      RPC    atender_derecho_supresion                                  HTTP=400  resp={"code":"22023","details":null,"hint":null,"message":"No existe el trabajador indicado."}
+
+########## CONTRASENA DEBIL (politica 12 caracteres, CP-17) ##########
+ADMIN      RPC    crear_cuenta_usuario                                       HTTP=400  resp={"code":"22023","details":null,"hint":null,"message":"La contraseña debe tener al menos 12 caracteres."}
+ADMIN      RPC    crear_cuenta_usuario                                       HTTP=200  resp={"id": "0fcceae4-10bb-4ff7-b211-5b177961381c", "ok": true, "rol": "encargada", "email": "aud.comun@x.test", "nombre": "Aud", "auth_uid": "d6b46545-d0d
+
+########## SIN TOKEN / TOKEN INVALIDO ##########
+anon GET consumo HTTP=401 resp={"code":"42501","details":null,"hint":null,"message":"permission denied for schema app"}
+token falso GET usuario HTTP=401 resp={"code":"PGRST301","details":null,"hint":null,"message":"JWSError (JSONDecodeError \"Not valid base64url\")"}

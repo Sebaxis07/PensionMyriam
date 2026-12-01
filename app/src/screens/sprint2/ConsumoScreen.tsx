@@ -26,16 +26,12 @@ import {
   abrirResumenDiaWhatsApp
 } from "../../features/consumo/resumenDiaTexto";
 import { CatalogoExtrasModal } from "../../components/CatalogoExtrasModal";
-import { BotonExplicacion } from "../../components/BotonExplicacion";
 import {
   IconCheck,
   IconCheckCircle,
   IconSearch,
-  IconUtensils,
   IconPlus,
-  IconUser,
-  IconClock,
-  IconUsers
+  IconUser
 } from "../../components/Icons";
 
 import {
@@ -389,163 +385,125 @@ export function ConsumoScreen({
   const infoServicio = SERVICIOS_INFO[tipoRacion];
 
   return (
-    <div className="ui-operativa flex w-full min-w-0 flex-col gap-4">
+    <div className="ui-operativa flex w-full min-w-0 flex-col gap-3">
       {/* Toast flotante de éxito */}
       {toastExito && (
-        <div role="status" aria-live="polite" className="rounded-2xl border border-emerald-300 bg-emerald-50 p-4 text-emerald-950">
-          <IconCheckCircle className="h-5 w-5 shrink-0" />
+        <div role="status" aria-live="polite" className="flex items-center gap-2 rounded-2xl border border-emerald-300 bg-emerald-50 px-3.5 py-2.5 text-sm font-bold text-emerald-950">
+          <IconCheckCircle className="h-5 w-5 shrink-0 text-emerald-700" />
           <span>{toastExito}</span>
         </div>
       )}
 
-      {/* Cabecera explicativa del módulo */}
-      <div className="rounded-3xl border border-brand-border/80 bg-brand-card p-4 sm:p-5 shadow-card">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div>
-            <div className="flex items-center gap-2">
-              <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-brand-sand text-brand-terracotta-deep">
-                <IconUtensils className="h-4 w-4" />
-              </div>
-              <h2 className="font-display text-lg sm:text-xl font-bold text-brand-ink">
-                Raciones del día
-              </h2>
-              <BotonExplicacion
-                titulo="Control de Comedor y Raciones"
-                queEs="Es la planilla digital de asistencia al comedor. Aquí anotas cuándo un trabajador baja a desayunar, almorzar o cenar para que cada ración quede registrada en la cuenta de la empresa."
-                comoSeUsa="1. Elige el servicio (ej. Almuerzo). 2. Cuando el trabajador baje a comer, toca 'Servir plato'. 3. Si baja un grupo, márcalos juntos y presiona 'Registrar en lote'."
-                ejemplo="Si Juan Pérez baja a almorzar, buscas su nombre y tocas 'Servir plato'. Quedará marcado en verde y no se podrá duplicar."
-              />
-            </div>
-            <p className="mt-1 text-sm text-brand-ink/80">
-              Elige una comida y registra a quién se la entregaste. La tarifa del contrato no cambia por la cantidad servida.
-            </p>
-          </div>
+      {/* Selector directo de las 4 comidas del día (compacto, sin relleno) */}
+      <div className="rounded-2xl border border-brand-border/80 bg-brand-card p-3 shadow-card space-y-2.5">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+          {LISTA_SERVICIOS_ORDENADA.filter((t) => t !== "cama_noche").map((tipo) => {
+            const info = SERVICIOS_INFO[tipo];
+            const activo = tipoRacion === tipo;
+            const esTurnoActual = servicioSugeridoActual === tipo;
+            const itemResumen = resumenDia.find((r) => r.tipo_consumo === tipo);
+            const conteoServidos = itemResumen?.total ?? (activo ? servidos.length : 0);
 
-          {(esAdmin || usuarioRol === "encargada") && (
-            <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+            return (
               <button
-                onClick={() => setMostrarModalCatalogo(true)}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-brand-border bg-white px-3 py-2 text-sm font-bold text-brand-ink hover:bg-brand-sand transition shadow-sm"
+                key={tipo}
+                type="button"
+                aria-pressed={activo}
+                onClick={() => {
+                  setTipoRacion(tipo);
+                  setSeleccionados([]);
+                  setMensajesError([]);
+                }}
+                className={`relative flex flex-col items-center justify-center rounded-2xl border px-2 py-2.5 text-center transition-all cursor-pointer active:scale-95 ${
+                  activo
+                    ? "border-brand-terracotta bg-brand-terracotta-deep text-white shadow-brand ring-2 ring-brand-terracotta/30"
+                    : "border-brand-border/70 bg-white text-brand-ink hover:bg-brand-sand/30 hover:border-brand-border"
+                }`}
               >
-                <IconPlus className="h-3.5 w-3.5 text-brand-terracotta-deep" />
-                <span>Productos extra ({productosExtra.length})</span>
-              </button>
+                {esTurnoActual && (
+                  <span
+                    className={`absolute -top-2 right-2 rounded-full px-1.5 py-0.5 text-[10px] font-black uppercase tracking-wide shadow-sm ${
+                      activo
+                        ? "bg-amber-300 text-amber-950"
+                        : "bg-brand-terracotta-deep text-white"
+                    }`}
+                  >
+                    Ahora
+                  </span>
+                )}
 
-              {esAdmin && <button type="button" onClick={() => setMostrarResumen(!mostrarResumen)}
-                aria-expanded={mostrarResumen}
-                className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-brand-terracotta-deep px-4 py-3 text-sm font-bold text-white">
-                {mostrarResumen ? "Ocultar resumen del día" : "Ver resumen del día"}
-              </button>}
-            </div>
-          )}
-        </div>
+                <div className="flex items-center gap-1.5">
+                  <span aria-hidden="true" className="text-lg">{info.icon}</span>
+                  <span className="font-bold text-sm">{info.nombreCorto}</span>
+                </div>
 
-        {/* Selector de Pestañas de Servicios Informativas */}
-        <div className="mt-4">
-          <p className="text-xs font-bold uppercase tracking-wider text-brand-ink/80 mb-2">
-            Elige el servicio que estás atendiendo:
-          </p>
-          <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
-            {LISTA_SERVICIOS_ORDENADA.map((tipo) => {
-              const info = SERVICIOS_INFO[tipo];
-              const activo = tipoRacion === tipo;
-              const esTurnoActual = servicioSugeridoActual === tipo;
-
-              // Obtener conteo de raciones servidas para este tipo hoy
-              const itemResumen = resumenDia.find((r) => r.tipo_consumo === tipo);
-              const conteoServidos = itemResumen?.total ?? (activo ? servidos.length : 0);
-
-              return (
-                <button
-                  key={tipo}
-                  type="button"
-                  aria-pressed={activo}
-                  onClick={() => {
-                    setTipoRacion(tipo);
-                    setSeleccionados([]);
-                    setMensajesError([]);
-                  }}
-                  className={`relative flex flex-col items-center justify-between rounded-2xl border p-2.5 sm:p-3 text-center transition-all cursor-pointer active:scale-95 ${
+                <span
+                  className={`mt-1 rounded-full px-2 py-0.5 text-xs font-bold ${
                     activo
-                      ? "border-brand-terracotta bg-brand-terracotta-deep text-white shadow-brand ring-2 ring-brand-terracotta/30"
-                      : "border-brand-border/70 bg-white text-brand-ink hover:bg-brand-sand/30 hover:border-brand-border"
+                      ? "bg-white/20 text-white"
+                      : "bg-brand-sand/50 text-brand-ink"
                   }`}
                 >
-                  {/* Badge de Horario Actual */}
-                  {esTurnoActual && (
-                    <span
-                      className={`absolute -top-2 rounded-full px-2 py-0.5 text-xs font-black uppercase tracking-wider shadow-sm ${
-                        activo
-                          ? "bg-amber-300 text-amber-950"
-                          : "bg-brand-terracotta-deep text-white motion-safe:animate-pulse"
-                      }`}
-                    >
-                      Turno actual
-                    </span>
-                  )}
-
-                  <div className="flex items-center gap-1.5 mt-0.5">
-                    <span aria-hidden="true" className="text-xl sm:text-2xl">{info.icon}</span>
-                    <span className="font-bold text-sm sm:text-sm">{info.nombreCorto}</span>
-                  </div>
-
-                  <span
-                    className={`mt-1 text-xs font-medium leading-none ${
-                      activo ? "text-white/80" : "text-brand-ink/80"
-                    }`}
-                  >
-                    {info.horario}
-                  </span>
-
-                  {/* Micro-métrica en vivo */}
-                  <div
-                    className={`mt-2 w-full rounded-lg px-1.5 py-0.5 text-xs font-bold ${
-                      activo
-                        ? "bg-white/20 text-white"
-                        : "bg-brand-sand/40 text-brand-ink"
-                    }`}
-                  >
-                    {tipo === "colacion"
-                      ? `${conteoServidos} extra(s)`
-                      : tipo === "cama_noche"
-                      ? `${conteoServidos} cama(s)`
-                      : `${conteoServidos}/${dotacionTotal} servidos`}
-                  </div>
-                </button>
-              );
-            })}
-          </div>
+                  {tipo === "colacion"
+                    ? `${conteoServidos} extra(s)`
+                    : `${conteoServidos} de ${dotacionTotal}`}
+                </span>
+              </button>
+            );
+          })}
         </div>
 
-        {/* Advertencias o paneles específicos para Colación y Cama */}
+        {/* Barra compacta de avance en 1 sola línea (reemplaza la Hero Card de 320px) */}
+        <div className="flex items-center justify-between gap-3 pt-1">
+          <p className="text-xs sm:text-sm font-bold text-brand-ink">
+            {tipoRacion === "cama_noche" ? (
+              <span>🛏️ Noche de cama (manual): {servidos.length} de {dotacionTotal}</span>
+            ) : pendientes.length === 0 ? (
+              <span className="text-emerald-800">✓ Todos listos ({servidos.length} de {dotacionTotal})</span>
+            ) : (
+              <span>
+                Ya comieron <strong className="text-emerald-800">{servidos.length}</strong> · Faltan{" "}
+                <strong className="text-amber-800">{pendientes.length}</strong> de {dotacionTotal}
+              </span>
+            )}
+          </p>
+          <span className="text-xs font-bold text-brand-muted shrink-0">{porcentajeServido}%</span>
+        </div>
+        <div className="w-full bg-brand-sand/60 h-2 rounded-full overflow-hidden">
+          <div
+            className={`h-full transition-all duration-500 rounded-full ${
+              porcentajeServido === 100
+                ? "bg-emerald-600"
+                : porcentajeServido > 0
+                ? "bg-brand-terracotta-deep"
+                : "bg-transparent"
+            }`}
+            style={{ width: `${porcentajeServido}%` }}
+          />
+        </div>
+
+        {/* Panel específico si eligió Noche de Cama manual */}
         {tipoRacion === "cama_noche" && (
-          <div className="mt-3 rounded-2xl border border-blue-200 bg-blue-50/70 p-3.5 text-sm text-blue-900 flex items-start gap-2.5">
+          <div className="rounded-xl border border-blue-200 bg-blue-50/80 p-3 text-xs text-blue-950 flex items-start gap-2">
             <span className="text-base shrink-0">🛏️</span>
-            <div>
-              <p className="font-bold">Generación automática de pernocta</p>
-              <p className="text-xs text-blue-950/80 mt-0.5">
-                Las noches de cama se registran automáticamente por el sistema cada medianoche para todos los trabajadores con habitación asignada. Usa este panel solo para registrar manualmente a un trabajador que haya llegado de improvisto.
-              </p>
-            </div>
+            <p>
+              Las noches de cama se anotan solas cada medianoche. Usa esta vista solo si alguien llegó de improvisto.
+            </p>
           </div>
         )}
 
+        {/* Panel específico si eligió Colación */}
         {tipoRacion === "colacion" && (
-          <div className="mt-3 rounded-2xl border border-amber-300 bg-amber-50/80 p-3.5 text-sm text-amber-950 space-y-2.5">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5">
-              <div className="flex items-center gap-2">
-                <span className="text-base">🥪</span>
-                <span className="font-bold text-sm">
-                  Selecciona la colación o plato especial que vas a entregar:
-                </span>
-              </div>
+          <div className="rounded-xl border border-amber-300 bg-amber-50/80 p-3 text-sm text-amber-950 space-y-2">
+            <div className="flex items-center justify-between gap-2">
+              <span className="font-bold text-xs sm:text-sm">🥪 Elige la colación o extra:</span>
               {(esAdmin || usuarioRol === "encargada") && (
                 <button
                   type="button"
                   onClick={() => setMostrarModalCatalogo(true)}
-                  className="text-sm font-semibold text-brand-terracotta-deep hover:underline self-start sm:self-auto"
+                  className="text-xs font-bold text-brand-terracotta-deep underline"
                 >
-                  + Agregar producto extra
+                  + Agregar extra
                 </button>
               )}
             </div>
@@ -554,9 +512,10 @@ export function ConsumoScreen({
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 <div>
                   <label htmlFor="consumoscreen-productoextraid-1" className="text-xs font-bold text-amber-900 block mb-1">
-                    Producto del catálogo:
+                    Producto:
                   </label>
-                  <select id="consumoscreen-productoextraid-1"
+                  <select
+                    id="consumoscreen-productoextraid-1"
                     value={productoExtraId}
                     onChange={(e) => {
                       const id = e.target.value;
@@ -576,36 +535,37 @@ export function ConsumoScreen({
 
                 <div>
                   <label htmlFor="consumoscreen-recargoextra-1" className="text-xs font-bold text-amber-900 block mb-1">
-                    Valor a cobrar a la empresa:
+                    Precio a cobrar:
                   </label>
-                  <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-1.5">
                     <span className="text-sm font-bold text-brand-ink/80">$</span>
-                    <input id="consumoscreen-recargoextra-1"
+                    <input
+                      id="consumoscreen-recargoextra-1"
                       type="number"
                       step="100"
                       value={recargoExtra}
                       onChange={(e) => setRecargoExtra(Number(e.target.value) || 0)}
                       className="w-full rounded-xl border border-brand-border bg-white px-3 py-2 text-sm font-bold text-brand-ink focus:border-brand-terracotta focus:outline-none"
                     />
-                    <span className="text-xs text-brand-ink/80">CLP</span>
                   </div>
                 </div>
               </div>
             ) : (
               <div className="rounded-xl border border-dashed border-amber-300 bg-white p-3 text-center">
-                <p className="text-sm font-semibold text-brand-ink">
-                  Aún no tienes productos creados en la lista de colaciones.
+                <p className="text-xs sm:text-sm font-semibold text-brand-ink">
+                  Todavía no hay colaciones creadas.
                 </p>
                 {esAdmin ? (
                   <button
+                    type="button"
                     onClick={() => setMostrarModalCatalogo(true)}
-                    className="mt-2 rounded-xl bg-brand-terracotta-deep px-4 py-1.5 text-sm font-bold text-white shadow-sm hover:bg-brand-terracotta-deep"
+                    className="mt-2 rounded-xl bg-brand-terracotta-deep px-4 py-1.5 text-xs font-bold text-white shadow-sm"
                   >
-                    Crear primer producto (ej. Colación de terreno)
+                    Crear primera colación
                   </button>
                 ) : (
                   <p className="text-xs text-brand-ink/80 mt-1">
-                    Solicita a la Administradora cargar los precios antes de registrar colaciones.
+                    Pide a la Administradora crear los precios de colaciones.
                   </p>
                 )}
               </div>
@@ -614,190 +574,63 @@ export function ConsumoScreen({
         )}
       </div>
 
-      {esAdmin && mostrarResumen && (
-        <section aria-label="Resumen del día para compartir" className="space-y-4 rounded-3xl border border-brand-border bg-brand-card p-5 shadow-card">
-          <div><h3 className="font-display text-xl font-bold text-brand-ink">Resumen listo para revisar</h3>
-            <p className="mt-1 text-sm text-brand-ink/80">Corresponde a {empresaNombre ?? "esta empresa"}. Copiar el texto no lo envía. En WhatsApp debes revisar el mensaje y pulsar Enviar.</p></div>
-          <label className="block text-sm font-semibold text-brand-ink" htmlFor="resumen-dia-compartir">Texto del resumen</label>
-          <textarea id="resumen-dia-compartir" readOnly rows={8} value={armarResumenDiaTexto(empresaNombre ?? "esta empresa", resumenDia, headcount)}
-            className="w-full rounded-2xl border border-brand-border bg-white p-4 text-base leading-relaxed text-brand-ink" />
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <button type="button" onClick={async () => {
-              try {
-                const copiado = await copiarResumenDiaTexto(armarResumenDiaTexto(empresaNombre ?? "esta empresa", resumenDia, headcount));
-                setAvisoResumen(copiado ? { tono: "exito", texto: "Texto copiado. Ahora puedes pegarlo donde quieras compartirlo." }
-                  : { tono: "error", texto: "No se pudo copiar. Selecciona el texto del resumen para copiarlo manualmente." });
-              } catch { setAvisoResumen({ tono: "error", texto: "No se pudo copiar. El texto sigue disponible para seleccionarlo manualmente." }); }
-            }} className="rounded-xl bg-brand-terracotta-deep px-4 py-3 text-sm font-bold text-white">Copiar texto</button>
-            <button type="button" onClick={() => {
-              try {
-                abrirResumenDiaWhatsApp(armarResumenDiaTexto(empresaNombre ?? "esta empresa", resumenDia, headcount));
-                setAvisoResumen({ tono: "informacion", texto: "Se solicitó abrir WhatsApp. Revisa el mensaje y pulsa Enviar allí; aún no se ha confirmado un envío." });
-              } catch { setAvisoResumen({ tono: "error", texto: "No se pudo abrir WhatsApp. Puedes copiar el texto y compartirlo manualmente." }); }
-            }} className="rounded-xl border border-brand-border bg-white px-4 py-3 text-sm font-bold text-brand-ink">Abrir WhatsApp</button>
-          </div>
-          {avisoResumen && <AvisoInterfaz tono={avisoResumen.tono}>{avisoResumen.texto}</AvisoInterfaz>}
-        </section>
-      )}
-
-      {/* Hero Card: Resumen Visual y Estado del Servicio Seleccionado */}
-      <div className="rounded-3xl border border-brand-border/80 bg-brand-card p-4 sm:p-5 shadow-card space-y-3.5">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-brand-border/50 pb-3">
-          <div className="flex items-center gap-2">
-            <span className="text-2xl">{infoServicio.icon}</span>
-            <div>
-              <h3 className="font-display text-base sm:text-lg font-bold text-brand-ink leading-tight">
-                Estado de {infoServicio.label} Hoy
-              </h3>
-              <p className="text-sm text-brand-ink/80">
-                {empresaNombre ? `Para nómina de ${empresaNombre}` : "Resumen del turno actual"}
-              </p>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-2 self-start sm:self-center">
-            <span className="text-sm font-bold text-brand-ink">
-              {porcentajeServido}% atendido
-            </span>
-          </div>
-        </div>
-
-        {/* Barra de progreso visual */}
-        <div className="w-full bg-brand-sand/50 h-3 rounded-full overflow-hidden border border-brand-border/60">
-          <div
-            className={`h-full transition-all duration-500 rounded-full ${
-              porcentajeServido === 100
-                ? "bg-emerald-600"
-                : porcentajeServido > 0
-                ? "bg-brand-terracotta-deep"
-                : "bg-transparent"
-            }`}
-            style={{ width: `${porcentajeServido}%` }}
-          />
-        </div>
-
-        {/* 3 Métricas Grandes en Tarjetas */}
-        <div className="grid grid-cols-3 gap-2 sm:gap-3 text-center">
-          {/* Servidos */}
-          <div className="rounded-2xl border border-emerald-300 bg-emerald-50/70 p-2.5 sm:p-3">
-            <div className="flex items-center justify-center gap-1 text-emerald-800">
-              <IconCheckCircle className="h-4 w-4" />
-              <span className="text-xs sm:text-sm font-bold uppercase tracking-wider">
-                Ya comieron
-              </span>
-            </div>
-            <p className="font-display text-xl sm:text-2xl font-black text-emerald-950 mt-0.5">
-              {servidos.length}
-            </p>
-            <span className="text-xs text-emerald-800/80">platos entregados</span>
-          </div>
-
-          {/* Pendientes */}
-          <div
-            className={`rounded-2xl border p-2.5 sm:p-3 transition-colors ${
-              pendientes.length > 0
-                ? "border-amber-300 bg-amber-50/70 text-amber-950"
-                : "border-emerald-300 bg-emerald-50/70 text-emerald-950"
-            }`}
-          >
-            <div className="flex items-center justify-center gap-1">
-              <IconClock className="h-4 w-4 text-amber-700" />
-              <span className="text-xs sm:text-sm font-bold uppercase tracking-wider text-amber-900">
-                Faltan por comer
-              </span>
-            </div>
-            <p className="font-display text-xl sm:text-2xl font-black mt-0.5">
-              {pendientes.length}
-            </p>
-            <span className="text-xs text-amber-800/80">
-              {pendientes.length > 0 ? "en espera" : "¡todos listos!"}
-            </span>
-          </div>
-
-          {/* Dotación total */}
-          <div className="rounded-2xl border border-brand-border/70 bg-brand-sand/30 p-2.5 sm:p-3">
-            <div className="flex items-center justify-center gap-1 text-brand-ink/80">
-              <IconUsers className="h-4 w-4" />
-              <span className="text-xs sm:text-sm font-bold uppercase tracking-wider">
-                Dotación total
-              </span>
-            </div>
-            <p className="font-display text-xl sm:text-2xl font-black text-brand-ink mt-0.5">
-              {dotacionTotal}
-            </p>
-            <span className="text-xs text-brand-ink/80">trabajadores</span>
-          </div>
-        </div>
-
-        {/* Mensaje de estado amigable */}
-        <div className="rounded-xl bg-brand-sand/40 p-2.5 text-sm text-brand-ink border border-brand-border/50 flex items-center gap-2">
-          <span className="text-base">💡</span>
-          {pendientes.length > 0 ? (
-            <span>
-              Quedan <strong>{pendientes.length} trabajadores</strong> por registrar en este turno. Toca el botón <strong>"{infoServicio.verbo}"</strong> al lado de cada nombre cuando bajen al mesón.
-            </span>
-          ) : (
-            <span className="text-emerald-900 font-semibold">
-              🎉 ¡Excelente! Toda la nómina ({servidos.length} trabajadores) ya tiene su {infoServicio.nombreCorto.toLowerCase()} registrado hoy.
-            </span>
-          )}
-        </div>
-      </div>
-
       {/* Barra de Búsqueda y Filtros Rápidos */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 rounded-2xl border border-brand-border/70 bg-brand-card p-3 shadow-sm">
-        {/* Buscador de nombres */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 rounded-2xl border border-brand-border/70 bg-brand-card p-2.5 shadow-sm">
         <div className="relative flex-1">
-          <IconSearch className="absolute left-3.5 top-2.5 h-4 w-4 text-brand-ink/80" />
+          <IconSearch className="absolute left-3 top-2.5 h-4 w-4 text-brand-muted" />
           <input
             type="text"
             aria-label="Buscar trabajador"
-            placeholder="Buscar trabajador por nombre…"
+            placeholder="Buscar por nombre…"
             value={busquedaTrabajador}
             onChange={(e) => setBusquedaTrabajador(e.target.value)}
             className="w-full rounded-xl border border-brand-border bg-white pl-9 pr-8 py-2 text-sm text-brand-ink placeholder:text-stone-400 focus:border-brand-terracotta focus:outline-none focus:ring-2 focus:ring-brand-terracotta/20"
           />
           {busquedaTrabajador && (
             <button
-              aria-label="Limpiar búsqueda" onClick={() => setBusquedaTrabajador("")}
-              className="absolute right-0 top-0 min-w-11 text-sm font-bold text-brand-ink/80 hover:text-brand-ink"
+              type="button"
+              aria-label="Limpiar búsqueda"
+              onClick={() => setBusquedaTrabajador("")}
+              className="absolute right-0 top-0 min-h-10 min-w-10 text-sm font-bold text-brand-ink/80 hover:text-brand-ink"
             >
               ✕
             </button>
           )}
         </div>
 
-        {/* Chips de filtro de estado */}
-        <div className="flex flex-wrap items-center gap-1.5">
+        <div className="grid grid-cols-3 sm:flex items-center gap-1.5">
           <button
             type="button"
-            aria-pressed={filtroEstado === "pendientes"} onClick={() => setFiltroEstado("pendientes")}
-            className={`rounded-xl px-3 py-1.5 text-sm font-bold transition-all ${
+            aria-pressed={filtroEstado === "pendientes"}
+            onClick={() => setFiltroEstado("pendientes")}
+            className={`rounded-xl px-2.5 py-2 text-xs sm:text-sm font-bold transition-all ${
               filtroEstado === "pendientes"
                 ? "bg-amber-800 text-white shadow-sm"
-                : "bg-brand-sand/50 text-brand-ink/80 hover:text-brand-ink border border-transparent"
+                : "bg-brand-sand/50 text-brand-ink/80 hover:text-brand-ink"
             }`}
           >
-            Pendientes ({pendientes.length})
+            Faltan ({pendientes.length})
           </button>
           <button
             type="button"
-            aria-pressed={filtroEstado === "servidos"} onClick={() => setFiltroEstado("servidos")}
-            className={`rounded-xl px-3 py-1.5 text-sm font-bold transition-all ${
+            aria-pressed={filtroEstado === "servidos"}
+            onClick={() => setFiltroEstado("servidos")}
+            className={`rounded-xl px-2.5 py-2 text-xs sm:text-sm font-bold transition-all ${
               filtroEstado === "servidos"
                 ? "bg-emerald-700 text-white shadow-sm"
-                : "bg-brand-sand/50 text-brand-ink/80 hover:text-brand-ink border border-transparent"
+                : "bg-brand-sand/50 text-brand-ink/80 hover:text-brand-ink"
             }`}
           >
-            Registrados ({servidos.length})
+            Listos ({servidos.length})
           </button>
           <button
             type="button"
-            aria-pressed={filtroEstado === "todos"} onClick={() => setFiltroEstado("todos")}
-            className={`rounded-xl px-3 py-1.5 text-sm font-bold transition-all ${
+            aria-pressed={filtroEstado === "todos"}
+            onClick={() => setFiltroEstado("todos")}
+            className={`rounded-xl px-2.5 py-2 text-xs sm:text-sm font-bold transition-all ${
               filtroEstado === "todos"
                 ? "bg-brand-terracotta-deep text-white shadow-sm"
-                : "bg-brand-sand/50 text-brand-ink/80 hover:text-brand-ink border border-transparent"
+                : "bg-brand-sand/50 text-brand-ink/80 hover:text-brand-ink"
             }`}
           >
             Todos ({filas.length})
@@ -805,41 +638,36 @@ export function ConsumoScreen({
         </div>
       </div>
 
-      {/* Barra de Acción Masiva (Cuando hay selección de cuadrilla) */}
-      <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-2 rounded-2xl border border-brand-border/80 bg-brand-sand/95 p-3 shadow-md backdrop-blur-md">
-        <div className="flex items-center gap-3">
+      {/* Barra de Acción Masiva */}
+      {pendientes.length > 0 && (
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 rounded-2xl border border-brand-border/80 bg-brand-sand-deep/70 p-2.5 shadow-sm">
           <button
             type="button"
             onClick={alternarSeleccionarTodosPendientes}
-            disabled={!pendientes.length}
-            className="text-sm font-bold text-brand-terracotta-deep hover:underline disabled:opacity-40"
+            className="text-left text-sm font-bold text-brand-terracotta-deep hover:underline px-1"
           >
-            {seleccionados.length === pendientes.length && pendientes.length > 0
-              ? "Desmarcar todos"
-              : `Seleccionar toda la cuadrilla pendiente (${pendientes.length})`}
+            {seleccionados.length === pendientes.length
+              ? "Quitar selección"
+              : `Seleccionar a los ${pendientes.length} que faltan`}
           </button>
 
           {seleccionados.length > 0 && (
-            <span className="rounded-full bg-brand-terracotta-deep/15 px-2.5 py-0.5 text-sm font-bold text-brand-terracotta-deep">
-              {seleccionados.length} seleccionados
-            </span>
+            <button
+              type="button"
+              onClick={handleMarcarLote}
+              disabled={guardandoLote || (tipoRacion === "colacion" && !productoExtraId)}
+              className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-brand-terracotta-deep px-4 py-2 text-sm font-bold text-white shadow-brand transition-all active:scale-95 disabled:opacity-40"
+            >
+              <IconCheck className="h-4 w-4" />
+              <span>
+                {guardandoLote
+                  ? "Guardando…"
+                  : `Marcar ${seleccionados.length} como servidos`}
+              </span>
+            </button>
           )}
         </div>
-
-        <button
-          type="button"
-          onClick={handleMarcarLote}
-          disabled={guardandoLote || !seleccionados.length || (tipoRacion === "colacion" && !productoExtraId)}
-          className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-brand-terracotta-deep px-5 py-2 text-sm sm:text-sm font-bold text-white shadow-brand transition-all hover:bg-brand-terracotta-deep active:scale-95 disabled:opacity-40"
-        >
-          <IconCheck className="h-4 w-4" />
-          <span>
-            {guardandoLote
-              ? "Registrando lote…"
-              : `Registrar ${seleccionados.length} ${infoServicio.nombreCorto.toLowerCase()}(s) en lote`}
-          </span>
-        </button>
-      </div>
+      )}
 
       {/* Errores si los hay */}
       {mensajesError.length > 0 && (
@@ -1017,6 +845,103 @@ export function ConsumoScreen({
           </div>
         )}
       </div>
+
+      {/* Opciones secundarias del día (agrupadas abajo para no estorbar el marcado diario) */}
+      {(esAdmin || usuarioRol === "encargada") && (
+        <div className="rounded-2xl border border-brand-border/70 bg-brand-card p-3.5 shadow-sm space-y-3">
+          <p className="text-xs font-bold uppercase tracking-wider text-brand-muted">
+            Otras opciones del día
+          </p>
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={() => setMostrarModalCatalogo(true)}
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-brand-border bg-white px-3.5 py-2 text-sm font-bold text-brand-ink hover:bg-brand-sand transition shadow-2xs"
+            >
+              <IconPlus className="h-4 w-4 text-brand-terracotta-deep" />
+              <span>Extras / Colación ({productosExtra.length})</span>
+            </button>
+
+            {esAdmin && (
+              <button
+                type="button"
+                onClick={() => setMostrarResumen(!mostrarResumen)}
+                aria-expanded={mostrarResumen}
+                className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-brand-terracotta-deep px-4 py-2 text-sm font-bold text-white shadow-2xs"
+              >
+                {mostrarResumen ? "Ocultar resumen del día" : "Resumen para WhatsApp"}
+              </button>
+            )}
+
+            <button
+              type="button"
+              onClick={() => {
+                setTipoRacion(tipoRacion === "cama_noche" ? servicioSugeridoActual : "cama_noche");
+                setSeleccionados([]);
+                setMensajesError([]);
+              }}
+              className={`inline-flex min-h-11 items-center gap-1.5 rounded-xl border px-3.5 py-2 text-sm font-bold transition ${
+                tipoRacion === "cama_noche"
+                  ? "border-blue-400 bg-blue-50 text-blue-900"
+                  : "border-brand-border bg-brand-sand/40 text-brand-ink hover:bg-brand-sand"
+              }`}
+            >
+              <span>🛏️ {tipoRacion === "cama_noche" ? "Volver a comidas" : "Registrar noche manual"}</span>
+            </button>
+          </div>
+
+          {esAdmin && mostrarResumen && (
+            <section aria-label="Resumen del día para compartir" className="space-y-3 border-t border-brand-border/60 pt-3">
+              <div>
+                <h3 className="font-display text-lg font-bold text-brand-ink">Resumen para enviar</h3>
+                <p className="mt-0.5 text-xs text-brand-muted">
+                  {empresaNombre ?? "Esta empresa"}. Revisa el texto antes de enviarlo por WhatsApp.
+                </p>
+              </div>
+              <textarea
+                id="resumen-dia-compartir"
+                aria-label="Texto del resumen"
+                readOnly
+                rows={7}
+                value={armarResumenDiaTexto(empresaNombre ?? "esta empresa", resumenDia, headcount)}
+                className="w-full rounded-xl border border-brand-border bg-white p-3 text-sm leading-relaxed text-brand-ink"
+              />
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <button
+                  type="button"
+                  onClick={async () => {
+                    try {
+                      const copiado = await copiarResumenDiaTexto(armarResumenDiaTexto(empresaNombre ?? "esta empresa", resumenDia, headcount));
+                      setAvisoResumen(copiado ? { tono: "exito", texto: "Texto copiado. Ahora puedes pegarlo en WhatsApp." }
+                        : { tono: "error", texto: "No se pudo copiar. Selecciona el texto manualmente." });
+                    } catch {
+                      setAvisoResumen({ tono: "error", texto: "No se pudo copiar. Selecciona el texto manualmente." });
+                    }
+                  }}
+                  className="rounded-xl bg-brand-terracotta-deep px-4 py-3 text-sm font-bold text-white"
+                >
+                  Copiar texto
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    try {
+                      abrirResumenDiaWhatsApp(armarResumenDiaTexto(empresaNombre ?? "esta empresa", resumenDia, headcount));
+                      setAvisoResumen({ tono: "informacion", texto: "Se abrió WhatsApp. Revisa el mensaje y pulsa Enviar allí." });
+                    } catch {
+                      setAvisoResumen({ tono: "error", texto: "No se pudo abrir WhatsApp. Puedes copiar el texto y pegarlo." });
+                    }
+                  }}
+                  className="rounded-xl border border-brand-border bg-white px-4 py-3 text-sm font-bold text-brand-ink"
+                >
+                  Abrir WhatsApp
+                </button>
+              </div>
+              {avisoResumen && <AvisoInterfaz tono={avisoResumen.tono}>{avisoResumen.texto}</AvisoInterfaz>}
+            </section>
+          )}
+        </div>
+      )}
 
       {/* Modal de Detalle Individual, Colación Extra y Corrección Inmutable */}
       {trabajadorSeleccionado && (

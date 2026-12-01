@@ -1,4 +1,5 @@
 import { Dialogo } from "../../components/Dialogo";
+import { TEXTO_SUPUESTOS_MARGEN } from "../../features/costos/umbralesMargen";
 import {
   IconActivity,
   IconBed,
@@ -14,11 +15,22 @@ export type TipoKpiAccion = "margen" | "conciliacion" | "facturacion" | "ocupaci
 
 export interface MetricasMargenInfo {
   margenPorcentaje: number;
+  margenNetoMonto?: number;
   estadoSemaforo: "verde" | "amarillo" | "rojo";
+  /** Ingresos pactados del MES COMPLETO. */
   ingresosTotales: number;
+  /** Costo del mes PROYECTADO (costo por persona-día × persona-días del mes). */
   costosTotales: number;
+  /** Plata efectivamente gastada en compras anotadas este mes. */
+  comprasALaFecha: number;
   costoDiarioTrabajador: number;
   tarifaMinimaSugerida: number;
+  /** Corte a la fecha (opcional para compatibilidad con pruebas existentes). */
+  ingresosDevengados?: number;
+  costoRealALaFecha?: number;
+  margenRealMonto?: number;
+  margenRealPorcentaje?: number;
+  margenRealDisponible?: boolean;
   contratosBajoMinimo?: Array<{ razonSocial: string; tarifa: number }>;
 }
 
@@ -134,20 +146,39 @@ export function ModalPlanAccionKpi({
               <div className="flex items-center gap-2 font-bold text-sm">
                 <span>
                   {metricasMargen.estadoSemaforo === "verde"
-                    ? "✓ Tu ganancia está protegida y saludable"
+                    ? "✓ Tu ganancia proyectada está sana (por validar)"
                     : metricasMargen.estadoSemaforo === "amarillo"
-                    ? "⚠️ Margen en observación: ganando justo"
-                    : "🚨 Alerta: Margen crítico, gastos muy altos"}
+                    ? "⚠️ Ganancia proyectada justa: conviene revisar gastos (por validar)"
+                    : "🚨 Ganancia proyectada baja: revisar compras o tarifas (por validar)"}
                 </span>
               </div>
+              {metricasMargen.margenRealDisponible &&
+                metricasMargen.ingresosDevengados !== undefined &&
+                metricasMargen.costoRealALaFecha !== undefined &&
+                metricasMargen.margenRealPorcentaje !== undefined && (
+                  <p>
+                    <strong>Hasta hoy:</strong> llevas{" "}
+                    <strong>${metricasMargen.ingresosDevengados.toLocaleString("es-CL")}</strong>{" "}
+                    por cobrar y{" "}
+                    <strong>${metricasMargen.costoRealALaFecha.toLocaleString("es-CL")}</strong> en
+                    costo real de lo servido y gastos del mes ({metricasMargen.margenRealPorcentaje}%).
+                  </p>
+                )}
               <p>
-                Este mes has cobrado <strong>${metricasMargen.ingresosTotales.toLocaleString("es-CL")}</strong> y
-                registrado compras por <strong>${metricasMargen.costosTotales.toLocaleString("es-CL")}</strong>.
-                El margen estimado con los registros disponibles es de <strong>{metricasMargen.margenPorcentaje}%</strong>.
+                <strong>Proyección del mes completo:</strong> con{" "}
+                <strong>${metricasMargen.ingresosTotales.toLocaleString("es-CL")}</strong> pactados
+                y un costo proyectado de{" "}
+                <strong>${metricasMargen.costosTotales.toLocaleString("es-CL")}</strong>, el mes
+                cerraría con una ganancia del <strong>{metricasMargen.margenPorcentaje}%</strong>.
               </p>
               <p className="text-xs opacity-90">
-                Mantener a cada trabajador en la pensión te está costando <strong>${metricasMargen.costoDiarioTrabajador.toLocaleString("es-CL")} diarios</strong>.
-                Para no perder plata, la tarifa sugerida mínima para nuevos contratos es <strong>${metricasMargen.tarifaMinimaSugerida.toLocaleString("es-CL")}/noche</strong>.
+                Cada persona te está costando{" "}
+                <strong>${metricasMargen.costoDiarioTrabajador.toLocaleString("es-CL")} al día</strong>.
+                La tarifa mínima sugerida para nuevos contratos es{" "}
+                <strong>${metricasMargen.tarifaMinimaSugerida.toLocaleString("es-CL")}/día</strong>.
+              </p>
+              <p className="text-xs opacity-80 border-t border-current/15 pt-2">
+                {TEXTO_SUPUESTOS_MARGEN}
               </p>
             </div>
 

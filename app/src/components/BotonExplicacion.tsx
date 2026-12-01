@@ -1,3 +1,4 @@
+import { createPortal } from "react-dom";
 import { Dialogo } from "./Dialogo";
 import { useState } from "react";
 
@@ -33,7 +34,7 @@ export function BotonExplicacion({
         ?
       </button>
 
-      {abierto && (
+      {abierto && createPortal(
         <Dialogo titulo="Explicación" onCerrar={() => setAbierto(false)} className="ui-operativa fixed inset-0 z-50 flex items-center justify-center bg-brand-ink/50 p-4 backdrop-blur-sm animate-fadeIn">
           <div
             className="w-full max-w-sm rounded-3xl border border-brand-border/80 bg-brand-card p-5 shadow-2xl space-y-3.5 animate-scaleUp text-left"
@@ -100,7 +101,8 @@ export function BotonExplicacion({
               ¡Entendido, muchas gracias!
             </button>
           </div>
-        </Dialogo>
+        </Dialogo>,
+        document.body
       )}
     </>
   );

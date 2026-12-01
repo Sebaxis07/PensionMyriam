@@ -12,9 +12,7 @@
 //   3) `npm run dev` en app/ con app/.env apuntando a ese stack.
 import { test, expect, type Route } from "@playwright/test";
 import { Client } from "pg";
-
-const DB_URL =
-  process.env.E2E_DB_URL ?? "postgres://postgres:changeme_dev_password@localhost:55432/postgres";
+import { BOTON_INICIO, DB_URL, EMAIL_ENCARGADA, PASSWORD, esperarSincronizado } from "./entorno";
 
 /** Descarta el modal de bienvenida al tour (HU-40, ajeno a HU-27/28). */
 async function omitirTourDeBienvenida(page: import("@playwright/test").Page) {
@@ -25,11 +23,11 @@ async function omitirTourDeBienvenida(page: import("@playwright/test").Page) {
 
 async function login(page: import("@playwright/test").Page) {
   await page.goto("/");
-  await page.locator('input[type="email"]').fill("encargada@pension-myriam.local");
-  await page.locator('input[type="password"]').fill("Paposo2026!");
+  await page.locator('input[type="email"]').fill(EMAIL_ENCARGADA);
+  await page.locator('input[type="password"]').fill(PASSWORD);
   await page.getByRole("button", { name: "Ingresar" }).click();
-  await expect(page.getByText("Habitaciones de la Pensión")).toBeVisible({ timeout: 15_000 });
-  await expect(page.getByText("Sincronizado")).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByRole("button", { name: BOTON_INICIO }).first()).toBeVisible({ timeout: 15_000 });
+  await esperarSincronizado(page);
 }
 
 /**
@@ -61,7 +59,7 @@ test("HU-27: check-in, registro de consumo y cambio de estado funcionan sin cone
   // bucket de sync distinto al de habitaciones/reservas.
   await page.locator("#tour-nav-consumos").click();
   await expect(page.getByText("Pedro Almonte").first()).toBeVisible({ timeout: 20_000 });
-  await page.getByRole("button", { name: "Habitaciones" }).click();
+  await page.getByRole("button", { name: BOTON_INICIO }).first().click();
 
   await context.setOffline(true);
 
@@ -102,7 +100,7 @@ test("HU-27: check-in, registro de consumo y cambio de estado funcionan sin cone
   // ---------------------------------------------------------------
   // Flujo 3: Cambio de estado sin conexión (check-out, pieza #2).
   // ---------------------------------------------------------------
-  await page.getByRole("button", { name: "Habitaciones" }).click();
+  await page.getByRole("button", { name: BOTON_INICIO }).first().click();
   const inicioCheckout = Date.now();
   await page.getByRole("button", { name: /^#2 /, exact: false }).click();
   await page.getByRole("button", { name: "Registrar salida" }).click();

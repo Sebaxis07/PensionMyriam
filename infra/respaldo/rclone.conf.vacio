@@ -1,0 +1,2 @@
+# Archivo vacio de marcador para montar rclone.conf en Docker Compose.
+# En produccion reemplaza RCLONE_CONFIG_HOST en infra/.env por la ruta real de tu rclone.conf.

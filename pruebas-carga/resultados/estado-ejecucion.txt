@@ -1,0 +1,9 @@
+ESTADO DE EJECUCION DE PRUEBAS DE CARGA (CP-14, CP-15 y CP-16)
+Fecha: 30 de noviembre de 2026
+
+Resultado en esta sesion: NO EJECUTADAS EN VIVO
+Motivo real:
+1. k6 no esta instalado en este equipo (where.exe k6 sin resultados).
+2. Docker Desktop estaba detenido en esta sesion (wsl docker-desktop en estado Stopped), por lo que el stack de infra/docker-compose.yml no estaba levantado para recibir trafico ni para medir docker stats.
+
+Los scripts reproducibles (cp14-carga-30-vus.js, cp15-rafaga-270-filas.js, cp16-memoria-bajo-carga.sh y postman_coleccion_api.json) quedan versionados en pruebas-carga/ listos para ejecutarse apenas se inicie Docker Desktop.

@@ -1,7 +1,18 @@
 import { AvisoInterfaz } from "../../components/MensajeInterfaz";
 import { useState, useMemo } from "react";
 import { useInsumos, useComprasRecientes } from "../../features/costos/useInsumos";
+import { useConteoStockHabilitado } from "../../features/costos/useConteoStock";
+import { useInterruptoresCostos } from "../../features/costos/useUmbralesCostos";
+import {
+  formatearCantidadBase,
+  formatearPrecioReferencia,
+  inferirUnidadBase
+} from "../../features/costos/unidadesBase";
 import { RegistrarCompraModal } from "./RegistrarCompraModal";
+import { ConfigUmbralesCostosModal } from "./ConfigUmbralesCostosModal";
+import { PlatosRecetasScreen } from "./PlatosRecetasScreen";
+import { StockInsumosScreen } from "./StockInsumosScreen";
+import { ConteoSemanalScreen } from "./ConteoSemanalScreen";
 import {
   IconApple,
   IconChartBar,
@@ -22,9 +33,10 @@ import { mesHoySantiago } from "../../lib/fechaNegocio";
 
 interface ModuloCostosProps {
   usuarioId: string;
+  onIrAConteo?: () => void;
 }
 
-type SubTabCostos = "compras" | "pmp" | "gastos";
+type SubTabCostos = "compras" | "pmp" | "gastos" | "recetas" | "stock" | "contar";
 
 const CATEGORIAS_INFO: Record<
   string,
@@ -68,10 +80,23 @@ const CATEGORIAS_INFO: Record<
   }
 };
 
-export function ModuloCostos({ usuarioId }: ModuloCostosProps) {
+export function ModuloCostos({ usuarioId, onIrAConteo }: ModuloCostosProps) {
   const [subTab, setSubTab] = useState<SubTabCostos>("compras");
+  const { habilitado: conteoHabilitado } = useConteoStockHabilitado();
+  const { interruptores } = useInterruptoresCostos();
+  const [platoRecetaInicial, setPlatoRecetaInicial] = useState<string | null>(null);
+  const subTabEfectivo: SubTabCostos =
+    (subTab === "recetas" || subTab === "stock") && !interruptores.recetasHabilitado
+      ? "compras"
+      : subTab === "contar" && !conteoHabilitado
+      ? "compras"
+      : subTab;
   const [avisoCompra, setAvisoCompra] = useState(false);
+  // Avisos que dejó el último registro (unidad de medida distinta a la
+  // que ya tenía el producto). No bloquean nada: la compra ya se anotó.
+  const [avisosUnidad, setAvisosUnidad] = useState<string[]>([]);
   const [mostrarModalCompra, setMostrarModalCompra] = useState(false);
+  const [mostrarModalUmbrales, setMostrarModalUmbrales] = useState(false);
   const [filtroCategoria, setFiltroCategoria] = useState<string>("todas");
   const [busqueda, setBusqueda] = useState<string>("");
 
@@ -142,129 +167,181 @@ export function ModuloCostos({ usuarioId }: ModuloCostosProps) {
   return (
     <div className="ui-operativa mx-auto flex w-full max-w-5xl flex-col gap-6 animate-fadeIn">
       {avisoCompra && <AvisoInterfaz tono="exito">Compra registrada en este celular. Revisa el indicador para saber si quedan cambios por enviar.</AvisoInterfaz>}
-      {/* 1. Cabecera del Módulo con Acción Destacada */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-3xl border border-brand-border/80 bg-brand-card p-5 md:p-6 shadow-card">
-        <div className="flex items-center gap-3.5">
-          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-amber-100 text-amber-900 border border-amber-300 shadow-sm">
-            <IconShoppingCart className="h-6 w-6 text-amber-900" />
+      {avisosUnidad.map((aviso) => (
+        <AvisoInterfaz key={aviso} tono="informacion">{aviso}</AvisoInterfaz>
+      ))}
+      {/* 1. Cabecera del Módulo adaptada a celular: acción principal + metas */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl border border-brand-border/80 bg-brand-card p-4 md:p-5 shadow-card">
+        <div className="flex items-center gap-3">
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-amber-100 text-amber-900 border border-amber-300 shadow-sm">
+            <IconShoppingCart className="h-5 w-5 text-amber-900" />
           </div>
-          <div>
-            <div className="flex items-center gap-2">
-              <h2 className="font-display text-2xl font-black text-brand-ink leading-tight">
-                Control de Compras y Costos
-              </h2>
-              <span className="rounded-full bg-brand-terracotta-deep/10 px-2.5 py-0.5 text-sm font-bold text-brand-terracotta-deep border border-brand-terracotta/20">
-                Mercadería
-              </span>
-            </div>
-            <p className="text-sm text-brand-ink/80 mt-0.5">
-              Anota las compras de mercadería, gas y aseo para calcular el costo real promedio por kilo y ración.
+          <div className="min-w-0">
+            <h2 className="font-display text-lg md:text-2xl font-black text-brand-ink leading-tight">
+              Mercadería y despensa
+            </h2>
+            <p className="text-xs sm:text-sm text-brand-ink/80 mt-0.5">
+              Compras, precios, recetas, stock y conteo en un solo lugar.
             </p>
           </div>
         </div>
 
-        <button
-          type="button"
-          onClick={() => setMostrarModalCompra(true)}
-          className="flex items-center justify-center gap-2 rounded-2xl bg-brand-terracotta-deep hover:bg-brand-terracotta-deep px-5 py-3 text-sm font-black text-white shadow-brand transition active:scale-95 shrink-0"
-        >
-          <IconPlus className="h-4 w-4" />
-          <span>+ Anotar Compra</span>
-        </button>
+        <div className="grid grid-cols-2 sm:flex items-center gap-2 shrink-0">
+          <button
+            type="button"
+            onClick={() => setMostrarModalUmbrales(true)}
+            className="flex min-h-12 items-center justify-center gap-1.5 rounded-2xl border border-brand-border bg-white px-3.5 py-2.5 text-sm font-bold text-brand-ink hover:bg-brand-sand-deep transition active:scale-95"
+          >
+            <IconFilter className="h-4 w-4 text-brand-terracotta-deep" />
+            <span>Metas</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setMostrarModalCompra(true)}
+            className="flex min-h-12 items-center justify-center gap-1.5 rounded-2xl bg-brand-terracotta-deep px-4 py-2.5 text-sm font-black text-white shadow-brand transition active:scale-95 shrink-0"
+          >
+            <IconPlus className="h-4 w-4" />
+            <span>Anotar compra</span>
+          </button>
+        </div>
       </div>
 
       {/* 2. Tarjetas de Resumen Rápido del Mes */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 md:gap-4">
-        <div className="rounded-3xl border border-brand-border/70 bg-brand-card p-4 md:p-5 shadow-card">
+        <div className="rounded-2xl border border-brand-border/70 bg-brand-card p-4 shadow-card">
           <div className="flex items-center justify-between">
-            <span className="text-sm font-bold uppercase tracking-wider text-brand-ink/80">
-              Gasto Este Mes
+            <span className="text-xs font-bold uppercase tracking-wider text-brand-muted">
+              Gastado este mes
             </span>
             <IconDollarSign className="h-5 w-5 text-brand-terracotta-deep" />
           </div>
-          <p className="font-display text-2xl md:text-3xl font-black text-brand-ink mt-2">
+          <p className="font-display text-2xl md:text-3xl font-black text-brand-ink mt-1.5">
             ${resumenMes.totalGastadoMes.toLocaleString("es-CL")}
           </p>
-          <p className="text-xs text-brand-ink/80 mt-1">
-            {resumenMes.totalComprasMes} compras anotadas en el mes
+          <p className="text-xs text-brand-ink/80 mt-0.5">
+            {resumenMes.totalComprasMes} compras anotadas
           </p>
         </div>
 
-        <div className="rounded-3xl border border-brand-border/70 bg-brand-card p-4 md:p-5 shadow-card">
+        <div className="hidden sm:block rounded-2xl border border-brand-border/70 bg-brand-card p-4 shadow-card">
           <div className="flex items-center justify-between">
-            <span className="text-sm font-bold uppercase tracking-wider text-brand-ink/80">
-              Catálogo Insumos
+            <span className="text-xs font-bold uppercase tracking-wider text-brand-muted">
+              Productos
             </span>
             <IconClipboardCheck className="h-5 w-5 text-brand-terracotta-deep" />
           </div>
-          <p className="font-display text-2xl md:text-3xl font-black text-brand-ink mt-2">
-            {insumos.length} productos
+          <p className="font-display text-2xl md:text-3xl font-black text-brand-ink mt-1.5">
+            {insumos.length}
           </p>
-          <p className="text-xs text-brand-ink/80 mt-1">
-            Con costo promedio calculado
+          <p className="text-xs text-brand-ink/80 mt-0.5">
+            Con precio promedio calculado
           </p>
         </div>
 
-        <div className="rounded-3xl border border-brand-border/70 bg-brand-card p-4 md:p-5 shadow-card">
+        <div className="hidden sm:block rounded-2xl border border-brand-border/70 bg-brand-card p-4 shadow-card">
           <div className="flex items-center justify-between">
-            <span className="text-sm font-bold uppercase tracking-wider text-brand-ink/80">
-              Última Compra
+            <span className="text-xs font-bold uppercase tracking-wider text-brand-muted">
+              Última compra
             </span>
             <IconShoppingCart className="h-5 w-5 text-brand-terracotta-deep" />
           </div>
-          <p className="font-display text-base md:text-lg font-bold text-brand-ink mt-2 truncate">
+          <p className="font-display text-base md:text-lg font-bold text-brand-ink mt-1.5 truncate">
             {compras[0] ? compras[0].insumo_nombre : "Sin compras aún"}
           </p>
-          <p className="text-xs text-brand-ink/80 mt-1">
-            {compras[0] ? `Fecha: ${compras[0].fecha}` : "Registra tu primera compra"}
+          <p className="text-xs text-brand-ink/80 mt-0.5">
+            {compras[0] ? `Fecha: ${compras[0].fecha}` : "Anota tu primera compra"}
           </p>
         </div>
       </div>
 
-      {/* 3. Selector de Pestañas Principales del Módulo */}
-      <div className="flex flex-wrap items-center gap-2 border-b border-brand-border/70 pb-3">
+      {/* 3. Selector de Pestañas Principales — limpio y cómodo en celular */}
+      <div className="grid grid-cols-3 sm:flex sm:flex-wrap items-center gap-2 border-b border-brand-border/70 pb-3">
         <button
           type="button"
           onClick={() => setSubTab("compras")}
-          className={`flex items-center gap-2 rounded-2xl px-5 py-2.5 text-sm md:text-sm font-bold transition-all ${
-            subTab === "compras"
+          className={`flex min-h-11 items-center justify-center gap-1.5 rounded-xl px-2.5 sm:px-4 py-2 text-xs sm:text-sm font-bold transition-all ${
+            subTabEfectivo === "compras"
               ? "bg-brand-terracotta-deep text-white shadow-brand"
-              : "bg-brand-card text-brand-ink/80 hover:text-brand-ink border border-brand-border/70"
+              : "bg-brand-card text-brand-ink/85 hover:text-brand-ink border border-brand-border/70"
           }`}
         >
-          <IconShoppingCart className="h-4 w-4" />
-          <span>Historial de Compras ({compras.length})</span>
+          <IconShoppingCart className="h-4 w-4 shrink-0" />
+          <span className="truncate">Compras</span>
         </button>
 
         <button
           type="button"
           onClick={() => setSubTab("pmp")}
-          className={`flex items-center gap-2 rounded-2xl px-5 py-2.5 text-sm md:text-sm font-bold transition-all ${
-            subTab === "pmp"
+          className={`flex min-h-11 items-center justify-center gap-1.5 rounded-xl px-2.5 sm:px-4 py-2 text-xs sm:text-sm font-bold transition-all ${
+            subTabEfectivo === "pmp"
               ? "bg-brand-terracotta-deep text-white shadow-brand"
-              : "bg-brand-card text-brand-ink/80 hover:text-brand-ink border border-brand-border/70"
+              : "bg-brand-card text-brand-ink/85 hover:text-brand-ink border border-brand-border/70"
           }`}
         >
-          <IconClipboardCheck className="h-4 w-4" />
-          <span>Catálogo y Precios Promedio ({insumos.length})</span>
+          <IconDollarSign className="h-4 w-4 shrink-0" />
+          <span className="truncate">Precios</span>
         </button>
 
         <button
           type="button"
           onClick={() => setSubTab("gastos")}
-          className={`flex items-center gap-2 rounded-2xl px-5 py-2.5 text-sm md:text-sm font-bold transition-all ${
-            subTab === "gastos"
+          className={`flex min-h-11 items-center justify-center gap-1.5 rounded-xl px-2.5 sm:px-4 py-2 text-xs sm:text-sm font-bold transition-all ${
+            subTabEfectivo === "gastos"
               ? "bg-brand-terracotta-deep text-white shadow-brand"
-              : "bg-brand-card text-brand-ink/80 hover:text-brand-ink border border-brand-border/70"
+              : "bg-brand-card text-brand-ink/85 hover:text-brand-ink border border-brand-border/70"
           }`}
         >
-          <IconChartBar className="h-4 w-4" />
-          <span>Distribución del Gasto</span>
+          <IconChartBar className="h-4 w-4 shrink-0" />
+          <span className="truncate">Por tipo</span>
         </button>
+
+        {interruptores.recetasHabilitado && (
+          <>
+            <button
+              type="button"
+              onClick={() => setSubTab("recetas")}
+              className={`flex min-h-11 items-center justify-center gap-1.5 rounded-xl px-2.5 sm:px-4 py-2 text-xs sm:text-sm font-bold transition-all ${
+                subTabEfectivo === "recetas"
+                  ? "bg-brand-terracotta-deep text-white shadow-brand"
+                  : "bg-brand-card text-brand-ink/85 hover:text-brand-ink border border-brand-border/70"
+              }`}
+            >
+              <IconUtensils className="h-4 w-4 shrink-0" />
+              <span className="truncate">Recetas</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setSubTab("stock")}
+              className={`flex min-h-11 items-center justify-center gap-1.5 rounded-xl px-2.5 sm:px-4 py-2 text-xs sm:text-sm font-bold transition-all ${
+                subTabEfectivo === "stock"
+                  ? "bg-brand-terracotta-deep text-white shadow-brand"
+                  : "bg-brand-card text-brand-ink/85 hover:text-brand-ink border border-brand-border/70"
+              }`}
+            >
+              <IconPackage className="h-4 w-4 shrink-0" />
+              <span className="truncate">Stock</span>
+            </button>
+          </>
+        )}
+
+        {conteoHabilitado && (
+          <button
+            type="button"
+            onClick={() => setSubTab("contar")}
+            className={`flex min-h-11 items-center justify-center gap-1.5 rounded-xl px-2.5 sm:px-4 py-2 text-xs sm:text-sm font-bold transition-all ${
+              subTabEfectivo === "contar"
+                ? "bg-brand-terracotta-deep text-white shadow-brand"
+                : "bg-brand-card text-brand-ink/85 hover:text-brand-ink border border-brand-border/70"
+            }`}
+          >
+            <IconClipboardCheck className="h-4 w-4 shrink-0" />
+            <span className="truncate">Contar</span>
+          </button>
+        )}
       </div>
 
       {/* 4. Barra de Filtros y Búsqueda */}
-      {(subTab === "compras" || subTab === "pmp") && (
+      {(subTabEfectivo === "compras" || subTabEfectivo === "pmp") && (
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
           {/* Buscador */}
           <div className="relative flex-1">
@@ -325,7 +402,7 @@ export function ModuloCostos({ usuarioId }: ModuloCostosProps) {
       )}
 
       {/* 5. Contenido de la Sub-Pestaña: Historial de Compras */}
-      {subTab === "compras" && (
+      {subTabEfectivo === "compras" && (
         <div className="space-y-3">
           {comprasFiltradas.length === 0 ? (
             <div className="rounded-3xl border border-dashed border-brand-border/90 bg-brand-card p-12 text-center shadow-card">
@@ -358,7 +435,11 @@ export function ModuloCostos({ usuarioId }: ModuloCostosProps) {
                   bg: "bg-gray-50 border-gray-200",
                   text: "text-gray-800"
                 };
-                const costoUnitario = c.cantidad > 0 ? Math.round(c.monto_total / c.cantidad) : null;
+                const cantidadMostrada =
+                  c.cantidad_compra && c.cantidad_compra > 0 ? c.cantidad_compra : c.cantidad;
+                const unidadMostrada = c.unidad_compra || "unidades/kg";
+                const costoUnitario =
+                  cantidadMostrada > 0 ? Math.round(c.monto_total / cantidadMostrada) : null;
                 const costoPorRacion =
                   c.rendimiento_estimado && c.rendimiento_estimado > 0
                     ? Math.round(c.monto_total / c.rendimiento_estimado)
@@ -401,12 +482,12 @@ export function ModuloCostos({ usuarioId }: ModuloCostosProps) {
                       <div className="mt-3.5 flex flex-wrap items-center gap-2 pt-3 border-t border-brand-border/50 text-sm">
                         <div className="rounded-xl bg-brand-sand-deep px-2.5 py-1 font-semibold text-brand-ink border border-brand-border/50 flex items-center gap-1">
                           <IconPackage className="h-3.5 w-3.5 text-brand-ink/80" />
-                          <span>{c.cantidad} unidades/kg</span>
+                          <span>{cantidadMostrada} {unidadMostrada}</span>
                         </div>
                         {costoUnitario !== null && (
                           <div className="rounded-xl bg-brand-sand-deep px-2.5 py-1 font-semibold text-brand-ink border border-brand-border/50 flex items-center gap-1">
                             <IconDollarSign className="h-3.5 w-3.5 text-brand-ink/80" />
-                            <span>${costoUnitario.toLocaleString("es-CL")} / unidad</span>
+                            <span>${costoUnitario.toLocaleString("es-CL")} / {c.unidad_compra || "unidad"}</span>
                           </div>
                         )}
                         {costoPorRacion !== null && (
@@ -430,15 +511,17 @@ export function ModuloCostos({ usuarioId }: ModuloCostosProps) {
         </div>
       )}
 
-      {/* 6. Contenido de la Sub-Pestaña: Catálogo de Insumos y Costos PMP */}
-      {subTab === "pmp" && (
+      {/* 6. Contenido de la Sub-Pestaña: Precios promedio de referencia */}
+      {subTabEfectivo === "pmp" && (
         <div className="space-y-4">
           <div className="rounded-3xl border border-amber-200 bg-amber-50/80 p-4 md:p-5 shadow-card flex items-start gap-3.5">
             <IconSparkles className="h-5 w-5 text-amber-800 shrink-0 mt-0.5" />
             <div className="text-sm text-amber-950 space-y-1">
-              <p className="font-bold text-sm">¿Cómo funciona el Costo Promedio Ponderado?</p>
+              <p className="font-bold text-sm">¿A cuánto me está saliendo el kilo o la unidad?</p>
               <p className="text-amber-900 leading-relaxed">
-                Cuando compras mercadería a diferentes precios según el mercado, el sistema calcula automáticamente el costo exacto promedio ponderado por kilo o unidad. Este promedio sirve como referencia para estimar el costo de los servicios; depende de las compras y rendimientos que registres.
+                Aquí ves el precio promedio de cada producto según las compras que anotaste. Sirve
+                como referencia de precio para notar si subió la mercadería (no es el cálculo de
+                ganancia ni lo que queda en la despensa).
               </p>
             </div>
           </div>
@@ -447,10 +530,10 @@ export function ModuloCostos({ usuarioId }: ModuloCostosProps) {
             <div className="rounded-3xl border border-dashed border-brand-border/90 bg-brand-card p-12 text-center shadow-card">
               <IconClipboardCheck className="h-10 w-10 text-brand-ink/60 mx-auto mb-3" />
               <h3 className="font-display text-lg font-bold text-brand-ink">
-                No hay insumos en el catálogo
+                Aún no hay productos anotados
               </h3>
               <p className="text-sm text-brand-ink/80 mt-1 max-w-sm mx-auto">
-                Los insumos se agregan y actualizan automáticamente cada vez que anotas una compra de mercadería.
+                Los productos aparecen y actualizan su precio promedio automáticamente cada vez que anotas una compra de mercadería.
               </p>
             </div>
           ) : (
@@ -462,6 +545,13 @@ export function ModuloCostos({ usuarioId }: ModuloCostosProps) {
                   bg: "bg-gray-50 border-gray-200",
                   text: "text-gray-800"
                 };
+
+                const unidadBase =
+                  ins.unidad_base === "g" || ins.unidad_base === "ml" || ins.unidad_base === "unidad"
+                    ? ins.unidad_base
+                    : inferirUnidadBase(ins.unidad_medida);
+                const precioRef = formatearPrecioReferencia(ins.costo_promedio, unidadBase);
+                const totalFormateado = formatearCantidadBase(ins.cantidad_total, unidadBase);
 
                 return (
                   <div
@@ -483,21 +573,19 @@ export function ModuloCostos({ usuarioId }: ModuloCostosProps) {
 
                       <div className="mt-4 rounded-2xl bg-brand-sand-deep p-3 border border-brand-border/60">
                         <p className="text-xs font-bold uppercase tracking-wider text-brand-ink/80">
-                          Costo promedio de compra
+                          Precio promedio de referencia
                         </p>
                         <p className="font-display text-xl font-black text-brand-ink mt-0.5">
-                          ${Math.round(ins.costo_promedio).toLocaleString("es-CL")}
+                          ${precioRef.monto.toLocaleString("es-CL")}
                           <span className="text-sm font-normal text-brand-ink/80 ml-1">
-                            / {ins.unidad_medida}
+                            / {precioRef.etiquetaUnidad}
                           </span>
                         </p>
                       </div>
 
                       <div className="mt-3 flex items-center justify-between text-sm text-brand-ink/80 px-1">
-                        <span>Total acumulado:</span>
-                        <span className="font-bold text-brand-ink">
-                          {ins.cantidad_total} {ins.unidad_medida}
-                        </span>
+                        <span>Comprado en total:</span>
+                        <span className="font-bold text-brand-ink">{totalFormateado}</span>
                       </div>
                     </div>
                   </div>
@@ -509,14 +597,14 @@ export function ModuloCostos({ usuarioId }: ModuloCostosProps) {
       )}
 
       {/* 7. Contenido de la Sub-Pestaña: Distribución del Gasto Mensual */}
-      {subTab === "gastos" && (
+      {subTabEfectivo === "gastos" && (
         <div className="space-y-4">
           <div className="rounded-3xl border border-brand-border/80 bg-brand-card p-5 md:p-6 shadow-card">
             <h3 className="font-display text-lg font-black text-brand-ink mb-1">
-              Desglose de Gastos del Mes en Curso
+              ¿En qué se fue la plata este mes?
             </h3>
             <p className="text-sm text-brand-ink/80 mb-6">
-              Observa claramente en qué se está invirtiendo el presupuesto de compras de la pensión.
+              Mira cuánto gastaste en cada tipo de compra para saber dónde se va más presupuesto.
             </p>
 
             <div className="space-y-4">
@@ -561,11 +649,39 @@ export function ModuloCostos({ usuarioId }: ModuloCostosProps) {
                 Total Acumulado del Mes:
               </span>
               <span className="font-display text-2xl font-black text-brand-terracotta-deep">
-                ${resumenMes.totalGastadoMes.toLocaleString("es-CL")} CLP
+                ${resumenMes.totalGastadoMes.toLocaleString("es-CL")}
               </span>
             </div>
           </div>
         </div>
+      )}
+
+      {/* 8. Contenido de la Sub-Pestaña: Platos y recetas (Fase 2 v2, detrás de recetas_habilitado) */}
+      {subTabEfectivo === "recetas" && interruptores.recetasHabilitado && (
+        <PlatosRecetasScreen
+          usuarioId={usuarioId}
+          platoIdInicial={platoRecetaInicial}
+          onPlatoInicialConsumido={() => setPlatoRecetaInicial(null)}
+        />
+      )}
+
+      {/* 9. Contenido de la Sub-Pestaña: Stock por producto (Fase 3 v2, detrás de recetas_habilitado) */}
+      {subTabEfectivo === "stock" && interruptores.recetasHabilitado && (
+        <StockInsumosScreen
+          onIrAConteo={() => {
+            if (conteoHabilitado) setSubTab("contar");
+            else onIrAConteo?.();
+          }}
+          onAbrirRecetaPlato={(platoId) => {
+            setPlatoRecetaInicial(platoId);
+            setSubTab("recetas");
+          }}
+        />
+      )}
+
+      {/* 10. Contenido de la Sub-Pestaña: Contar despensa (aquí mismo, sin cambiar de pestaña) */}
+      {subTabEfectivo === "contar" && conteoHabilitado && (
+        <ConteoSemanalScreen usuarioId={usuarioId} esAdmin={true} />
       )}
 
       {/* Modal de Registro de Compra */}
@@ -573,8 +689,16 @@ export function ModuloCostos({ usuarioId }: ModuloCostosProps) {
         <RegistrarCompraModal
           usuarioId={usuarioId}
           onCerrar={() => setMostrarModalCompra(false)}
-          onCompraGuardada={() => setAvisoCompra(true)}
+          onCompraGuardada={(advertencias) => {
+            setAvisoCompra(true);
+            setAvisosUnidad(advertencias ?? []);
+          }}
         />
+      )}
+
+      {/* Modal de Umbrales y Supuestos (Fase 1 v2) */}
+      {mostrarModalUmbrales && (
+        <ConfigUmbralesCostosModal onCerrar={() => setMostrarModalUmbrales(false)} />
       )}
     </div>
   );
