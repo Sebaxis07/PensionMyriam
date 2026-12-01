@@ -64,9 +64,9 @@ export function RackHotelero({
     reserva?: ReservaRow;
   } | null>(null);
 
-  // Consultar las piezas (su cantidad no es fija: ver CLAUDE.md)
+  // Consultar las piezas activas (su cantidad no es fija: ver CLAUDE.md)
   const { data: habitacionesRaw, isLoading: cargandoHabitaciones } = useQuery<HabitacionRow>(
-    "select id, numero, capacidad, estado from habitacion order by numero asc"
+    "select id, numero, capacidad, estado from habitacion where activa = 1 order by numero asc"
   );
   const habitaciones = habitacionesRaw ?? [];
 
