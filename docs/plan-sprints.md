@@ -37,8 +37,7 @@ al cierre planificado de este Sprint — desarrollo iterativo continuado, no un
 incumplimiento de la fecha de cierre original.
 
 ## Sprint 2 — Reservas, habitaciones y aseo · 22/09–12/10/2026 (3 semanas)
-**Objetivo:** la Administradora registra reservas y controla el estado de las ocho
-habitaciones.
+**Objetivo:** la Administradora registra reservas y controla el estado de las 12 habitaciones (9 dobles y 3 individuales, sin límite fijo en la interfaz).
 **Historias:** HU-01 a HU-04 (EP-01), HU-05 a HU-10 (EP-02).
 **Entregable:** reservas, check-in, check-out y aseo diario.
 **Dependencias:** Sprint 1 (sincronización y modelo de datos base).

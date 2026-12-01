@@ -5,7 +5,7 @@ Equipo: Sebastián Vásquez (líder), Paolo Grassi, Benjamín Flores. Metodolog�
 Idioma: código y nombres de tablas en español (como el modelo de datos); commits y comentarios en español.
 
 ## Contexto de negocio
-Microempresa familiar de hospedaje y alimentación. 8 habitaciones. Clientes: turistas (tarifa fija $15.000/noche todo el año) y empresas contratistas mineras (tarifa especial cama + alimentación, estadías de meses a 2 años).
+Microempresa familiar de hospedaje y alimentación. 12 habitaciones (9 dobles y 3 individuales), sin cantidad fija en el código ni en el esquema. Clientes: turistas (tarifa base configurable, por defecto $15.000/noche todo el año) y empresas contratistas mineras (tarifa especial cama + alimentación, estadías de meses a 2 años).
 Dolor central: descuadre entre el cuaderno de consumos de la pensión y la nómina de la empresa contratista.
 Usuarias: Administradora (María) y Encargada de Registro. Solo usan celulares (2). Alfabetización digital básica. NO hay computador.
 Conectividad: Wi-Fi permanente en la casa, pero la señal móvil de Paposo se corta por horas o días.
@@ -42,8 +42,8 @@ usuario (auth_uid, rol: administradora | encargada), habitacion (estado, motivo_
 RLS en todas las tablas según rol. Todo corte de "día" (ledger, conciliación) se calcula en zona horaria `America/Santiago`, nunca en la del servidor (NYC3, UTC).
 
 ## Alcance funcional
-42 historias de usuario (HU-01 a HU-42, 10 épicas EP-01 a EP-06 más EP-07 a EP-10, priorización MoSCoW, RNF-01 a RNF-06) en docs/Historia_de_usuarios_v2.md y docs/historia_v2/historias_usuario.csv. El alcance creció de 30 a 42 HU tras la segunda reunión de seguimiento con la Administradora (HU-31 a HU-42: Ley 21.719, cuentas, guía contextual, configuración del negocio, aviso de rechazos de sincronización).
-Cronograma por Sprint (fechas, historias asignadas, dependencias y avance real documentado) vigente en docs/plan-sprints.md — no lo dupliques aquí para evitar que ambas fuentes se desalineen.
+42 historias de usuario (HU-01 a HU-42, 10 épicas EP-01 a EP-10, priorización MoSCoW, RNF-01 a RNF-06). Fuente oficial vigente: `docs/historia_v2/historias_usuario.csv` (el archivo `docs/Historia_de_usuarios_v2.md` conserva solo las 30 iniciales). Esquema vigente: 36 migraciones (`db/migrations/0001_init.sql` a `0036_respaldo_ejecucion.sql`) y 35 pruebas pgTAP (`db/pgtap/`).
+Cronograma por Sprint vigente en `docs/plan-sprints.md`.
 
 ## Cómo trabajar
 1. Antes de programar, lee docs/ y propone un plan por sprints; espera mi OK.
