@@ -1,0 +1,80 @@
+{
+  "info": {
+    "name": "Pension Senora Miriam API (CP-14 a CP-16 y Seguridad)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Coleccion reproducible para pruebas de API: autenticacion GoTrue, lectura de habitaciones y conciliacion, inmutabilidad de consumo (403) y separacion de roles."
+  },
+  "variable": [
+    { "key": "BASE_URL", "value": "http://localhost:8080" },
+    { "key": "ANON_KEY", "value": "" },
+    { "key": "ADMIN_EMAIL", "value": "admin.demo@pension-local.test" },
+    { "key": "ENCARGADA_EMAIL", "value": "encargada.demo@pension-local.test" },
+    { "key": "PASSWORD", "value": "DemoPension2026!" },
+    { "key": "TOKEN", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "1. Login Administradora (GoTrue)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "apikey", "value": "{{ANON_KEY}}" }
+        ],
+        "url": "{{BASE_URL}}/auth/v1/token?grant_type=password",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\":\"{{ADMIN_EMAIL}}\",\"password\":\"{{PASSWORD}}\"}"
+        }
+      }
+    },
+    {
+      "name": "2. Listar habitaciones activas",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "apikey", "value": "{{ANON_KEY}}" },
+          { "key": "Authorization", "value": "Bearer {{TOKEN}}" }
+        ],
+        "url": "{{BASE_URL}}/rest/v1/habitacion?select=id,numero,capacidad,estado&activa=eq.true&order=numero.asc"
+      }
+    },
+    {
+      "name": "3. Verificar inmutabilidad de consumo (DELETE debe responder 403)",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          { "key": "apikey", "value": "{{ANON_KEY}}" },
+          { "key": "Authorization", "value": "Bearer {{TOKEN}}" }
+        ],
+        "url": "{{BASE_URL}}/rest/v1/consumo?id=eq.00000000-0000-0000-0000-000000000000"
+      }
+    },
+    {
+      "name": "4. Login Encargada (GoTrue)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "apikey", "value": "{{ANON_KEY}}" }
+        ],
+        "url": "{{BASE_URL}}/auth/v1/token?grant_type=password",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\":\"{{ENCARGADA_EMAIL}}\",\"password\":\"{{PASSWORD}}\"}"
+        }
+      }
+    },
+    {
+      "name": "5. Aislamiento financiero Encargada (compra_insumo debe devolver arreglo vacio)",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "apikey", "value": "{{ANON_KEY}}" },
+          { "key": "Authorization", "value": "Bearer {{TOKEN}}" }
+        ],
+        "url": "{{BASE_URL}}/rest/v1/compra_insumo?select=id,monto_total"
+      }
+    }
+  ]
+}
