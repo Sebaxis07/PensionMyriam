@@ -53,8 +53,8 @@ describe("construirDocDefinicionPreFactura (HU-19)", () => {
     expect(contentStr).toContain("PRE-FACTURA MENSUAL");
     expect(contentStr).toContain("Minera Los Cóndores SpA");
     expect(contentStr).toContain("Pedro Almonte");
-    // Espacio de firma para ambas partes (Administradora y empresa).
-    expect(contentStr).toContain("María (Administradora)");
+    // Espacio de firma para ambas partes (titular de la cuenta y empresa).
+    expect(contentStr).toContain("Miriam");
     expect(contentStr).toContain("Supervisor de Faena");
     expect(contentStr).toContain("Minera Los Cóndores SpA");
   });

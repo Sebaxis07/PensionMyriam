@@ -55,3 +55,9 @@ demo-video/salidas/
 
 # Artefactos de compilación de la aplicación de escritorio
 desktop-corporativo/src-tauri/target/
+
+# Carpetas locales/experimentales fuera del repositorio principal
+defensa-3d/
+portal-clientes/
+portal-empresas/
+desktop-corporativo/

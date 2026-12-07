@@ -241,3 +241,65 @@ describe("SupabaseConnector.uploadData — insumo: el PATCH local nunca se sincr
     expect(complete).toHaveBeenCalledTimes(1);
   });
 });
+
+describe("SupabaseConnector.uploadData — Fase 1 conflictos (B05 y B06)", () => {
+  beforeEach(() => {
+    throwOnError.mockReset();
+    from.mockClear();
+    updateFn.mockClear();
+    upsert.mockClear();
+  });
+
+  function crearDatabaseFake(crud: any[]) {
+    const txExecute = vi.fn().mockResolvedValue(undefined);
+    const execute = vi.fn().mockResolvedValue(undefined);
+    const complete = vi.fn().mockResolvedValue(undefined);
+    const writeTransaction = vi.fn(async (cb: (tx: { execute: typeof txExecute }) => Promise<void>) => {
+      await cb({ execute: txExecute });
+    });
+    return {
+      database: {
+        getNextCrudTransaction: vi.fn().mockResolvedValue({ crud, complete }),
+        execute,
+        writeTransaction
+      },
+      txExecute,
+      execute,
+      complete
+    };
+  }
+
+  it("B06: si PUT reserva falla con 23P01 (reserva_no_solapa_trabajador), omite el PATCH trabajador acompañante y revierte", async () => {
+    throwOnError.mockRejectedValueOnce({
+      code: "23P01",
+      message: 'conflicting key value violates exclusion constraint "reserva_no_solapa_trabajador"'
+    });
+
+    const crud = [
+      {
+        table: "reserva",
+        op: UpdateType.PUT,
+        id: "reserva-b06",
+        opData: { trabajador_id: "trab-1", cama_id: "cama-2" }
+      },
+      {
+        table: "trabajador",
+        op: UpdateType.PATCH,
+        id: "trab-1",
+        opData: { cama_id: "cama-2" }
+      }
+    ];
+    const { database, txExecute, execute, complete } = crearDatabaseFake(crud);
+
+    await new SupabaseConnector().uploadData(database as any);
+
+    // El PATCH trabajador acompañante NO debe enviarse al servidor.
+    expect(updateFn).not.toHaveBeenCalled();
+    expect(execute).toHaveBeenCalledWith(
+      expect.stringMatching(/insert into operacion_rechazada/i),
+      expect.arrayContaining(["reserva", UpdateType.PUT])
+    );
+    expect(txExecute).toHaveBeenCalledWith("delete from reserva where id = ?", ["reserva-b06"]);
+    expect(complete).toHaveBeenCalledTimes(1);
+  });
+});

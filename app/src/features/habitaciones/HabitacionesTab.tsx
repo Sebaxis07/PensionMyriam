@@ -26,6 +26,7 @@ export function HabitacionesTab() {
     useGestionHabitaciones();
 
   const aviso = useRef<HTMLDivElement>(null);
+  const formularioRef = useRef<HTMLFormElement>(null);
   const [mostrarFormulario, setMostrarFormulario] = useState(false);
   const [editandoId, setEditandoId] = useState<string | null>(null);
   const [form, setForm] = useState<FormularioHabitacion>(FORMULARIO_VACIO);
@@ -40,6 +41,12 @@ export function HabitacionesTab() {
   useEffect(() => {
     if (mensaje) aviso.current?.scrollIntoView({ block: "nearest" });
   }, [mensaje]);
+
+  useEffect(() => {
+    if (mostrarFormulario) {
+      formularioRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+  }, [mostrarFormulario, editandoId]);
 
   function abrirCrear() {
     setEditandoId(null);
@@ -170,6 +177,7 @@ export function HabitacionesTab() {
 
       {mostrarFormulario && (
         <form
+          ref={formularioRef}
           onSubmit={handleGuardar}
           className="rounded-3xl border border-brand-border/80 bg-brand-sand/30 p-5 space-y-4 shadow-sm animate-in fade-in duration-150"
         >
@@ -286,32 +294,41 @@ export function HabitacionesTab() {
               </div>
             </div>
 
-            <div className="flex items-center gap-1.5 shrink-0 flex-wrap">
+            <div className="flex items-center gap-2 shrink-0 flex-wrap">
               <button
                 type="button"
                 onClick={() => abrirEditar(h)}
-                className="rounded-lg border border-brand-border/80 bg-white px-2.5 py-1.5 text-sm font-bold text-brand-ink hover:bg-brand-sand transition"
+                className="min-h-10 rounded-xl border border-brand-border/80 bg-white px-3.5 py-2 text-sm font-bold text-brand-ink hover:bg-brand-sand transition active:scale-95"
               >
                 Editar
               </button>
               <button
                 type="button"
                 onClick={() => handleCambiarActiva(h)}
-                className={`rounded-lg border px-2.5 py-1.5 text-sm font-bold transition ${
+                className={`min-h-10 rounded-xl border px-3.5 py-2 text-sm font-bold transition active:scale-95 ${
                   h.activa
-                    ? "border-amber-200 bg-amber-50 text-amber-800 hover:bg-amber-100"
-                    : "border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100"
+                    ? "border-amber-200 bg-amber-50 text-amber-900 hover:bg-amber-100"
+                    : "border-emerald-200 bg-emerald-50 text-emerald-900 hover:bg-emerald-100"
                 }`}
               >
                 {h.activa ? "Desactivar" : "Reactivar"}
               </button>
-              <button
-                type="button"
-                onClick={() => abrirEliminar(h)}
-                className="rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-1.5 text-sm font-bold text-rose-700 hover:bg-rose-100 transition"
-              >
-                Eliminar
-              </button>
+              {h.tiene_historial ? (
+                <span
+                  title="Esta pieza tiene reservas o aseos registrados. Usa Desactivar para retirarla sin perder el historial."
+                  className="inline-flex min-h-10 items-center rounded-xl border border-stone-200 bg-stone-100 px-3 py-2 text-xs font-semibold text-stone-600"
+                >
+                  Con historial · solo desactivar
+                </span>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => abrirEliminar(h)}
+                  className="min-h-10 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2 text-sm font-bold text-rose-700 hover:bg-rose-100 transition active:scale-95"
+                >
+                  Eliminar
+                </button>
+              )}
             </div>
           </div>
         ))}
@@ -374,8 +391,12 @@ export function HabitacionesTab() {
               <button
                 type="button"
                 onClick={handleConfirmarEliminar}
-                disabled={eliminando || !online || palabraEscrita !== PALABRA_CONFIRMACION}
-                className="rounded-xl bg-rose-800 px-4 py-3 text-sm font-bold text-white disabled:opacity-50"
+                disabled={
+                  eliminando ||
+                  !online ||
+                  palabraEscrita.trim().toUpperCase() !== PALABRA_CONFIRMACION
+                }
+                className="min-h-11 rounded-xl bg-rose-800 px-4 py-3 text-sm font-bold text-white disabled:opacity-50"
               >
                 {eliminando ? "Eliminando…" : "Eliminar definitivamente"}
               </button>

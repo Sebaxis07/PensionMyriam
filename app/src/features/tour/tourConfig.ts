@@ -98,9 +98,9 @@ export const pasosTourGeneral: DriveStep[] = [
   {
     element: "#tour-switch-modo, #tour-switch-modo-mobile",
     popover: {
-      title: "Modo Operativo y Modo Administración",
+      title: "Modo Día a día y Modo Gestión",
       description:
-        "Si eres Administradora, puedes alternar entre el trabajo diario de la pensión y el panel de administración donde revisas las ganancias y el semáforo del mes.",
+        "Con el perfil Gestión puedes alternar entre el trabajo diario de la pensión y el resumen financiero donde revisas las ganancias y el semáforo del mes.",
       side: "bottom",
       align: "center"
     }
@@ -146,7 +146,7 @@ export const pasosTourAdmin: DriveStep[] = [
     popover: {
       title: "Días de Atraso en Facturación",
       description:
-        "Alerta temprana para que la Administradora cierre los días pendientes y emita las facturas a las empresas antes de que termine el mes.",
+        "Aviso temprano para cerrar los días pendientes y emitir las facturas a las empresas antes de que termine el mes.",
       side: "bottom",
       align: "center"
     }

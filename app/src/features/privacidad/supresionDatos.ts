@@ -62,7 +62,10 @@ export const MARCA_ANONIMIZADO: Record<TipoTitular, string> = {
 
 export function estaAnonimizado(tipo: TipoTitular, nombre: string | null | undefined): boolean {
   if (!nombre) return false;
-  return nombre === MARCA_ANONIMIZADO[tipo];
+  if (nombre === MARCA_ANONIMIZADO[tipo]) return true;
+  if (tipo === "turista" && nombre === "TURISTA ANONIMIZADO (LEY 21.719)") return true;
+  if (tipo === "trabajador" && nombre === "TRABAJADOR ANONIMIZADO (LEY 21.719)") return true;
+  return false;
 }
 
 /**
@@ -100,7 +103,7 @@ export async function solicitarSupresionDatos(
     // de mostrar el error técnico de Postgres.
     if (error.code === "42501" || /facultad exclusiva/i.test(error.message ?? "")) {
       throw new Error(
-        "Eliminar datos personales es una facultad exclusiva de la Administradora."
+        "Solo desde Gestión se pueden eliminar datos personales."
       );
     }
     throw new Error(error.message || "No se pudo completar la eliminación de datos.");

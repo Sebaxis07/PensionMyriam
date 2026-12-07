@@ -60,16 +60,22 @@ export function Reservar({
   usuarioId,
   preseleccion,
   fechaPreseleccionada,
+  fechaFinPreseleccionada,
   onListo
 }: {
   usuarioId: string;
   preseleccion?: string | null;
   fechaPreseleccionada?: string;
+  fechaFinPreseleccionada?: string;
   onListo: () => void;
 }) {
   const fechaInicial = fechaPreseleccionada || fechaHoySantiago();
   const [desde, setDesde] = useState(fechaInicial);
-  const [hasta, setHasta] = useState(sumarDiasYMD(fechaInicial, 1));
+  const [hasta, setHasta] = useState(
+    fechaFinPreseleccionada && fechaFinPreseleccionada >= fechaInicial
+      ? fechaFinPreseleccionada
+      : sumarDiasYMD(fechaInicial, 1)
+  );
   const [habitacionSeleccionadaId, setHabitacionSeleccionadaId] = useState<string | null>(
     preseleccion || null
   );

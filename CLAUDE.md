@@ -30,7 +30,7 @@ CI: GitHub Actions. Ramas por Sprint, PRs.
 - Sin firma digital: la nómina física firmada sigue siendo el respaldo legal.
 - Consumos = libro contable inmutable (Ledger). Prohibido UPDATE/DELETE en `consumo`. Las correcciones son una nueva fila con `consumo_corregido_id` y justificación (RNF-03).
 - Toda operación reintentable (aseo, consumo, sync) lleva `uuid_idempotente` (RNF-06).
-- Ley 21.719 (datos personales, vigente desde diciembre): 7 días después de cerrar la facturación mensual de una empresa, `pg_cron` anonimiza `trabajador` (nombre, RUT) y el nombre del supervisor guardado en `justificacion_descuadre`. Nunca toca `consumo`: el ledger conserva sus filas y sus IDs, solo pierde el nombre legible aguas arriba. La nómina física firmada es el respaldo legal si se necesita el nombre después.
+- Ley 21.719 (datos personales, vigente desde diciembre): al terminar el contrato de una empresa y cerrarse su facturación mensual, más los días de gracia (7 días), `pg_cron` anonimiza `trabajador` (nombre, RUT) y el nombre del supervisor guardado en `justificacion_descuadre` (y desde `0039`, también anonimiza huéspedes turistas tras finalizar su estadía y los días de gracia). Nunca toca `consumo`: el ledger conserva sus filas y sus IDs, solo pierde el nombre legible aguas arriba. La nómina física firmada es el respaldo legal si se necesita el nombre después.
 - Semáforo de margen: la Administradora estima $3–4 millones/mes de ganancia líquida por 30 personas con pensión completa (~50% margen neto). Usar como referencia para umbrales (ej. alerta bajo 15%; tarifa mínima sugerida con 30% de margen).
 - Costeo de insumos por Promedio Móvil Ponderado, calculado sobre el histórico inmutable de `compra_insumo` (nunca un campo que se sobrescribe).
 - Compra de insumos: solo la Administradora la registra (RLS le da INSERT en `compra_insumo`; la Encargada no ve costos ni márgenes).
@@ -43,7 +43,7 @@ RLS en todas las tablas según rol. Todo corte de "día" (ledger, conciliación)
 `habitacion`/`cama` nunca asumen una cantidad fija (ni en el esquema ni en triggers): la UI no debe mostrar números de habitaciones hardcodeados — ver `docs/auditoria/mejoras-operativas.md` para la evidencia real (9 dobles + 3 individuales) vs. los "8" que quedaban en copys antiguos.
 
 ## Alcance funcional
-42 historias de usuario (HU-01 a HU-42, 10 épicas EP-01 a EP-10, priorización MoSCoW, RNF-01 a RNF-06). Fuente oficial vigente: `docs/historia_v2/historias_usuario.csv` (el archivo `docs/Historia_de_usuarios_v2.md` conserva solo las 30 iniciales). Esquema vigente: 36 migraciones (`db/migrations/0001_init.sql` a `0036_respaldo_ejecucion.sql`) y 35 pruebas pgTAP (`db/pgtap/`).
+42 historias de usuario (HU-01 a HU-42, 10 épicas EP-01 a EP-10, priorización MoSCoW, RNF-01 a RNF-06). Fuente oficial vigente: `docs/historia_v2/historias_usuario.csv` (el archivo `docs/Historia_de_usuarios_v2.md` conserva solo las 30 iniciales). Esquema vigente: 42 migraciones (`db/migrations/0001_init.sql` a `0042_rls_reserva_empresa_y_cama.sql`) y 41 archivos pgTAP (`db/pgtap/`).
 Cronograma por Sprint vigente en `docs/plan-sprints.md`.
 
 ## Cómo trabajar

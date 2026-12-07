@@ -70,6 +70,7 @@ describe("Aislamiento financiero de la Encargada (PowerSync sync_rules — BLOQU
     "compra_insumo",
     "insumo",
     "cierre_facturacion",
+    "justificacion_descuadre",
     "auditoria_config_costos",
     "receta_version",
     "receta_item"

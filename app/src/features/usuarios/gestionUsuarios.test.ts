@@ -92,7 +92,7 @@ describe("HU-35 — validación del alta de cuenta", () => {
   it("rechaza cualquier rol distinto de administradora o encargada", () => {
     for (const rol of ["superadmin", "turista", "invitado", ""]) {
       expect(() => validarDatosCuenta({ ...VALIDO, rol: rol as any })).toThrow(
-        /Administradora o Encargada/
+        /Gestión o de Día a día/
       );
     }
   });

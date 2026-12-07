@@ -32,7 +32,11 @@ export function SyncStatusBadge({
   const { data: resumenRechazos, isLoading: revisandoRechazos, error: errorRechazos } = useQuery<{ n: number }>(
     "select count(*) as n from operacion_rechazada where resuelta is null or resuelta = 0"
   );
+  const { data: resumenAvisos } = useQuery<{ n: number }>(
+    "select count(*) as n from aviso_conflicto where resuelto is null or resuelto = 0"
+  );
   const cantidadRechazos = resumenRechazos?.[0]?.n ?? 0;
+  const cantidadAvisos = resumenAvisos?.[0]?.n ?? 0;
   const redDelNavegador = useConexionInterfaz();
   const [connected, setConnected] = useState(powersync.currentStatus?.connected ?? false);
   // Estado de presentación del SDK: no interviene en la cola ni en los reintentos.
@@ -88,6 +92,9 @@ export function SyncStatusBadge({
     if (cantidadRechazos > 0) {
       return <span className="inline-flex items-center gap-1.5 rounded-full border border-red-600/30 bg-red-50 px-2.5 py-1 text-xs font-bold text-red-800"><IconAlertTriangle className="h-3.5 w-3.5 shrink-0" /><span>{compact ? "Necesita atención" : `${cantidadRechazos} registro(s) necesitan revisión${hayEnlace ? "" : " · Sin conexión"}`}</span></span>;
     }
+    if (cantidadAvisos > 0) {
+      return <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-500/50 bg-amber-100 px-2.5 py-1 text-xs font-bold text-amber-900"><IconAlertTriangle className="h-3.5 w-3.5 shrink-0 text-amber-700" /><span>{compact ? "Aviso" : `${cantidadAvisos} aviso(s) por revisar${hayEnlace ? "" : " · Sin conexión"}`}</span></span>;
+    }
     if (!hayEnlace) {
       return (
         <span className={`inline-flex items-center gap-1.5 rounded-full border border-stone-400/40 bg-stone-200/90 text-stone-700 shadow-sm ${
@@ -138,7 +145,7 @@ export function SyncStatusBadge({
         type="button"
         onClick={onClick}
         title="Toca para ver el estado detallado de sincronización y conectividad"
-        aria-label={cantidadRechazos > 0 ? "Ver registros que necesitan atención" : hayEnlace ? huboError ? "Ver problema de conexión" : pendingCount > 0 || enviando ? "Ver cambios pendientes de envío" : "Ver estado: registros al día" : "Ver estado: sin conexión, registros guardados en este celular"}
+        aria-label={cantidadRechazos > 0 ? "Ver registros que necesitan atención" : cantidadAvisos > 0 ? "Ver avisos por revisar" : hayEnlace ? huboError ? "Ver problema de conexión" : pendingCount > 0 || enviando ? "Ver cambios pendientes de envío" : "Ver estado: registros al día" : "Ver estado: sin conexión, registros guardados en este celular"}
         className="ui-operativa inline-flex min-h-11 items-center transition-transform active:scale-95 focus:outline-none focus:ring-2 focus:ring-brand-terracotta/30 rounded-full cursor-pointer"
       >
         <span role="status" aria-live="polite">{badgeContent}</span>

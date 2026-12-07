@@ -32,6 +32,7 @@ export interface HabitacionAdminRow {
   motivo_mantencion: string | null;
   activa: number; // SQLite: 0/1
   reservas_futuras: number;
+  tiene_historial: number; // SQLite: 0/1 (reservas o aseos históricos)
 }
 
 export interface HabitacionFormInput {
@@ -70,7 +71,15 @@ select
     where c.habitacion_id = h.id
       and r.estado = 'confirmada'
       and (r.fecha_fin is null or r.fecha_fin >= ?)
-  ) as reservas_futuras
+  ) as reservas_futuras,
+  case
+    when exists (
+      select 1 from reserva r join cama c on c.id = r.cama_id where c.habitacion_id = h.id
+    ) or exists (
+      select 1 from aseo a where a.habitacion_id = h.id
+    ) then 1
+    else 0
+  end as tiene_historial
 from habitacion h
 order by h.numero asc
 `;

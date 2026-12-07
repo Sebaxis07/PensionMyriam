@@ -27,15 +27,30 @@ type ContratoRow = {
   condicion_tributaria: "neto" | "con_iva" | null;
 };
 
-export function ModuloEmpresas({ usuarioId }: { usuarioId: string }) {
-  const [vista, setVista] = useState<VistaEmpresa>("lista");
-  const [empresaIdSeleccionada, setEmpresaIdSeleccionada] = useState<string | null>(null);
-  const [contratoIdSeleccionado, setContratoIdSeleccionado] = useState<string | null>(null);
+export type SeleccionEmpresaInicial = {
+  empresaId: string;
+  contratoId: string;
+  trabajadorId?: string;
+};
+
+export function ModuloEmpresas({
+  usuarioId,
+  seleccionInicial
+}: {
+  usuarioId: string;
+  seleccionInicial?: SeleccionEmpresaInicial | null;
+}) {
+  const [vista, setVista] = useState<VistaEmpresa>(seleccionInicial ? "detalle_contrato" : "lista");
+  const [empresaIdSeleccionada, setEmpresaIdSeleccionada] = useState<string | null>(
+    seleccionInicial?.empresaId ?? null
+  );
+  const [contratoIdSeleccionado, setContratoIdSeleccionado] = useState<string | null>(
+    seleccionInicial?.contratoId ?? null
+  );
   const [subTab, setSubTab] = useState<SubTabContrato>("nomina");
   const [ajustando, setAjustando] = useState(false);
   const [mostrarDetalleContrato, setMostrarDetalleContrato] = useState(false);
 
-  // Consultar contratos de la empresa seleccionada si aplica
   const { data: contratos, isLoading } = useQuery<ContratoRow>(
     `select id, empresa_id, vigencia_desde, vigencia_hasta, headcount, tarifa_convenida,
             incluye_desayuno, incluye_almuerzo, incluye_cena, condicion_tributaria
@@ -56,6 +71,7 @@ export function ModuloEmpresas({ usuarioId }: { usuarioId: string }) {
     setEmpresaIdSeleccionada(empresaId);
     setContratoIdSeleccionado(contratoId ?? null);
     setSubTab(tabInicial);
+    setMostrarDetalleContrato(false);
     setVista("detalle_contrato");
   }
 
@@ -85,7 +101,7 @@ export function ModuloEmpresas({ usuarioId }: { usuarioId: string }) {
   if (vista === "detalle_contrato" && empresaIdSeleccionada) {
     if (isLoading) {
       return (
-        <div className="ui-operativa mx-auto flex w-full max-w-5xl justify-center py-12">
+        <div className="ui-operativa mx-auto flex w-full max-w-4xl justify-center py-12">
           <div className="h-8 w-8 motion-safe:animate-spin rounded-full border-4 border-brand-terracotta border-t-transparent" />
         </div>
       );
@@ -99,88 +115,98 @@ export function ModuloEmpresas({ usuarioId }: { usuarioId: string }) {
     const razonSocialEmpresa = empresasInfo?.[0]?.razon_social;
 
     return (
-      <div className="ui-operativa mx-auto flex w-full max-w-5xl flex-col gap-3">
-        {/* Navegación y selector de contratos de la empresa (compacto) */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 rounded-2xl border border-brand-border/80 bg-brand-card p-3 sm:p-4 shadow-card">
-          <div className="flex items-center gap-2.5 min-w-0">
-            <button
-              type="button"
-              onClick={() => {
-                setVista("lista");
-                setEmpresaIdSeleccionada(null);
-                setContratoIdSeleccionado(null);
-                setMostrarDetalleContrato(false);
-              }}
-              className="inline-flex min-h-10 shrink-0 items-center gap-1 rounded-xl border border-brand-border bg-white hover:bg-brand-sand px-3 py-1.5 text-xs font-bold text-brand-ink transition active:scale-95 shadow-2xs"
-            >
-              <IconChevronLeft className="h-4 w-4" />
-              <span>Empresas</span>
-            </button>
-            {razonSocialEmpresa && (
-              <span className="font-display font-black text-brand-ink text-base md:text-lg truncate">
-                {razonSocialEmpresa}
-              </span>
-            )}
+      <div className="ui-operativa mx-auto flex w-full max-w-4xl flex-col gap-3">
+        {/* Cabecera unificada: Volver + Nombre + resumen del contrato expandible */}
+        <div className="rounded-2xl border border-brand-border/80 bg-brand-card p-3.5 sm:p-4 shadow-card space-y-3">
+          <div className="flex items-start justify-between gap-2.5">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <button
+                type="button"
+                onClick={() => {
+                  setVista("lista");
+                  setEmpresaIdSeleccionada(null);
+                  setContratoIdSeleccionado(null);
+                  setMostrarDetalleContrato(false);
+                }}
+                className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-xl border border-brand-border bg-brand-sand/60 hover:bg-brand-sand px-3.5 py-2 text-sm font-bold text-brand-ink transition active:scale-95"
+              >
+                <IconChevronLeft className="h-4 w-4 text-brand-terracotta-deep" />
+                <span>Empresas</span>
+              </button>
+
+              {razonSocialEmpresa && (
+                <h2 className="font-display font-black text-brand-ink text-lg sm:text-xl leading-tight break-words">
+                  {razonSocialEmpresa}
+                </h2>
+              )}
+            </div>
           </div>
 
-          {contratos && contratos.length > 1 && (
-            <select
-              aria-label="Contrato de la empresa"
-              value={contratoActivo?.id ?? ""}
-              onChange={(e) => setContratoIdSeleccionado(e.target.value)}
-              className="rounded-xl border border-brand-border bg-white px-3 py-2 text-xs md:text-sm font-bold text-brand-ink focus:border-brand-terracotta focus:outline-none shadow-2xs"
-            >
-              {contratos.map((c) => {
-                const esVigente = c.vigencia_desde <= hoyIso && (!c.vigencia_hasta || c.vigencia_hasta >= hoyIso);
-                const estadoTag = esVigente ? "🟢 Activo" : (c.vigencia_hasta && c.vigencia_hasta < hoyIso ? "⚪ Finalizado" : "🟡 Futuro");
-                return (
-                  <option key={c.id} value={c.id}>
-                    {estadoTag} · {c.vigencia_desde}{c.vigencia_hasta ? ` al ${c.vigencia_hasta}` : ""} ({c.headcount} pers.)
-                  </option>
-                );
-              })}
-            </select>
-          )}
-        </div>
-
-        {contratoActivo ? (
-          <div className="space-y-3">
-            {/* Resumen económico del contrato (compacto por defecto, expandible con 1 toque) */}
-            {contratoActivo.tarifa_convenida != null && (
-              <div className="space-y-2.5">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 rounded-2xl border border-brand-border/80 bg-brand-card px-3.5 py-2.5 shadow-sm">
-                  <div className="text-xs sm:text-sm text-brand-ink">
-                    <span className="font-bold">{contratoActivo.headcount} personas</span>
+          {contratoActivo && (
+            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-brand-border/50 pt-2.5">
+              <p className="text-sm font-bold text-brand-ink">
+                <span>{contratoActivo.headcount} personas</span>
+                {contratoActivo.tarifa_convenida != null && (
+                  <>
                     <span className="text-brand-muted"> · </span>
-                    <span className="font-bold text-brand-terracotta-deep">
+                    <span className="text-brand-terracotta-deep">
                       ${contratoActivo.tarifa_convenida.toLocaleString("es-CL")}/día
                     </span>
-                    <span className="text-brand-muted"> · </span>
-                    <span className="text-brand-muted">
-                      {contratoActivo.vigencia_hasta
-                        ? `${contratoActivo.vigencia_desde} al ${contratoActivo.vigencia_hasta}`
-                        : `Desde ${contratoActivo.vigencia_desde}`}
-                    </span>
-                  </div>
-                  <div className="flex items-center gap-2 shrink-0">
-                    <button
-                      type="button"
-                      onClick={() => setMostrarDetalleContrato((v) => !v)}
-                      className="rounded-xl border border-brand-border bg-brand-sand/50 px-3 py-1.5 text-xs font-bold text-brand-ink hover:bg-brand-sand transition"
-                    >
-                      {mostrarDetalleContrato ? "Ocultar detalle ▲" : "Ver precios y detalle ▼"}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setAjustando(true)}
-                      className="rounded-xl border border-brand-border bg-white px-3 py-1.5 text-xs font-bold text-brand-terracotta-deep hover:bg-brand-sand/40 transition"
-                    >
-                      Cambiar personas
-                    </button>
-                  </div>
-                </div>
+                  </>
+                )}
+              </p>
 
-                {mostrarDetalleContrato && (
+              <button
+                type="button"
+                aria-expanded={mostrarDetalleContrato}
+                onClick={() => setMostrarDetalleContrato((v) => !v)}
+                className="min-h-10 rounded-xl border border-brand-border bg-white px-3.5 py-1.5 text-xs sm:text-sm font-bold text-brand-ink hover:bg-brand-sand/50 active:scale-95 transition"
+              >
+                {mostrarDetalleContrato ? "Ocultar contrato ▲" : "Ver contrato ▼"}
+              </button>
+            </div>
+          )}
+
+          {/* Panel expandible: selector de contratos anteriores, detalle económico y ajuste de personas */}
+          {contratoActivo && mostrarDetalleContrato && (
+            <div className="space-y-3 border-t border-brand-border/60 pt-3">
+              {contratos && contratos.length > 1 && (
+                <div>
+                  <label
+                    htmlFor="selector-contrato-empresa"
+                    className="block text-xs font-bold text-brand-muted mb-1"
+                  >
+                    Contrato seleccionado ({contratos.length} registrados):
+                  </label>
+                  <select
+                    id="selector-contrato-empresa"
+                    aria-label="Contrato de la empresa"
+                    value={contratoActivo.id}
+                    onChange={(e) => setContratoIdSeleccionado(e.target.value)}
+                    className="w-full min-h-11 rounded-xl border border-brand-border bg-white px-3 py-2 text-sm font-bold text-brand-ink focus:border-brand-terracotta focus:outline-none"
+                  >
+                    {contratos.map((c) => {
+                      const esVigente =
+                        c.vigencia_desde <= hoyIso &&
+                        (!c.vigencia_hasta || c.vigencia_hasta >= hoyIso);
+                      const estadoTag = esVigente
+                        ? "🟢 Activo"
+                        : c.vigencia_hasta && c.vigencia_hasta < hoyIso
+                        ? "⚪ Finalizado"
+                        : "🟡 Futuro";
+                      return (
+                        <option key={c.id} value={c.id}>
+                          {estadoTag} · {c.vigencia_desde}
+                          {c.vigencia_hasta ? ` al ${c.vigencia_hasta}` : ""} ({c.headcount} pers.)
+                        </option>
+                      );
+                    })}
+                  </select>
+                </div>
+              )}
+
+              {contratoActivo.tarifa_convenida != null && (
+                <>
                   <EstimacionContratoCard
                     headcount={contratoActivo.headcount}
                     tarifaConvenida={contratoActivo.tarifa_convenida}
@@ -199,10 +225,22 @@ export function ModuloEmpresas({ usuarioId }: { usuarioId: string }) {
                       vigenciaHasta: contratoActivo.vigencia_hasta
                     })}
                   />
-                )}
-              </div>
-            )}
 
+                  <button
+                    type="button"
+                    onClick={() => setAjustando(true)}
+                    className="w-full sm:w-auto min-h-11 rounded-xl border border-brand-terracotta/40 bg-white px-4 py-2 text-sm font-bold text-brand-terracotta-deep hover:bg-brand-sand/40 active:scale-95 transition"
+                  >
+                    Cambiar cantidad de personas del contrato
+                  </button>
+                </>
+              )}
+            </div>
+          )}
+        </div>
+
+        {contratoActivo ? (
+          <div className="space-y-3">
             {ajustando && contratoActivo.tarifa_convenida != null && (
               <AjustarCantidadContratoDialogo
                 usuarioId={usuarioId}
@@ -221,43 +259,45 @@ export function ModuloEmpresas({ usuarioId }: { usuarioId: string }) {
               />
             )}
 
-            {/* Sub-pestañas estilizadas y responsivas */}
-            <div className="grid grid-cols-3 gap-1 sm:gap-2 rounded-2xl border border-brand-border/70 bg-brand-sand/40 p-1.5 shadow-2xs">
+            {/* 3 Pestañas grandes y muy claras (ícono + texto legible en celular) */}
+            <div className="grid grid-cols-3 gap-1.5 rounded-2xl border border-brand-border/80 bg-brand-sand/50 p-1.5 shadow-2xs">
               <button
                 type="button"
                 onClick={() => setSubTab("nomina")}
-                className={`flex items-center justify-center gap-1.5 sm:gap-2 py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold transition-all ${
+                className={`flex min-h-14 flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 rounded-xl px-2 py-2 text-xs sm:text-sm font-black transition-all ${
                   subTab === "nomina"
-                    ? "bg-white text-brand-terracotta-deep shadow-sm"
-                    : "text-brand-muted hover:text-brand-ink hover:bg-white/40"
+                    ? "bg-brand-terracotta-deep text-white shadow-sm"
+                    : "text-brand-ink/80 hover:bg-white/60"
                 }`}
               >
-                <IconUsers className="h-4 w-4 shrink-0" />
-                <span className="truncate">Trabajadores</span>
+                <IconUsers className="h-5 w-5 shrink-0" />
+                <span>Personas</span>
               </button>
+
               <button
                 type="button"
                 onClick={() => setSubTab("conciliacion")}
-                className={`flex items-center justify-center gap-1.5 sm:gap-2 py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold transition-all ${
+                className={`flex min-h-14 flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 rounded-xl px-2 py-2 text-xs sm:text-sm font-black transition-all ${
                   subTab === "conciliacion"
-                    ? "bg-white text-brand-terracotta-deep shadow-sm"
-                    : "text-brand-muted hover:text-brand-ink hover:bg-white/40"
+                    ? "bg-brand-terracotta-deep text-white shadow-sm"
+                    : "text-brand-ink/80 hover:bg-white/60"
                 }`}
               >
-                <IconClipboardCheck className="h-4 w-4 shrink-0" />
-                <span className="truncate">Cuadratura</span>
+                <IconClipboardCheck className="h-5 w-5 shrink-0" />
+                <span>Cuadratura</span>
               </button>
+
               <button
                 type="button"
                 onClick={() => setSubTab("cierre")}
-                className={`flex items-center justify-center gap-1.5 sm:gap-2 py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold transition-all ${
+                className={`flex min-h-14 flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 rounded-xl px-2 py-2 text-xs sm:text-sm font-black transition-all ${
                   subTab === "cierre"
-                    ? "bg-white text-brand-terracotta-deep shadow-sm"
-                    : "text-brand-muted hover:text-brand-ink hover:bg-white/40"
+                    ? "bg-brand-terracotta-deep text-white shadow-sm"
+                    : "text-brand-ink/80 hover:bg-white/60"
                 }`}
               >
-                <IconFileText className="h-4 w-4 shrink-0" />
-                <span className="truncate">Cobro del mes</span>
+                <IconFileText className="h-5 w-5 shrink-0" />
+                <span>Cobro del mes</span>
               </button>
             </div>
 
@@ -287,13 +327,16 @@ export function ModuloEmpresas({ usuarioId }: { usuarioId: string }) {
             )}
           </div>
         ) : (
-          <div className="rounded-3xl border border-brand-border bg-brand-card p-8 text-center text-sm text-brand-muted">
-            Esta empresa no tiene contratos registrados aún.{" "}
+          <div className="rounded-3xl border border-brand-border bg-brand-card p-8 text-center space-y-3">
+            <p className="text-base font-bold text-brand-ink">
+              Esta empresa todavía no tiene contrato.
+            </p>
             <button
+              type="button"
               onClick={() => handleNuevoContrato(empresaIdSeleccionada)}
-              className="font-bold text-brand-terracotta-deep underline"
+              className="min-h-12 rounded-2xl bg-brand-terracotta-deep px-5 py-3 text-sm font-black text-white shadow-brand active:scale-95 transition"
             >
-              Crear el primer contrato
+              Crear primer contrato
             </button>
           </div>
         )}

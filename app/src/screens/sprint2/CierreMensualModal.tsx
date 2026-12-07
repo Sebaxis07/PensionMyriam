@@ -477,7 +477,7 @@ export function CierreMensualModal({
                   <button onClick={() => setConfirmarCierre(true)} disabled={registrandoCierre} className="w-full rounded-xl bg-brand-terracotta-deep px-4 py-3 text-sm font-bold text-white">Cerrar facturación de {periodoTexto}</button>
                 </>}
                 <p className="text-sm">Cerrar facturación no elimina los datos inmediatamente. Las raciones, las fechas y los montos quedan intactos.</p>
-                <p className="text-sm">El plazo configurado es de {config.diasGraciaAnonimizacion} días. El plazo y su aplicación al término del contrato están pendientes de validación con la Administradora.</p>
+                <p className="text-sm">El plazo configurado es de {config.diasGraciaAnonimizacion} días (configurable en Ajustes → Pensión y banco).</p>
                 {errorCierre && <AvisoInterfaz tono="error">{describirErrorUi(errorCierre)}</AvisoInterfaz>}
                 {confirmarCierre && <Dialogo titulo="Confirmar cierre de facturación" onCerrar={() => { if (!registrandoCierre) setConfirmarCierre(false); }} className="ui-operativa fixed inset-0 z-[70] flex items-center justify-center bg-brand-ink/70 p-3">
                   <div className="w-full max-w-lg space-y-4 rounded-3xl border border-brand-border bg-brand-card p-5 shadow-2xl">
