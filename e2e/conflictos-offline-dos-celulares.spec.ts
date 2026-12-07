@@ -339,10 +339,14 @@ test.describe("Fase 1 conflictos offline — dos celulares", () => {
       );
 
       const maria = await abrirCelular(browser, EMAIL_ADMIN);
+      const maria2 = await abrirCelular(browser, EMAIL_ADMIN);
       const encargada = await abrirCelular(browser, EMAIL_ENCARGADA);
 
       try {
         await expect(maria.page.getByRole("button", { name: new RegExp(`^#${numero} `) })).toBeVisible({
+          timeout: 20_000
+        });
+        await expect(maria2.page.getByRole("button", { name: new RegExp(`^#${numero} `) })).toBeVisible({
           timeout: 20_000
         });
         await expect(
@@ -350,9 +354,10 @@ test.describe("Fase 1 conflictos offline — dos celulares", () => {
         ).toBeVisible({ timeout: 20_000 });
 
         await maria.context.setOffline(true);
+        await maria2.context.setOffline(true);
         await encargada.context.setOffline(true);
 
-        // B06: María asigna a Carlos Conflicto a cama1; Encargada asigna al MISMO trabajador a cama2
+        // B06: dos sesiones de Gestión sin señal asignan a Carlos Conflicto a cama1 y cama2
         await maria.page.evaluate(
           async ({ camaId, trabId, contId, uid }) => {
             const ps = (window as any).__powersync;
@@ -368,7 +373,7 @@ test.describe("Fase 1 conflictos offline — dos celulares", () => {
           { camaId: cama1Id, trabId: trabajadorId, contId: contratoId, uid: adminId }
         );
 
-        await encargada.page.evaluate(
+        await maria2.page.evaluate(
           async ({ camaId, trabId, contId, uid }) => {
             const ps = (window as any).__powersync;
             await ps.writeTransaction(async (tx: any) => {
@@ -380,10 +385,10 @@ test.describe("Fase 1 conflictos offline — dos celulares", () => {
               await tx.execute("update trabajador set cama_id = ? where id = ?", [camaId, trabId]);
             });
           },
-          { camaId: cama2Id, trabId: trabajadorId, contId: contratoId, uid: encargadaId }
+          { camaId: cama2Id, trabId: trabajadorId, contId: contratoId, uid: adminId }
         );
 
-        // B03: ambas reservan cama2 para dos turistas en fechas solapadas (septiembre)
+        // B03: Gestión y Día a día reservan cama2 para dos turistas en fechas solapadas (septiembre)
         await maria.page.evaluate(
           async ({ camaId, uid }) => {
             const ps = (window as any).__powersync;
@@ -408,9 +413,17 @@ test.describe("Fase 1 conflictos offline — dos celulares", () => {
           { camaId: cama2Id, uid: encargadaId }
         );
 
-        // Reconecta María primero, luego Encargada
+        // Reconecta María primero, luego maria2 y Encargada
         await maria.context.setOffline(false);
         await esperarSincronizado(maria.page);
+
+        await maria2.context.setOffline(false);
+        await expect(
+          maria2.page
+            .locator("[role=status]:visible")
+            .filter({ hasText: /Necesita atención|necesitan revisión/ })
+            .first()
+        ).toBeVisible({ timeout: 25_000 });
 
         await encargada.context.setOffline(false);
         await expect(
@@ -442,22 +455,26 @@ test.describe("Fase 1 conflictos offline — dos celulares", () => {
         expect(resTurista).toHaveLength(1);
         expect(resTurista[0].huesped_nombre).toBe("Turista María");
 
-        // En el celular de la Encargada se abre la pantalla Revisión con B06 y B03
+        // En el segundo celular de Gestión se abre la pantalla Revisión con B06
+        await abrirPantallaRevision(maria2.page);
+        await expect(maria2.page.getByRole("heading", { name: "Hay 1 cosa que revisar" })).toBeVisible();
+        await expect(
+          maria2.page.getByText(/ya tiene una cama asignada en esas fechas\./)
+        ).toBeVisible();
+        await expect(
+          maria2.page.getByText("Quedó la primera asignación. La segunda no se guardó.")
+        ).toBeVisible();
+
+        // En el celular de Día a día se abre la pantalla Revisión con B03
         await abrirPantallaRevision(encargada.page);
-        await expect(encargada.page.getByRole("heading", { name: "Hay 2 cosas que revisar" })).toBeVisible();
-        await expect(
-          encargada.page.getByText(/ya tiene una cama asignada en esas fechas\./)
-        ).toBeVisible();
-        await expect(
-          encargada.page.getByText("Quedó la primera asignación. La segunda no se guardó.")
-        ).toBeVisible();
+        await expect(encargada.page.getByRole("heading", { name: "Hay 1 cosa que revisar" })).toBeVisible();
         await expect(
           encargada.page.getByText(/Esa cama ya estaba reservada en esas fechas/)
         ).toBeVisible();
         await expect(
           encargada.page.getByText("Quedó la otra reserva. La tuya no se guardó.")
         ).toBeVisible();
-        // La Encargada no ve el acceso a Empresas/Nómina
+        // Día a día no ve el acceso a Empresas/Nómina
         await expect(
           encargada.page.getByRole("button", { name: "Ver al trabajador" })
         ).toHaveCount(0);
@@ -470,6 +487,7 @@ test.describe("Fase 1 conflictos offline — dos celulares", () => {
         await expect(encargada.page.locator('input[type="date"]').nth(1)).toHaveValue("2026-09-17");
       } finally {
         await maria.context.close();
+        await maria2.context.close();
         await encargada.context.close();
       }
     } finally {
