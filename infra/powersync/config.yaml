@@ -79,7 +79,6 @@ sync_rules:
           - select * from trabajador where bucket.activa = 1
           - select * from consumo where bucket.activa = 1
           - select * from conciliacion_diaria where bucket.activa = 1
-          - select * from justificacion_descuadre where bucket.activa = 1
           - select * from producto_extra where bucket.activa = 1
           - select * from tipo_consumo_config where bucket.activa = 1
           # Migración 0026, sección 8 del alcance: auditoría de ajustes
@@ -177,6 +176,7 @@ sync_rules:
         parameters: SELECT 1 as puede_ver FROM usuario WHERE usuario.auth_uid = request.user_id() AND usuario.rol = 'administradora' AND usuario.activa = true
         data:
           - SELECT * FROM cierre_facturacion WHERE bucket.puede_ver = 1
+          - SELECT * FROM justificacion_descuadre WHERE bucket.puede_ver = 1
 
       # insumo/compra_insumo (Sprint 4, HU-22/23) + Fase 1 v2 (0031):
       # costos de mercadería, PMP, factores de conversión y umbrales
