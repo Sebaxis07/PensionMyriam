@@ -42,6 +42,6 @@ describe("resolverOperacionRechazada (HU-42)", () => {
     expect(sql).toMatch(/update operacion_rechazada set resuelta = 1/i);
     expect(sql).not.toMatch(/delete/i);
     expect(params[0]).toBe("usuario-1");
-    expect(params[2]).toBe("rechazo-1");
+    expect(params[3]).toBe("rechazo-1");
   });
 });

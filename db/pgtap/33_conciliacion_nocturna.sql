@@ -71,9 +71,9 @@ select is(
   'la tarea de conciliación nocturna debe quedar activa'
 );
 
-select like(
+select matches(
   (select command from cron.job where jobname = 'conciliar_dia_anterior_nocturno'),
-  '%conciliar_dia()%',
+  'conciliar_dia\(\)',
   'la tarea debe llamar a public.conciliar_dia()'
 );
 
