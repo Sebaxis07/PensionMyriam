@@ -126,7 +126,7 @@ export async function asignarTrabajador(usuarioId: string, input: AsignacionInpu
 export async function desasignarTrabajador(trabajadorId: string): Promise<void> {
   await powersync.writeTransaction(async (tx) => {
     await tx.execute(
-      `update reserva set estado = 'cancelada' where trabajador_id = ? and estado in ('confirmada', 'en_curso')`,
+      `update reserva set estado = 'cancelada' where trabajador_id = ? and estado = 'confirmada'`,
       [trabajadorId]
     );
     await tx.execute("update trabajador set cama_id = null where id = ?", [trabajadorId]);
@@ -137,7 +137,7 @@ export async function desasignarTrabajador(trabajadorId: string): Promise<void> 
 export async function eliminarTrabajador(trabajadorId: string): Promise<void> {
   await powersync.writeTransaction(async (tx) => {
     await tx.execute(
-      `update reserva set estado = 'cancelada' where trabajador_id = ? and estado in ('confirmada', 'en_curso')`,
+      `update reserva set estado = 'cancelada' where trabajador_id = ? and estado = 'confirmada'`,
       [trabajadorId]
     );
     await tx.execute("delete from trabajador where id = ?", [trabajadorId]);
