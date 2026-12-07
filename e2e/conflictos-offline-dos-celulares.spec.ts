@@ -112,7 +112,7 @@ test.describe("Fase 1 conflictos offline — dos celulares", () => {
 
         // 2) María marca mantención DESPUÉS en el tiempo (T2)
         await maria.page.getByRole("button", { name: new RegExp(`^#${numero} `) }).click();
-        await maria.page.getByRole("button", { name: /mantención/i }).click();
+        await maria.page.getByRole("button", { name: "Marcar en mantención" }).click();
         await maria.page.getByRole("button", { name: /Confirmar|Guardar|Poner en mantención/i }).click();
         await expect(
           maria.page.getByRole("button", { name: new RegExp(`^#${numero} .*Mantención`) })
@@ -244,7 +244,7 @@ test.describe("Fase 1 conflictos offline — dos celulares", () => {
 
         // María pone en mantención
         await maria.page.getByRole("button", { name: new RegExp(`^#${numero} `) }).click();
-        await maria.page.getByRole("button", { name: /mantención/i }).click();
+        await maria.page.getByRole("button", { name: "Marcar en mantención" }).click();
         await maria.page.getByRole("button", { name: /Confirmar|Guardar|Poner en mantención/i }).click();
 
         // Encargada reconecta PRIMERO y confirmamos que el check-in llegó a Postgres
