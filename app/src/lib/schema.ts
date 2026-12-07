@@ -455,6 +455,16 @@ const aviso_conflicto = new Table({
   resuelto_en: column.text
 });
 
+// Migración 0043: confirmación explícita e inmutable de que no hubo
+// compras en una semana. Exclusiva de Gestión (bucket costos_insumos).
+const declaracion_sin_compras = new Table({
+  fecha_desde: column.text,
+  fecha_hasta: column.text,
+  registrado_por: column.text,
+  uuid_idempotente: column.text,
+  created_at: column.text
+});
+
 export const AppSchema = new Schema({
   usuario,
   habitacion,
@@ -475,6 +485,7 @@ export const AppSchema = new Schema({
   insumo,
   insumo_unidad_conversion,
   compra_insumo,
+  declaracion_sin_compras,
   movimiento_stock,
   conteo_insumo_config,
   plato,

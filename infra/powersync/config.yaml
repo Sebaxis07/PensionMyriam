@@ -191,6 +191,7 @@ sync_rules:
           - SELECT * FROM config_costos WHERE bucket.puede_ver = 1
           - SELECT * FROM receta_version WHERE bucket.puede_ver = 1
           - SELECT * FROM receta_item WHERE bucket.puede_ver = 1
+          - SELECT * FROM declaracion_sin_compras WHERE bucket.puede_ver = 1
 
       # Migración 0038 (Fase 1 conflictos): avisos amarillos generados en
       # servidor para la usuaria afectada (ej. mantención desplazada por

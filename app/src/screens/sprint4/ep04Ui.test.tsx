@@ -183,7 +183,9 @@ describe("EP-04 UI — TarjetaDespensaEstimada", () => {
       />
     );
 
-    expect(screen.getByText("Faltan compras por anotar")).toBeInTheDocument();
+    expect(
+      screen.getByText("Se sirvió más de lo que se registró como comprado")
+    ).toBeInTheDocument();
     expect(screen.queryByText("-18 raciones")).not.toBeInTheDocument();
     expect(
       screen.getByText(/Es una estimación a partir de lo que anotaste, no un conteo de la despensa/i)

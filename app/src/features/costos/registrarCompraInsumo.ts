@@ -118,6 +118,10 @@ export async function registrarCompraInsumo(params: RegistrarCompraParams): Prom
   if (!nombreInsumo.trim()) {
     throw new Error("El nombre del producto o insumo es obligatorio.");
   }
+  const hoySantiago = fechaHoySantiago();
+  if (fecha > hoySantiago) {
+    throw new Error("La fecha de la compra no puede ser futura. Anota el día en que compraste.");
+  }
   const unidadCompraLimpia = unidadMedida.trim() || "unidad";
   if (factorConversionNuevo != null && (!Number.isFinite(factorConversionNuevo) || factorConversionNuevo <= 0)) {
     throw new Error("El factor de conversión debe ser un número mayor a 0.");

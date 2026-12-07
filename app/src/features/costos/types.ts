@@ -62,7 +62,7 @@ export interface CompraInsumoRow {
   observaciones?: string | null;
 }
 
-export type EstadoSemaforoMargen = "verde" | "amarillo" | "rojo";
+export type EstadoSemaforoMargen = "verde" | "amarillo" | "rojo" | "gris";
 
 export interface MetricasMargen {
   // ------------------------------------------------------------------

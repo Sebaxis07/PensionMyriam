@@ -12,7 +12,8 @@ const TABLAS_APPEND_ONLY_INSERT_PLANO = new Set([
   "movimiento_stock",
   "receta_version",
   "receta_item",
-  "menu_dia"
+  "menu_dia",
+  "declaracion_sin_compras"
 ]);
 
 // Tablas cuya PK real en Postgres no se llama "id" (ver comentario en

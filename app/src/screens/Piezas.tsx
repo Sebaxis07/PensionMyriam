@@ -22,6 +22,9 @@ import { RevisionScreen } from "./RevisionScreen";
 import { useOperacionesRechazadas } from "../features/sync/operacionesRechazadas";
 import { useAvisosConflicto } from "../features/sync/avisosConflicto";
 import { useConteoSemanal, useConteoStockHabilitado } from "../features/costos/useConteoStock";
+import { useVigenciaCostos } from "../features/costos/useVigenciaCostos";
+import { BotonSinComprasSemana } from "./sprint4/BotonSinComprasSemana";
+import { RegistrarCompraModal } from "./sprint4/RegistrarCompraModal";
 import { SyncStatusModal } from "../components/SyncStatusModal";
 import { useTour } from "../features/tour/useTour";
 import { TourMenuModal } from "../features/tour/TourMenuModal";
@@ -62,6 +65,9 @@ export function Piezas({ onLogout }: { onLogout?: () => void }) {
   const { haVistoTour, marcarTourVisto, resetearTourVisto, iniciarTourGeneral, iniciarTourAdmin } = useTour();
   const { habilitado: conteoHabilitado } = useConteoStockHabilitado();
   const { pendientes: pendientesConteo } = useConteoSemanal();
+  const esGestion = usuario?.rol === "administradora";
+  const { vigencia: vigenciaCostos } = useVigenciaCostos(esGestion);
+  const [mostrarModalCompraInicio, setMostrarModalCompraInicio] = useState(false);
 
   // Si se apaga el interruptor mientras alguien estaba en "conteo", volver a inicio.
   useEffect(() => {
@@ -432,6 +438,39 @@ export function Piezas({ onLogout }: { onLogout?: () => void }) {
                     sublabel={pendientesAseo === 0 ? "Al día" : "Por limpiar"}
                   />
                 </div>
+
+                {/* Recordatorio de compras solo para Gestión (nunca para Día a día) */}
+                {esGestion && vigenciaCostos.mostrarRecordatorio && (
+                  <div
+                    role="status"
+                    data-testid="recordatorio-compras-inicio"
+                    className="rounded-2xl border border-stone-300 bg-stone-100/90 p-3.5 sm:p-4 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                  >
+                    <div className="space-y-0.5">
+                      <p className="text-sm font-black text-brand-ink">
+                        {vigenciaCostos.mensajeRecordatorio}
+                      </p>
+                      <p className="text-xs font-semibold text-brand-ink/75">
+                        {vigenciaCostos.etiquetaFechaAlDia}
+                        {vigenciaCostos.esProvisional ? " · Margen en modo Provisional." : ""}
+                      </p>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-2 shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => setMostrarModalCompraInicio(true)}
+                        className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-brand-terracotta-deep px-3.5 py-2 text-xs sm:text-sm font-black text-white shadow-brand active:scale-95"
+                      >
+                        <IconPlus className="h-4 w-4" />
+                        <span>Anotar compra</span>
+                      </button>
+                      <BotonSinComprasSemana
+                        usuarioId={usuario.id}
+                        vigencia={vigenciaCostos}
+                      />
+                    </div>
+                  </div>
+                )}
 
                 {/* Layout Desktop: Habitaciones (izquierda) + Centro de Operaciones (derecha) */}
                 <div className="xl:grid xl:grid-cols-12 xl:gap-6 items-start">
@@ -823,6 +862,15 @@ export function Piezas({ onLogout }: { onLogout?: () => void }) {
             setMostrarBienvenidaTour(false);
             marcarTourVisto();
           }}
+        />
+      )}
+
+      {/* Modal de compra desde el recordatorio de inicio (solo Gestión) */}
+      {esGestion && mostrarModalCompraInicio && (
+        <RegistrarCompraModal
+          usuarioId={usuario.id}
+          onCerrar={() => setMostrarModalCompraInicio(false)}
+          onCompraGuardada={() => setMostrarModalCompraInicio(false)}
         />
       )}
 

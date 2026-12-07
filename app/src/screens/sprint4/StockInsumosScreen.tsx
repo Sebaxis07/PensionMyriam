@@ -63,6 +63,9 @@ export function StockInsumosScreen({
   const { filas, resumenConsumo, insumosEnAlerta } = useStockInsumos();
   const [soloAlerta, setSoloAlerta] = useState(false);
 
+  const insumosNegativos = filas.filter(
+    (f) => f.stockTeoricoBase !== null && f.stockTeoricoBase < 0
+  );
   const filasVisibles = soloAlerta ? insumosEnAlerta : filas;
 
   return (
@@ -103,6 +106,28 @@ export function StockInsumosScreen({
           )}
         </div>
       </div>
+
+      {/* Alerta objetiva cuando se sirvió más de lo comprado */}
+      {insumosNegativos.length > 0 && (
+        <div
+          role="alert"
+          className="rounded-2xl border border-orange-300 bg-orange-50 px-4 py-3.5 text-xs sm:text-sm text-orange-950 space-y-1"
+        >
+          <div className="flex items-center gap-2 font-black">
+            <IconAlertTriangle className="h-4 w-4 shrink-0 text-orange-700" />
+            <span>Se sirvió más de lo que se registró como comprado</span>
+          </div>
+          <p className="text-orange-950/90 leading-relaxed">
+            {insumosNegativos.length === 1
+              ? `El producto ${insumosNegativos[0].nombre} quedó con stock teórico negativo.`
+              : `${insumosNegativos.length} productos quedaron con stock teórico negativo (${insumosNegativos
+                  .slice(0, 3)
+                  .map((i) => i.nombre)
+                  .join(", ")}${insumosNegativos.length > 3 ? "…" : ""}).`}{" "}
+            Anota las compras faltantes con su fecha real o revisa el conteo de despensa.
+          </p>
+        </div>
+      )}
 
       {/* Nota fija obligatoria sobre turistas */}
       <div className="rounded-2xl border border-amber-200 bg-amber-50/80 px-4 py-3 text-xs sm:text-sm text-amber-950">

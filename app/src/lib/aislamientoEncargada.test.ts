@@ -73,7 +73,8 @@ describe("Aislamiento financiero de la Encargada (PowerSync sync_rules — BLOQU
     "justificacion_descuadre",
     "auditoria_config_costos",
     "receta_version",
-    "receta_item"
+    "receta_item",
+    "declaracion_sin_compras"
   ];
 
   it("parsea correctamente los buckets de infra/powersync/config.yaml", () => {

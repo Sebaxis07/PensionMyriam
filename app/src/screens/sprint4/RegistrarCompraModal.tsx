@@ -21,18 +21,13 @@ import {
   IconSparkles,
   IconTag
 } from "../../components/Icons";
-import { fechaHoySantiago } from "../../lib/fechaNegocio";
+import { fechaHoySantiago, sumarDiasYMD } from "../../lib/fechaNegocio";
 
 interface RegistrarCompraModalProps {
   usuarioId: string;
   onCerrar: () => void;
-  /** Si viene desde la tarjeta "Costo por ración", enfoca el campo de rendimiento. */
+  /** Si viene desde la tarjeta "Costo por ración", abre opcionales y enfoca platos. */
   enfocarRendimiento?: boolean;
-  /**
-   * Recibe los avisos que dejó el registro (hoy: unidad de medida
-   * distinta a la que ya tenía el insumo). La compra YA quedó guardada
-   * cuando esto se llama — son advertencias, no errores.
-   */
   onCompraGuardada?: (advertencias?: string[]) => void;
 }
 
@@ -45,45 +40,45 @@ const CATEGORIAS_CONFIG: Array<{
 }> = [
   {
     id: "carnes",
-    label: "Carnes y Pollo",
+    label: "Carnes",
     renderIcon: (className) => <IconDrumstick className={className} />,
     unidadDefault: "kg",
-    ejemplos: ["Carne de Vacuno", "Pechuga de Pollo", "Chuletas de Cerdo", "Carne Molida", "Pescado"]
+    ejemplos: ["Carne de Vacuno", "Pechuga de Pollo", "Chuletas", "Carne Molida", "Pescado"]
   },
   {
     id: "verduras",
-    label: "Verduras y Frutas",
+    label: "Verduras",
     renderIcon: (className) => <IconApple className={className} />,
     unidadDefault: "kg",
-    ejemplos: ["Papas", "Tomates", "Cebollas", "Lechuga", "Zanahorias", "Plátanos / Fruta"]
+    ejemplos: ["Papas", "Tomates", "Cebollas", "Lechuga", "Zanahorias", "Fruta"]
   },
   {
     id: "abarrotes",
-    label: "Abarrotes y Despensa",
+    label: "Abarrotes",
     renderIcon: (className) => <IconPackage className={className} />,
     unidadDefault: "kg",
-    ejemplos: ["Arroz", "Fideos / Tallarines", "Aceite (Litros)", "Pan de molde", "Huevos (Bandeja)", "Té / Café"]
+    ejemplos: ["Arroz", "Fideos", "Aceite", "Pan", "Huevos", "Té / Café"]
   },
   {
     id: "gas_combustible",
-    label: "Gas y Combustible",
+    label: "Gas",
     renderIcon: (className) => <IconFlame className={className} />,
     unidadDefault: "cilindros",
-    ejemplos: ["Cilindro Gas 45 kg", "Cilindro Gas 15 kg", "Combustible generador"]
+    ejemplos: ["Cilindro Gas 45 kg", "Cilindro Gas 15 kg", "Combustible"]
   },
   {
     id: "aseo",
-    label: "Aseo y Limpieza",
+    label: "Aseo",
     renderIcon: (className) => <IconSparkles className={className} />,
     unidadDefault: "unidades",
-    ejemplos: ["Detergente industrial", "Cloro / Lavandina", "Papel higiénico", "Bolsas de basura", "Lavalozas"]
+    ejemplos: ["Detergente", "Cloro", "Papel higiénico", "Bolsas basura", "Lavalozas"]
   },
   {
     id: "otro",
-    label: "Otros Gastos",
+    label: "Otros",
     renderIcon: (className) => <IconTag className={className} />,
     unidadDefault: "unidades",
-    ejemplos: ["Envases desechables", "Servilletas", "Mantención menor"]
+    ejemplos: ["Envases", "Servilletas", "Mantención menor"]
   }
 ];
 
@@ -104,10 +99,20 @@ export function RegistrarCompraModal({
   const [unidadMedida, setUnidadMedida] = useState("kg");
   const [esOtroEnvase, setEsOtroEnvase] = useState(false);
   const [unidadBaseManual, setUnidadBaseManual] = useState<UnidadBase | null>(null);
-  // Lo que María escribe en lenguaje cotidiano (kilos, litros o unidades por envase)
   const [contenidoEnvaseInput, setContenidoEnvaseInput] = useState<number | "">("");
+
+  // Bloque opcional unificado (platos, fecha, boleta/IVA) — cerrado por defecto para rapidez
+  const [mostrarOpcionales, setMostrarOpcionales] = useState(enfocarRendimiento);
   const [rendimiento, setRendimiento] = useState<number | "">("");
   const [fecha, setFecha] = useState(fechaHoySantiago());
+  const [proveedor, setProveedor] = useState("");
+  const [medioPago, setMedioPago] = useState<MedioPagoCompra | "">("");
+  const [referenciaComprobante, setReferenciaComprobante] = useState("");
+  const [montoIva, setMontoIva] = useState<number | "">("");
+  const [observaciones, setObservaciones] = useState("");
+
+  const [guardando, setGuardando] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     if (enfocarRendimiento && rendimientoInputRef.current) {
@@ -147,7 +152,6 @@ export function RegistrarCompraModal({
     factorResuelto === null &&
     (Boolean(insumoExistente) || esOtroEnvase || unidadBaseEfectiva !== "unidad");
 
-  // Multiplicador para convertir lo que María escribe (kilos/litros/unidades) a unidad_base (g/ml/unidad)
   const multiplicadorPregunta = unidadBaseEfectiva === "g" || unidadBaseEfectiva === "ml" ? 1000 : 1;
   const etiquetaPreguntaEnvase =
     unidadBaseEfectiva === "g"
@@ -165,16 +169,6 @@ export function RegistrarCompraModal({
     factorResuelto ??
     factorNuevoEnBase ??
     (!insumoExistente && !esOtroEnvase && unidadBaseEfectiva === "unidad" ? 1 : null);
-
-  const [mostrarComprobante, setMostrarComprobante] = useState(false);
-  const [proveedor, setProveedor] = useState("");
-  const [medioPago, setMedioPago] = useState<MedioPagoCompra | "">("");
-  const [referenciaComprobante, setReferenciaComprobante] = useState("");
-  const [montoIva, setMontoIva] = useState<number | "">("");
-  const [observaciones, setObservaciones] = useState("");
-
-  const [guardando, setGuardando] = useState(false);
-  const [error, setError] = useState<string | null>(null);
 
   const catActual = CATEGORIAS_CONFIG.find((c) => c.id === categoria) || CATEGORIAS_CONFIG[0];
 
@@ -199,10 +193,6 @@ export function RegistrarCompraModal({
     setUnidadMedida(unidad);
   }
 
-  function handleSeleccionarEjemplo(nombre: string) {
-    setNombreInsumo(nombre);
-  }
-
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
     setError(null);
@@ -211,15 +201,15 @@ export function RegistrarCompraModal({
     const cantNum = Number(cantidad);
 
     if (!nombreInsumo.trim()) {
-      setError("Por favor indica qué producto o mercadería compraste.");
+      setError("Escribe qué producto compraste.");
       return;
     }
     if (!montoTotal || montoNum <= 0) {
-      setError("Indica el monto total pagado en pesos.");
+      setError("Indica cuánto pagaste en total.");
       return;
     }
     if (!cantidad || cantNum <= 0) {
-      setError("Indica la cantidad comprada.");
+      setError("Indica cuánto compraste.");
       return;
     }
 
@@ -235,9 +225,7 @@ export function RegistrarCompraModal({
     }
 
     if (necesitaDefinirFactor && factorNuevoEnBase === null) {
-      setError(
-        `Indica cuántos ${etiquetaPreguntaEnvase} trae cada "${unidadMedida.trim()}".`
-      );
+      setError(`Indica cuántos ${etiquetaPreguntaEnvase} trae cada "${unidadMedida.trim()}".`);
       return;
     }
 
@@ -272,46 +260,48 @@ export function RegistrarCompraModal({
     }
   }
 
-  // Costo por unidad estimado en tiempo real
   const costoUnitarioCalculado =
     montoTotal && cantidad && Number(cantidad) > 0
       ? Math.round(Number(montoTotal) / Number(cantidad))
       : null;
 
   return (
-    <Dialogo titulo="Registrar compra" onCerrar={onCerrar} className="ui-operativa fixed inset-0 z-50 flex items-center justify-center bg-brand-ink/50 p-4 backdrop-blur-sm animate-fadeIn overflow-y-auto">
-      <div className="relative w-full max-w-lg rounded-3xl border border-brand-border/80 bg-brand-card p-6 shadow-2xl my-6">
-        {/* Cabecera amigable */}
-        <div className="flex items-start justify-between gap-3 border-b border-brand-border/60 pb-4">
+    <Dialogo
+      titulo="Anotar compra"
+      onCerrar={onCerrar}
+      className="ui-operativa fixed inset-0 z-50 flex items-center justify-center bg-brand-ink/50 p-3 sm:p-4 backdrop-blur-sm animate-fadeIn overflow-y-auto"
+    >
+      <div className="relative w-full max-w-lg rounded-3xl border border-brand-border/80 bg-brand-card p-5 sm:p-6 shadow-2xl my-auto max-h-[92vh] overflow-y-auto">
+        {/* Cabecera simple */}
+        <div className="flex items-start justify-between gap-3 border-b border-brand-border/60 pb-3.5">
           <div className="flex items-center gap-3">
-            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-amber-100 text-amber-900 border border-amber-300 shadow-sm">
-              <IconShoppingCart className="h-6 w-6 text-amber-900" />
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-amber-100 text-amber-900 border border-amber-300">
+              <IconShoppingCart className="h-5 w-5" />
             </div>
             <div>
               <h3 className="font-display text-xl font-black text-brand-ink leading-tight">
-                Registrar compra
+                Anotar compra
               </h3>
-              <p className="text-sm text-brand-ink/80">
-                Anota el producto, la cantidad y el total pagado.
+              <p className="text-xs sm:text-sm text-brand-muted">
+                Solo anota qué compraste, cuánto pagaste y cuánto trajiste.
               </p>
             </div>
           </div>
           <button
             type="button"
             onClick={onCerrar}
-            aria-label="Cerrar diálogo" className="rounded-xl p-2 text-brand-ink/80 hover:bg-brand-sand-deep hover:text-brand-ink"
+            aria-label="Cerrar diálogo"
+            className="rounded-xl p-2 text-brand-ink/80 hover:bg-brand-sand-deep"
           >
             <IconClose className="h-5 w-5" />
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="mt-5 space-y-5">
-          {/* 1. Categoría de Compra con Botones Grandes */}
+        <form onSubmit={handleSubmit} className="mt-4 space-y-4">
+          {/* 1. Tipo de compra (grilla compacta 3x2) */}
           <div>
-            <label className="block text-sm font-bold uppercase tracking-wider text-brand-ink/80 mb-2">
-              1. Tipo de Mercadería
-            </label>
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+            <p className="text-sm font-bold text-brand-ink mb-2">1. Tipo de compra</p>
+            <div className="grid grid-cols-3 gap-2">
               {CATEGORIAS_CONFIG.map((c) => {
                 const seleccionada = categoria === c.id;
                 return (
@@ -319,34 +309,33 @@ export function RegistrarCompraModal({
                     key={c.id}
                     type="button"
                     onClick={() => handleSeleccionarCategoria(c.id)}
-                    className={`flex flex-col items-center justify-center p-3 rounded-2xl border text-center transition-all ${
+                    className={`flex min-h-14 flex-col items-center justify-center gap-1 rounded-2xl border p-2 text-center transition active:scale-95 ${
                       seleccionada
-                        ? "border-brand-terracotta bg-brand-sand-deep font-black text-brand-terracotta-deep shadow-sm ring-2 ring-brand-terracotta/20"
-                        : "border-brand-border/70 bg-white text-brand-ink hover:bg-brand-sand-deep/50"
+                        ? "border-brand-terracotta bg-brand-terracotta-deep text-white font-black shadow-sm"
+                        : "border-brand-border/80 bg-white text-brand-ink font-bold hover:bg-brand-sand/50"
                     }`}
                   >
-                    <div className="mb-1 flex items-center justify-center">
-                      {c.renderIcon(`h-6 w-6 ${seleccionada ? "text-brand-terracotta-deep" : "text-brand-ink"}`)}
-                    </div>
-                    <span className="text-sm">{c.label}</span>
+                    {c.renderIcon(`h-5 w-5 ${seleccionada ? "text-white" : "text-brand-terracotta-deep"}`)}
+                    <span className="text-xs">{c.label}</span>
                   </button>
                 );
               })}
             </div>
           </div>
 
-          {/* 2. Nombre del Insumo / Producto */}
+          {/* 2. Producto + atajos rápidos */}
           <div>
-            <label htmlFor="registrarcompramodal-nombreinsumo-1" className="block text-sm font-bold uppercase tracking-wider text-brand-ink/80 mb-1.5">
-              2. ¿Qué producto compraste?
+            <label htmlFor="registrarcompramodal-nombreinsumo-1" className="block text-sm font-bold text-brand-ink mb-1.5">
+              2. ¿Qué compraste?
             </label>
-            <input id="registrarcompramodal-nombreinsumo-1"
+            <input
+              id="registrarcompramodal-nombreinsumo-1"
               type="text"
               list="insumos-sugeridos"
               value={nombreInsumo}
               onChange={(e) => setNombreInsumo(e.target.value)}
-              placeholder="Ej. Pollo entero, Papas, Gas 45kg..."
-              className="w-full rounded-2xl border border-brand-border bg-white px-4 py-3 text-sm font-semibold text-brand-ink focus:border-brand-terracotta focus:ring-1 focus:ring-brand-terracotta shadow-sm"
+              placeholder="Ej. Pollo, Papas, Arroz, Gas 45kg…"
+              className="w-full min-h-12 rounded-2xl border border-brand-border bg-white px-4 py-2.5 text-base font-semibold text-brand-ink focus:border-brand-terracotta focus:outline-none focus:ring-2 focus:ring-brand-terracotta/20"
               required
             />
             <datalist id="insumos-sugeridos">
@@ -355,14 +344,13 @@ export function RegistrarCompraModal({
               ))}
             </datalist>
 
-            {/* Atajos de productos comunes de esta categoría */}
             <div className="mt-2 flex flex-wrap gap-1.5">
               {catActual.ejemplos.map((ej) => (
                 <button
                   key={ej}
                   type="button"
-                  onClick={() => handleSeleccionarEjemplo(ej)}
-                  className="rounded-lg bg-brand-sand-deep px-2.5 py-1 text-xs font-semibold text-brand-ink hover:bg-brand-sand border border-brand-border/50"
+                  onClick={() => setNombreInsumo(ej)}
+                  className="min-h-9 rounded-xl border border-brand-border/70 bg-brand-sand/60 px-2.5 py-1 text-xs font-bold text-brand-ink hover:bg-brand-sand active:scale-95 transition"
                 >
                   + {ej}
                 </button>
@@ -370,57 +358,56 @@ export function RegistrarCompraModal({
             </div>
           </div>
 
-          {/* 3. Monto y Cantidad */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          {/* 3. Total pagado + Cantidad */}
+          <div className="grid grid-cols-2 gap-3">
             <div>
-              <label htmlFor="registrarcompramodal-montototal-1" className="block text-sm font-bold uppercase tracking-wider text-brand-ink/80 mb-1.5">
-                3. Total Pagado ($ CLP)
+              <label htmlFor="registrarcompramodal-montototal-1" className="block text-sm font-bold text-brand-ink mb-1.5">
+                3. ¿Cuánto pagaste?
               </label>
               <div className="relative">
-                <span className="absolute left-4 top-1/2 -translate-y-1/2 font-bold text-brand-ink/80 text-sm">
+                <span className="absolute left-3.5 top-1/2 -translate-y-1/2 font-black text-brand-muted text-base">
                   $
                 </span>
-                <input id="registrarcompramodal-montototal-1"
+                <input
+                  id="registrarcompramodal-montototal-1"
                   type="number"
                   min="0"
                   step="100"
                   value={montoTotal}
                   onChange={(e) => setMontoTotal(e.target.value ? Number(e.target.value) : "")}
-                  placeholder="Ej. 45000"
-                  className="w-full rounded-2xl border border-brand-border bg-white pl-8 pr-4 py-3 text-sm font-black text-brand-ink focus:border-brand-terracotta focus:ring-1 focus:ring-brand-terracotta shadow-sm"
+                  placeholder="45000"
+                  className="w-full min-h-12 rounded-2xl border border-brand-border bg-white pl-8 pr-3 py-2.5 text-base font-black text-brand-ink focus:border-brand-terracotta focus:outline-none focus:ring-2 focus:ring-brand-terracotta/20"
                   required
                 />
               </div>
             </div>
 
             <div>
-              <label htmlFor="registrarcompramodal-cantidad-1" className="block text-sm font-bold uppercase tracking-wider text-brand-ink/80 mb-1.5">
-                4. ¿Cuánto compraste?
+              <label htmlFor="registrarcompramodal-cantidad-1" className="block text-sm font-bold text-brand-ink mb-1.5">
+                4. ¿Cuánto trajiste?
               </label>
-              <input id="registrarcompramodal-cantidad-1"
+              <input
+                id="registrarcompramodal-cantidad-1"
                 type="number"
                 min="0.1"
                 step="any"
                 value={cantidad}
                 onChange={(e) => setCantidad(e.target.value ? Number(e.target.value) : "")}
-                placeholder="Ej. 10"
-                className="w-full rounded-2xl border border-brand-border bg-white px-4 py-3 text-sm font-black text-brand-ink focus:border-brand-terracotta focus:ring-1 focus:ring-brand-terracotta shadow-sm"
+                placeholder="10"
+                className="w-full min-h-12 rounded-2xl border border-brand-border bg-white px-3.5 py-2.5 text-base font-black text-brand-ink focus:border-brand-terracotta focus:outline-none focus:ring-2 focus:ring-brand-terracotta/20"
                 required
               />
             </div>
           </div>
 
-          {/* Botones grandes y claros de unidad (cero jerga) */}
+          {/* Unidad de medida (4 botones claros) */}
           <div className="space-y-2">
-            <p className="text-xs font-bold uppercase tracking-wider text-brand-ink/80">
-              ¿Cómo lo compraste?
-            </p>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
               {[
                 { id: "kg" as const, label: "Kilos" },
                 { id: "litro" as const, label: "Litros" },
                 { id: "unidad" as const, label: "Unidades" },
-                { id: "otro" as const, label: "Saco / Caja..." }
+                { id: "otro" as const, label: "Saco / Caja" }
               ].map((op) => {
                 const activa =
                   op.id === "otro"
@@ -431,10 +418,10 @@ export function RegistrarCompraModal({
                     key={op.id}
                     type="button"
                     onClick={() => handleElegirUnidadRapida(op.id)}
-                    className={`min-h-11 rounded-2xl px-3 py-2.5 text-sm font-bold border transition active:scale-95 ${
+                    className={`min-h-11 rounded-xl px-3 py-2 text-sm font-bold border transition active:scale-95 ${
                       activa
-                        ? "bg-brand-terracotta-deep text-white border-brand-terracotta-deep shadow-sm"
-                        : "bg-white text-brand-ink border-brand-border/80 hover:bg-brand-sand-deep"
+                        ? "bg-brand-ink text-white border-brand-ink shadow-sm"
+                        : "bg-white text-brand-ink border-brand-border hover:bg-brand-sand/50"
                     }`}
                   >
                     {op.label}
@@ -450,8 +437,8 @@ export function RegistrarCompraModal({
                   type="text"
                   value={unidadMedida}
                   onChange={(e) => setUnidadMedida(e.target.value)}
-                  placeholder="Ej. saco, caja, bandeja, bidón..."
-                  className="w-full rounded-2xl border border-brand-border bg-white px-4 py-3 text-sm font-bold text-brand-ink focus:border-brand-terracotta focus:ring-1 focus:ring-brand-terracotta"
+                  placeholder="Ej. saco, caja, bandeja, bidón…"
+                  className="w-full min-h-11 rounded-xl border border-brand-border bg-white px-3.5 py-2 text-sm font-bold text-brand-ink"
                   required
                 />
                 <div className="flex flex-wrap gap-1.5">
@@ -460,7 +447,7 @@ export function RegistrarCompraModal({
                       key={env}
                       type="button"
                       onClick={() => setUnidadMedida(env)}
-                      className="rounded-lg bg-brand-sand-deep px-2.5 py-1 text-xs font-semibold text-brand-ink hover:bg-brand-sand border border-brand-border/50"
+                      className="rounded-lg bg-brand-sand-deep px-2.5 py-1 text-xs font-bold text-brand-ink border border-brand-border/60"
                     >
                       + {env}
                     </button>
@@ -470,7 +457,7 @@ export function RegistrarCompraModal({
             )}
           </div>
 
-          {/* Solo si es producto nuevo y compró en otro envase: preguntar en lenguaje cotidiano */}
+          {/* Preguntas de envase solo si corresponde */}
           {!insumoExistente && esOtroEnvase && nombreInsumo.trim().length > 0 && (
             <div className="rounded-2xl border border-brand-border/70 bg-white p-3.5 space-y-2">
               <p className="text-sm font-bold text-brand-ink">
@@ -481,33 +468,29 @@ export function RegistrarCompraModal({
                   { id: "g" as const, label: "Kilos" },
                   { id: "ml" as const, label: "Litros" },
                   { id: "unidad" as const, label: "Unidades" }
-                ].map((ub) => {
-                  const activa = unidadBaseEfectiva === ub.id;
-                  return (
-                    <button
-                      key={ub.id}
-                      type="button"
-                      onClick={() => {
-                        setUnidadBaseManual(ub.id);
-                        setContenidoEnvaseInput("");
-                      }}
-                      className={`min-h-11 rounded-xl px-3 py-2 text-sm font-bold border transition ${
-                        activa
-                          ? "bg-brand-terracotta-deep text-white border-brand-terracotta-deep"
-                          : "bg-brand-sand-deep/60 text-brand-ink border-brand-border/70 hover:bg-brand-sand"
-                      }`}
-                    >
-                      {ub.label}
-                    </button>
-                  );
-                })}
+                ].map((ub) => (
+                  <button
+                    key={ub.id}
+                    type="button"
+                    onClick={() => {
+                      setUnidadBaseManual(ub.id);
+                      setContenidoEnvaseInput("");
+                    }}
+                    className={`min-h-11 rounded-xl px-3 py-2 text-sm font-bold border transition ${
+                      unidadBaseEfectiva === ub.id
+                        ? "bg-brand-terracotta-deep text-white border-brand-terracotta-deep"
+                        : "bg-brand-sand/50 text-brand-ink border-brand-border"
+                    }`}
+                  >
+                    {ub.label}
+                  </button>
+                ))}
               </div>
             </div>
           )}
 
-          {/* Pregunta simple y humana cuando el envase no tiene equivalencia guardada */}
           {necesitaDefinirFactor && (
-            <div className="rounded-2xl border-2 border-amber-300 bg-amber-50 p-4 space-y-2">
+            <div className="rounded-2xl border-2 border-amber-300 bg-amber-50 p-3.5 space-y-2">
               <label
                 htmlFor="registrarcompramodal-factor-conversion"
                 className="block text-sm font-black text-amber-950"
@@ -526,12 +509,12 @@ export function RegistrarCompraModal({
                   }
                   placeholder={
                     unidadBaseEfectiva === "g"
-                      ? "Ej. 25 (si el saco es de 25 kilos)"
+                      ? "Ej. 25"
                       : unidadBaseEfectiva === "ml"
-                      ? "Ej. 5 (si el bidón es de 5 litros)"
-                      : "Ej. 30 (si la bandeja trae 30)"
+                      ? "Ej. 5"
+                      : "Ej. 30"
                   }
-                  className="w-full rounded-xl border border-amber-400 bg-white px-3.5 py-2.5 text-sm font-black text-brand-ink"
+                  className="w-full min-h-11 rounded-xl border border-amber-400 bg-white px-3 py-2 text-base font-black text-brand-ink"
                   required
                 />
                 <span className="shrink-0 text-sm font-bold text-amber-950">
@@ -539,111 +522,139 @@ export function RegistrarCompraModal({
                 </span>
               </div>
               <p className="text-xs text-amber-900">
-                Lo anotamos una sola vez para las próximas compras.
+                Se guarda una sola vez para las próximas compras.
               </p>
             </div>
           )}
 
-          {/* Resumen simple en vivo (sin jerga técnica) */}
+          {/* Confirmación instantánea en vivo */}
           {costoUnitarioCalculado !== null && (
-            <div className="rounded-2xl bg-brand-sand-deep/60 border border-brand-border/60 p-3 text-center text-sm space-y-1">
-              <div>
-                <span className="text-brand-ink/80">
-                  Te salió a{" "}
-                </span>
-                <span className="font-display font-black text-brand-terracotta-deep">
+            <div className="rounded-2xl bg-emerald-50 border border-emerald-200 px-4 py-3 text-center text-sm space-y-0.5">
+              <p className="font-bold text-emerald-950">
+                Te salió a{" "}
+                <span className="font-display text-base font-black text-emerald-900">
                   ${costoUnitarioCalculado.toLocaleString("es-CL")} por {unidadMedida.trim() || "unidad"}
                 </span>
-              </div>
+              </p>
               {factorActivo !== null && cantidad && Number(cantidad) > 0 && esOtroEnvase && (
-                <p className="text-xs text-brand-ink/80">
+                <p className="text-xs font-semibold text-emerald-800">
                   Total comprado:{" "}
-                  <strong>
-                    {formatearCantidadBase(
-                      convertirAUnidadBase(Number(cantidad), factorActivo),
-                      unidadBaseEfectiva
-                    )}
-                  </strong>
+                  {formatearCantidadBase(
+                    convertirAUnidadBase(Number(cantidad), factorActivo),
+                    unidadBaseEfectiva
+                  )}
                 </p>
               )}
             </div>
           )}
 
-          {/* 4. Rendimiento Estimado Guiado — entrada clave para costo por plato y despensa */}
-          <div className="rounded-2xl border-2 border-amber-300 bg-amber-50/70 p-4 space-y-2 shadow-sm">
-            <div className="flex items-center justify-between gap-2">
-              <label htmlFor="registrarcompramodal-rendimiento-1" className="block text-sm font-black text-brand-ink">
-                ¿Para cuántas raciones (platos) alcanza esta compra?
+          {/* Fecha real de la compra (siempre visible para compras tardías) */}
+          <div className="rounded-2xl border border-brand-border/80 bg-white p-3.5 space-y-2.5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <label
+                htmlFor="registrarcompramodal-fecha-1"
+                className="text-xs font-bold uppercase tracking-wider text-brand-ink/80"
+              >
+                Fecha real de la compra
               </label>
-              <span className="shrink-0 rounded-full bg-amber-200/80 px-2 py-0.5 text-[11px] font-bold text-amber-950">
-                Recomendado
-              </span>
+              <div className="flex gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => setFecha(fechaHoySantiago())}
+                  className={`min-h-9 rounded-lg px-2.5 py-1 text-xs font-bold border transition ${
+                    fecha === fechaHoySantiago()
+                      ? "bg-brand-terracotta-deep text-white border-brand-terracotta-deep"
+                      : "bg-brand-sand/50 text-brand-ink border-brand-border"
+                  }`}
+                >
+                  Hoy
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setFecha(sumarDiasYMD(fechaHoySantiago(), -1))}
+                  className={`min-h-9 rounded-lg px-2.5 py-1 text-xs font-bold border transition ${
+                    fecha === sumarDiasYMD(fechaHoySantiago(), -1)
+                      ? "bg-brand-terracotta-deep text-white border-brand-terracotta-deep"
+                      : "bg-brand-sand/50 text-brand-ink border-brand-border"
+                  }`}
+                >
+                  Ayer
+                </button>
+              </div>
             </div>
-            <p className="text-xs text-brand-ink/85 leading-relaxed">
-              Con este dato calculamos <strong>cuánto te cuesta cada plato</strong> y para cuántos
-              días alcanza tu despensa. Ejemplo: <strong>20 kg de carne alcanzan para ~80 platos</strong>.
-            </p>
-            <div className="flex items-center gap-2 pt-1">
-              <input
-                ref={rendimientoInputRef}
-                id="registrarcompramodal-rendimiento-1"
-                type="number"
-                min="1"
-                value={rendimiento}
-                onChange={(e) => setRendimiento(e.target.value ? Number(e.target.value) : "")}
-                placeholder="Ej. 80 platos"
-                className="w-full rounded-xl border border-amber-300 bg-white px-3.5 py-2.5 text-sm font-black text-brand-ink focus:border-brand-terracotta focus:ring-1 focus:ring-brand-terracotta"
-              />
-            </div>
-          </div>
-
-          {/* Fecha de la compra */}
-          <div>
-            <label htmlFor="registrarcompramodal-fecha-1" className="block text-sm font-bold text-brand-ink/80 mb-1">
-              Fecha de la compra
-            </label>
-            <input id="registrarcompramodal-fecha-1"
+            <input
+              id="registrarcompramodal-fecha-1"
               type="date"
+              max={fechaHoySantiago()}
               value={fecha}
               onChange={(e) => setFecha(e.target.value)}
-              className="rounded-xl border border-brand-border bg-white px-3 py-2 text-sm font-bold text-brand-ink shadow-sm"
+              className="w-full min-h-11 rounded-xl border border-brand-border bg-white px-3 py-2 text-sm font-bold text-brand-ink"
             />
+            {fecha && fecha < fechaHoySantiago() && (
+              <p className="rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-950">
+                Compra atrasada: se anotará con su fecha real ({fecha.split("-").reverse().join("/")})
+                y el costo y el margen se recalcularán automáticamente desde el historial.
+              </p>
+            )}
           </div>
 
-          {/* Datos del comprobante: opcional, plegado por defecto para no
-              alargar el formulario en el caso común. */}
-          <div className="rounded-2xl border border-brand-border/60 bg-white p-3.5">
+          {/* Bloque opcional colapsado: platos y datos de boleta */}
+          <div className="rounded-2xl border border-brand-border/80 bg-white p-3.5">
             <button
               type="button"
-              onClick={() => setMostrarComprobante((v) => !v)}
-              className="flex w-full items-center justify-between text-sm font-bold text-brand-ink"
+              aria-expanded={mostrarOpcionales}
+              onClick={() => setMostrarOpcionales((v) => !v)}
+              className="flex w-full min-h-10 items-center justify-between gap-2 text-left text-sm font-bold text-brand-ink"
             >
-              <span>Datos del comprobante (opcional)</span>
-              <span className="text-brand-ink/60">{mostrarComprobante ? "Ocultar" : "Agregar"}</span>
+              <span>+ Más detalles opcionales (platos o boleta)</span>
+              <span className="text-xs font-black text-brand-terracotta-deep shrink-0">
+                {mostrarOpcionales ? "Ocultar ▲" : "Abrir ▼"}
+              </span>
             </button>
-            {mostrarComprobante && (
-              <div className="mt-3 space-y-3">
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+
+            {mostrarOpcionales && (
+              <div className="mt-3.5 space-y-3.5 border-t border-brand-border/50 pt-3.5">
+                {/* Rendimiento en platos */}
+                <div>
+                  <label htmlFor="registrarcompramodal-rendimiento-1" className="block text-xs font-bold text-brand-ink mb-1">
+                    ¿Para cuántos platos alcanza? (opcional)
+                  </label>
+                  <input
+                    ref={rendimientoInputRef}
+                    id="registrarcompramodal-rendimiento-1"
+                    type="number"
+                    min="1"
+                    value={rendimiento}
+                    onChange={(e) => setRendimiento(e.target.value ? Number(e.target.value) : "")}
+                    placeholder="Ej. 80 platos"
+                    className="w-full min-h-11 rounded-xl border border-brand-border bg-white px-3 py-2 text-sm font-bold text-brand-ink"
+                  />
+                </div>
+
+                {/* Proveedor y Medio de pago */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                   <div>
                     <label htmlFor="registrarcompramodal-proveedor-1" className="block text-xs font-bold text-brand-ink/80 mb-1">
-                      Proveedor
+                      Dónde compraste (proveedor)
                     </label>
-                    <input id="registrarcompramodal-proveedor-1"
+                    <input
+                      id="registrarcompramodal-proveedor-1"
                       type="text"
                       value={proveedor}
                       onChange={(e) => setProveedor(e.target.value)}
-                      placeholder="Ej. Copec, Feria, Distribuidora..."
-                      className="w-full rounded-xl border border-brand-border bg-white px-3 py-2 text-sm font-semibold text-brand-ink"
+                      placeholder="Ej. Feria, Copec…"
+                      className="w-full min-h-11 rounded-xl border border-brand-border bg-white px-3 py-2 text-sm font-semibold text-brand-ink"
                     />
                   </div>
                   <div>
                     <label htmlFor="registrarcompramodal-mediopago-1" className="block text-xs font-bold text-brand-ink/80 mb-1">
-                      Medio de pago
+                      Cómo pagaste
                     </label>
-                    <select id="registrarcompramodal-mediopago-1"
+                    <select
+                      id="registrarcompramodal-mediopago-1"
                       value={medioPago}
                       onChange={(e) => setMedioPago(e.target.value as MedioPagoCompra | "")}
-                      className="w-full rounded-xl border border-brand-border bg-white px-3 py-2 text-sm font-semibold text-brand-ink"
+                      className="w-full min-h-11 rounded-xl border border-brand-border bg-white px-3 py-2 text-sm font-semibold text-brand-ink"
                     >
                       <option value="">Sin especificar</option>
                       <option value="efectivo">Efectivo</option>
@@ -654,44 +665,50 @@ export function RegistrarCompraModal({
                     </select>
                   </div>
                 </div>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+
+                {/* Boleta y IVA */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                   <div>
                     <label htmlFor="registrarcompramodal-referencia-1" className="block text-xs font-bold text-brand-ink/80 mb-1">
                       N° de boleta o factura
                     </label>
-                    <input id="registrarcompramodal-referencia-1"
+                    <input
+                      id="registrarcompramodal-referencia-1"
                       type="text"
                       value={referenciaComprobante}
                       onChange={(e) => setReferenciaComprobante(e.target.value)}
                       placeholder="Ej. 223505"
-                      className="w-full rounded-xl border border-brand-border bg-white px-3 py-2 text-sm font-semibold text-brand-ink"
+                      className="w-full min-h-11 rounded-xl border border-brand-border bg-white px-3 py-2 text-sm font-semibold text-brand-ink"
                     />
                   </div>
                   <div>
                     <label htmlFor="registrarcompramodal-iva-1" className="block text-xs font-bold text-brand-ink/80 mb-1">
-                      IVA del comprobante ($, si lo indica)
+                      IVA ($ si lo indica)
                     </label>
-                    <input id="registrarcompramodal-iva-1"
+                    <input
+                      id="registrarcompramodal-iva-1"
                       type="number"
                       min="0"
                       step="1"
                       value={montoIva}
                       onChange={(e) => setMontoIva(e.target.value ? Number(e.target.value) : "")}
                       placeholder="Ej. 2687"
-                      className="w-full rounded-xl border border-brand-border bg-white px-3 py-2 text-sm font-semibold text-brand-ink"
+                      className="w-full min-h-11 rounded-xl border border-brand-border bg-white px-3 py-2 text-sm font-semibold text-brand-ink"
                     />
                   </div>
                 </div>
+
                 <div>
                   <label htmlFor="registrarcompramodal-observaciones-1" className="block text-xs font-bold text-brand-ink/80 mb-1">
-                    Observaciones
+                    Nota extra
                   </label>
-                  <input id="registrarcompramodal-observaciones-1"
+                  <input
+                    id="registrarcompramodal-observaciones-1"
                     type="text"
                     value={observaciones}
                     onChange={(e) => setObservaciones(e.target.value)}
                     placeholder="Opcional"
-                    className="w-full rounded-xl border border-brand-border bg-white px-3 py-2 text-sm font-semibold text-brand-ink"
+                    className="w-full min-h-11 rounded-xl border border-brand-border bg-white px-3 py-2 text-sm font-semibold text-brand-ink"
                   />
                 </div>
               </div>
@@ -704,22 +721,22 @@ export function RegistrarCompraModal({
             </div>
           )}
 
-          {/* Botones de acción accesibles */}
-          <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-brand-border/60">
+          {/* Botones de cierre grandes */}
+          <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2 pt-2 border-t border-brand-border/60">
             <button
               type="button"
               onClick={onCerrar}
-              className="rounded-2xl border border-brand-border bg-white px-4 py-3 text-sm font-bold text-brand-ink hover:bg-brand-sand-deep transition"
+              className="min-h-12 rounded-2xl border border-brand-border bg-white px-4 py-3 text-sm font-bold text-brand-ink hover:bg-brand-sand/50 transition"
             >
               Cancelar
             </button>
             <button
               type="submit"
               disabled={guardando}
-              className="min-h-[48px] flex-1 flex items-center justify-center gap-2 rounded-2xl bg-brand-terracotta-deep hover:bg-brand-terracotta-deep px-5 py-3 text-sm font-bold text-white shadow-brand transition active:scale-95 disabled:opacity-50"
+              className="min-h-14 flex-1 inline-flex items-center justify-center gap-2 rounded-2xl bg-brand-terracotta-deep px-5 py-3 text-base font-black text-white shadow-brand transition active:scale-[0.98] disabled:opacity-50"
             >
-              <IconCheck className="h-4 w-4" />
-              <span>{guardando ? "Guardando compra…" : "Guardar Compra de Mercadería"}</span>
+              <IconCheck className="h-5 w-5" />
+              <span>{guardando ? "Guardando…" : "Guardar compra"}</span>
             </button>
           </div>
         </form>
