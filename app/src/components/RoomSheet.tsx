@@ -94,7 +94,10 @@ export function RoomSheet({
         "insert into checkin (id, reserva_id, realizado_por, fecha_hora, uuid_idempotente) values (?, ?, ?, ?, ?)",
         [crypto.randomUUID(), pieza.reserva_id, usuarioId, new Date().toISOString(), nuevoUuidIdempotente()]
       );
-      await tx.execute("update habitacion set estado = 'ocupada' where id = ?", [pieza.id]);
+      await tx.execute(
+        "update habitacion set estado = 'ocupada', motivo_mantencion = null, mantencion_desde = null, mantencion_por = null where id = ?",
+        [pieza.id]
+      );
     });
     onClose();
   }
@@ -130,8 +133,8 @@ export function RoomSheet({
   async function confirmarMantencion() {
     setGuardando(true);
     await powersync.execute(
-      "update habitacion set estado = 'en_mantencion', motivo_mantencion = ? where id = ?",
-      [motivo, pieza.id]
+      "update habitacion set estado = 'en_mantencion', motivo_mantencion = ?, mantencion_desde = ?, mantencion_por = ? where id = ?",
+      [motivo, new Date().toISOString(), usuarioId, pieza.id]
     );
     onClose();
   }
@@ -139,7 +142,7 @@ export function RoomSheet({
   async function liberarMantencion() {
     setGuardando(true);
     await powersync.execute(
-      "update habitacion set estado = 'disponible', motivo_mantencion = null where id = ?",
+      "update habitacion set estado = 'disponible', motivo_mantencion = null, mantencion_desde = null, mantencion_por = null where id = ?",
       [pieza.id]
     );
     onClose();

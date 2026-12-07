@@ -3,7 +3,7 @@ import { SyncStatusBadge } from "./SyncStatusBadge";
 import { IconCalendar, IconDoorExit, IconUser, IconHelpCircle, IconBed, IconChartBar } from "./Icons";
 import logo from "../assets/logo.webp";
 
-export type TabType = "inicio" | "aseo" | "reservar" | "consumo" | "empresas" | "rack" | "costos" | "conteo";
+export type TabType = "inicio" | "aseo" | "reservar" | "consumo" | "empresas" | "rack" | "costos" | "conteo" | "revision";
 
 interface HeaderProps {
   tab: TabType;
@@ -48,6 +48,10 @@ const META_VISTAS: Record<TabType, { titulo: string; descripcion: string }> = {
   conteo: {
     titulo: "Conteo",
     descripcion: "Conteo semanal de la despensa"
+  },
+  revision: {
+    titulo: "Revisión",
+    descripcion: "Avisos y registros que necesitan tu atención"
   }
 };
 

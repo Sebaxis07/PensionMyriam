@@ -8,7 +8,9 @@ import { useEffect, useState } from "react";
 import { powersync, connectPowerSync } from "../lib/powersync";
 import { useQuery } from "@powersync/react";
 import { useOperacionesRechazadas, resolverOperacionRechazada } from "../features/sync/operacionesRechazadas";
+import { useAvisosConflicto, marcarAvisoConflictoResuelto } from "../features/sync/avisosConflicto";
 import {
+  IconAlertTriangle,
   IconClose,
   IconRefresh,
   IconUser
@@ -27,6 +29,7 @@ interface SyncStatusModalProps {
 
 export function SyncStatusModal({ usuarioId, onCerrar }: SyncStatusModalProps) {
   const rechazos = useOperacionesRechazadas();
+  const avisosAmarillos = useAvisosConflicto();
   const [errorRevision, setErrorRevision] = useState<string | null>(null);
   const [resolviendoId, setResolviendoId] = useState<string | null>(null);
   const [mensajeRecuperacion, setMensajeRecuperacion] = useState<string | null>(null);
@@ -36,6 +39,15 @@ export function SyncStatusModal({ usuarioId, onCerrar }: SyncStatusModalProps) {
     setResolviendoId(id);
     try {
       await resolverOperacionRechazada(id, usuarioId);
+    } finally {
+      setResolviendoId(null);
+    }
+  }
+
+  async function handleResolverAviso(id: string) {
+    setResolviendoId(id);
+    try {
+      await marcarAvisoConflictoResuelto(id);
     } finally {
       setResolviendoId(null);
     }
@@ -241,6 +253,72 @@ export function SyncStatusModal({ usuarioId, onCerrar }: SyncStatusModalProps) {
             })}
           </div>
         </div>
+
+        {avisosAmarillos.length > 0 && (
+          <section aria-label="Avisos de cambios en piezas" className="space-y-3">
+            <h4 className="font-display text-lg font-bold text-amber-900">
+              {avisosAmarillos.length} aviso(s) por revisar
+            </h4>
+            {avisosAmarillos.map((aviso) => {
+              const etiquetaPieza = aviso.habitacion_numero
+                ? `La pieza ${aviso.habitacion_numero}`
+                : "Esa pieza";
+              const fechaAviso = new Date(aviso.fecha_hora);
+              const fechaTexto = Number.isNaN(fechaAviso.getTime())
+                ? "Fecha no disponible"
+                : fechaAviso.toLocaleString("es-CL", {
+                    timeZone: "America/Santiago",
+                    day: "numeric",
+                    month: "short",
+                    hour: "2-digit",
+                    minute: "2-digit"
+                  });
+              return (
+                <article
+                  key={aviso.id}
+                  className="space-y-3 rounded-2xl border border-amber-400 bg-amber-50/90 p-4"
+                >
+                  <div className="flex items-start gap-2.5">
+                    <IconAlertTriangle
+                      aria-hidden="true"
+                      className="mt-1 h-5 w-5 shrink-0 text-amber-700"
+                    />
+                    <div className="min-w-0">
+                      <p className="text-xs font-bold uppercase tracking-wide text-amber-900">
+                        Aviso · Quedó distinto a lo pedido
+                      </p>
+                      <h5 className="mt-1 font-display text-lg font-bold text-brand-ink">
+                        {aviso.habitacion_numero ? `Pieza ${aviso.habitacion_numero}` : "Habitación"}
+                      </h5>
+                      <p className="text-sm text-brand-ink/80">Detectado: {fechaTexto}</p>
+                    </div>
+                  </div>
+                  <div className="space-y-1.5 text-sm leading-relaxed text-brand-ink">
+                    <p>
+                      {etiquetaPieza} estaba marcada en mantención, pero ya tenía un huésped adentro.
+                    </p>
+                    <p className="font-semibold text-brand-ink">
+                      Quedó ocupada. Revisa si hay que cambiarlo de pieza.
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    disabled={resolviendoId === aviso.id}
+                    onClick={() => {
+                      setErrorRevision(null);
+                      handleResolverAviso(aviso.id).catch(() =>
+                        setErrorRevision("No se pudo marcar el aviso. Intenta nuevamente.")
+                      );
+                    }}
+                    className="min-h-11 w-full rounded-xl bg-amber-700 px-4 py-3 text-sm font-bold text-white disabled:opacity-50"
+                  >
+                    {resolviendoId === aviso.id ? "Guardando…" : "Entendido"}
+                  </button>
+                </article>
+              );
+            })}
+          </section>
+        )}
 
         <section aria-label="Registros que necesitan atención" className="space-y-3">
           <h4 className="font-display text-lg font-bold text-brand-ink">

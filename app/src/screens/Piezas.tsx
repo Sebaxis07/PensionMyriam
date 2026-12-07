@@ -9,14 +9,18 @@ import { AseoHoy } from "./AseoHoy";
 import { Reservar } from "./Reservar";
 import { QUERY_PIEZAS, parametrosQueryPiezas, type PiezaRow } from "../lib/queries";
 import { useUsuarioActual } from "../lib/useUsuarioActual";
+import { useCuentaActiva } from "../features/usuarios/useCuentaActiva";
 import { IconBed, IconBriefcase, IconBroom, IconCalendar, IconChartBar, IconCheck, IconCheckCircle, IconClipboardCheck, IconHome, IconPlus, IconShoppingCart, IconUtensils, IconUser } from "../components/Icons";
 import { Header, type TabType } from "../components/Header";
-import { ModuloEmpresas } from "./sprint2/ModuloEmpresas";
+import { ModuloEmpresas, type SeleccionEmpresaInicial } from "./sprint2/ModuloEmpresas";
 import { ModuloConsumos } from "./sprint2/ModuloConsumos";
 import { RackHotelero } from "./RackHotelero";
 import { DashboardAdmin } from "./sprint4/DashboardAdmin";
 import { ModuloCostos } from "./sprint4/ModuloCostos";
 import { ConteoSemanalScreen } from "./sprint4/ConteoSemanalScreen";
+import { RevisionScreen } from "./RevisionScreen";
+import { useOperacionesRechazadas } from "../features/sync/operacionesRechazadas";
+import { useAvisosConflicto } from "../features/sync/avisosConflicto";
 import { useConteoSemanal, useConteoStockHabilitado } from "../features/costos/useConteoStock";
 import { SyncStatusModal } from "../components/SyncStatusModal";
 import { useTour } from "../features/tour/useTour";
@@ -27,6 +31,8 @@ import logo from "../assets/logo.webp";
 
 export function Piezas({ onLogout }: { onLogout?: () => void }) {
   const usuario = useUsuarioActual();
+  // Migración 0037: si la cuenta fue desactivada, este celular cierra sesión y se limpia.
+  useCuentaActiva(() => onLogout?.());
   const { data: piezas } = useQuery<PiezaRow>(QUERY_PIEZAS, parametrosQueryPiezas());
   const [tab, setTab] = useState<TabType>("inicio");
   const [modo, setModo] = useState<"operativo" | "admin">("operativo");
@@ -34,7 +40,20 @@ export function Piezas({ onLogout }: { onLogout?: () => void }) {
   const [piezaAbierta, setPiezaAbierta] = useState<PiezaRow | null>(null);
   const [preseleccionReserva, setPreseleccionReserva] = useState<string | null>(null);
   const [fechaPreseleccionadaReserva, setFechaPreseleccionadaReserva] = useState<string | undefined>(undefined);
+  const [fechaFinPreseleccionadaReserva, setFechaFinPreseleccionadaReserva] = useState<string | undefined>(undefined);
+  const [seleccionEmpresaInicial, setSeleccionEmpresaInicial] = useState<SeleccionEmpresaInicial | null>(null);
   const [mostrarSyncModal, setMostrarSyncModal] = useState(false);
+
+  const rechazosPendientes = useOperacionesRechazadas(true);
+  const avisosPendientes = useAvisosConflicto(true);
+
+  function handleTocarIndicadorSync() {
+    if (rechazosPendientes.length + avisosPendientes.length > 0) {
+      setTab("revision");
+    } else {
+      setMostrarSyncModal(true);
+    }
+  }
   const [mostrarMenuGuia, setMostrarMenuGuia] = useState(false);
   const [mostrarBienvenidaTour, setMostrarBienvenidaTour] = useState(false);
   const [mostrarPerfilModal, setMostrarPerfilModal] = useState(false);
@@ -261,7 +280,7 @@ export function Piezas({ onLogout }: { onLogout?: () => void }) {
             <span className="text-[10px] font-bold uppercase tracking-wider text-brand-muted">
               Estado de red
             </span>
-            <SyncStatusBadge onClick={() => setMostrarSyncModal(true)} />
+            <SyncStatusBadge onClick={handleTocarIndicadorSync} />
           </div>
           <p className="text-[11px] text-brand-muted/80">
             Paposo · Puedes trabajar sin internet
@@ -280,7 +299,7 @@ export function Piezas({ onLogout }: { onLogout?: () => void }) {
           modoActivo={modo}
           onCambiarModo={setModo}
           onLogout={onLogout}
-          onAbrirSyncModal={() => setMostrarSyncModal(true)}
+          onAbrirSyncModal={handleTocarIndicadorSync}
           onAbrirGuia={() => setMostrarMenuGuia(true)}
           onAbrirPerfil={() => {
             setTabPerfilInicial("perfil");
@@ -618,7 +637,10 @@ export function Piezas({ onLogout }: { onLogout?: () => void }) {
             {tab === "consumo" && <ModuloConsumos usuarioId={usuario.id} usuarioRol={usuario.rol} />}
 
             {tab === "empresas" && usuario.rol === "administradora" && (
-              <ModuloEmpresas usuarioId={usuario.id} />
+              <ModuloEmpresas
+                usuarioId={usuario.id}
+                seleccionInicial={seleccionEmpresaInicial}
+              />
             )}
 
             {tab === "costos" && usuario.rol === "administradora" && (
@@ -632,14 +654,60 @@ export function Piezas({ onLogout }: { onLogout?: () => void }) {
               />
             )}
 
+            {tab === "revision" && (
+              <RevisionScreen
+                usuarioId={usuario.id}
+                usuarioRol={usuario.rol}
+                onVolver={() => setTab("inicio")}
+                onAbrirEstadoConexion={() => setMostrarSyncModal(true)}
+                onIrAPieza={({ habitacionId, habitacionNumero }) => {
+                  const encontrada =
+                    piezas?.find((p) => (habitacionId && p.id === habitacionId) || (habitacionNumero != null && p.numero === habitacionNumero)) ??
+                    null;
+                  setModo("operativo");
+                  setTab("inicio");
+                  if (encontrada) {
+                    setPiezaAbierta(encontrada);
+                  }
+                }}
+                onReservarOtraCama={({ fechaInicio, fechaFin }) => {
+                  setPreseleccionReserva(null);
+                  setFechaPreseleccionadaReserva(fechaInicio);
+                  setFechaFinPreseleccionadaReserva(fechaFin);
+                  setTab("reservar");
+                }}
+                onVerTrabajador={async ({ contratoEmpresaId, trabajadorId }) => {
+                  if (usuario.rol !== "administradora" || !contratoEmpresaId) return;
+                  try {
+                    const rows = await powersync.getAll<{ empresa_id: string }>(
+                      "select empresa_id from contrato_empresa where id = ?",
+                      [contratoEmpresaId]
+                    );
+                    if (rows[0]?.empresa_id) {
+                      setSeleccionEmpresaInicial({
+                        empresaId: rows[0].empresa_id,
+                        contratoId: contratoEmpresaId,
+                        trabajadorId
+                      });
+                    }
+                  } catch {
+                    setSeleccionEmpresaInicial(null);
+                  }
+                  setTab("empresas");
+                }}
+              />
+            )}
+
             {tab === "reservar" && (
               <Reservar
                 usuarioId={usuario.id}
                 preseleccion={preseleccionReserva}
                 fechaPreseleccionada={fechaPreseleccionadaReserva}
+                fechaFinPreseleccionada={fechaFinPreseleccionadaReserva}
                 onListo={() => {
                   setPreseleccionReserva(null);
                   setFechaPreseleccionadaReserva(undefined);
+                  setFechaFinPreseleccionadaReserva(undefined);
                   setTab("inicio");
                 }}
               />

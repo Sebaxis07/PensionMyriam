@@ -2,6 +2,7 @@ import type { AbstractPowerSyncDatabase, PowerSyncBackendConnector } from "@powe
 import { UpdateType } from "@powersync/web";
 import { supabase } from "./supabase";
 import { subirCuposEmpresa } from "../features/nomina/subirCuposEmpresa";
+import { clasificarMetaConflicto } from "../features/sync/clasificarConflicto";
 import { POWERSYNC_URL } from "./env";
 
 // Tablas de solo inserción que no otorgan GRANT UPDATE en Postgres:
@@ -154,12 +155,19 @@ export class SupabaseConnector implements PowerSyncBackendConnector {
     //       costo_promedio=0, para que el trigger arranque desde cero y
     //       calcule él solo el valor correcto a partir de la compra.
     const haySuCompraEnEstaTransaccion = transaction.crud.some((o) => o.table === "compra_insumo");
-    let ingresoRechazadoPorCancelacion = false;
+    let ingresoRechazado = false;
+    const trabajadoresConReservaRechazada = new Set<string>();
 
     try {
       if (await subirCuposEmpresa(database, transaction.crud, error => clasificarErrorSync(error) === "transitorio")) { await transaction.complete(); return; }
       for (const op of transaction.crud) {
-        if (ingresoRechazadoPorCancelacion && op.table === "habitacion" && op.op === UpdateType.PATCH) continue;
+        if (ingresoRechazado && op.table === "habitacion" && op.op === UpdateType.PATCH) continue;
+        // B06/B03: si el alta de reserva de este trabajador fue rechazada
+        // por solape (23P01) en esta misma transacción, no enviar el PATCH
+        // acompañante que sobrescribiría trabajador.cama_id en Postgres.
+        if (op.table === "trabajador" && op.op === UpdateType.PATCH && trabajadoresConReservaRechazada.has(op.id)) {
+          continue;
+        }
         // (a) insumo EXISTENTE: el PATCH con el PMP ya recalculado nunca
         // es una escritura legítima para sincronizar — el trigger es la
         // única fuente de verdad, así que se omite siempre, sin importar
@@ -186,6 +194,14 @@ export class SupabaseConnector implements PowerSyncBackendConnector {
           const {data,error} = await supabase.from(op.table).select("id").eq("id",op.id).maybeSingle();
           if(error) throw error;
           if(!data) continue; // Limpieza idempotente de una escritura local rechazada.
+        }
+        if (op.op === UpdateType.PATCH && op.table === "trabajador" && "cama_id" in (op.opData ?? {})) {
+          const tablaTrab: any = supabase.from("trabajador");
+          if (typeof tablaTrab?.select === "function") {
+            const { data, error } = await tablaTrab.select("cama_id").eq("id", op.id).maybeSingle();
+            if (error) throw error;
+            if (data && (data.cama_id ?? null) === (op.opData?.cama_id ?? null)) continue; // Reversión local ya coincide con Postgres.
+          }
         }
         const table = supabase.from(op.table);
         const pk = PK_POR_TABLA[op.table] ?? "id";
@@ -252,6 +268,8 @@ export class SupabaseConnector implements PowerSyncBackendConnector {
             continue;
           }
 
+          let datosExtra: Record<string, unknown> = {};
+
           // Un segundo teléfono pudo registrar la llegada mientras este
           // cancelaba sin señal. Se recupera el estado autorizado antes
           // de completar la cola; si falla la lectura, se reintenta.
@@ -265,39 +283,79 @@ export class SupabaseConnector implements PowerSyncBackendConnector {
               [data.estado, data.motivo_cancelacion, data.cancelada_por, data.cancelada_en, data.uuid_cancelacion, op.id]
             );
           }
-          if (op.table === "checkin" && /reserva no está confirmada/i.test(String(opError?.message))) {
-            ingresoRechazadoPorCancelacion = true;
+          if (
+            op.table === "checkin" &&
+            /reserva no está confirmada|no está Disponible/i.test(String(opError?.message))
+          ) {
+            ingresoRechazado = true;
             const reservaId = String(op.opData?.reserva_id ?? "");
             const { data: reserva, error: errorReserva } = await supabase.from("reserva").select("cama_id").eq("id", reservaId).single();
             if (errorReserva) throw errorReserva;
             const { data: cama, error: errorCama } = await supabase.from("cama").select("habitacion_id").eq("id", reserva!.cama_id).single();
             if (errorCama) throw errorCama;
-            const { data: habitacion, error: errorHabitacion } = await supabase.from("habitacion").select("estado").eq("id", cama!.habitacion_id).single();
+            const { data: habitacion, error: errorHabitacion } = await supabase
+              .from("habitacion")
+              .select("numero,estado,motivo_mantencion,mantencion_desde,mantencion_por")
+              .eq("id", cama!.habitacion_id)
+              .single();
             if (errorHabitacion) throw errorHabitacion;
             await database.execute("delete from checkin where id = ?", [op.id]);
-            await database.execute("update habitacion set estado = ? where id = ?", [habitacion!.estado, cama!.habitacion_id]);
+            if (habitacion!.estado === "en_mantencion" || habitacion!.motivo_mantencion !== undefined) {
+              await database.execute(
+                "update habitacion set estado = ?, motivo_mantencion = ?, mantencion_desde = ?, mantencion_por = ? where id = ?",
+                [
+                  habitacion!.estado,
+                  habitacion!.motivo_mantencion ?? null,
+                  habitacion!.mantencion_desde ?? null,
+                  habitacion!.mantencion_por ?? null,
+                  cama!.habitacion_id
+                ]
+              );
+            } else {
+              await database.execute("update habitacion set estado = ? where id = ?", [
+                habitacion!.estado,
+                cama!.habitacion_id
+              ]);
+            }
+            if (habitacion?.numero != null) {
+              datosExtra.habitacion_numero = habitacion.numero;
+            }
+            if (cama?.habitacion_id) {
+              datosExtra.habitacion_id = cama.habitacion_id;
+            }
           }
 
-          // CAMBIO-01: un PATCH de habitacion puede rechazarse por reglas
-          // de negocio del servidor (desactivar con reservas futuras,
-          // reducir capacidad por debajo de camas ocupadas, editar sin
-          // ser Administradora). Sin esto, el dato local optimista
-          // (p. ej. activa=false) se queda pegado para siempre aunque el
-          // servidor nunca lo aceptó — la pieza se vería "desactivada" en
-          // este teléfono sin estarlo de verdad. Se revierte al valor
-          // real leyéndolo del servidor, igual que ya hace este conector
-          // para checkin/reserva.
+          // CAMBIO-01 / B05: un PATCH de habitacion puede rechazarse por
+          // reglas de negocio del servidor (pieza con huésped activo que no
+          // puede pasar a mantención, desactivar con reservas futuras,
+          // reducir capacidad por debajo de camas ocupadas, editar sin ser
+          // Administradora). Se revierte al valor real leyéndolo del servidor.
           if (op.table === "habitacion" && op.op === UpdateType.PATCH) {
-            const { data: real, error: errorHabitacion } = await supabase
-              .from("habitacion")
-              .select("numero,capacidad,estado,motivo_mantencion,activa")
-              .eq("id", op.id)
-              .maybeSingle();
-            if (!errorHabitacion && real) {
-              await database.execute(
-                "update habitacion set numero = ?, capacidad = ?, estado = ?, motivo_mantencion = ?, activa = ? where id = ?",
-                [real.numero, real.capacidad, real.estado, real.motivo_mantencion, real.activa ? 1 : 0, op.id]
-              );
+            datosExtra.habitacion_id = op.id;
+            const tablaHab: any = supabase.from("habitacion");
+            if (typeof tablaHab?.select === "function") {
+              const { data: real, error: errorHabitacion } = await tablaHab
+                .select("numero,capacidad,estado,motivo_mantencion,mantencion_desde,mantencion_por,activa")
+                .eq("id", op.id)
+                .maybeSingle();
+              if (!errorHabitacion && real) {
+                await database.execute(
+                  "update habitacion set numero = ?, capacidad = ?, estado = ?, motivo_mantencion = ?, mantencion_desde = ?, mantencion_por = ?, activa = ? where id = ?",
+                  [
+                    real.numero,
+                    real.capacidad,
+                    real.estado,
+                    real.motivo_mantencion ?? null,
+                    real.mantencion_desde ?? null,
+                    real.mantencion_por ?? null,
+                    real.activa ? 1 : 0,
+                    op.id
+                  ]
+                );
+                if (real.numero != null) {
+                  datosExtra.habitacion_numero = real.numero;
+                }
+              }
             }
           }
 
@@ -333,23 +391,64 @@ export class SupabaseConnector implements PowerSyncBackendConnector {
             };
           }
 
+          // Enriquecer contexto no sensible para reservas rechazadas (B03/B06)
+          // antes de borrar la fila local.
+          if (op.table === "reserva" && String(opError?.code ?? "") === "23P01") {
+            const trabajadorId = String(op.opData?.trabajador_id ?? "");
+            const camaRechazada = String(op.opData?.cama_id ?? "");
+            if (trabajadorId) {
+              trabajadoresConReservaRechazada.add(trabajadorId);
+            }
+            try {
+              if (typeof (database as any).getAll === "function") {
+                if (camaRechazada) {
+                  const camaInfo = await database.getAll<{ cama_numero: number; habitacion_numero: number }>(
+                    "select c.numero as cama_numero, h.numero as habitacion_numero from cama c join habitacion h on h.id = c.habitacion_id where c.id = ?",
+                    [camaRechazada]
+                  );
+                  if (camaInfo[0]) {
+                    datosExtra.cama_numero = camaInfo[0].cama_numero;
+                    datosExtra.habitacion_numero = camaInfo[0].habitacion_numero;
+                  }
+                }
+                if (trabajadorId) {
+                  const trabInfo = await database.getAll<{ nombre: string }>(
+                    "select nombre from trabajador where id = ?",
+                    [trabajadorId]
+                  );
+                  if (trabInfo[0]?.nombre) {
+                    datosExtra.trabajador_nombre = trabInfo[0].nombre;
+                  }
+                }
+              }
+            } catch {
+              // Si no se pudo enriquecer el contexto, el rechazo se guarda igual.
+            }
+          }
+
           // Rechazo permanente genuino (HU-42): no queda solo en consola.
           // Se guarda en la tabla local operacion_rechazada para que la
-          // Administradora pueda revisarlo después — el dato no
-          // desaparece sin dejar aviso. La interfaz es mínima (ver
-          // useOperacionesRechazadas.ts); la especificación visual
-          // completa queda pendiente para Codex (ver informe).
+          // usuaria pueda revisarlo después — el dato no desaparece sin aviso.
           try {
+            const payloadDatos =
+              op.table === "contrato_empresa"
+                ? { ...(op.opData ?? {}), id: op.id }
+                : { ...(op.opData ?? {}), ...datosExtra };
+            const motivoTexto = String(opError?.message ?? opError);
+            const { tipoConflicto, accionSugerida } = clasificarMetaConflicto(op.table, motivoTexto);
             await database.execute(
-              `insert into operacion_rechazada (id, tabla, operacion, motivo, datos_json, fecha_hora, resuelta)
-               values (?, ?, ?, ?, ?, ?, 0)`,
+              `insert into operacion_rechazada
+                 (id, tabla, operacion, motivo, datos_json, fecha_hora, tipo_conflicto, accion_sugerida, resuelta)
+               values (?, ?, ?, ?, ?, ?, ?, ?, 0)`,
               [
                 crypto.randomUUID(),
                 op.table,
                 op.op,
-                String(opError?.message ?? opError),
-                JSON.stringify(op.table === "contrato_empresa" ? { ...(op.opData ?? {}), id: op.id } : (op.opData ?? {})),
-                new Date().toISOString()
+                motivoTexto,
+                JSON.stringify(payloadDatos),
+                new Date().toISOString(),
+                tipoConflicto,
+                accionSugerida
               ]
             );
           } catch (errorAlGuardarRechazo) {
@@ -359,26 +458,47 @@ export class SupabaseConnector implements PowerSyncBackendConnector {
             );
           }
 
-          // "El dato local se revierte" (HU-42): el único caso ya
-          // validado de rechazo permanente no-duplicado es el EXCLUDE de
-          // reserva (23P01, cama ocupada por otro — mismo conflicto que
-          // asignarTrabajador ya intenta evitar antes de escribir, pero
-          // puede igual ocurrir entre dos dispositivos que escribieron
-          // sin verse). Revertir acá solo ese caso conocido y verificado
-          // (ver db/pgtap/05_exclude_reserva_cama.sql), en vez de un
-          // rollback genérico por tabla que adivinaría relaciones no
-          // validadas para otras tablas.
+          // "El dato local se revierte" (HU-42 / B03 / B06): si Postgres
+          // rechazó la reserva por EXCLUDE (23P01, cama o trabajador ya
+          // ocupado en esas fechas), se borra la reserva local y se
+          // restaura trabajador.cama_id desde el servidor (o se limpia si
+          // todavía apunta a la cama rechazada).
           if (op.table === "reserva" && String(opError?.code ?? "") === "23P01") {
             const trabajadorId = String(op.opData?.trabajador_id ?? "");
             const camaRechazada = String(op.opData?.cama_id ?? "");
+            let camaRealServidor: string | null | undefined = undefined;
+            if (trabajadorId) {
+              try {
+                const tablaTrab: any = supabase.from("trabajador");
+                if (typeof tablaTrab?.select === "function") {
+                  const { data: trabReal, error: errTrab } = await tablaTrab
+                    .select("cama_id")
+                    .eq("id", trabajadorId)
+                    .maybeSingle();
+                  if (!errTrab && trabReal) {
+                    camaRealServidor = trabReal.cama_id ?? null;
+                  }
+                }
+              } catch {
+                // Si falla la consulta al servidor, se limpia localmente si
+                // apuntaba a la cama rechazada.
+              }
+            }
             try {
               await database.writeTransaction(async (tx) => {
                 await tx.execute("delete from reserva where id = ?", [op.id]);
                 if (trabajadorId) {
-                  await tx.execute(
-                    "update trabajador set cama_id = null where id = ? and cama_id = ?",
-                    [trabajadorId, camaRechazada]
-                  );
+                  if (camaRealServidor !== undefined) {
+                    await tx.execute(
+                      "update trabajador set cama_id = ? where id = ?",
+                      [camaRealServidor, trabajadorId]
+                    );
+                  } else {
+                    await tx.execute(
+                      "update trabajador set cama_id = null where id = ? and cama_id = ?",
+                      [trabajadorId, camaRechazada]
+                    );
+                  }
                 }
               });
             } catch {

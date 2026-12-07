@@ -20,7 +20,10 @@ const usuario = new Table({
   // HU-36 pide mostrar el correo; vive acá (y no solo en auth.users)
   // porque auth.users no se replica — ver 0017_seguridad_cuentas.sql.
   email: column.text,
-  created_at: column.text
+  created_at: column.text,
+  // Migración 0037: una cuenta inactiva no recibe datos ni puede operar.
+  activa: column.integer,
+  desactivada_en: column.text
 });
 
 const habitacion = new Table({
@@ -28,6 +31,10 @@ const habitacion = new Table({
   capacidad: column.integer,
   estado: column.text,
   motivo_mantencion: column.text,
+  // Migración 0038 (B05): trazabilidad de cuándo y quién marcó mantención
+  // para resolver conflictos offline con "gana el que ocurrió primero".
+  mantencion_desde: column.text,
+  mantencion_por: column.text,
   // CAMBIO-01: CRUD de habitaciones en Ajustes (solo Administradora).
   activa: column.integer, // SQLite: boolean como 0/1
   creado_por: column.text,
@@ -417,16 +424,36 @@ const operacion_rechazada = new Table(
     motivo: column.text,
     datos_json: column.text,
     fecha_hora: column.text,
+    // Fase 2 (pantalla Revisión): metadatos simples para clasificar y
+    // sugerir acción sin depender de códigos técnicos.
+    tipo_conflicto: column.text,
+    mensaje_simple: column.text,
+    accion_sugerida: column.text,
     // HU-42: "la Administradora revisa el resumen y puede resolverlo" —
     // marca manual de que ya se hizo cargo del rechazo (ej. reasignó la
     // cama). No borra la fila: el rechazo sigue siendo evidencia
     // auditable, solo deja de pedir atención.
     resuelta: column.integer,
     resuelta_por: column.text,
-    resuelta_en: column.text
+    resuelta_en: column.text,
+    revisado_en: column.text
   },
   { localOnly: true }
 );
+
+// Migración 0038 (Fase 1 conflictos): avisos amarillos creados por el
+// servidor cuando un cambio offline que llegó primero fue desplazado por
+// otro evento ocurrido antes (ej. mantención desplazada por un ingreso).
+const aviso_conflicto = new Table({
+  destinatario_id: column.text,
+  tipo: column.text,
+  severidad: column.text,
+  habitacion_id: column.text,
+  habitacion_numero: column.integer,
+  fecha_hora: column.text,
+  resuelto: column.integer,
+  resuelto_en: column.text
+});
 
 export const AppSchema = new Schema({
   usuario,
@@ -457,6 +484,7 @@ export const AppSchema = new Schema({
   config_negocio,
   config_costos,
   cierre_facturacion,
+  aviso_conflicto,
   operacion_rechazada
 });
 
