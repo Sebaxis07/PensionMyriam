@@ -62,7 +62,10 @@ export const MARCA_ANONIMIZADO: Record<TipoTitular, string> = {
 
 export function estaAnonimizado(tipo: TipoTitular, nombre: string | null | undefined): boolean {
   if (!nombre) return false;
-  return nombre === MARCA_ANONIMIZADO[tipo];
+  if (nombre === MARCA_ANONIMIZADO[tipo]) return true;
+  if (tipo === "turista" && nombre === "TURISTA ANONIMIZADO (LEY 21.719)") return true;
+  if (tipo === "trabajador" && nombre === "TRABAJADOR ANONIMIZADO (LEY 21.719)") return true;
+  return false;
 }
 
 /**
