@@ -231,7 +231,7 @@ export function ContratoScreen({
                   className="w-full rounded-xl border border-brand-border bg-white px-3.5 py-2.5 text-base font-bold text-brand-ink focus:border-brand-terracotta focus:outline-none focus:ring-2 focus:ring-brand-terracotta/20"
                 />
                 <span className="mt-1 block text-xs font-semibold text-brand-terracotta-deep">
-                  Confidencial · Solo Administradora
+                  Confidencial · Solo Gestión
                 </span>
               </div>
             </div>

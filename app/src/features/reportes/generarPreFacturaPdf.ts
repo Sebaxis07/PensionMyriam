@@ -321,7 +321,7 @@ export function construirDocDefinicionPreFactura(datos: DatosPreFactura): TDocum
           {
             stack: [
               { canvas: [{ type: "line", x1: 20, y1: 0, x2: 200, y2: 0, lineWidth: 1, lineColor: "#9CA3AF" }] },
-              { text: "María (Administradora)", style: "textoFirma" },
+              { text: (config.titularNombre || "").trim() || "Pensión Señora Miriam", style: "textoFirma" },
               { text: "Pensión Señora Miriam", style: "subFirma" }
             ],
             alignment: "center"

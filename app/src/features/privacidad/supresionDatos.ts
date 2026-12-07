@@ -103,7 +103,7 @@ export async function solicitarSupresionDatos(
     // de mostrar el error técnico de Postgres.
     if (error.code === "42501" || /facultad exclusiva/i.test(error.message ?? "")) {
       throw new Error(
-        "Eliminar datos personales es una facultad exclusiva de la Administradora."
+        "Solo desde Gestión se pueden eliminar datos personales."
       );
     }
     throw new Error(error.message || "No se pudo completar la eliminación de datos.");

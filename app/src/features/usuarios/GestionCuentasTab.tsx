@@ -3,6 +3,7 @@ import { useConexionInterfaz } from "../../components/useConexionInterfaz";
 import { useEffect, useRef, useState } from "react";
 import {
   useGestionUsuarios,
+  estaActiva,
   LARGO_MINIMO_PASSWORD,
   type RolUsuario,
   type UsuarioItem
@@ -32,7 +33,9 @@ interface GestionCuentasTabProps {
 export function GestionCuentasTab({ usuarioActual }: GestionCuentasTabProps) {
   const aviso = useRef<HTMLDivElement>(null);
   const online = useConexionInterfaz();
-  const { usuarios, isLoading, guardando, crearUsuario } = useGestionUsuarios();
+  const { usuarios, isLoading, guardando, crearUsuario, desactivarCuenta, reactivarCuenta } = useGestionUsuarios();
+  // Id de la cuenta que se está por desactivar: pide una confirmación en la propia tarjeta.
+  const [confirmandoId, setConfirmandoId] = useState<string | null>(null);
 
   const [mostrarFormulario, setMostrarFormulario] = useState(false);
   const [nombre, setNombre] = useState("");
@@ -47,6 +50,23 @@ export function GestionCuentasTab({ usuarioActual }: GestionCuentasTabProps) {
   useEffect(() => { if (mensajeError || mensajeExito) aviso.current?.scrollIntoView({ block: "nearest" }); }, [mensajeError, mensajeExito]);
 
   const esAdmin = usuarioActual.rol === "administradora";
+
+  async function handleCambiarEstado(u: UsuarioItem, activar: boolean) {
+    setMensajeError(null);
+    setMensajeExito(null);
+    try {
+      if (activar) await reactivarCuenta(u.id);
+      else await desactivarCuenta(u.id);
+      setConfirmandoId(null);
+      setMensajeExito(
+        activar
+          ? `La cuenta de ${u.nombre} quedó activa de nuevo. Debe iniciar sesión otra vez.`
+          : `La cuenta de ${u.nombre} quedó desactivada. Ya no puede entrar ni ver datos, desde ningún celular.`
+      );
+    } catch (err) {
+      setMensajeError(err instanceof Error ? err.message : "No se pudo cambiar el estado de la cuenta.");
+    }
+  }
 
   async function handleCrear(e: React.FormEvent) {
     e.preventDefault();
@@ -63,7 +83,7 @@ export function GestionCuentasTab({ usuarioActual }: GestionCuentasTabProps) {
 
       if (!creada) { setMensajeError("No se pudo crear la cuenta. Intenta nuevamente."); return; }
       setMostrarPassword(false);
-      setMensajeExito(`✓ Cuenta creada exitosamente para ${nombre} con rol de ${rol === "administradora" ? "Administradora" : "Encargada"}.`);
+      setMensajeExito(`✓ Cuenta creada para ${nombre} con perfil ${rol === "administradora" ? "Gestión" : "Día a día"}.`);
       setNombre("");
       setEmail("");
       setPassword("");
@@ -81,7 +101,7 @@ export function GestionCuentasTab({ usuarioActual }: GestionCuentasTabProps) {
       <div className="rounded-2xl border border-amber-300 bg-amber-50 p-6 text-center text-sm text-amber-900">
         <IconAlertTriangle className="mx-auto h-8 w-8 text-amber-600 mb-2" />
         <p className="font-bold text-sm">Acceso Restringido</p>
-        <p className="mt-1">Solo la Administradora puede crear y gestionar cuentas de usuario.</p>
+        <p className="mt-1">Solo desde el perfil Gestión se pueden crear y administrar cuentas de usuario.</p>
       </div>
     );
   }
@@ -96,7 +116,7 @@ export function GestionCuentasTab({ usuarioActual }: GestionCuentasTabProps) {
             Cuentas del Personal y Accesos
           </h3>
           <p className="text-sm text-brand-ink/80 mt-0.5">
-            Crea cuentas de acceso para el equipo. Puedes asignar rol de <strong>Encargada</strong> o <strong>Administradora</strong>.
+            Crea cuentas de acceso para el equipo con perfil <strong>Día a día</strong> o <strong>Gestión</strong>.
           </p>
         </div>
 
@@ -217,7 +237,7 @@ export function GestionCuentasTab({ usuarioActual }: GestionCuentasTabProps) {
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
                     <span className="text-xl">👔</span>
-                    <strong className="text-sm font-bold text-brand-ink">Encargada de Turno</strong>
+                    <strong className="text-sm font-bold text-brand-ink">Día a día</strong>
                   </div>
                   <span className="rounded-full bg-blue-100 text-blue-900 border border-blue-200 px-2 py-0.5 text-sm font-black uppercase">
                     Operativo
@@ -228,7 +248,7 @@ export function GestionCuentasTab({ usuarioActual }: GestionCuentasTabProps) {
                 </p>
               </button>
 
-              {/* Opción Administradora */}
+              {/* Opción Gestión */}
               <button type="button" disabled={guardando} aria-pressed={rol === "administradora"} onClick={() => setRol("administradora")}
                 className={`p-3.5 rounded-2xl border text-left transition-all cursor-pointer ${
                   rol === "administradora"
@@ -239,7 +259,7 @@ export function GestionCuentasTab({ usuarioActual }: GestionCuentasTabProps) {
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
                     <span className="text-xl">👑</span>
-                    <strong className="text-sm font-bold text-brand-ink">Administradora</strong>
+                    <strong className="text-sm font-bold text-brand-ink">Gestión</strong>
                   </div>
                   <span className="rounded-full bg-brand-terracotta/15 text-brand-terracotta-deep border border-brand-terracotta/30 px-2 py-0.5 text-sm font-black uppercase">
                     Acceso Total
@@ -284,12 +304,16 @@ export function GestionCuentasTab({ usuarioActual }: GestionCuentasTabProps) {
           {usuarios.map((u: UsuarioItem) => {
             const esUsuarioActual = u.id === usuarioActual.id;
             const esRolAdmin = u.rol === "administradora";
+            const activa = estaActiva(u);
 
             return (
               <div
                 key={u.id}
-                className="flex items-center justify-between gap-3 p-3.5 rounded-2xl border border-brand-border/80 bg-white shadow-xs"
+                className={`flex flex-col gap-3 p-3.5 rounded-2xl border border-brand-border/80 shadow-xs ${
+                  activa ? "bg-white" : "bg-gray-100 opacity-80"
+                }`}
               >
+              <div className="flex items-center justify-between gap-3">
                 <div className="flex items-center gap-3 min-w-0">
                   <div
                     className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl font-bold text-sm ${
@@ -310,6 +334,11 @@ export function GestionCuentasTab({ usuarioActual }: GestionCuentasTabProps) {
                           (Tú)
                         </span>
                       )}
+                      {!activa && (
+                        <span className="rounded-full border border-red-200 bg-red-50 px-2 py-0.5 text-sm font-bold text-red-800">
+                          Desactivada
+                        </span>
+                      )}
                     </div>
                     {/* HU-36: "veo nombre, correo, rol (con distintivo
                         visual) y fecha de registro". El correo y la
@@ -328,7 +357,7 @@ export function GestionCuentasTab({ usuarioActual }: GestionCuentasTabProps) {
                             : "bg-blue-50 text-blue-800 border-blue-200"
                         }`}
                       >
-                        {esRolAdmin ? "Administradora" : "Encargada"}
+                        {esRolAdmin ? "Gestión" : "Día a día"}
                       </span>
                       <span className="text-sm text-brand-ink/80">
                         Desde {formatearFechaRegistro(u.created_at)}
@@ -336,6 +365,41 @@ export function GestionCuentasTab({ usuarioActual }: GestionCuentasTabProps) {
                     </div>
                   </div>
                 </div>
+              </div>
+
+              {/* Migración 0037: solo la Administradora, y nunca sobre su propia cuenta. */}
+              {esAdmin && !esUsuarioActual && (
+                confirmandoId === u.id ? (
+                  <div role="alertdialog" aria-label={`Confirmar desactivar a ${u.nombre}`}
+                    className="rounded-xl border border-red-200 bg-red-50 p-3 space-y-2">
+                    <p className="text-sm font-bold text-red-900">
+                      ¿Desactivar la cuenta de {u.nombre}?
+                    </p>
+                    <p className="text-sm text-red-900/90">
+                      Dejará de poder entrar y de ver datos en cualquier celular. Si fue un error, puedes
+                      reactivarla después. Lo que ya estaba anotado en el sistema no se borra.
+                    </p>
+                    <div className="flex gap-2">
+                      <button type="button" disabled={guardando} onClick={() => setConfirmandoId(null)}
+                        className="min-h-12 flex-1 rounded-xl border border-brand-border bg-white px-3 text-sm font-bold text-brand-ink">
+                        Cancelar
+                      </button>
+                      <button type="button" disabled={guardando || !online} onClick={() => handleCambiarEstado(u, false)}
+                        className="min-h-12 flex-1 rounded-xl bg-red-700 px-3 text-sm font-bold text-white disabled:opacity-60">
+                        {guardando ? "Desactivando…" : "Sí, desactivar"}
+                      </button>
+                    </div>
+                  </div>
+                ) : (
+                  <button type="button" disabled={guardando || !online}
+                    onClick={() => (activa ? setConfirmandoId(u.id) : handleCambiarEstado(u, true))}
+                    className={`min-h-12 rounded-xl border px-3 text-sm font-bold disabled:opacity-60 ${
+                      activa ? "border-red-200 bg-white text-red-800" : "border-brand-border bg-white text-brand-ink"
+                    }`}>
+                    {activa ? "Desactivar cuenta (celular perdido o robado)" : "Reactivar cuenta"}
+                  </button>
+                )
+              )}
               </div>
             );
           })}

@@ -121,7 +121,7 @@ export function describirRechazoDetallado(
   if (/42501|row.level|permission|permis|autoriz/i.test(motivo)) {
     return {
       quePaso: "No se pudo autorizar este registro con esta cuenta.",
-      comoQuedo: "El cambio no se guardó. Solicita a la Administradora que revise el acceso."
+      comoQuedo: "El cambio no se guardó. Pide a quien lleva Gestión que revise este permiso."
     };
   }
 

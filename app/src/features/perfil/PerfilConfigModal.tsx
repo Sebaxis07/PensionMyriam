@@ -97,7 +97,7 @@ const SECCIONES: SeccionNav[] = [
     id: "cuentas",
     grupo: "La pensión",
     titulo: "Equipo y cuentas",
-    subtitulo: "Accesos de administradora y encargada",
+    subtitulo: "Accesos de Gestión y Día a día",
     soloAdmin: true,
     icono: (cls) => <IconUsers className={cls} />
   },
@@ -476,7 +476,7 @@ export function PerfilConfigModal({
                       : "bg-emerald-100 text-emerald-800"
                   }`}
                 >
-                  {esAdmin ? "Administradora" : "Encargada"}
+                  {esAdmin ? "Gestión" : "Día a día"}
                 </span>
               </div>
             </div>
@@ -509,7 +509,7 @@ export function PerfilConfigModal({
                     {usuario.nombre}
                   </p>
                   <p className="text-sm font-semibold text-brand-ink/75">
-                    {esAdmin ? "Administradora" : "Encargada de turno"}
+                    {esAdmin ? "Perfil Gestión" : "Perfil Día a día"}
                   </p>
                 </div>
                 <span
@@ -864,7 +864,7 @@ export function PerfilConfigModal({
                 </p>
                 {!esAdmin && (
                   <AvisoInterfaz>
-                    Solo lectura. Únicamente la Administradora puede cambiar estos datos.
+                    Solo lectura. Estos datos solo se cambian desde Gestión.
                   </AvisoInterfaz>
                 )}
                 {cargandoConfig && <p role="status">Cargando la configuración del teléfono…</p>}
@@ -1359,7 +1359,7 @@ export function PerfilConfigModal({
                     </h4>
                   </div>
                   <p className="text-sm text-rose-900/85 leading-relaxed">
-                    Cierra tu sesión cuando entregues el celular a la siguiente encargada.
+                    Cierra tu sesión cuando entregues el celular a otra persona.
                   </p>
 
                   {confirmarSalida ? (

@@ -19,7 +19,15 @@ export interface UsuarioItem {
   /** HU-36: el correo vive en public.usuario desde 0017 (auth.users no se replica). */
   email: string | null;
   created_at?: string;
+  /**
+   * Migración 0037. SQLite guarda el booleano como 0/1. Una fila sin el
+   * dato (réplica anterior a la migración) cuenta como activa.
+   */
+  activa?: number | boolean | null;
+  desactivada_en?: string | null;
 }
+
+export { estaActiva } from "./estadoCuenta";
 
 export interface CrearUsuarioInput {
   nombre: string;
@@ -67,7 +75,7 @@ export function validarDatosCuenta(input: CrearUsuarioInput): DatosCuentaNormali
     throw new Error(`La contraseña debe tener al menos ${LARGO_MINIMO_PASSWORD} caracteres.`);
   }
   if (input.rol !== "administradora" && input.rol !== "encargada") {
-    throw new Error("Debes elegir si la cuenta será Administradora o Encargada.");
+    throw new Error("Debes elegir si la cuenta será de Gestión o de Día a día.");
   }
 
   return { nombre, email, password, rol: input.rol };
@@ -84,7 +92,7 @@ export function useGestionUsuarios() {
   // infra/powersync/config.yaml) y la pestaña que la usa está fuera de
   // su alcance.
   const { data: usuarios, isLoading } = useQuery<UsuarioItem>(
-    "select id, auth_uid, rol, nombre, email, created_at from usuario order by rol asc, nombre asc"
+    "select id, auth_uid, rol, nombre, email, created_at, activa, desactivada_en from usuario order by activa desc, rol asc, nombre asc"
   );
 
   async function crearUsuario(input: CrearUsuarioInput): Promise<boolean> {
@@ -131,11 +139,41 @@ export function useGestionUsuarios() {
     }
   }
 
+  /**
+   * Desactivar o reactivar una cuenta (migración 0037). Va por RPC y exige
+   * conexión: el corte real ocurre en el servidor (RLS, sincronización y
+   * sesiones de GoTrue), no en el celular de la Administradora.
+   */
+  async function cambiarEstadoCuenta(usuarioId: string, activar: boolean): Promise<void> {
+    if (typeof navigator !== "undefined" && !navigator.onLine) {
+      throw new Error("Se requiere conexión a Internet para cambiar el estado de una cuenta.");
+    }
+    setGuardando(true);
+    setError(null);
+    try {
+      const { error: rpcError } = await supabase.rpc(
+        activar ? "reactivar_cuenta_usuario" : "desactivar_cuenta_usuario",
+        { p_usuario_id: usuarioId }
+      );
+      if (rpcError) {
+        throw new Error(rpcError.message || "No se pudo cambiar el estado de la cuenta.");
+      }
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : "Error inesperado al cambiar el estado de la cuenta.";
+      setError(msg);
+      throw new Error(msg);
+    } finally {
+      setGuardando(false);
+    }
+  }
+
   return {
     usuarios: usuarios ?? [],
     isLoading,
     guardando,
     error,
-    crearUsuario
+    crearUsuario,
+    desactivarCuenta: (usuarioId: string) => cambiarEstadoCuenta(usuarioId, false),
+    reactivarCuenta: (usuarioId: string) => cambiarEstadoCuenta(usuarioId, true)
   };
 }

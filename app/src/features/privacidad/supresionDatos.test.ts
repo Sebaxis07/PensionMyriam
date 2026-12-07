@@ -98,7 +98,7 @@ describe("HU-34 — la supresión va por el servidor, no por la cola local", () 
     });
 
     await expect(solicitarSupresionDatos(SOLICITUD)).rejects.toThrow(
-      /facultad exclusiva de la Administradora/i
+      /Solo desde Gestión se pueden eliminar datos personales/i
     );
   });
 

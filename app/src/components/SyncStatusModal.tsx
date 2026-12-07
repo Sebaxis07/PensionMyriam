@@ -230,7 +230,7 @@ export function SyncStatusModal({ usuarioId, onCerrar }: SyncStatusModalProps) {
                     <div>
                       <span className="font-bold text-brand-ink block">{u.nombre}</span>
                       <span className="text-xs text-brand-ink/80 uppercase">
-                        {esAdmin ? "Administradora" : "Encargada de Registro"}
+                        {esAdmin ? "Perfil Gestión" : "Perfil Día a día"}
                       </span>
                     </div>
                   </div>

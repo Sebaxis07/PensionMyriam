@@ -81,7 +81,7 @@ export function Header({
 }: HeaderProps) {
   const metaBase = META_VISTAS[tab] ?? META_VISTAS.inicio;
   const esAdmin = usuario?.rol === "administradora";
-  const labelRol = esAdmin ? "Administradora" : "Encargada";
+  const labelRol = esAdmin ? "Gestión" : "Día a día";
 
   // Si estamos en la pestaña inicio y en modo admin, cambiar título
   const tituloHeader =
@@ -271,7 +271,7 @@ export function Header({
               }`}
             >
               <IconChartBar className="h-3.5 w-3.5" />
-              <span>Administración</span>
+              <span>Gestión</span>
             </button>
           </div>
         )}
@@ -316,7 +316,7 @@ export function Header({
                 }`}
               >
                 <IconChartBar className="h-3.5 w-3.5" />
-                <span>Modo Administración</span>
+                <span>Modo Gestión</span>
               </button>
             </div>
           )}

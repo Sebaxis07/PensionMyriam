@@ -98,7 +98,7 @@ export function ConfigUmbralesCostosModal({ onCerrar }: ConfigUmbralesCostosModa
                 Metas de ganancia y avisos
               </h3>
               <p className="text-xs sm:text-sm text-brand-ink/80">
-                Solo lo ves tú en tu celular. La Encargada no ve estos números.
+                Solo se ve en Gestión. El perfil Día a día no ve estos números.
               </p>
             </div>
           </div>
@@ -117,7 +117,7 @@ export function ConfigUmbralesCostosModal({ onCerrar }: ConfigUmbralesCostosModa
 
         <form onSubmit={handleSubmit} className="space-y-5">
           <div className="rounded-2xl border border-amber-200 bg-amber-50/80 p-3 text-xs leading-relaxed text-amber-950">
-            Estos números son valores iniciales (<strong>Por validar con la Administradora</strong>).
+            Estos números son valores iniciales (<strong>Por confirmar en Gestión</strong>).
             Cámbialos cuando quieras según la realidad de la pensión.
           </div>
 
@@ -130,7 +130,7 @@ export function ConfigUmbralesCostosModal({ onCerrar }: ConfigUmbralesCostosModa
               <CampoNumero
                 id="cfg-margen-objetivo"
                 label="Ganancia buena (verde) desde (%)"
-                subtitulo={`Valor inicial: ${UMBRALES_COSTOS_DEFAULT.margenObjetivoPct}% (confirmar con la Administradora)`}
+                subtitulo={`Valor inicial: ${UMBRALES_COSTOS_DEFAULT.margenObjetivoPct}% (editable)`}
                 value={form.margenObjetivoPct}
                 onChange={(v) => setForm((f) => ({ ...f, margenObjetivoPct: v }))}
                 min={1}
@@ -139,7 +139,7 @@ export function ConfigUmbralesCostosModal({ onCerrar }: ConfigUmbralesCostosModa
               <CampoNumero
                 id="cfg-margen-rojo"
                 label="Avisar en rojo si baja de (%)"
-                subtitulo={`Valor inicial: ${UMBRALES_COSTOS_DEFAULT.margenRojoPct}% (confirmar con la Administradora)`}
+                subtitulo={`Valor inicial: ${UMBRALES_COSTOS_DEFAULT.margenRojoPct}% (editable)`}
                 value={form.margenRojoPct}
                 onChange={(v) => setForm((f) => ({ ...f, margenRojoPct: v }))}
                 min={0}
@@ -149,7 +149,7 @@ export function ConfigUmbralesCostosModal({ onCerrar }: ConfigUmbralesCostosModa
                 <CampoNumero
                   id="cfg-supuesto-costo"
                   label="Gasto diario por persona de referencia ($ CLP)"
-                  subtitulo={`Solo se usa a principio de mes cuando aún no hay compras anotadas. Valor inicial: $${UMBRALES_COSTOS_DEFAULT.supuestoCostoDiario.toLocaleString("es-CL")} (confirmar con la Administradora)`}
+                  subtitulo={`Solo se usa a principio de mes cuando aún no hay compras anotadas. Valor inicial: $${UMBRALES_COSTOS_DEFAULT.supuestoCostoDiario.toLocaleString("es-CL")} (editable)`}
                   value={form.supuestoCostoDiario}
                   onChange={(v) => setForm((f) => ({ ...f, supuestoCostoDiario: v }))}
                   min={100}
@@ -169,7 +169,7 @@ export function ConfigUmbralesCostosModal({ onCerrar }: ConfigUmbralesCostosModa
               <CampoNumero
                 id="cfg-varianza-aceptable"
                 label="Diferencia normal al contar (%)"
-                subtitulo={`Hasta aquí está todo bien. Valor inicial: ${UMBRALES_COSTOS_DEFAULT.varianzaAceptablePct}% (confirmar con la Administradora)`}
+                subtitulo={`Hasta aquí está todo bien. Valor inicial: ${UMBRALES_COSTOS_DEFAULT.varianzaAceptablePct}% (editable)`}
                 value={form.varianzaAceptablePct}
                 onChange={(v) => setForm((f) => ({ ...f, varianzaAceptablePct: v }))}
                 min={0}
@@ -178,7 +178,7 @@ export function ConfigUmbralesCostosModal({ onCerrar }: ConfigUmbralesCostosModa
               <CampoNumero
                 id="cfg-varianza-alerta"
                 label="Avisar diferencia grande sobre (%)"
-                subtitulo={`Para revisar mermas o platos sin anotar. Valor inicial: ${UMBRALES_COSTOS_DEFAULT.varianzaAlertaPct}% (confirmar con la Administradora)`}
+                subtitulo={`Para revisar mermas o platos sin anotar. Valor inicial: ${UMBRALES_COSTOS_DEFAULT.varianzaAlertaPct}% (editable)`}
                 value={form.varianzaAlertaPct}
                 onChange={(v) => setForm((f) => ({ ...f, varianzaAlertaPct: v }))}
                 min={1}
@@ -187,7 +187,7 @@ export function ConfigUmbralesCostosModal({ onCerrar }: ConfigUmbralesCostosModa
               <CampoNumero
                 id="cfg-cobertura-conteo"
                 label="Parte del gasto que debe contarse (%)"
-                subtitulo={`Para comparar con confianza. Valor inicial: ${UMBRALES_COSTOS_DEFAULT.coberturaMinimaConteoPct}% (confirmar con la Administradora)`}
+                subtitulo={`Para comparar con confianza. Valor inicial: ${UMBRALES_COSTOS_DEFAULT.coberturaMinimaConteoPct}% (editable)`}
                 value={form.coberturaMinimaConteoPct}
                 onChange={(v) => setForm((f) => ({ ...f, coberturaMinimaConteoPct: v }))}
                 min={1}
@@ -196,7 +196,7 @@ export function ConfigUmbralesCostosModal({ onCerrar }: ConfigUmbralesCostosModa
               <CampoNumero
                 id="cfg-minimo-rendimiento"
                 label="Compras con platos estimados (%)"
-                subtitulo={`Mínimo para mostrar costo por plato firme. Valor inicial: ${UMBRALES_COSTOS_DEFAULT.minimoRendimientoDeclaradoPct}% (confirmar con la Administradora)`}
+                subtitulo={`Mínimo para mostrar costo por plato firme. Valor inicial: ${UMBRALES_COSTOS_DEFAULT.minimoRendimientoDeclaradoPct}% (editable)`}
                 value={form.minimoRendimientoDeclaradoPct}
                 onChange={(v) => setForm((f) => ({ ...f, minimoRendimientoDeclaradoPct: v }))}
                 min={1}
@@ -251,8 +251,8 @@ export function ConfigUmbralesCostosModal({ onCerrar }: ConfigUmbralesCostosModa
             onToggle={() => handleToggle("recetas_habilitado", interruptores.recetasHabilitado)}
           />
           <FilaInterruptor
-            titulo="Compras desde el celular de la Encargada"
-            descripcion="Reservado para una etapa futura. Por ahora solo tú anotas las compras."
+            titulo="Permitir anotar compras en perfil Día a día"
+            descripcion="Reservado para una etapa futura. Por ahora solo se anotan compras desde Gestión."
             activo={interruptores.comprasEncargadaHabilitado}
             cargando={cambiandoFlag === "compras_encargada_habilitado"}
             onToggle={() =>

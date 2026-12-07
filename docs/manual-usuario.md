@@ -1,8 +1,8 @@
 # Manual de uso — Sistema de Gestión Pensión Señora Miriam
 
-**Para quién es este manual:** para la Administradora (María) y para la Encargada de Registro. No hace falta saber de computación: todo se explica paso a paso, con el nombre exacto de los botones que verá en la pantalla.
+**Para quién es este manual:** para quienes usan el perfil **Gestión** (antes *Administradora*) y el perfil **Día a día** (antes *Encargada de Registro*). No hace falta saber de computación: todo se explica paso a paso, con el nombre exacto de los botones que verá en la pantalla.
 
-**Verificado contra el sistema el 22/11/2026.** Este manual describe solo lo que el sistema hace hoy. Si algo todavía no está decidido con la Administradora, se dice con esas palabras en vez de inventar una regla.
+**Verificado contra el sistema el 06/12/2026.** Este manual describe solo lo que el sistema hace hoy. Los dos perfiles visibles en pantalla son **Gestión** (finanzas, empresas, compras y ajustes) y **Día a día** (operación diaria de piezas, reservas de turistas, aseo, comidas y conteo de despensa). Si algo todavía no está decidido con la clienta, se dice con esas palabras en vez de inventar una regla.
 
 **Cómo leer cada procedimiento.** Todos siguen el mismo orden, siempre:
 
@@ -656,7 +656,7 @@ Se entra por el ícono de usuario (arriba) o **Mi Perfil y Ajustes** (menú del 
 | Pestaña | Quién la ve | Qué se hace ahí |
 |---|---|---|
 | **Mi Perfil** | Las dos | Ver sus datos de sesión y **cambiar su contraseña** |
-| **Cuentas Personal** | Administradora | Crear cuentas para el equipo y ver las que existen |
+| **Cuentas Personal** | Administradora | Crear cuentas para el equipo, ver las que existen y **desactivar** la de un celular perdido o robado |
 | **Habitaciones** | Administradora | Agregar, editar, desactivar o eliminar piezas |
 | **Pensión y Banco** | Las dos | Datos de la pensión, cuenta bancaria, tarifa base, plazos |
 | **Datos personales** | Administradora | Ley 21.719: borrar datos de una persona que lo pide |
@@ -679,6 +679,19 @@ Se entra por el ícono de usuario (arriba) o **Mi Perfil y Ajustes** (menú del 
 **Esto necesita conexión a internet.** Sin señal el sistema lo dice claramente en vez de fingir que guardó.
 
 > **Práctica:** una cuenta por persona, nunca una compartida. Lo que hace cada una queda registrado con su nombre, y eso es lo que permite responder "¿quién anotó esto?".
+
+### Si se pierde o roban un celular: desactivar la cuenta (Administradora)
+
+> **Dónde entrar:** **Cuentas Personal**, en un celular que sí tenga a mano.
+> **Qué botón presionar:** **Desactivar cuenta (celular perdido o robado)** en la tarjeta de la persona, y luego **Sí, desactivar**.
+> **Cómo saber si funcionó:** la tarjeta queda en gris con la etiqueta **Desactivada**.
+
+Desde ese momento la cuenta **no puede entrar ni ver datos desde ningún celular**, aunque el celular perdido siga con la sesión abierta. Lo que ya estaba anotado en el sistema **no se borra**. Si fue un error, el botón pasa a decir **Reactivar cuenta**.
+
+- **Necesita conexión a internet.**
+- No se puede desactivar la propia cuenta ni a la última Administradora.
+- El celular perdido borra sus datos guardados cuando vuelva a tener señal. Si nunca la recupera, esos datos quedan en el celular, por eso conviene además tener el bloqueo de pantalla activado.
+- Lo que ese celular no alcanzó a enviar antes de perderse no se puede recuperar. Se vuelve a anotar desde el cuaderno.
 
 ### Administrar las habitaciones (Administradora)
 
@@ -727,6 +740,7 @@ La sesión también está pensada para eso: **no lo va a echar** porque se venci
 |---|---|
 | **Recalcular la conciliación** del día | El cálculo vive en el servidor |
 | **Crear una cuenta** de usuario | La cuenta se crea en el servidor |
+| **Desactivar o reactivar** una cuenta | El corte de acceso se hace en el servidor |
 | **Eliminar una habitación** definitivamente | Protección contra borrados accidentales |
 | **Borrar datos personales** de una persona | Tiene que quedar constancia en el servidor |
 
