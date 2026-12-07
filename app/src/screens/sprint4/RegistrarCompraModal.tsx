@@ -28,8 +28,12 @@ interface RegistrarCompraModalProps {
   onCerrar: () => void;
   /** Si viene desde la tarjeta "Costo por ración", abre opcionales y enfoca platos. */
   enfocarRendimiento?: boolean;
+  /** Si viene desde una tarjeta de stock, prellena el producto y salta al paso 2. */
+  productoInicial?: string;
   onCompraGuardada?: (advertencias?: string[]) => void;
 }
+
+type PasoCompra = 1 | 2 | 3;
 
 const CATEGORIAS_CONFIG: Array<{
   id: CategoriaCompra;
@@ -86,14 +90,16 @@ export function RegistrarCompraModal({
   usuarioId,
   onCerrar,
   enfocarRendimiento = false,
+  productoInicial,
   onCompraGuardada
 }: RegistrarCompraModalProps) {
   const insumosExistentes = useInsumos();
   const conversionesExistentes = useConversionesInsumo();
   const rendimientoInputRef = useRef<HTMLInputElement>(null);
 
+  const [paso, setPaso] = useState<PasoCompra>(productoInicial ? 2 : 1);
   const [categoria, setCategoria] = useState<CategoriaCompra>("carnes");
-  const [nombreInsumo, setNombreInsumo] = useState("");
+  const [nombreInsumo, setNombreInsumo] = useState(productoInicial ?? "");
   const [montoTotal, setMontoTotal] = useState<number | "">("");
   const [cantidad, setCantidad] = useState<number | "">("");
   const [unidadMedida, setUnidadMedida] = useState("kg");
@@ -101,7 +107,6 @@ export function RegistrarCompraModal({
   const [unidadBaseManual, setUnidadBaseManual] = useState<UnidadBase | null>(null);
   const [contenidoEnvaseInput, setContenidoEnvaseInput] = useState<number | "">("");
 
-  // Bloque opcional unificado (platos, fecha, boleta/IVA) — cerrado por defecto para rapidez
   const [mostrarOpcionales, setMostrarOpcionales] = useState(enfocarRendimiento);
   const [rendimiento, setRendimiento] = useState<number | "">("");
   const [fecha, setFecha] = useState(fechaHoySantiago());
@@ -114,14 +119,23 @@ export function RegistrarCompraModal({
   const [guardando, setGuardando] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  // Si viene un producto prellenado y ya existe en catálogo, ajustar su categoría/unidad
   useEffect(() => {
-    if (enfocarRendimiento && rendimientoInputRef.current) {
-      rendimientoInputRef.current.focus();
-      if (typeof rendimientoInputRef.current.scrollIntoView === "function") {
-        rendimientoInputRef.current.scrollIntoView({ behavior: "smooth", block: "center" });
-      }
+    if (!productoInicial) return;
+    const match = insumosExistentes.find(
+      (i) => i.nombre.trim().toLowerCase() === productoInicial.trim().toLowerCase()
+    );
+    if (match) {
+      setCategoria(match.categoria);
+      setUnidadMedida(match.unidad_medida || "kg");
     }
-  }, [enfocarRendimiento]);
+  }, [productoInicial, insumosExistentes]);
+
+  useEffect(() => {
+    if (paso === 3 && enfocarRendimiento && rendimientoInputRef.current) {
+      rendimientoInputRef.current.focus();
+    }
+  }, [paso, enfocarRendimiento]);
 
   const insumoExistente = useMemo(() => {
     const nombreLimpio = nombreInsumo.trim().toLowerCase();
@@ -193,39 +207,56 @@ export function RegistrarCompraModal({
     setUnidadMedida(unidad);
   }
 
-  async function handleSubmit(e: FormEvent) {
-    e.preventDefault();
+  function avanzarDePaso1() {
     setError(null);
-
-    const montoNum = Number(montoTotal);
-    const cantNum = Number(cantidad);
-
     if (!nombreInsumo.trim()) {
-      setError("Escribe qué producto compraste.");
+      setError("Toca un producto o escribe qué compraste.");
       return;
     }
+    setPaso(2);
+  }
+
+  function avanzarDePaso2() {
+    setError(null);
+    const montoNum = Number(montoTotal);
+    const cantNum = Number(cantidad);
     if (!montoTotal || montoNum <= 0) {
-      setError("Indica cuánto pagaste en total.");
+      setError("Escribe cuánto pagaste en total.");
       return;
     }
     if (!cantidad || cantNum <= 0) {
-      setError("Indica cuánto compraste.");
+      setError("Escribe cuánto compraste.");
       return;
     }
+    if (esOtroEnvase && !unidadMedida.trim()) {
+      setError("Escribe el nombre del envase (por ejemplo: saco, caja o bidón).");
+      return;
+    }
+    if (necesitaDefinirFactor && factorNuevoEnBase === null) {
+      setError(`Indica cuántos ${etiquetaPreguntaEnvase} trae cada "${unidadMedida.trim()}".`);
+      return;
+    }
+    setPaso(3);
+  }
+
+  async function handleSubmit(e: FormEvent) {
+    e.preventDefault();
+    if (paso === 1) {
+      avanzarDePaso1();
+      return;
+    }
+    if (paso === 2) {
+      avanzarDePaso2();
+      return;
+    }
+
+    setError(null);
+    const montoNum = Number(montoTotal);
+    const cantNum = Number(cantidad);
 
     const ivaNum = montoIva === "" ? null : Number(montoIva);
     if (ivaNum != null && (ivaNum < 0 || ivaNum >= montoNum)) {
       setError("El IVA del comprobante debe ser menor que el total pagado.");
-      return;
-    }
-
-    if (esOtroEnvase && !unidadMedida.trim()) {
-      setError("Escribe el nombre del envase (por ejemplo: saco, caja, bandeja o bidón).");
-      return;
-    }
-
-    if (necesitaDefinirFactor && factorNuevoEnBase === null) {
-      setError(`Indica cuántos ${etiquetaPreguntaEnvase} trae cada "${unidadMedida.trim()}".`);
       return;
     }
 
@@ -254,7 +285,12 @@ export function RegistrarCompraModal({
       onCompraGuardada?.(resultado.advertencias);
       onCerrar();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Error al guardar la compra.");
+      setError(
+        describirErrorUi(
+          err instanceof Error ? err.message : String(err ?? ""),
+          "No se pudo guardar la compra."
+        )
+      );
     } finally {
       setGuardando(false);
     }
@@ -265,6 +301,9 @@ export function RegistrarCompraModal({
       ? Math.round(Number(montoTotal) / Number(cantidad))
       : null;
 
+  const hoyYmd = fechaHoySantiago();
+  const ayerYmd = sumarDiasYMD(hoyYmd, -1);
+
   return (
     <Dialogo
       titulo="Anotar compra"
@@ -272,7 +311,7 @@ export function RegistrarCompraModal({
       className="ui-operativa fixed inset-0 z-50 flex items-center justify-center bg-brand-ink/50 p-3 sm:p-4 backdrop-blur-sm animate-fadeIn overflow-y-auto"
     >
       <div className="relative w-full max-w-lg rounded-3xl border border-brand-border/80 bg-brand-card p-5 sm:p-6 shadow-2xl my-auto max-h-[92vh] overflow-y-auto">
-        {/* Cabecera simple */}
+        {/* Cabecera + indicador visual de 3 pasos */}
         <div className="flex items-start justify-between gap-3 border-b border-brand-border/60 pb-3.5">
           <div className="flex items-center gap-3">
             <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-amber-100 text-amber-900 border border-amber-300">
@@ -282,8 +321,13 @@ export function RegistrarCompraModal({
               <h3 className="font-display text-xl font-black text-brand-ink leading-tight">
                 Anotar compra
               </h3>
-              <p className="text-xs sm:text-sm text-brand-muted">
-                Solo anota qué compraste, cuánto pagaste y cuánto trajiste.
+              <p className="text-xs font-bold text-brand-terracotta-deep">
+                Paso {paso} de 3 ·{" "}
+                {paso === 1
+                  ? "¿Qué compraste?"
+                  : paso === 2
+                  ? "Precio y cantidad"
+                  : "Fecha y guardar"}
               </p>
             </div>
           </div>
@@ -297,448 +341,588 @@ export function RegistrarCompraModal({
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="mt-4 space-y-4">
-          {/* 1. Tipo de compra (grilla compacta 3x2) */}
-          <div>
-            <p className="text-sm font-bold text-brand-ink mb-2">1. Tipo de compra</p>
-            <div className="grid grid-cols-3 gap-2">
-              {CATEGORIAS_CONFIG.map((c) => {
-                const seleccionada = categoria === c.id;
-                return (
-                  <button
-                    key={c.id}
-                    type="button"
-                    onClick={() => handleSeleccionarCategoria(c.id)}
-                    className={`flex min-h-14 flex-col items-center justify-center gap-1 rounded-2xl border p-2 text-center transition active:scale-95 ${
-                      seleccionada
-                        ? "border-brand-terracotta bg-brand-terracotta-deep text-white font-black shadow-sm"
-                        : "border-brand-border/80 bg-white text-brand-ink font-bold hover:bg-brand-sand/50"
-                    }`}
-                  >
-                    {c.renderIcon(`h-5 w-5 ${seleccionada ? "text-white" : "text-brand-terracotta-deep"}`)}
-                    <span className="text-xs">{c.label}</span>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* 2. Producto + atajos rápidos */}
-          <div>
-            <label htmlFor="registrarcompramodal-nombreinsumo-1" className="block text-sm font-bold text-brand-ink mb-1.5">
-              2. ¿Qué compraste?
-            </label>
-            <input
-              id="registrarcompramodal-nombreinsumo-1"
-              type="text"
-              list="insumos-sugeridos"
-              value={nombreInsumo}
-              onChange={(e) => setNombreInsumo(e.target.value)}
-              placeholder="Ej. Pollo, Papas, Arroz, Gas 45kg…"
-              className="w-full min-h-12 rounded-2xl border border-brand-border bg-white px-4 py-2.5 text-base font-semibold text-brand-ink focus:border-brand-terracotta focus:outline-none focus:ring-2 focus:ring-brand-terracotta/20"
-              required
+        {/* Barra de progreso táctil de 3 pasos */}
+        <div className="mt-3 grid grid-cols-3 gap-1.5" aria-label="Progreso del formulario">
+          {[1, 2, 3].map((n) => (
+            <div
+              key={n}
+              className={`h-2 rounded-full transition-colors ${
+                n <= paso ? "bg-brand-terracotta-deep" : "bg-brand-border/60"
+              }`}
             />
-            <datalist id="insumos-sugeridos">
-              {insumosExistentes.map((ins) => (
-                <option key={ins.id} value={ins.nombre} />
-              ))}
-            </datalist>
+          ))}
+        </div>
 
-            <div className="mt-2 flex flex-wrap gap-1.5">
-              {catActual.ejemplos.map((ej) => (
-                <button
-                  key={ej}
-                  type="button"
-                  onClick={() => setNombreInsumo(ej)}
-                  className="min-h-9 rounded-xl border border-brand-border/70 bg-brand-sand/60 px-2.5 py-1 text-xs font-bold text-brand-ink hover:bg-brand-sand active:scale-95 transition"
-                >
-                  + {ej}
-                </button>
-              ))}
+        <form onSubmit={handleSubmit} className="mt-4 space-y-4">
+          {error && (
+            <div
+              role="alert"
+              className="rounded-2xl border border-red-300 bg-red-50 px-3.5 py-2.5 text-sm font-bold text-red-900"
+            >
+              {error}
             </div>
-          </div>
+          )}
 
-          {/* 3. Total pagado + Cantidad */}
-          <div className="grid grid-cols-2 gap-3">
-            <div>
-              <label htmlFor="registrarcompramodal-montototal-1" className="block text-sm font-bold text-brand-ink mb-1.5">
-                3. ¿Cuánto pagaste?
-              </label>
-              <div className="relative">
-                <span className="absolute left-3.5 top-1/2 -translate-y-1/2 font-black text-brand-muted text-base">
-                  $
-                </span>
-                <input
-                  id="registrarcompramodal-montototal-1"
-                  type="number"
-                  min="0"
-                  step="100"
-                  value={montoTotal}
-                  onChange={(e) => setMontoTotal(e.target.value ? Number(e.target.value) : "")}
-                  placeholder="45000"
-                  className="w-full min-h-12 rounded-2xl border border-brand-border bg-white pl-8 pr-3 py-2.5 text-base font-black text-brand-ink focus:border-brand-terracotta focus:outline-none focus:ring-2 focus:ring-brand-terracotta/20"
-                  required
-                />
-              </div>
-            </div>
-
-            <div>
-              <label htmlFor="registrarcompramodal-cantidad-1" className="block text-sm font-bold text-brand-ink mb-1.5">
-                4. ¿Cuánto trajiste?
-              </label>
-              <input
-                id="registrarcompramodal-cantidad-1"
-                type="number"
-                min="0.1"
-                step="any"
-                value={cantidad}
-                onChange={(e) => setCantidad(e.target.value ? Number(e.target.value) : "")}
-                placeholder="10"
-                className="w-full min-h-12 rounded-2xl border border-brand-border bg-white px-3.5 py-2.5 text-base font-black text-brand-ink focus:border-brand-terracotta focus:outline-none focus:ring-2 focus:ring-brand-terracotta/20"
-                required
-              />
-            </div>
-          </div>
-
-          {/* Unidad de medida (4 botones claros) */}
-          <div className="space-y-2">
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-              {[
-                { id: "kg" as const, label: "Kilos" },
-                { id: "litro" as const, label: "Litros" },
-                { id: "unidad" as const, label: "Unidades" },
-                { id: "otro" as const, label: "Saco / Caja" }
-              ].map((op) => {
-                const activa =
-                  op.id === "otro"
-                    ? esOtroEnvase
-                    : !esOtroEnvase && unidadMedida.trim().toLowerCase() === op.id;
-                return (
-                  <button
-                    key={op.id}
-                    type="button"
-                    onClick={() => handleElegirUnidadRapida(op.id)}
-                    className={`min-h-11 rounded-xl px-3 py-2 text-sm font-bold border transition active:scale-95 ${
-                      activa
-                        ? "bg-brand-ink text-white border-brand-ink shadow-sm"
-                        : "bg-white text-brand-ink border-brand-border hover:bg-brand-sand/50"
-                    }`}
-                  >
-                    {op.label}
-                  </button>
-                );
-              })}
-            </div>
-
-            {esOtroEnvase && (
-              <div className="pt-1 space-y-2">
-                <input
-                  aria-label="Nombre del envase"
-                  type="text"
-                  value={unidadMedida}
-                  onChange={(e) => setUnidadMedida(e.target.value)}
-                  placeholder="Ej. saco, caja, bandeja, bidón…"
-                  className="w-full min-h-11 rounded-xl border border-brand-border bg-white px-3.5 py-2 text-sm font-bold text-brand-ink"
-                  required
-                />
-                <div className="flex flex-wrap gap-1.5">
-                  {["saco", "caja", "bandeja", "bidón", "paquete"].map((env) => (
-                    <button
-                      key={env}
-                      type="button"
-                      onClick={() => setUnidadMedida(env)}
-                      className="rounded-lg bg-brand-sand-deep px-2.5 py-1 text-xs font-bold text-brand-ink border border-brand-border/60"
-                    >
-                      + {env}
-                    </button>
-                  ))}
+          {/* ========================================================= */}
+          {/* PASO 1: ¿QUÉ COMPRASTE?                                   */}
+          {/* ========================================================= */}
+          {paso === 1 && (
+            <div className="space-y-4">
+              <div>
+                <p className="text-sm font-bold text-brand-ink mb-2">Toca el tipo de compra</p>
+                <div className="grid grid-cols-3 gap-2">
+                  {CATEGORIAS_CONFIG.map((c) => {
+                    const seleccionada = categoria === c.id;
+                    return (
+                      <button
+                        key={c.id}
+                        type="button"
+                        onClick={() => handleSeleccionarCategoria(c.id)}
+                        className={`flex min-h-16 flex-col items-center justify-center gap-1 rounded-2xl border p-2 text-center transition active:scale-95 ${
+                          seleccionada
+                            ? "border-brand-terracotta bg-brand-terracotta-deep text-white font-black shadow-sm"
+                            : "border-brand-border/80 bg-white text-brand-ink font-bold hover:bg-brand-sand/50"
+                        }`}
+                      >
+                        {c.renderIcon(
+                          `h-5 w-5 ${seleccionada ? "text-white" : "text-brand-terracotta-deep"}`
+                        )}
+                        <span className="text-xs">{c.label}</span>
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
-            )}
-          </div>
 
-          {/* Preguntas de envase solo si corresponde */}
-          {!insumoExistente && esOtroEnvase && nombreInsumo.trim().length > 0 && (
-            <div className="rounded-2xl border border-brand-border/70 bg-white p-3.5 space-y-2">
-              <p className="text-sm font-bold text-brand-ink">
-                ¿Qué trae adentro este {unidadMedida.trim() || "envase"}?
-              </p>
-              <div className="grid grid-cols-3 gap-2">
-                {[
-                  { id: "g" as const, label: "Kilos" },
-                  { id: "ml" as const, label: "Litros" },
-                  { id: "unidad" as const, label: "Unidades" }
-                ].map((ub) => (
+              <div>
+                <label
+                  htmlFor="registrarcompramodal-nombreinsumo-1"
+                  className="block text-sm font-bold text-brand-ink mb-1.5"
+                >
+                  ¿Qué producto compraste?
+                </label>
+                <input
+                  id="registrarcompramodal-nombreinsumo-1"
+                  type="text"
+                  value={nombreInsumo}
+                  onChange={(e) => {
+                    setError(null);
+                    setNombreInsumo(e.target.value);
+                  }}
+                  placeholder="Ej. Pollo, Papas, Gas 45kg..."
+                  className="w-full min-h-12 rounded-2xl border-2 border-brand-border bg-white px-4 py-2.5 text-base font-bold text-brand-ink focus:border-brand-terracotta focus:outline-none"
+                />
+
+                {/* Chips grandes de un toque */}
+                <div className="mt-2.5 flex flex-wrap gap-2">
+                  {catActual.ejemplos.map((ej) => {
+                    const activo = nombreInsumo.trim().toLowerCase() === ej.toLowerCase();
+                    return (
+                      <button
+                        key={ej}
+                        type="button"
+                        onClick={() => {
+                          setError(null);
+                          setNombreInsumo(ej);
+                        }}
+                        className={`min-h-10 rounded-xl border px-3 py-1.5 text-xs sm:text-sm font-bold transition active:scale-95 ${
+                          activo
+                            ? "border-brand-ink bg-brand-ink text-white"
+                            : "border-brand-border bg-brand-sand/50 text-brand-ink hover:bg-brand-sand"
+                        }`}
+                      >
+                        {ej}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onClick={avanzarDePaso1}
+                className="w-full min-h-14 rounded-2xl bg-brand-terracotta-deep px-5 py-3.5 text-base font-black text-white shadow-brand active:scale-[0.99] transition"
+              >
+                Siguiente: Precio y cantidad →
+              </button>
+            </div>
+          )}
+
+          {/* ========================================================= */}
+          {/* PASO 2: PRECIO Y CANTIDAD                                 */}
+          {/* ========================================================= */}
+          {paso === 2 && (
+            <div className="space-y-4">
+              <div className="flex items-center justify-between rounded-2xl border border-brand-border/60 bg-brand-sand/50 px-3.5 py-2.5">
+                <div className="min-w-0">
+                  <span className="text-[11px] font-bold uppercase text-brand-muted">Producto</span>
+                  <p className="font-display text-base font-black text-brand-ink truncate">
+                    {nombreInsumo}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setPaso(1)}
+                  className="text-xs font-black text-brand-terracotta-deep underline shrink-0"
+                >
+                  Cambiar
+                </button>
+              </div>
+
+              {/* Monto pagado */}
+              <div>
+                <label
+                  htmlFor="registrarcompramodal-monto-1"
+                  className="block text-sm font-bold text-brand-ink mb-1.5"
+                >
+                  ¿Cuánto pagaste en total? ($)
+                </label>
+                <input
+                  id="registrarcompramodal-monto-1"
+                  type="number"
+                  inputMode="numeric"
+                  min="1"
+                  step="any"
+                  value={montoTotal}
+                  onChange={(e) => {
+                    setError(null);
+                    setMontoTotal(e.target.value ? Number(e.target.value) : "");
+                  }}
+                  placeholder="Ej. 45000"
+                  className="w-full min-h-14 rounded-2xl border-2 border-brand-border bg-white px-4 py-2.5 font-display text-2xl font-black text-brand-ink focus:border-brand-terracotta focus:outline-none"
+                />
+              </div>
+
+              {/* Cantidad con botones - y + */}
+              <div>
+                <label
+                  htmlFor="registrarcompramodal-cantidad-1"
+                  className="block text-sm font-bold text-brand-ink mb-1.5"
+                >
+                  ¿Cuánto trajiste?
+                </label>
+                <div className="flex items-center gap-2">
                   <button
-                    key={ub.id}
                     type="button"
+                    aria-label="Restar 1 a la cantidad"
                     onClick={() => {
-                      setUnidadBaseManual(ub.id);
-                      setContenidoEnvaseInput("");
+                      const actual = Number(cantidad) || 0;
+                      setCantidad(Math.max(1, actual - 1));
                     }}
-                    className={`min-h-11 rounded-xl px-3 py-2 text-sm font-bold border transition ${
-                      unidadBaseEfectiva === ub.id
+                    className="flex min-h-12 min-w-12 shrink-0 items-center justify-center rounded-2xl border-2 border-brand-border bg-white text-2xl font-black text-brand-ink active:scale-95"
+                  >
+                    −
+                  </button>
+                  <input
+                    id="registrarcompramodal-cantidad-1"
+                    type="number"
+                    inputMode="decimal"
+                    min="0.01"
+                    step="any"
+                    value={cantidad}
+                    onChange={(e) => {
+                      setError(null);
+                      setCantidad(e.target.value ? Number(e.target.value) : "");
+                    }}
+                    placeholder="Ej. 10"
+                    className="w-full min-h-12 flex-1 rounded-2xl border-2 border-brand-border bg-white px-3 py-2 text-center font-display text-2xl font-black text-brand-ink focus:border-brand-terracotta focus:outline-none"
+                  />
+                  <button
+                    type="button"
+                    aria-label="Sumar 1 a la cantidad"
+                    onClick={() => {
+                      const actual = Number(cantidad) || 0;
+                      setCantidad(actual + 1);
+                    }}
+                    className="flex min-h-12 min-w-12 shrink-0 items-center justify-center rounded-2xl border-2 border-brand-terracotta-deep bg-brand-terracotta-deep text-2xl font-black text-white active:scale-95"
+                  >
+                    +
+                  </button>
+                </div>
+              </div>
+
+              {/* Unidad rápida */}
+              <div>
+                <p className="text-sm font-bold text-brand-ink mb-1.5">¿En qué venía?</p>
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                  {(
+                    [
+                      { id: "kg", label: "Kilos (kg)" },
+                      { id: "litro", label: "Litros" },
+                      { id: "unidad", label: "Unidades" },
+                      { id: "otro", label: "Saco / Caja" }
+                    ] as const
+                  ).map((u) => {
+                    const activo =
+                      u.id === "otro"
+                        ? esOtroEnvase
+                        : !esOtroEnvase &&
+                          unidadMedida.trim().toLowerCase().startsWith(u.id);
+                    return (
+                      <button
+                        key={u.id}
+                        type="button"
+                        onClick={() => handleElegirUnidadRapida(u.id)}
+                        className={`min-h-11 rounded-xl border px-3 py-2 text-xs sm:text-sm font-black transition active:scale-95 ${
+                          activo
+                            ? "border-brand-ink bg-brand-ink text-white"
+                            : "border-brand-border bg-white text-brand-ink"
+                        }`}
+                      >
+                        {u.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {esOtroEnvase && (
+                <div className="space-y-2.5 rounded-2xl border border-brand-border bg-white p-3.5">
+                  <label
+                    htmlFor="registrarcompramodal-envase-1"
+                    className="block text-xs font-bold text-brand-ink"
+                  >
+                    Nombre del envase (ej. saco, caja, bidón)
+                  </label>
+                  <input
+                    id="registrarcompramodal-envase-1"
+                    type="text"
+                    value={unidadMedida}
+                    onChange={(e) => setUnidadMedida(e.target.value)}
+                    placeholder="Ej. saco"
+                    className="w-full min-h-11 rounded-xl border border-brand-border bg-white px-3 py-2 text-sm font-bold text-brand-ink"
+                  />
+                  {!insumoExistente && (
+                    <div className="grid grid-cols-3 gap-1.5 pt-1">
+                      {[
+                        { id: "g" as const, label: "Peso (kg)" },
+                        { id: "ml" as const, label: "Líquido (L)" },
+                        { id: "unidad" as const, label: "Unidades" }
+                      ].map((ub) => (
+                        <button
+                          key={ub.id}
+                          type="button"
+                          onClick={() => {
+                            setUnidadBaseManual(ub.id);
+                            setContenidoEnvaseInput("");
+                          }}
+                          className={`min-h-10 rounded-xl px-2 py-1.5 text-xs font-bold border ${
+                            unidadBaseEfectiva === ub.id
+                              ? "bg-brand-terracotta-deep text-white border-brand-terracotta-deep"
+                              : "bg-brand-sand/50 text-brand-ink border-brand-border"
+                          }`}
+                        >
+                          {ub.label}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {necesitaDefinirFactor && (
+                <div className="rounded-2xl border-2 border-amber-300 bg-amber-50 p-3.5 space-y-2">
+                  <label
+                    htmlFor="registrarcompramodal-factor-conversion"
+                    className="block text-sm font-black text-amber-950"
+                  >
+                    ¿Cuántos {etiquetaPreguntaEnvase} trae cada {unidadMedida.trim()}?
+                  </label>
+                  <div className="flex items-center gap-2">
+                    <input
+                      id="registrarcompramodal-factor-conversion"
+                      type="number"
+                      min="0.01"
+                      step="any"
+                      value={contenidoEnvaseInput}
+                      onChange={(e) =>
+                        setContenidoEnvaseInput(e.target.value ? Number(e.target.value) : "")
+                      }
+                      placeholder={unidadBaseEfectiva === "g" ? "Ej. 25" : "Ej. 10"}
+                      className="w-full min-h-11 rounded-xl border border-amber-400 bg-white px-3 py-2 text-base font-black text-brand-ink"
+                    />
+                    <span className="shrink-0 text-sm font-bold text-amber-950">
+                      {etiquetaPreguntaEnvase}
+                    </span>
+                  </div>
+                </div>
+              )}
+
+              {/* Confirmación en vivo */}
+              {costoUnitarioCalculado !== null && (
+                <div className="rounded-2xl bg-emerald-50 border border-emerald-200 px-4 py-3 text-center text-sm space-y-0.5">
+                  <p className="font-bold text-emerald-950">
+                    Te salió a{" "}
+                    <span className="font-display text-base font-black text-emerald-900">
+                      ${costoUnitarioCalculado.toLocaleString("es-CL")} por{" "}
+                      {unidadMedida.trim() || "unidad"}
+                    </span>
+                  </p>
+                  {factorActivo !== null && cantidad && Number(cantidad) > 0 && esOtroEnvase && (
+                    <p className="text-xs font-semibold text-emerald-800">
+                      Total:{" "}
+                      {formatearCantidadBase(
+                        convertirAUnidadBase(Number(cantidad), factorActivo),
+                        unidadBaseEfectiva
+                      )}
+                    </p>
+                  )}
+                </div>
+              )}
+
+              <div className="flex gap-2 pt-1">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setError(null);
+                    setPaso(1);
+                  }}
+                  className="min-h-14 rounded-2xl border border-brand-border bg-white px-4 py-3 text-sm font-bold text-brand-ink active:scale-95"
+                >
+                  ← Atrás
+                </button>
+                <button
+                  type="button"
+                  onClick={avanzarDePaso2}
+                  className="flex-1 min-h-14 rounded-2xl bg-brand-terracotta-deep px-5 py-3 text-base font-black text-white shadow-brand active:scale-[0.99] transition"
+                >
+                  Siguiente: Fecha →
+                </button>
+              </div>
+            </div>
+          )}
+
+          {/* ========================================================= */}
+          {/* PASO 3: FECHA REAL Y GUARDAR                              */}
+          {/* ========================================================= */}
+          {paso === 3 && (
+            <div className="space-y-4">
+              {/* Resumen final antes de guardar */}
+              <div className="rounded-2xl border border-emerald-200 bg-emerald-50/70 p-3.5 flex items-center justify-between gap-2">
+                <div>
+                  <p className="font-display text-base font-black text-emerald-950">
+                    {nombreInsumo}
+                  </p>
+                  <p className="text-xs font-bold text-emerald-900">
+                    {cantidad} {unidadMedida || "unidad"}
+                  </p>
+                </div>
+                <p className="font-display text-xl font-black text-emerald-950">
+                  ${Number(montoTotal || 0).toLocaleString("es-CL")}
+                </p>
+              </div>
+
+              {/* Fecha real de la compra */}
+              <div className="rounded-2xl border border-brand-border/80 bg-white p-4 space-y-3">
+                <label
+                  htmlFor="registrarcompramodal-fecha-1"
+                  className="block text-sm font-black text-brand-ink"
+                >
+                  ¿Qué día hiciste esta compra?
+                </label>
+
+                <div className="grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setFecha(hoyYmd)}
+                    className={`min-h-12 rounded-xl border px-3 py-2 text-sm font-black transition active:scale-95 ${
+                      fecha === hoyYmd
                         ? "bg-brand-terracotta-deep text-white border-brand-terracotta-deep"
                         : "bg-brand-sand/50 text-brand-ink border-brand-border"
                     }`}
                   >
-                    {ub.label}
+                    Hoy
                   </button>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {necesitaDefinirFactor && (
-            <div className="rounded-2xl border-2 border-amber-300 bg-amber-50 p-3.5 space-y-2">
-              <label
-                htmlFor="registrarcompramodal-factor-conversion"
-                className="block text-sm font-black text-amber-950"
-              >
-                ¿Cuántos {etiquetaPreguntaEnvase} trae cada {unidadMedida.trim()}?
-              </label>
-              <div className="flex items-center gap-2">
-                <input
-                  id="registrarcompramodal-factor-conversion"
-                  type="number"
-                  min="0.01"
-                  step="any"
-                  value={contenidoEnvaseInput}
-                  onChange={(e) =>
-                    setContenidoEnvaseInput(e.target.value ? Number(e.target.value) : "")
-                  }
-                  placeholder={
-                    unidadBaseEfectiva === "g"
-                      ? "Ej. 25"
-                      : unidadBaseEfectiva === "ml"
-                      ? "Ej. 5"
-                      : "Ej. 30"
-                  }
-                  className="w-full min-h-11 rounded-xl border border-amber-400 bg-white px-3 py-2 text-base font-black text-brand-ink"
-                  required
-                />
-                <span className="shrink-0 text-sm font-bold text-amber-950">
-                  {etiquetaPreguntaEnvase}
-                </span>
-              </div>
-              <p className="text-xs text-amber-900">
-                Se guarda una sola vez para las próximas compras.
-              </p>
-            </div>
-          )}
-
-          {/* Confirmación instantánea en vivo */}
-          {costoUnitarioCalculado !== null && (
-            <div className="rounded-2xl bg-emerald-50 border border-emerald-200 px-4 py-3 text-center text-sm space-y-0.5">
-              <p className="font-bold text-emerald-950">
-                Te salió a{" "}
-                <span className="font-display text-base font-black text-emerald-900">
-                  ${costoUnitarioCalculado.toLocaleString("es-CL")} por {unidadMedida.trim() || "unidad"}
-                </span>
-              </p>
-              {factorActivo !== null && cantidad && Number(cantidad) > 0 && esOtroEnvase && (
-                <p className="text-xs font-semibold text-emerald-800">
-                  Total comprado:{" "}
-                  {formatearCantidadBase(
-                    convertirAUnidadBase(Number(cantidad), factorActivo),
-                    unidadBaseEfectiva
-                  )}
-                </p>
-              )}
-            </div>
-          )}
-
-          {/* Fecha real de la compra (siempre visible para compras tardías) */}
-          <div className="rounded-2xl border border-brand-border/80 bg-white p-3.5 space-y-2.5">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <label
-                htmlFor="registrarcompramodal-fecha-1"
-                className="text-xs font-bold uppercase tracking-wider text-brand-ink/80"
-              >
-                Fecha real de la compra
-              </label>
-              <div className="flex gap-1.5">
-                <button
-                  type="button"
-                  onClick={() => setFecha(fechaHoySantiago())}
-                  className={`min-h-9 rounded-lg px-2.5 py-1 text-xs font-bold border transition ${
-                    fecha === fechaHoySantiago()
-                      ? "bg-brand-terracotta-deep text-white border-brand-terracotta-deep"
-                      : "bg-brand-sand/50 text-brand-ink border-brand-border"
-                  }`}
-                >
-                  Hoy
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setFecha(sumarDiasYMD(fechaHoySantiago(), -1))}
-                  className={`min-h-9 rounded-lg px-2.5 py-1 text-xs font-bold border transition ${
-                    fecha === sumarDiasYMD(fechaHoySantiago(), -1)
-                      ? "bg-brand-terracotta-deep text-white border-brand-terracotta-deep"
-                      : "bg-brand-sand/50 text-brand-ink border-brand-border"
-                  }`}
-                >
-                  Ayer
-                </button>
-              </div>
-            </div>
-            <input
-              id="registrarcompramodal-fecha-1"
-              type="date"
-              max={fechaHoySantiago()}
-              value={fecha}
-              onChange={(e) => setFecha(e.target.value)}
-              className="w-full min-h-11 rounded-xl border border-brand-border bg-white px-3 py-2 text-sm font-bold text-brand-ink"
-            />
-            {fecha && fecha < fechaHoySantiago() && (
-              <p className="rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-950">
-                Compra atrasada: se anotará con su fecha real ({fecha.split("-").reverse().join("/")})
-                y el costo y el margen se recalcularán automáticamente desde el historial.
-              </p>
-            )}
-          </div>
-
-          {/* Bloque opcional colapsado: platos y datos de boleta */}
-          <div className="rounded-2xl border border-brand-border/80 bg-white p-3.5">
-            <button
-              type="button"
-              aria-expanded={mostrarOpcionales}
-              onClick={() => setMostrarOpcionales((v) => !v)}
-              className="flex w-full min-h-10 items-center justify-between gap-2 text-left text-sm font-bold text-brand-ink"
-            >
-              <span>+ Más detalles opcionales (platos o boleta)</span>
-              <span className="text-xs font-black text-brand-terracotta-deep shrink-0">
-                {mostrarOpcionales ? "Ocultar ▲" : "Abrir ▼"}
-              </span>
-            </button>
-
-            {mostrarOpcionales && (
-              <div className="mt-3.5 space-y-3.5 border-t border-brand-border/50 pt-3.5">
-                {/* Rendimiento en platos */}
-                <div>
-                  <label htmlFor="registrarcompramodal-rendimiento-1" className="block text-xs font-bold text-brand-ink mb-1">
-                    ¿Para cuántos platos alcanza? (opcional)
-                  </label>
-                  <input
-                    ref={rendimientoInputRef}
-                    id="registrarcompramodal-rendimiento-1"
-                    type="number"
-                    min="1"
-                    value={rendimiento}
-                    onChange={(e) => setRendimiento(e.target.value ? Number(e.target.value) : "")}
-                    placeholder="Ej. 80 platos"
-                    className="w-full min-h-11 rounded-xl border border-brand-border bg-white px-3 py-2 text-sm font-bold text-brand-ink"
-                  />
-                </div>
-
-                {/* Proveedor y Medio de pago */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                  <div>
-                    <label htmlFor="registrarcompramodal-proveedor-1" className="block text-xs font-bold text-brand-ink/80 mb-1">
-                      Dónde compraste (proveedor)
-                    </label>
-                    <input
-                      id="registrarcompramodal-proveedor-1"
-                      type="text"
-                      value={proveedor}
-                      onChange={(e) => setProveedor(e.target.value)}
-                      placeholder="Ej. Feria, Copec…"
-                      className="w-full min-h-11 rounded-xl border border-brand-border bg-white px-3 py-2 text-sm font-semibold text-brand-ink"
-                    />
-                  </div>
-                  <div>
-                    <label htmlFor="registrarcompramodal-mediopago-1" className="block text-xs font-bold text-brand-ink/80 mb-1">
-                      Cómo pagaste
-                    </label>
-                    <select
-                      id="registrarcompramodal-mediopago-1"
-                      value={medioPago}
-                      onChange={(e) => setMedioPago(e.target.value as MedioPagoCompra | "")}
-                      className="w-full min-h-11 rounded-xl border border-brand-border bg-white px-3 py-2 text-sm font-semibold text-brand-ink"
-                    >
-                      <option value="">Sin especificar</option>
-                      <option value="efectivo">Efectivo</option>
-                      <option value="transferencia">Transferencia</option>
-                      <option value="tarjeta_debito">Tarjeta débito</option>
-                      <option value="tarjeta_credito">Tarjeta crédito</option>
-                      <option value="otro">Otro</option>
-                    </select>
-                  </div>
-                </div>
-
-                {/* Boleta y IVA */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                  <div>
-                    <label htmlFor="registrarcompramodal-referencia-1" className="block text-xs font-bold text-brand-ink/80 mb-1">
-                      N° de boleta o factura
-                    </label>
-                    <input
-                      id="registrarcompramodal-referencia-1"
-                      type="text"
-                      value={referenciaComprobante}
-                      onChange={(e) => setReferenciaComprobante(e.target.value)}
-                      placeholder="Ej. 223505"
-                      className="w-full min-h-11 rounded-xl border border-brand-border bg-white px-3 py-2 text-sm font-semibold text-brand-ink"
-                    />
-                  </div>
-                  <div>
-                    <label htmlFor="registrarcompramodal-iva-1" className="block text-xs font-bold text-brand-ink/80 mb-1">
-                      IVA ($ si lo indica)
-                    </label>
-                    <input
-                      id="registrarcompramodal-iva-1"
-                      type="number"
-                      min="0"
-                      step="1"
-                      value={montoIva}
-                      onChange={(e) => setMontoIva(e.target.value ? Number(e.target.value) : "")}
-                      placeholder="Ej. 2687"
-                      className="w-full min-h-11 rounded-xl border border-brand-border bg-white px-3 py-2 text-sm font-semibold text-brand-ink"
-                    />
-                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setFecha(ayerYmd)}
+                    className={`min-h-12 rounded-xl border px-3 py-2 text-sm font-black transition active:scale-95 ${
+                      fecha === ayerYmd
+                        ? "bg-brand-terracotta-deep text-white border-brand-terracotta-deep"
+                        : "bg-brand-sand/50 text-brand-ink border-brand-border"
+                    }`}
+                  >
+                    Ayer
+                  </button>
                 </div>
 
                 <div>
-                  <label htmlFor="registrarcompramodal-observaciones-1" className="block text-xs font-bold text-brand-ink/80 mb-1">
-                    Nota extra
-                  </label>
+                  <span className="block text-xs font-bold text-brand-muted mb-1">
+                    O elige otra fecha anterior:
+                  </span>
                   <input
-                    id="registrarcompramodal-observaciones-1"
-                    type="text"
-                    value={observaciones}
-                    onChange={(e) => setObservaciones(e.target.value)}
-                    placeholder="Opcional"
-                    className="w-full min-h-11 rounded-xl border border-brand-border bg-white px-3 py-2 text-sm font-semibold text-brand-ink"
+                    id="registrarcompramodal-fecha-1"
+                    type="date"
+                    max={hoyYmd}
+                    value={fecha}
+                    onChange={(e) => setFecha(e.target.value)}
+                    className="w-full min-h-12 rounded-xl border border-brand-border bg-white px-3 py-2 text-base font-bold text-brand-ink"
                   />
                 </div>
-              </div>
-            )}
-          </div>
 
-          {error && (
-            <div role="alert" className="rounded-2xl border border-red-300 bg-red-50 p-3.5 text-sm font-bold text-red-700">
-              ⚠️ {describirErrorUi(error)}
+                {fecha && fecha < hoyYmd && (
+                  <p className="rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-950">
+                    Compra atrasada ({fecha.split("-").reverse().join("/")}): el costo y el margen
+                    se recalcularán solos desde el historial.
+                  </p>
+                )}
+              </div>
+
+              {/* Bloque opcional colapsado: platos y boleta */}
+              <div className="rounded-2xl border border-brand-border/80 bg-white p-3.5">
+                <button
+                  type="button"
+                  aria-expanded={mostrarOpcionales}
+                  onClick={() => setMostrarOpcionales((v) => !v)}
+                  className="flex w-full min-h-10 items-center justify-between gap-2 text-left text-sm font-bold text-brand-ink"
+                >
+                  <span>+ Agregar platos o datos de boleta (opcional)</span>
+                  <span className="text-xs font-black text-brand-terracotta-deep shrink-0">
+                    {mostrarOpcionales ? "Ocultar ▲" : "Abrir ▼"}
+                  </span>
+                </button>
+
+                {mostrarOpcionales && (
+                  <div className="mt-3.5 space-y-3 border-t border-brand-border/50 pt-3.5">
+                    <div>
+                      <label
+                        htmlFor="registrarcompramodal-rendimiento-1"
+                        className="block text-xs font-bold text-brand-ink mb-1"
+                      >
+                        ¿Para cuántos platos alcanza?
+                      </label>
+                      <input
+                        ref={rendimientoInputRef}
+                        id="registrarcompramodal-rendimiento-1"
+                        type="number"
+                        min="1"
+                        value={rendimiento}
+                        onChange={(e) =>
+                          setRendimiento(e.target.value ? Number(e.target.value) : "")
+                        }
+                        placeholder="Ej. 80 platos"
+                        className="w-full min-h-11 rounded-xl border border-brand-border bg-white px-3 py-2 text-sm font-bold text-brand-ink"
+                      />
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                      <div>
+                        <label
+                          htmlFor="registrarcompramodal-proveedor-1"
+                          className="block text-xs font-bold text-brand-ink/80 mb-1"
+                        >
+                          Dónde compraste
+                        </label>
+                        <input
+                          id="registrarcompramodal-proveedor-1"
+                          type="text"
+                          value={proveedor}
+                          onChange={(e) => setProveedor(e.target.value)}
+                          placeholder="Ej. Feria, Copec…"
+                          className="w-full min-h-11 rounded-xl border border-brand-border bg-white px-3 py-2 text-sm font-semibold text-brand-ink"
+                        />
+                      </div>
+                      <div>
+                        <label
+                          htmlFor="registrarcompramodal-mediopago-1"
+                          className="block text-xs font-bold text-brand-ink/80 mb-1"
+                        >
+                          Cómo pagaste
+                        </label>
+                        <select
+                          id="registrarcompramodal-mediopago-1"
+                          value={medioPago}
+                          onChange={(e) => setMedioPago(e.target.value as MedioPagoCompra | "")}
+                          className="w-full min-h-11 rounded-xl border border-brand-border bg-white px-3 py-2 text-sm font-semibold text-brand-ink"
+                        >
+                          <option value="">Sin especificar</option>
+                          <option value="efectivo">Efectivo</option>
+                          <option value="transferencia">Transferencia</option>
+                          <option value="tarjeta_debito">Tarjeta débito</option>
+                          <option value="tarjeta_credito">Tarjeta crédito</option>
+                          <option value="otro">Otro</option>
+                        </select>
+                      </div>
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                      <div>
+                        <label
+                          htmlFor="registrarcompramodal-referencia-1"
+                          className="block text-xs font-bold text-brand-ink/80 mb-1"
+                        >
+                          N° de boleta
+                        </label>
+                        <input
+                          id="registrarcompramodal-referencia-1"
+                          type="text"
+                          value={referenciaComprobante}
+                          onChange={(e) => setReferenciaComprobante(e.target.value)}
+                          placeholder="Ej. 223505"
+                          className="w-full min-h-11 rounded-xl border border-brand-border bg-white px-3 py-2 text-sm font-semibold text-brand-ink"
+                        />
+                      </div>
+                      <div>
+                        <label
+                          htmlFor="registrarcompramodal-iva-1"
+                          className="block text-xs font-bold text-brand-ink/80 mb-1"
+                        >
+                          IVA ($)
+                        </label>
+                        <input
+                          id="registrarcompramodal-iva-1"
+                          type="number"
+                          min="0"
+                          value={montoIva}
+                          onChange={(e) =>
+                            setMontoIva(e.target.value ? Number(e.target.value) : "")
+                          }
+                          placeholder="Opcional"
+                          className="w-full min-h-11 rounded-xl border border-brand-border bg-white px-3 py-2 text-sm font-semibold text-brand-ink"
+                        />
+                      </div>
+                    </div>
+                    <div>
+                      <label
+                        htmlFor="registrarcompramodal-obs-1"
+                        className="block text-xs font-bold text-brand-ink/80 mb-1"
+                      >
+                        Nota (opcional)
+                      </label>
+                      <input
+                        id="registrarcompramodal-obs-1"
+                        type="text"
+                        value={observaciones}
+                        onChange={(e) => setObservaciones(e.target.value)}
+                        placeholder="Algún detalle de la compra…"
+                        className="w-full min-h-11 rounded-xl border border-brand-border bg-white px-3 py-2 text-sm font-semibold text-brand-ink"
+                      />
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              <div className="flex gap-2 pt-1">
+                <button
+                  type="button"
+                  disabled={guardando}
+                  onClick={() => {
+                    setError(null);
+                    setPaso(2);
+                  }}
+                  className="min-h-14 rounded-2xl border border-brand-border bg-white px-4 py-3 text-sm font-bold text-brand-ink active:scale-95"
+                >
+                  ← Atrás
+                </button>
+                <button
+                  type="submit"
+                  disabled={guardando}
+                  className="flex-1 min-h-14 inline-flex items-center justify-center gap-2 rounded-2xl bg-brand-terracotta-deep px-5 py-3 text-base font-black text-white shadow-brand active:scale-[0.99] transition disabled:opacity-60"
+                >
+                  <IconCheck className="h-5 w-5" />
+                  <span>{guardando ? "Guardando..." : "Guardar compra"}</span>
+                </button>
+              </div>
             </div>
           )}
-
-          {/* Botones de cierre grandes */}
-          <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2 pt-2 border-t border-brand-border/60">
-            <button
-              type="button"
-              onClick={onCerrar}
-              className="min-h-12 rounded-2xl border border-brand-border bg-white px-4 py-3 text-sm font-bold text-brand-ink hover:bg-brand-sand/50 transition"
-            >
-              Cancelar
-            </button>
-            <button
-              type="submit"
-              disabled={guardando}
-              className="min-h-14 flex-1 inline-flex items-center justify-center gap-2 rounded-2xl bg-brand-terracotta-deep px-5 py-3 text-base font-black text-white shadow-brand transition active:scale-[0.98] disabled:opacity-50"
-            >
-              <IconCheck className="h-5 w-5" />
-              <span>{guardando ? "Guardando…" : "Guardar compra"}</span>
-            </button>
-          </div>
         </form>
       </div>
     </Dialogo>

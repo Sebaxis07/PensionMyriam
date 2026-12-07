@@ -42,11 +42,9 @@ test.describe("Vigencia de costos, margen Provisional y declaración sin compras
     try {
       // Dejar compras con más de 15 días de antigüedad (forzando Provisional + recordatorio)
       await pg.query("truncate public.declaracion_sin_compras");
-      await pg.query("alter table public.compra_insumo disable trigger all");
       await pg.query(
         "update public.compra_insumo set fecha = (now() at time zone 'America/Santiago')::date - 16"
       );
-      await pg.query("alter table public.compra_insumo enable trigger all");
 
       const maria = await abrirCelular(browser, EMAIL_ADMIN);
       const diaADia = await abrirCelular(browser, EMAIL_ENCARGADA);
@@ -98,7 +96,7 @@ test.describe("Vigencia de costos, margen Provisional y declaración sin compras
         await pg.query("update public.compra_insumo set fecha = $1 where id = $2", [c.fecha, c.id]);
       }
       if (declPrevias.length === 0) {
-        await pg.query("delete from public.declaracion_sin_compras");
+        await pg.query("truncate public.declaracion_sin_compras");
       }
       await pg.end();
     }

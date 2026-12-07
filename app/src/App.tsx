@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { PowerSyncContext } from "@powersync/react";
-import { powersync, connectPowerSync } from "./lib/powersync";
+import { powersync, connectPowerSync, desconectarYBorrarLocal } from "./lib/powersync";
 import { supabase } from "./lib/supabase";
 import { Login } from "./screens/Login";
+import { RestablecerClave } from "./screens/RestablecerClave";
 import { Piezas } from "./screens/Piezas";
 import { NotFound } from "./screens/NotFound";
 
@@ -23,8 +24,13 @@ export function App() {
 
   if (loggedIn === null) return null;
 
-  function handleLogout() {
-    supabase.auth.signOut();
+  async function handleLogout() {
+    try {
+      await desconectarYBorrarLocal();
+    } catch {
+      // Si la base local ya estaba cerrada, igual cerramos sesión de auth.
+    }
+    await supabase.auth.signOut();
     setLoggedIn(false);
   }
 
@@ -38,6 +44,7 @@ export function App() {
               loggedIn ? <Piezas onLogout={handleLogout} /> : <Login onLoggedIn={() => setLoggedIn(true)} />
             }
           />
+          <Route path="/restablecer-clave" element={<RestablecerClave />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </BrowserRouter>
