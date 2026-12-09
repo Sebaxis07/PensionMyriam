@@ -225,7 +225,7 @@ La compuerta central es `app.rol()` (actualizada en `0037_desactivar_cuenta.sql`
 
 ---
 
-## 8. Índice de las 37 migraciones
+## 8. Índice de las 47 migraciones
 
 Todas se ubican en [`db/migrations/`](../../db/migrations/) y son idempotentes (verificadas con doble ejecución desde cero en `db/dev-run.sh`):
 
@@ -238,3 +238,7 @@ Todas se ubican en [`db/migrations/`](../../db/migrations/) y son idempotentes (
 - `0035_contrasenas_filtradas.sql`: Bloqueo de 255 contraseñas comunes en `crear_cuenta_usuario`.
 - `0036_respaldo_ejecucion.sql`: Bitácora inmutable de ejecuciones de respaldo.
 - `0037_desactivar_cuenta.sql`: Desactivación/reactivación inmediata de cuentas (`usuario.activa`, `app.rol()`, bloqueo en GoTrue y purga de sesiones).
+- `0038_conflictos_sync.sql` – `0043_declaracion_sin_compras.sql`: Conflictos offline y avisos (`aviso_conflicto`), purga de turistas Ley 21.719, desasignación de trabajadores, refuerzo RLS (`justificacion_descuadre`, `conciliar_dia`, `reserva` empresa y `cama`) y `declaracion_sin_compras` append-only.
+- `0044_ocupacion_y_prioridad_conflictos.sql` – `0045_arreglos_regla_8.sql`: Reglas de ocupación (pieza completa para turista, prioridad comercial empresa vs turista, inviolabilidad de check-in activo) y sus correcciones de seguridad.
+- `0046_anon_sin_ejecutar_funciones.sql`: Revocación de `EXECUTE` a `anon` sobre todas las funciones propias en `public` y cierre de `conciliar_periodo`.
+- `0047_rol_unico_administradora.sql`: Retiro del rol `encargada` (`CHECK usuario_rol_unico`), actualización de `crear_cuenta_usuario` y cierre de `contrato_empresa_rest` para cuentas desactivadas.

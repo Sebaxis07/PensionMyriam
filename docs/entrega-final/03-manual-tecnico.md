@@ -3,7 +3,7 @@
 **Sistema de Gestión — Pensión Señora Myriam (Paposo)**  
 **Versión:** `v1.0.0`  
 **Dirigido a:** Desarrolladores, arquitectos de software y comisión evaluadora  
-**Referencia de código:** Rama de entrega final (`v1.0.0`), 37 migraciones SQL, 7 servicios Docker permanentes.
+**Referencia de código:** Rama de entrega final (`v1.0.0`), 47 migraciones SQL, 7 servicios Docker permanentes.
 
 ---
 
@@ -44,7 +44,7 @@ flowchart TB
         subgraph Internos["Red Interna Docker (solo 127.0.0.1)"]
             GOTRUE["GoTrue v2.163.0\n(/auth/v1 — JWT HS256 7d)"]
             POSTGREST["PostgREST v12.2.3\n(/rest/v1 — API REST + RLS)"]
-            POWERSYNC["PowerSync Service 1.26.1\n(/sync — 7 buckets por rol)"]
+            POWERSYNC["PowerSync Service 1.26.1\n(/sync — 6 buckets por cuenta activa/rol)"]
             MAILER["Mailer Node 22\n(/api/auth-correo — Resend)"]
             RESPALDO["Respaldo Diario 02:30\n(pg_dump + age + rclone)"]
             PG[("PostgreSQL 15.8\nwal_level=logical + pg_cron\n34 tablas + RLS + Triggers")]
@@ -116,7 +116,7 @@ Todas las versiones de producción fueron verificadas directamente en [`app/pack
 | Capa | Herramienta | Ubicación |
 |---|---|---|
 | E2E y Offline | `@playwright/test` `1.64.1` | [`e2e/`](../../e2e/), [`playwright.config.ts`](../../playwright.config.ts) |
-| Base de datos | `pgTAP` + `db/dev-run.sh` | [`db/pgtap/`](../../db/pgtap/) (36 suites) |
+| Base de datos | `pgTAP` + `db/dev-run.sh` | [`db/pgtap/`](../../db/pgtap/) (46 suites) |
 | Carga / Estrés | `k6` + Postman | [`pruebas-carga/`](../../pruebas-carga/) |
 | Integración Continua | GitHub Actions (`ubuntu-24.04`, Node 20) | [`.github/workflows/verificacion.yml`](../../.github/workflows/verificacion.yml) |
 
@@ -153,8 +153,8 @@ PensionMyriam/
 │   ├── .env.example
 │   └── package.json              # v1.0.0
 ├── db/
-│   ├── migrations/               # 37 migraciones SQL idempotentes (0001_init.sql a 0037_desactivar_cuenta.sql)
-│   ├── pgtap/                    # 36 pruebas automatizadas de integridad, triggers y RLS
+│   ├── migrations/               # 47 migraciones SQL idempotentes (0001_init.sql a 0047_rol_unico_administradora.sql)
+│   ├── pgtap/                    # 46 pruebas automatizadas de integridad, triggers y RLS
 │   ├── reversa/                  # Script de reversa controlada (0030)
 │   ├── seguridad/                # Carga de contraseñas filtradas
 │   └── dev-run.sh                # Runner de migraciones (doble pasada) + pgTAP
@@ -164,7 +164,7 @@ PensionMyriam/
 │   ├── .env.example              # Plantilla de secretos y variables
 │   ├── firewall/                 # Scripts DigitalOcean Cloud Firewall (doctl) y UFW
 │   ├── mailer/                   # Servicio Node 22 para reset de contraseña vía Resend + tests
-│   ├── powersync/config.yaml     # Reglas de sincronización (7 buckets por rol y cuenta activa)
+│   ├── powersync/config.yaml     # Reglas de sincronización (6 buckets por cuenta activa y rol administradora)
 │   └── respaldo/                 # Dockerfile (age 1.2.1 + rclone), respaldo-diario.sh y guía
 ├── instalacion/                  # Instaladores locales (.bat, .ps1, .sh), respaldo/restauración y empaquetador ZIP
 ├── e2e/                          # 15 suites Playwright contra stack real
@@ -252,7 +252,7 @@ sequenceDiagram
     participant CON as SupabaseConnector (connector.ts)
     participant API as PostgREST / RPC
     participant PG as PostgreSQL (WAL)
-    participant PS as PowerSync Service (7 Buckets)
+    participant PS as PowerSync Service (6 Buckets)
 
     U->>DB: Acción (check-in, consumo, aseo)
     DB-->>U: Actualización optimista (< 1s)
@@ -272,7 +272,7 @@ sequenceDiagram
 ```
 
 ### Decisiones técnicas críticas de sincronización
-- **7 buckets mutuamente excluyentes por rol ([`infra/powersync/config.yaml`](../../infra/powersync/config.yaml)):** como el rol de replicación de PowerSync posee `BYPASSRLS`, el aislamiento financiero se refuerza en las reglas de buckets. Ninguna columna de `tarifa_convenida`, `insumo`, `compra_insumo`, `cierre_facturacion`, `receta_version` ni el directorio de cuentas viaja jamás al celular de la Encargada.
+- **6 buckets parametrizados por cuenta activa y rol ([`infra/powersync/config.yaml`](../../infra/powersync/config.yaml)):** como el rol de replicación de PowerSync posee `BYPASSRLS`, el aislamiento financiero se refuerza en las reglas de buckets. Todas las tablas financieras (`tarifa_convenida`, `insumo`, `compra_insumo`, `cierre_facturacion`, `receta_version`, `config_costos`) y el directorio de cuentas se entregan solo a cuentas activas con `usuario.rol = 'administradora'`.
 - **Detección de rechazo silencioso de RLS (`app/src/lib/connector.ts`):** PostgREST devuelve `204` con 0 filas cuando RLS rechaza un `PATCH`/`DELETE`; el conector solicita conteo/representación exacta y trata 0 filas afectadas como rechazo permanente, registrándolo en la tabla local `operacion_rechazada` (que sobrevive al reinicio de la app y nunca se sincroniza en `ps_crud`).
 - **Tolerancia a sesiones vencidas offline:** GoTrue emite JWT de 7 días (`GOTRUE_JWT_EXP: 604800`). Si el token caduca durante un corte prolongado, la PWA sigue operando sobre SQLite local sin bloquear ni borrar la cola pendiente.
 - **Corte inmediato por cuenta desactivada (`0037`):** todos los buckets de PowerSync exigen `usuario.activa = 1`. Al desactivar una cuenta, el dispositivo deja de recibir deltas al instante y, en cuanto recupera conexión, `useCuentaActiva.ts` confirma la revocación explícita (`403`/`400` de GoTrue) y ejecuta `desconectarYBorrarLocal()`.
@@ -291,7 +291,7 @@ El sistema aplica **defensa en profundidad en cuatro capas** alineada con OWASP 
    - Contraseñas de mínimo 12 caracteres verificadas contra una lista local de 255 contraseñas filtradas (`public.contrasena_filtrada`).
    - Desactivación inmediata de cuentas en `public.usuario.activa`, `auth.users.banned_until` y purga de `auth.sessions`/`auth.refresh_tokens`.
 3. **Capa de sincronización (`infra/powersync/config.yaml`):**
-   - 7 buckets parametrizados por `request.user_id()`, `usuario.rol` y `usuario.activa = 1`, evitando exposición de columnas confidenciales hacia dispositivos de Encargada.
+   - 6 buckets parametrizados por `request.user_id()`, `usuario.activa = true` y, para datos financieros/cuentas, `usuario.rol = 'administradora'`.
 4. **Capa de base de datos (`PostgreSQL`):**
    - RLS habilitada en todas las tablas de `public` usando `app.rol()` (que retorna `NULL` si `usuario.activa = false`).
    - Principio de privilegios mínimos (`0021_privilegios_minimos.sql`), funciones críticas `SECURITY DEFINER` con `search_path` fijo, 11 tablas protegidas por triggers de inmutabilidad, anonimización automática post-cierre y supresión individual ARCO con bitácora inmutable.

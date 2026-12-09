@@ -22,18 +22,16 @@
 
 ## 1. Resumen ejecutivo y clasificación de resultados
 
-### 1.1 Ejecución sobre la versión definitiva `v1.0.0` (02/12/2026)
+### 1.1 Ejecución sobre la versión actual (09/12/2026 — rama `feat/rol-unico-administradora`)
 
 | Suite / Verificación | Comando ejecutado | Conteo real | Estado | Observaciones |
 |---|---|---|---|---|
-| **TypeScript (`typecheck`)** | `cd app && npm run typecheck` | 0 errores | **Aprobada** | Compilación estricta limpia (`EXIT=0`). |
-| **Build de producción PWA** | `cd app && npm run build` | 292 módulos, 27 precache Workbox | **Aprobada** | `dist/index-*.js`: 4.166,56 kB (gzip 1.445,94 kB) en 15,83 s. |
-| **Pruebas cliente (Vitest)** | `cd app && npm run test` | **61 archivos / 445 pruebas** | **Aprobada** | 445 aprobadas, 0 fallidas (35,83 s). Incluye `cuentaActiva.test.ts` (0037). |
-| **Servicio Mailer (Node test)** | `node --test infra/mailer/enviarCorreo.test.mjs` | **2 suites / 6 pruebas** | **Aprobada** | 6 aprobadas, 0 fallidas (payload Resend, JWT `service_role`, anti-enumeración). |
-| **Base de datos (pgTAP)** | `bash db/dev-run.sh` (37 migraciones + 36 suites) | 36 archivos `db/pgtap/*.sql` | **No ejecutada** *(en esta sesión)* | Docker Desktop detenido en el host (`dockerDesktopLinuxEngine` no disponible). Ver histórico 30/11/2026. |
-| **E2E y Offline (Playwright)** | `npm run test:e2e` | 14 archivos `e2e/*.spec.ts` | **No ejecutada** *(en esta sesión)* | Requiere stack Docker Compose levantado sobre BD limpia. |
-| **Carga y memoria (k6 / bash)** | `pruebas-carga/cp14..cp16` | 3 scripts + colección Postman | **No ejecutada** | `k6` no instalado y Docker detenido en esta sesión (confirmado en `estado-ejecucion.txt`). |
-| **Integración Continua (GitHub Actions)** | [`.github/workflows/verificacion.yml`](../../.github/workflows/verificacion.yml) | 3 jobs (`cliente`, `base-de-datos`, `extremo-a-extremo`) | **Pendiente** | Archivo versionado; pendiente de verificación de corrida completa en GitHub al subir la rama final. |
+| **TypeScript (`typecheck`)** | `cd app && npx tsc --noEmit` | 0 errores | **Aprobada** | Compilación estricta limpia (`EXIT=0`). |
+| **Pruebas cliente (Vitest)** | `cd app && npx vitest run` | **69 archivos / 481 pruebas** | **Aprobada** | 481 aprobadas, 0 fallidas. Incluye `aislamientoFinanciero.test.ts` y `CierreMensualModal.test.tsx`. |
+| **Base de datos (pgTAP)** | `bash db/dev-run.sh` (47 migraciones x2 + 46 suites) | **46 archivos / 438 aserciones** | **Aprobada** | 46 verdes, 0 con rojas, 0 abortados (`EXIT=0`). `dev-run.sh` detecta `not ok` y errores de plan TAP. |
+| **E2E y Offline (Playwright)** | `npm run test:e2e` | 15 archivos `e2e/*.spec.ts` | **No ejecutada** *(en esta sesión)* | Requiere stack Docker Compose levantado sobre BD limpia. |
+| **Carga y memoria (k6 / bash)** | `pruebas-carga/cp14..cp16` | 3 scripts + colección Postman | **No ejecutada** | `k6` no instalado en esta sesión. |
+| **Integración Continua (GitHub Actions)** | [`.github/workflows/verificacion.yml`](../../.github/workflows/verificacion.yml) | 3 jobs (`cliente`, `base-de-datos`, `extremo-a-extremo`) | **Pendiente** | Archivo versionado; pendiente de corrida en GitHub al subir la rama final. |
 
 ### 1.2 Resultados históricos conservados (Auditoría 30/11/2026 — previos al cierre de `0037`)
 
@@ -54,7 +52,7 @@ Se conservan íntegros en [`auditoria/logs/`](../../auditoria/logs/) para trazab
 
 ## 2. Casos de prueba e inventario real del repositorio
 
-### 2.1 Cobertura de base de datos — 36 suites pgTAP (`db/pgtap/`)
+### 2.1 Cobertura de base de datos — 46 suites pgTAP (`db/pgtap/`)
 
 | Rango | Suites verificadas en código | Reglas críticas cubiertas |
 |---|---|---|
@@ -62,17 +60,16 @@ Se conservan íntegros en [`auditoria/logs/`](../../auditoria/logs/) para trazab
 | `08` – `15` | Conciliación, zona horaria `America/Santiago`, PMP insumo, seguridad tarifa, minimización, purga Ley 21.719, supresión ARCO | HU-16, HU-17, HU-22, HU-31, HU-33, HU-34 |
 | `16` – `25` | Seguridad cuentas, config negocio, cierre facturación, privilegios mínimos, cancelación, cupos empresa, detalle compras, tarifa general, condiciones contrato | HU-18, HU-35, HU-36, HU-39, `0021` |
 | `26` – `33` | Aseo detallado, CRUD habitaciones, índice correcciones, movimiento stock, unidades base/umbrales, platos/recetas/menú, stock teórico/varianza, conciliación nocturna | HU-04, HU-08, HU-24, HU-25, `pg_cron` |
-| `34` – `36` | Contraseñas filtradas (`0035`), bitácora respaldo (`0036`), desactivación y reactivación inmediata de cuentas (`0037`) | OWASP ASVS, seguridad operativa |
+| `34` – `42` | Contraseñas filtradas (`0035`), bitácora respaldo (`0036`), desactivación de cuentas (`0037`), conflictos sync (`0038`), purga turistas (`0039`), desasignación y RLS (`0040`–`0042`), declaración sin compras (`0043`) | OWASP ASVS, Ley 21.719, conflictos offline |
+| `43` – `46` | Ocupación y prioridad empresa vs turista (`0044`–`0045`), revocación de funciones a `anon` (`0046`), rol único `administradora` y cierre de vista REST (`0047`) | Regla 8, seguridad PostgREST, rol único |
 
-*(Nota: las suites `33` a `36` se agregaron después de la auditoría del 30/11/2026 y requieren ejecución de `bash db/dev-run.sh` con Docker activo para su corrida integral).*
+### 2.2 Cobertura del cliente — 69 archivos / 481 pruebas Vitest (`app/src/`)
 
-### 2.2 Cobertura del cliente — 61 archivos / 445 pruebas Vitest (`app/src/`)
-
-Todas **aprobadas (445/445)** el 02/12/2026:
-- **Costos, PMP, recetas y márgenes:** `costoRaciones`, `consumoRealInsumo`, `calcularMargen`, `margenContratos`, `stockInsumos`, `registrarCompraInsumo`, `recetas`, `useUmbralesCostos`, `ep04Ui`, `ep04Fase2`, `coherenciaResumenDetalle`.
-- **Operación offline y conector PowerSync:** `offlinePersistencia` (HU-27/HU-28 en < 1 s), `operacionRechazadaPersistencia` (HU-42), `offlineConfigCostos`, `connector`, `connector.uploadData` (reversión ante `23P01`), `connector.cancelacion`, `SyncStatusBadge` (18 tests), `RegistroRechazado`.
-- **Empresas, conciliación, cierre y reportes:** `crearEmpresa`, `crearContratoEmpresa`, `ajustarCantidadContrato`, `estimacionContrato`, `asignarTrabajador`, `justificarDescuadre`, `registrarCierreFacturacion`, `generarPreFacturaPdf`, `generarVoucherTuristaPdf`, `generarPlanillaExcel`, `compartirWhatsApp`.
-- **Seguridad, privacidad y cuentas:** `aislamientoEncargada`, `cuentaActiva` (0037), `gestionUsuarios`, `supresionDatos`, `ley21719`, `perfilConfig`, `RestablecerClave`.
+Todas **aprobadas (481/481)** el 09/12/2026:
+- **Costos, PMP, recetas y márgenes:** `costoRaciones`, `consumoRealInsumo`, `calcularMargen`, `margenContratos`, `stockInsumos`, `registrarCompraInsumo`, `recetas`, `useUmbralesCostos`, `vigenciaCostos`, `ep04Ui`, `ep04Fase2`, `coherenciaResumenDetalle`.
+- **Operación offline y conector PowerSync:** `offlinePersistencia` (HU-27/HU-28 en < 1 s), `operacionRechazadaPersistencia` (HU-42), `offlineConfigCostos`, `connector`, `connector.uploadData` (reversión ante `23P01`), `connector.cancelacion`, `ocupacionYPrioridad`, `SyncStatusBadge`, `RegistroRechazado`, `RevisionScreen`.
+- **Empresas, conciliación, cierre y reportes:** `crearEmpresa`, `crearContratoEmpresa`, `ajustarCantidadContrato`, `estimacionContrato`, `asignarTrabajador`, `justificarDescuadre`, `registrarCierreFacturacion`, `CierreMensualModal`, `generarPreFacturaPdf`, `generarVoucherTuristaPdf`, `generarPlanillaExcel`, `compartirWhatsApp`.
+- **Seguridad, privacidad y cuentas:** `aislamientoFinanciero`, `cuentaActiva` (0037), `gestionUsuarios`, `supresionDatos`, `ley21719`, `perfilConfig`, `RestablecerClave`.
 - **Habitaciones, rack y aseo:** `RackHotelero` (12 piezas dinámicas), `registrarAseo`, `corregirAseo`, `prioridadAseo`, `useHistorialAseo`, `cancelarReserva`, `conflictoReserva`, `tour`.
 
 ### 2.3 Cobertura E2E — 14 specs Playwright (`e2e/`)
