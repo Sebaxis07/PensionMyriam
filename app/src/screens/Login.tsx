@@ -66,12 +66,12 @@ export function Login({ onLoggedIn }: { onLoggedIn: () => void }) {
     <div className="flex min-h-screen items-center justify-center bg-brand-sand px-4 py-8">
       <div className="w-full max-w-sm rounded-3xl border border-brand-border/80 bg-brand-card p-7 shadow-xl">
         <div className="text-center">
-          <img src={logo} alt="Pensión Señora Miriam" className="mx-auto h-20 w-20 object-contain" />
+          <img src={logo} alt="Pensión Señora Myriam" className="mx-auto h-20 w-20 object-contain" />
           <p className="mt-2 text-xs font-bold uppercase tracking-widest text-brand-terracotta">
             Sistema de Gestión
           </p>
           <h1 className="mt-0.5 font-display text-2xl font-black text-brand-ink">
-            Pensión Señora Miriam
+            Pensión Señora Myriam
           </h1>
           <p className="mt-1 text-xs text-brand-muted">Paposo, Región de Antofagasta</p>
         </div>

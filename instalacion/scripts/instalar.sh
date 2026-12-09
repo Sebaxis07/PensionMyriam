@@ -25,7 +25,7 @@ source "./comun/comun.sh"
 inicializar_log "instalar"
 
 echo "========================================================================"
-echo " Sistema de Gestión - Pensión Señora Miriam · Instalador local"
+echo " Sistema de Gestión - Pensión Señora Myriam · Instalador local"
 echo "========================================================================"
 log_info "Registro detallado de esta instalación: $ARCHIVO_LOG"
 echo

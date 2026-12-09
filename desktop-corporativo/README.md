@@ -1,4 +1,4 @@
-# Pensión Señora Miriam — Consola Corporativa de Escritorio
+# Pensión Señora Myriam — Consola Corporativa de Escritorio
 
 Aplicación de escritorio nativa para Windows construida con **Tauri v2 + React + TypeScript + Tailwind CSS**, completamente aislada en `desktop-corporativo/` sin modificar `app/`, `db/` ni `infra/`.
 

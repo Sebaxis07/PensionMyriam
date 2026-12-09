@@ -11,9 +11,9 @@ export default defineConfig({
       registerType: "autoUpdate",
       includeAssets: ["favicon.png", "apple-touch-icon.png"],
       manifest: {
-        name: "Pensión Señora Miriam",
-        short_name: "Pensión Miriam",
-        description: "Reservas, piezas y consumos — Pensión Señora Miriam",
+        name: "Pensión Señora Myriam",
+        short_name: "Pensión Myriam",
+        description: "Reservas, piezas y consumos — Pensión Señora Myriam",
         // P-09: el manifiesto declaraba lang "en" en una aplicación que
         // es solo en español de Chile (hallazgo M-02). El idioma
         // declarado es lo que usa el lector de pantalla para elegir

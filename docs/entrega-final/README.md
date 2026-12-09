@@ -1,11 +1,11 @@
-# Paquete Documental de Entrega — Sistema de Gestión Pensión Señora Miriam
+# Paquete Documental de Entrega — Sistema de Gestión Pensión Señora Myriam
 
 **Versión del sistema:** `v1.0.0` (entrega definitiva)  
 **Fecha de consolidación:** 2 de diciembre de 2026  
 **Proyecto:** Proyecto de Título TIHI84 — Ingeniería en Informática  
 **Defensa de título:** 23 de diciembre de 2026  
 **Equipo desarrollador:** Sebastián Vásquez (Líder), Paolo Grassi, Benjamín Flores  
-**Cliente:** Pensión Señora Miriam (Paposo, Región de Antofagasta, Chile)
+**Cliente:** Pensión Señora Myriam (Paposo, Región de Antofagasta, Chile)
 
 ---
 
@@ -15,7 +15,7 @@ Este paquete contiene los **7 documentos esenciales** de operación, instalació
 
 | N.º | Documento | Archivo | Contenido principal | Público objetivo |
 |---|---|---|---|---|
-| 01 | **Manual de usuario** | [`01-manual-de-usuario.md`](./01-manual-de-usuario.md) | Uso paso a paso de todas las pantallas, módulos, operación sin señal y seguridad diaria en lenguaje simple. | Administradora y Encargada de Registro |
+| 01 | **Manual de usuario** | [`01-manual-de-usuario.md`](./01-manual-de-usuario.md) | Uso paso a paso de todas las pantallas, módulos, operación sin señal y seguridad diaria en lenguaje simple. | Las dos administradoras |
 | 02 | **Manual de instalación y despliegue** | [`02-manual-instalacion-y-despliegue.md`](./02-manual-instalacion-y-despliegue.md) | Requisitos del servidor, Docker y Compose, variables de entorno, dominio, HTTPS, Cloud Firewall, primera cuenta administrativa y verificación. | Administrador de sistemas / Técnico de despliegue |
 | 03 | **Manual técnico** | [`03-manual-tecnico.md`](./03-manual-tecnico.md) | Arquitectura, tecnologías y versiones fijadas, estructura del repositorio, módulos, ER resumido, Ledger, PowerSync y seguridad por rol. | Desarrolladores / Comisión evaluadora |
 | 04 | **Documentación de base de datos** | [`04-documentacion-base-de-datos.md`](./04-documentacion-base-de-datos.md) | Modelo entidad-relación completo, 34 tablas, 5 vistas, 56 funciones, restricciones, Ledger inmutable, matriz RLS, `pg_cron` y 37 migraciones. | DBA / Desarrolladores / Comisión evaluadora |
@@ -27,7 +27,7 @@ Este paquete contiene los **7 documentos esenciales** de operación, instalació
 
 ## 2. Ruta recomendada de lectura según perfil
 
-- **Si vas a usar el sistema día a día en la pensión (Administradora o Encargada):** lee únicamente [`01-manual-de-usuario.md`](./01-manual-de-usuario.md).
+- **Si vas a usar el sistema día a día en la pensión:** lee únicamente [`01-manual-de-usuario.md`](./01-manual-de-usuario.md).
 - **Si recibiste el ZIP y vas a instalar el sistema desde cero (servidor en la nube o computador local):** empieza por [`02-manual-instalacion-y-despliegue.md`](./02-manual-instalacion-y-despliegue.md) y conserva a mano [`05-manual-mantenimiento-y-recuperacion.md`](./05-manual-mantenimiento-y-recuperacion.md).
 - **Si vas a auditar el código, la base de datos o continuar el desarrollo:** revisa [`03-manual-tecnico.md`](./03-manual-tecnico.md), [`04-documentacion-base-de-datos.md`](./04-documentacion-base-de-datos.md) y [`06-informe-de-pruebas.md`](./06-informe-de-pruebas.md).
 - **Para el acta de cierre, alcance del entregable y exclusiones de responsabilidad:** revisa [`07-documento-entrega-y-traspaso.md`](./07-documento-entrega-y-traspaso.md).

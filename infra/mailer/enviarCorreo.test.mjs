@@ -13,7 +13,7 @@ const fetchOriginal = globalThis.fetch;
 describe("enviarCorreo (Resend API)", () => {
   beforeEach(() => {
     process.env.RESEND_API_KEY = "re_test_123";
-    process.env.RESEND_FROM = "Pensión Señora Miriam <no-responder@pensionmyriam.com>";
+    process.env.RESEND_FROM = "Pensión Señora Myriam <no-responder@pensionmyriam.com>";
   });
 
   afterEach(() => {
@@ -118,7 +118,7 @@ describe("procesarSolicitudReset y utilidades", () => {
 
   it("construye correo HTML y texto con el enlace de recuperación", () => {
     const { asunto, html, texto } = construirCorreoRecuperacion("https://app.test/restablecer-clave?token_hash=1");
-    assert.ok(asunto.includes("Pensión Señora Miriam"));
+    assert.ok(asunto.includes("Pensión Señora Myriam"));
     assert.ok(html.includes("Crear nueva contraseña"));
     assert.ok(texto.includes("token_hash=1"));
   });

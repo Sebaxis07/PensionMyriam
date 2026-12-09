@@ -107,7 +107,7 @@ export function Header({
           <div className="flex items-center gap-2 min-w-0" id="tour-logo-identidad">
             <img
               src={logo}
-              alt="Pensión Señora Miriam"
+              alt="Pensión Señora Myriam"
               className="h-9 w-9 shrink-0 rounded-xl object-contain p-0.5 bg-white/80 border border-brand-border/50"
             />
             <div className="min-w-0 leading-tight">

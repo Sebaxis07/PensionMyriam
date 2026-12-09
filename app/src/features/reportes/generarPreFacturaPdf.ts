@@ -128,7 +128,7 @@ export function construirDocDefinicionPreFactura(datos: DatosPreFactura): TDocum
         columns: [
           {
             stack: [
-              { text: "PENSIÓN SEÑORA MIRIAM", style: "headerMarca" },
+              { text: "PENSIÓN SEÑORA MYRIAM", style: "headerMarca" },
               { text: "Servicios de Hospedaje y Alimentación a Empresas", style: "subMarca" },
               { text: "Caleta Paposo · Comuna de Taltal · Región de Antofagasta", style: "metaMarca" }
             ]
@@ -321,8 +321,8 @@ export function construirDocDefinicionPreFactura(datos: DatosPreFactura): TDocum
           {
             stack: [
               { canvas: [{ type: "line", x1: 20, y1: 0, x2: 200, y2: 0, lineWidth: 1, lineColor: "#9CA3AF" }] },
-              { text: (config.titularNombre || "").trim() || "Pensión Señora Miriam", style: "textoFirma" },
-              { text: "Pensión Señora Miriam", style: "subFirma" }
+              { text: (config.titularNombre || "").trim() || "Pensión Señora Myriam", style: "textoFirma" },
+              { text: "Pensión Señora Myriam", style: "subFirma" }
             ],
             alignment: "center"
           },

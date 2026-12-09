@@ -50,11 +50,11 @@ export function limpiarRateLimit() {
 }
 
 export function construirCorreoRecuperacion(enlace) {
-  const asunto = "Crea tu nueva contraseña — Pensión Señora Miriam";
+  const asunto = "Crea tu nueva contraseña — Pensión Señora Myriam";
   const texto = [
     "Hola,",
     "",
-    "Recibimos una solicitud para crear una nueva contraseña en el Sistema de Gestión de Pensión Señora Miriam.",
+    "Recibimos una solicitud para crear una nueva contraseña en el Sistema de Gestión de Pensión Señora Myriam.",
     "",
     `Abre este enlace desde tu celular para crear tu nueva contraseña:`,
     enlace,
@@ -69,7 +69,7 @@ export function construirCorreoRecuperacion(enlace) {
       <tr>
         <td style="padding:28px 24px 16px 24px;text-align:center;">
           <p style="margin:0;font-size:11px;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;color:#B45309;">Sistema de Gestión</p>
-          <h1 style="margin:6px 0 4px 0;font-size:22px;font-weight:800;color:#1C1917;">Pensión Señora Miriam</h1>
+          <h1 style="margin:6px 0 4px 0;font-size:22px;font-weight:800;color:#1C1917;">Pensión Señora Myriam</h1>
           <p style="margin:0;font-size:12px;color:#78716C;">Paposo, Región de Antofagasta</p>
         </td>
       </tr>

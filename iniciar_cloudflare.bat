@@ -1,10 +1,10 @@
 @echo off
 setlocal EnableExtensions EnableDelayedExpansion
-title Pension Senora Miriam - Servidor Cloudflare
+title Pension Senora Myriam - Servidor Cloudflare
 cd /d "%~dp0"
 
 echo ============================================================
-echo   PENSION SENORA MIRIAM - MODO DESPLEGADO (CLOUDFLARE)
+echo   PENSION SENORA MYRIAM - MODO DESPLEGADO (CLOUDFLARE)
 echo ============================================================
 echo.
 

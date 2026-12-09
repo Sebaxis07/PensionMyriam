@@ -21,7 +21,7 @@ source "./comun/comun.sh"
 inicializar_log "clave-nueva"
 
 echo "========================================================================"
-echo " Pensión Señora Miriam · contraseña nueva para una cuenta"
+echo " Pensión Señora Myriam · contraseña nueva para una cuenta"
 echo "========================================================================"
 echo
 

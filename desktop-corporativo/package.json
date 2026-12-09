@@ -2,7 +2,7 @@
   "name": "pension-myriam-desktop-corporativo",
   "private": true,
   "version": "1.0.0",
-  "description": "Consola corporativa de escritorio para Pensión Señora Miriam (Tauri v2)",
+  "description": "Consola corporativa de escritorio para Pensión Señora Myriam (Tauri v2)",
   "type": "module",
   "bin": {
     "pm-corp": "./dist-cli/pm-corp.mjs"

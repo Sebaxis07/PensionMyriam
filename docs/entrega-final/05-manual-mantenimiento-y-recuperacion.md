@@ -1,6 +1,6 @@
 # 05 — Manual de Mantenimiento y Recuperación
 
-**Sistema de Gestión — Pensión Señora Miriam (Paposo)**  
+**Sistema de Gestión — Pensión Señora Myriam (Paposo)**  
 **Versión:** `v1.0.0`  
 **Dirigido a:** Administrador técnico designado para la operación del servidor  
 **Nota de alcance:** Todos los procedimientos descritos aquí son autosuficientes y no requieren intervención del equipo desarrollador.

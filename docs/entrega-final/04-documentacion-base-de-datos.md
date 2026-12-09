@@ -1,6 +1,6 @@
 # 04 — Documentación de Base de Datos
 
-**Sistema de Gestión — Pensión Señora Miriam (Paposo)**  
+**Sistema de Gestión — Pensión Señora Myriam (Paposo)**  
 **Versión:** `v1.0.0`  
 **Motor:** PostgreSQL `15.8.1.049` (`supabase/postgres:15.8.1.049`)  
 **Alcance verificado:** **37 migraciones SQL** (`db/migrations/0001_init.sql` a `0037_desactivar_cuenta.sql`), **34 tablas de negocio** en `public` (todas con RLS habilitada), **5 vistas**, **56 funciones**, **3 tareas `pg_cron`** y **36 suites pgTAP**.

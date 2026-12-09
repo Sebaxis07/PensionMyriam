@@ -10,7 +10,7 @@
 export async function enviarCorreo({ para, asunto, html, texto }) {
   const apiKey = process.env.RESEND_API_KEY?.trim();
   const remitente =
-    process.env.RESEND_FROM?.trim() || "Pensión Señora Miriam <onboarding@resend.dev>";
+    process.env.RESEND_FROM?.trim() || "Pensión Señora Myriam <onboarding@resend.dev>";
 
   if (!apiKey) {
     throw new Error("Falta configurar RESEND_API_KEY en el servidor.");

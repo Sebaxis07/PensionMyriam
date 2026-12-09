@@ -256,7 +256,7 @@ services:
       JWT_SECRET: ${JWT_SECRET}
       SITE_URL: ${SITE_URL}
       RESEND_API_KEY: ${RESEND_API_KEY:-}
-      RESEND_FROM: ${RESEND_FROM:-Pensión Señora Miriam <onboarding@resend.dev>}
+      RESEND_FROM: ${RESEND_FROM:-Pensión Señora Myriam <onboarding@resend.dev>}
     deploy:
       resources:
         limits:

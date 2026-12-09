@@ -32,7 +32,7 @@ begin
   end if;
 
   -- -------------------------------------------------------------------
-  -- Cuenta de demostración para el rol Encargada (fija y documentada
+  -- Segunda cuenta de demostración (fija y documentada
   -- en INSTALACION_LOCAL.md: encargada.demo@pension-local.test /
   -- DemoPension2026!). No es una persona real.
   --
@@ -42,7 +42,7 @@ begin
   -- -------------------------------------------------------------------
   if not exists (select 1 from auth.users where email = 'encargada.demo@pension-local.test') then
     perform public.crear_cuenta_usuario(
-      'encargada.demo@pension-local.test', 'DemoPension2026!', 'Encargada (cuenta de demostración)', 'encargada'
+      'encargada.demo@pension-local.test', 'DemoPension2026!', 'Segunda administradora (cuenta de demostración)', 'encargada'
     );
   end if;
 

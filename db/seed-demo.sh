@@ -6,7 +6,7 @@
 # por pieza (turista reserva la pieza completa — decisión del Sprint 1;
 # una pieza puede sumar más camas en el Sprint 2 para nómina de
 # empresa, HU-12), 1 reserva de turista lista para check-in hoy, y las
-# 2 usuarias de siempre (Administradora / Encargada), creándolas si
+# Las 2 usuarias de siempre, las dos administradoras, creándolas si
 # todavía no existen.
 #
 # Uso: bash db/seed-demo.sh

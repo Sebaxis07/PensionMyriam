@@ -25,14 +25,14 @@ export function TourWelcomeModal({
         </div>
 
         <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-brand-sand-light border border-brand-border/60 shadow-sm mb-3">
-          <img src={logo} alt="Pensión Señora Miriam" className="h-12 w-12 object-contain" />
+          <img src={logo} alt="Pensión Señora Myriam" className="h-12 w-12 object-contain" />
         </div>
 
         <span className="text-sm font-black uppercase tracking-wider text-brand-terracotta">
           Bienvenida a Paposo
         </span>
         <h2 className="font-display text-xl md:text-2xl font-black text-brand-ink mt-1">
-          Pensión Señora Miriam
+          Pensión Señora Myriam
         </h2>
 
         <p className="text-sm text-brand-ink/80 mt-2 px-2 leading-relaxed">

@@ -325,7 +325,7 @@ export function PerfilConfigModal({
       }
 
       const ficha = {
-        plataforma: "Pensión Señora Miriam (Paposo)",
+        plataforma: "Pensión Señora Myriam (Paposo)",
         normativa: "Ley N° 21.719 sobre Protección de Datos Personales",
         derecho_ejercido: "Acceso y Portabilidad de Datos (Art. 14)",
         fecha_exportacion: new Date().toISOString(),
@@ -1401,7 +1401,7 @@ export function PerfilConfigModal({
         {/* Pie limpio */}
         <div className="flex items-center justify-between border-t border-brand-border/70 bg-brand-sand-light/60 px-5 py-3 shrink-0">
           <span className="text-xs sm:text-sm font-semibold text-brand-ink/75">
-            Pensión Señora Miriam · Paposo
+            Pensión Señora Myriam · Paposo
           </span>
           <button
             type="button"

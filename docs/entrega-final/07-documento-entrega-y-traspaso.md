@@ -1,12 +1,12 @@
 # 07 — Documento de Entrega y Traspaso
 
-**Sistema de Gestión — Pensión Señora Miriam (Paposo)**  
+**Sistema de Gestión — Pensión Señora Myriam (Paposo)**  
 **Versión entregada:** `v1.0.0` (entrega definitiva)  
 **Fecha de entrega documental:** 2 de diciembre de 2026  
 **Fecha de defensa de título:** 23 de diciembre de 2026  
 **Proyecto:** Proyecto de Título TIHI84 — Ingeniería en Informática  
 **Equipo desarrollador:** Sebastián Vásquez (Líder), Paolo Grassi, Benjamín Flores  
-**Receptora / Clienta:** Administradora de Pensión Señora Miriam (Paposo, Región de Antofagasta)
+**Receptora / Clienta:** Administradora de Pensión Señora Myriam (Paposo, Región de Antofagasta)
 
 ---
 

@@ -1,4 +1,4 @@
-# Pensión Señora Miriam
+# Pensión Señora Myriam
 
 *Sistema de conciliación y gestión operativa para hospedaje rural.*
 
@@ -31,7 +31,7 @@ Registro de cama-noche, desayuno, almuerzo, cena y colación/plato especial por 
 Registro de compras de insumos con costeo por Promedio Móvil Ponderado sobre el histórico de compras, categorización y rendimiento estimado, proyección de margen y tarifa mínima sugerida, con alerta visual cuando el margen cae bajo el umbral definido.
 
 ### Reportes y administración
-Cierre mensual con pre-factura en PDF (firma física) y planilla Excel de dos hojas (consumos y auditoría de descuadres) para la contadora externa, resumen diario para WhatsApp, panel con doble modo (operativo y administrativo controlado por rol, sin PIN), gestión de cuentas de usuario (Administradora y Encargada) y un recorrido guiado por las pantallas.
+Cierre mensual con pre-factura en PDF (firma física) y planilla Excel de dos hojas (consumos y auditoría de descuadres) para la contadora externa, resumen diario para WhatsApp, panel con doble modo (operativo y administrativo controlado por rol, sin PIN), gestión de las cuentas de las dos administradoras y un recorrido guiado por las pantallas.
 
 ### Protección de datos y seguridad
 Minimización de datos capturados, cláusulas de privacidad en comprobantes, anonimización automática programada de nombre y RUT de trabajadores a los 7 días de cerrada la facturación del contrato (en cumplimiento de la Ley N.º 21.719), y una función protegida para atender solicitudes individuales de eliminación de datos.

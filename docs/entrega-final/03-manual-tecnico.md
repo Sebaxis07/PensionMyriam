@@ -1,6 +1,6 @@
 # 03 — Manual Técnico
 
-**Sistema de Gestión — Pensión Señora Miriam (Paposo)**  
+**Sistema de Gestión — Pensión Señora Myriam (Paposo)**  
 **Versión:** `v1.0.0`  
 **Dirigido a:** Desarrolladores, arquitectos de software y comisión evaluadora  
 **Referencia de código:** Rama de entrega final (`v1.0.0`), 37 migraciones SQL, 7 servicios Docker permanentes.

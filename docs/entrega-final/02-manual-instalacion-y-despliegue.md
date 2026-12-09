@@ -1,6 +1,6 @@
 # 02 — Manual de Instalación y Despliegue
 
-**Sistema de Gestión — Pensión Señora Miriam (Paposo)**  
+**Sistema de Gestión — Pensión Señora Myriam (Paposo)**  
 **Versión:** `v1.0.0`  
 **Dirigido a:** Administrador de sistemas o técnico encargado del despliegue desde el ZIP de entrega  
 **Objetivo:** Permitir que cualquier profesional informático instale, configure y verifique el sistema completo desde un ZIP limpio, sin depender del equipo desarrollador.
@@ -156,7 +156,7 @@ Tabla completa de variables de `infra/.env`:
 | `POWERSYNC_DB_PASSWORD` | Sí | Contraseña del rol interno `powersync_replication`. |
 | `CADDY_TLS_SNIPPET` | Sí | En producción con dominio real usar **`tls-ninguno.caddy`** (Caddy gestiona Let's Encrypt automáticamente al detectar un dominio real en `SITE_DOMAIN`). En red local sin dominio usar `tls-local.caddy`. |
 | `RESEND_API_KEY` | Opcional | Clave API de Resend para restablecimiento de contraseña por correo. Si se omite, el cambio de clave se realiza vía script/SSH. |
-| `RESEND_FROM` | Opcional | Remitente verificado en Resend (ej. `Pensión Señora Miriam <no-responder@pensionmiriam.cl>`). |
+| `RESEND_FROM` | Opcional | Remitente verificado en Resend (ej. `Pensión Señora Myriam <no-responder@pensionmiriam.cl>`). |
 | `RESPALDO_HORA` | No | Hora diaria del respaldo automático (por defecto `02:30`). |
 | `RESPALDO_ZONA` | No | Zona horaria del respaldo (por defecto `America/Santiago`). |
 | `RESPALDO_DIAS_RETENCION` | No | Días de retención local de respaldos (por defecto `14`). |

@@ -58,12 +58,12 @@ export interface ConfigPension {
 }
 
 export const CONFIG_PENSION_DEFAULT: ConfigPension = {
-  nombrePension: "Pensión Señora Miriam",
+  nombrePension: "Pensión Señora Myriam",
   whatsappContacto: "+56 9 8765 4321",
   correoContacto: "pension.paposo@gmail.com",
   bancoNombre: "BancoEstado",
   tipoCuenta: "CuentaRUT",
-  titularNombre: "María (Pensión Señora Miriam)",
+  titularNombre: "María (Pensión Señora Myriam)",
   rutTitular: "12.345.678-9",
   tarifaBaseNoche: 15000,
   diasGraciaAnonimizacion: 7

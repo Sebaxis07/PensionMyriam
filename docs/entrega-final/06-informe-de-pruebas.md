@@ -1,6 +1,6 @@
 # 06 — Informe de Pruebas
 
-**Sistema de Gestión — Pensión Señora Miriam (Paposo)**  
+**Sistema de Gestión — Pensión Señora Myriam (Paposo)**  
 **Versión evaluada:** `v1.0.0` (rama `feat/desactivar-cuenta`, base commit `a96863f`)  
 **Fecha de consolidación:** 2 de diciembre de 2026  
 **Marco de referencia:** ISO/IEC/IEEE 29119 (niveles y reporte de resultados)  

@@ -15,7 +15,7 @@ import { API_BASE, BOTON_INICIO, DB_URL, EMAIL_ADMIN, EMAIL_ENCARGADA, PASSWORD,
 const VALORES_DE_FABRICA = {
   banco_nombre: "BancoEstado",
   tipo_cuenta: "CuentaRUT",
-  titular_nombre: "María (Pensión Señora Miriam)",
+  titular_nombre: "María (Pensión Señora Myriam)",
   rut_titular: "12.345.678-9",
   correo_contacto_arco: "pension.paposo@gmail.com",
   whatsapp_contacto: "+56 9 8765 4321",
@@ -169,7 +169,7 @@ test.describe.serial("Sprint 5 — configuración del negocio (stack real)", () 
         paginaAdmin,
         `update config_negocio
             set banco_nombre = 'Banco de Chile', tipo_cuenta = 'Cuenta Vista',
-                titular_nombre = 'Miriam Soto Vega', rut_titular = '${nuevoRut}',
+                titular_nombre = 'Nombre De Ejemplo', rut_titular = '${nuevoRut}',
                 tarifa_base_noche = 22000
           where id = 'singleton'`
       );
@@ -201,7 +201,7 @@ test.describe.serial("Sprint 5 — configuración del negocio (stack real)", () 
         expect(filas[0].rut_titular).toBe(nuevoRut);
         expect(filas[0].banco_nombre).toBe("Banco de Chile");
         expect(filas[0].tipo_cuenta).toBe("Cuenta Vista");
-        expect(filas[0].titular_nombre).toBe("Miriam Soto Vega");
+        expect(filas[0].titular_nombre).toBe("Nombre De Ejemplo");
         expect(Number(filas[0].tarifa_base_noche)).toBe(22000);
       }).toPass({ timeout: 25_000 });
     } finally {

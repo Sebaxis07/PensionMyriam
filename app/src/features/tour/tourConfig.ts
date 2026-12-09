@@ -1,14 +1,14 @@
 import type { DriveStep } from "driver.js";
 
 /**
- * Configuración de pasos para el Tour General de la Pensión Señora Miriam.
+ * Configuración de pasos para el Tour General de la Pensión Señora Myriam.
  * Diseñado con lenguaje cálido, sin tecnicismos y con foco en baja alfabetización digital.
  */
 export const pasosTourGeneral: DriveStep[] = [
   {
     element: "#tour-logo-identidad, #tour-logo-identidad-desktop, #tour-header-title",
     popover: {
-      title: "¡Bienvenida a Pensión Señora Miriam!",
+      title: "¡Bienvenida a Pensión Señora Myriam!",
       description:
         "Este sistema está pensado especialmente para ayudarte a organizar las habitaciones, el aseo, los consumos y las cuentas de forma sencilla y segura en Paposo.",
       side: "bottom",

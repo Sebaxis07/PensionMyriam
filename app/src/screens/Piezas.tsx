@@ -153,8 +153,8 @@ export function Piezas({ onLogout }: { onLogout?: () => void }) {
   if (!usuario) {
     return (
       <div className="flex min-h-screen flex-col items-center justify-center bg-brand-sand p-6 text-center">
-        <img src={logo} alt="Pensión Señora Miriam" className="mb-4 h-16 w-16 opacity-80" />
-        <p className="font-display text-lg font-bold text-brand-ink">Pensión Señora Miriam</p>
+        <img src={logo} alt="Pensión Señora Myriam" className="mb-4 h-16 w-16 opacity-80" />
+        <p className="font-display text-lg font-bold text-brand-ink">Pensión Señora Myriam</p>
         <p className="mt-1 text-sm text-brand-muted">Cargando datos locales…</p>
       </div>
     );
@@ -175,7 +175,7 @@ export function Piezas({ onLogout }: { onLogout?: () => void }) {
                 Pensión Familiar
               </p>
               <h2 className="font-display text-lg font-black leading-tight text-brand-ink">
-                Señora Miriam
+                Señora Myriam
               </h2>
               <p className="text-[11px] text-brand-muted">Paposo, Antofagasta</p>
             </div>

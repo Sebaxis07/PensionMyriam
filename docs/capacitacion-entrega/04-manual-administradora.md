@@ -156,7 +156,7 @@ Si aparece "No se pudo ingresar. Revisa tu usuario y contraseña", vuelva a escr
 **Qué botón presionar:** guardar la compra.
 **Cómo saber si funcionó:** la compra aparece en el historial y el "costo promedio" de ese insumo, en el catálogo, se actualiza solo.
 
-**Importante:** este módulo solo lo ve usted. La Encargada no tiene acceso a costos ni márgenes, por decisión del diseño del sistema.
+**Importante:** este módulo lo ven las dos administradoras. Cada compra que registre queda anotada a nombre de su cuenta.
 
 ---
 

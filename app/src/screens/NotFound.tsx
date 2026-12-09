@@ -20,12 +20,12 @@ export function NotFound() {
         <div className="flex items-center gap-2.5">
           <img
             src={logo}
-            alt="Pensión Señora Miriam"
+            alt="Pensión Señora Myriam"
             className="h-9 w-9 rounded-xl object-contain drop-shadow-xs p-0.5 bg-white/80 border border-brand-border/60"
           />
           <div>
             <p className="text-[10px] font-black uppercase tracking-widest text-brand-terracotta leading-none">
-              Pensión Miriam
+              Pensión Myriam
             </p>
             <h1 className="font-display text-sm font-extrabold text-brand-ink leading-tight">
               Caleta Paposo
@@ -65,7 +65,7 @@ export function NotFound() {
             <div className="flex items-center gap-2 text-brand-ink">
               <IconBed className="h-4 w-4 text-brand-terracotta shrink-0" />
               <span className="font-display text-xs font-bold">
-                Pensión Familiar Señora Miriam
+                Pensión Familiar Señora Myriam
               </span>
             </div>
             <p className="text-[11px] text-brand-muted leading-relaxed">

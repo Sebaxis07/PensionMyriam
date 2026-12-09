@@ -29,9 +29,9 @@ inicializar_log "levantar"
 
 echo "========================================================================"
 if [ "$MODO_DEV" -eq 1 ]; then
-  echo " Pensión Señora Miriam · levantar en MODO DESARROLLO"
+  echo " Pensión Señora Myriam · levantar en MODO DESARROLLO"
 else
-  echo " Pensión Señora Miriam · levantar el sistema"
+  echo " Pensión Señora Myriam · levantar el sistema"
 fi
 echo "========================================================================"
 log_info "Registro detallado de esta ejecución: $ARCHIVO_LOG"

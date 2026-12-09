@@ -1,8 +1,8 @@
 [package]
 name = "pension-myriam-desktop-corporativo"
 version = "1.0.0"
-description = "Consola corporativa de escritorio para Pensión Señora Miriam"
-authors = ["Equipo Pensión Señora Miriam"]
+description = "Consola corporativa de escritorio para Pensión Señora Myriam"
+authors = ["Equipo Pensión Señora Myriam"]
 edition = "2021"
 
 [lib]

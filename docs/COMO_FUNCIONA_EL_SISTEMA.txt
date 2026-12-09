@@ -1,4 +1,4 @@
-GUIA REAL DEL SISTEMA: PENSION SENORA MIRIAM (PAPOSO)
+GUIA REAL DEL SISTEMA: PENSION SENORA MYRIAM (PAPOSO)
 Explicacion verificada directamente en el codigo, migraciones, pruebas y configuracion del repositorio.
 Fecha de verificacion: 30 de noviembre de 2026. Rama local revisada: cierre/entrega (commit 271dc2a mas cambios locales sin confirmar, frente a origin/main en commit 6bf1c1b).
 
@@ -84,7 +84,7 @@ Detalle tecnico: app/src/screens/RackHotelero.tsx consulta reserva en estados ('
 3. Cancelar sin cobro: desde el calendario o desde la ficha de la pieza, si el turista aun no hace ingreso (check-in), la persona toca "Cancelar reserva", escribe un motivo breve y confirma. No se cobra nada y la cama queda libre de inmediato.
 Detalle tecnico: app/src/features/reservas/cancelarReserva.ts y CancelarReservaModal.tsx validan motivo de 5 a 500 caracteres con Zod, actualizan reserva.estado = 'cancelada' con motivo_cancelacion, cancelada_por, cancelada_en y uuid_cancelacion. El trigger app.validar_cancelacion_reserva (db/migrations/0022_cancelacion_reserva.sql) bloquea cancelar si ya existe checkin.
 4. Comprobante PDF y WhatsApp: tras confirmar la reserva aparecen dos botones, "Descargar comprobante PDF" y "Enviar por WhatsApp". El PDF muestra los datos de la estadia, datos bancarios opcionales, la nota de que las tarifas incluyen IVA y que no se exige abono, y la clausula de privacidad Ley 21.719. El boton de WhatsApp abre el enlace directo wa.me con el mensaje ya escrito.
-Detalle tecnico: app/src/features/reportes/generarVoucherTuristaPdf.ts arma el PDF en memoria con pdfmake leyendo obtenerConfigPension() (nombre por defecto "Pension Senora Miriam", tarifa con "IVA incluido", desglosando subtotal neto e IVA 19%). app/src/features/reservas/compartirWhatsApp.ts abre https://wa.me/ con el texto codificado, sin usar la API de WhatsApp Business.
+Detalle tecnico: app/src/features/reportes/generarVoucherTuristaPdf.ts arma el PDF en memoria con pdfmake leyendo obtenerConfigPension() (nombre por defecto "Pension Senora Myriam", tarifa con "IVA incluido", desglosando subtotal neto e IVA 19%). app/src/features/reservas/compartirWhatsApp.ts abre https://wa.me/ con el texto codificado, sin usar la API de WhatsApp Business.
 
 b) Habitaciones (IMPLEMENTADO)
 1. Estados posibles y quien los cambia: cada pieza tiene uno de cuatro colores: verde (Disponible), amarillo (Ocupada), rojo (En aseo) y gris (En mantencion). Tanto la Administradora como la Encargada pueden operar los cambios diarios de ingreso, salida, aseo y mantencion. Solo la Administradora puede crear, editar numero o capacidad, desactivar o eliminar piezas en Ajustes.
@@ -333,8 +333,10 @@ Estado: PARCIAL
 Evidencia: el comprobante PDF de turista (app/src/features/reportes/generarVoucherTuristaPdf.ts lineas 77, 81 y 113) dice exactamente lo contrario: "(IVA incluido)" y "Todas las tarifas de hospedaje incluyen IVA (19%)". La pre-factura PDF de empresas (app/src/features/reportes/generarPreFacturaPdf.ts lineas 74 a 120) no usa la frase "mas IVA", sino que se adapta a condicion_tributaria del contrato: cuando es "neto" indica "Tarifa neta (IVA se cobra aparte)" y desglosa "IVA Debito Fiscal (19%)", pero cuando es "con_iva" indica "IVA (19% incluido en la tarifa)".
 
 12. El nombre del negocio aparece como "Miriam" (con i) en pantallas, PDF y textos, y no como "Myriam".
-Estado: PARCIAL
-Evidencia: casi toda la interfaz visible, el titulo HTML (app/index.html), el manifest PWA (app/vite.config.ts), los dos PDF (generarVoucherTuristaPdf.ts y generarPreFacturaPdf.ts), el Excel (generarPlanillaExcel.ts) y WhatsApp dicen "Pension Senora Miriam" con i. Sin embargo, sobreviven 2 textos visibles con "myriam" en alta de cuentas: el placeholder "ej: rosa@pension-myriam.local" en app/src/features/usuarios/GestionCuentasTab.tsx linea 171 y el mensaje de error "ej: nombre@pension-myriam.local" en app/src/features/usuarios/useGestionUsuarios.ts linea 60, ademas de identificadores internos (PensionMyriam, pension-myriam.db, respaldos) y la portada de docs/Pruebaformativa_corregid2o_final - copia.md.
+Estado: CORREGIDO (diciembre de 2026)
+Evidencia: se corrigio la grafia a "Myriam" con Y en los 65 archivos versionados que la mostraban en texto visible: el titulo HTML (app/index.html), el manifest PWA (app/vite.config.ts), los dos PDF (generarVoucherTuristaPdf.ts y generarPreFacturaPdf.ts), el Excel (generarPlanillaExcel.ts), WhatsApp, la consola corporativa, los manuales de entrega y los guiones de instalacion. Son 103 ocurrencias.
+No se tocaron los identificadores tecnicos, porque cambiarlos romperia rutas, dominios y despliegues: pension-miriam.cl y pensionmiriam.cl (dominios reales), /opt/pension-miriam y /etc/pension-miriam (rutas del servidor), pension-miriam-prod (firewall), pension-miriam-respaldos (destino rclone), pension-miriam-conciliacion (GitHub Project) y cl.pensionmiriam.corporativo (identificador Tauri).
+Tampoco se tocaron las migraciones db/migrations/0014 y 0035, porque el historial de migraciones es inmutable: conservan "Sra. Miriam" en un comentario y "miriam"/"pensionmiriam" en el diccionario de contrasenas prohibidas, donde la grafia vieja conviene mantenerla ademas de la nueva.
 
 13. Existe un recorrido de ayuda interactivo y una tarjeta de conciliacion que explica en lenguaje simple.
 Estado: IMPLEMENTADO
