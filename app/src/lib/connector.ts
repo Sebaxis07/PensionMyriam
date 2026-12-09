@@ -158,6 +158,26 @@ export class SupabaseConnector implements PowerSyncBackendConnector {
     const haySuCompraEnEstaTransaccion = transaction.crud.some((o) => o.table === "compra_insumo");
     let ingresoRechazado = false;
     const trabajadoresConReservaRechazada = new Set<string>();
+    const conciliacionesRecalculadas = new Set<string>();
+
+    async function recalcularEnServidor(contratoId: string, fecha: string): Promise<void> {
+      const clave = `${contratoId}|${fecha}`;
+      if (conciliacionesRecalculadas.has(clave)) return;
+      if (typeof supabase.rpc !== "function") return;
+
+      const { error: errCama } = await supabase.rpc("generar_cama_noche", { p_fecha: fecha });
+      if (errCama && clasificarErrorSync(errCama) === "transitorio") throw errCama;
+
+      const { error: errRecalc } = await supabase.rpc("recalcular_conciliacion", {
+        p_contrato_empresa_id: contratoId,
+        p_fecha: fecha
+      });
+      if (errRecalc) {
+        if (clasificarErrorSync(errRecalc) === "transitorio") throw errRecalc;
+        throw errRecalc;
+      }
+      conciliacionesRecalculadas.add(clave);
+    }
 
     try {
       if (await subirCuposEmpresa(database, transaction.crud, error => clasificarErrorSync(error) === "transitorio")) { await transaction.complete(); return; }
@@ -168,6 +188,61 @@ export class SupabaseConnector implements PowerSyncBackendConnector {
         // acompañante que sobrescribiría trabajador.cama_id en Postgres.
         if (op.table === "trabajador" && op.op === UpdateType.PATCH && trabajadoresConReservaRechazada.has(op.id)) {
           continue;
+        }
+
+        // Conciliación diaria offline-first: nunca sobrescribir Postgres con la
+        // foto parcial de un solo celular ni chocar contra UNIQUE(contrato, fecha, tipo).
+        // En su lugar se dispara el recálculo oficial en Postgres, que suma ambos celulares.
+        if (op.table === "conciliacion_diaria") {
+          if (op.op === UpdateType.DELETE) continue;
+          let contratoId = op.opData?.contrato_empresa_id ? String(op.opData.contrato_empresa_id) : "";
+          let fecha = op.opData?.fecha ? String(op.opData.fecha) : "";
+          if ((!contratoId || !fecha) && typeof database.getAll === "function") {
+            const filas = await database.getAll<{ contrato_empresa_id: string; fecha: string }>(
+              "select contrato_empresa_id, fecha from conciliacion_diaria where id = ? limit 1",
+              [op.id]
+            );
+            contratoId = filas[0]?.contrato_empresa_id ?? contratoId;
+            fecha = filas[0]?.fecha ?? fecha;
+          }
+          if (contratoId && fecha) {
+            await recalcularEnServidor(contratoId, fecha);
+          }
+          continue;
+        }
+
+        // Justificación de descuadre creada offline: si la fila local de
+        // conciliacion_diaria tenía un UUID temporal distinto al oficial de Postgres,
+        // se asegura el recálculo en servidor y se remapea conciliacion_diaria_id.
+        if (op.table === "justificacion_descuadre" && op.op === UpdateType.PUT && op.opData?.conciliacion_diaria_id) {
+          const concLocalId = String(op.opData.conciliacion_diaria_id);
+          if (typeof database.getAll === "function") {
+            const filas = await database.getAll<{
+              contrato_empresa_id: string;
+              fecha: string;
+              tipo: string;
+            }>(
+              "select contrato_empresa_id, fecha, tipo from conciliacion_diaria where id = ? limit 1",
+              [concLocalId]
+            );
+            const meta = filas[0];
+            if (meta?.contrato_empresa_id && meta?.fecha && meta?.tipo) {
+              await recalcularEnServidor(meta.contrato_empresa_id, meta.fecha);
+              const tablaConc: any = supabase.from("conciliacion_diaria");
+              if (typeof tablaConc?.select === "function") {
+                const { data: concRemota, error: errRemota } = await tablaConc
+                  .select("id")
+                  .eq("contrato_empresa_id", meta.contrato_empresa_id)
+                  .eq("fecha", meta.fecha)
+                  .eq("tipo", meta.tipo)
+                  .maybeSingle();
+                if (errRemota) throw errRemota;
+                if (concRemota?.id) {
+                  op.opData = { ...op.opData, conciliacion_diaria_id: concRemota.id };
+                }
+              }
+            }
+          }
         }
         // (a) insumo EXISTENTE: el PATCH con el PMP ya recalculado nunca
         // es una escritura legítima para sincronizar — el trigger es la

@@ -174,8 +174,12 @@ export function ConciliacionScreen({
         throw new Error("Esta fecha está fuera de las fechas del contrato.");
       }
       await generarCamaNoche(fechaSeleccionada);
-      await recalcularConciliacion(contratoEmpresaId, fechaSeleccionada);
-      setMensajeExito(`¡Listo! Se revisó el ${formatearFechaLegible(fechaSeleccionada)}.`);
+      const res = await recalcularConciliacion(contratoEmpresaId, fechaSeleccionada);
+      setMensajeExito(
+        res.modo === "local"
+          ? `Se revisó el ${formatearFechaLegible(fechaSeleccionada)} con los datos de este celular. Al volver la señal se confirmará con el otro celular.`
+          : `¡Listo! Se revisó el ${formatearFechaLegible(fechaSeleccionada)}.`
+      );
     } catch (err) {
       setError(err instanceof Error ? err.message : "No se pudo revisar este día.");
     } finally {
@@ -198,8 +202,12 @@ export function ConciliacionScreen({
       if (desde > hasta) {
         throw new Error("Este contrato no tiene días activos en este mes.");
       }
-      const cantidad = await conciliarPeriodo(contratoEmpresaId, desde, hasta);
-      setMensajeExito(`¡Listo! Se revisaron ${cantidad} días del mes.`);
+      const res = await conciliarPeriodo(contratoEmpresaId, desde, hasta);
+      setMensajeExito(
+        res.modo === "local"
+          ? `Se revisaron ${res.diasProcesados} días con los datos de este celular. Al volver la señal se confirmará con el otro celular.`
+          : `¡Listo! Se revisaron ${res.diasProcesados} días del mes.`
+      );
     } catch (err) {
       setError(err instanceof Error ? err.message : "No se pudo revisar el mes.");
     } finally {

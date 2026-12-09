@@ -173,7 +173,12 @@ export function CierreMensualModal({
         return;
       }
 
-      await conciliarPeriodo(contratoEmpresaId, desde, hasta);
+      const res = await conciliarPeriodo(contratoEmpresaId, desde, hasta);
+      if (res?.modo === "local") {
+        setAvisoReporte(
+          "Se revisó el mes con los datos de este celular. Al volver la señal se confirmará con el otro celular."
+        );
+      }
     } catch {
       setErrorReporte("No se pudieron revisar los días del mes. Revisa tu conexión e intenta de nuevo.");
     } finally {

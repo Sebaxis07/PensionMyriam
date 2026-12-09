@@ -1297,6 +1297,10 @@ export function PerfilConfigModal({
                       <strong>No borres los datos del navegador:</strong> así se mantiene segura la
                       copia guardada en este celular.
                     </li>
+                    <li>
+                      <strong>Usa un solo celular durante el corte:</strong> si las dos personas
+                      anotan al mismo tiempo sin señal, puede haber choques al volver la red.
+                    </li>
                   </ul>
                 </div>
               </div>

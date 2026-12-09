@@ -210,7 +210,7 @@ export function SyncStatusModal({ usuarioId, onCerrar }: SyncStatusModalProps) {
         </div>
 
         <p className="text-sm leading-relaxed text-brand-ink">
-          Sin internet puedes seguir trabajando. Los cambios quedan en este celular y se envían automáticamente cuando vuelve la conexión.
+          Sin internet puedes seguir trabajando. Los cambios quedan en este celular y se envían automáticamente cuando vuelve la conexión. Para evitar choques al reconectar, usa un solo celular mientras dure el corte.
         </p>
 
         {/* Estado del Equipo */}

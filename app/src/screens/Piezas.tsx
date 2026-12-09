@@ -3,6 +3,7 @@ import { useQuery } from "@powersync/react";
 import { powersync } from "../lib/powersync";
 import { registrarAseoRapido } from "../features/aseo/registrarAseo";
 import { SyncStatusBadge } from "../components/SyncStatusBadge";
+import { AvisoSinConexionCelular } from "../components/AvisoSinConexionCelular";
 import { RoomCard } from "../components/RoomCard";
 import { RoomSheet } from "../components/RoomSheet";
 import { AseoHoy } from "./AseoHoy";
@@ -312,6 +313,8 @@ export function Piezas({ onLogout }: { onLogout?: () => void }) {
             setMostrarPerfilModal(true);
           }}
         />
+
+        <AvisoSinConexionCelular />
 
         {/* Área scrolleable de contenido */}
         <main className="flex-1 overflow-y-auto p-4 md:p-6 lg:p-8">
