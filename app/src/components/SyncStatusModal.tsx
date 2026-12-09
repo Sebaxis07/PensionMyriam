@@ -222,7 +222,6 @@ export function SyncStatusModal({ usuarioId, onCerrar }: SyncStatusModalProps) {
           <div className="rounded-2xl border border-brand-border/80 bg-white p-3 divide-y divide-brand-border/40 shadow-sm">
             {(usuarios ?? []).map((u) => {
               const act = mapaActividad.get(u.id);
-              const esAdmin = u.rol === "administradora";
 
               return (
                 <div key={u.id} className="flex items-center justify-between py-2 text-sm">
@@ -231,7 +230,7 @@ export function SyncStatusModal({ usuarioId, onCerrar }: SyncStatusModalProps) {
                     <div>
                       <span className="font-bold text-brand-ink block">{u.nombre}</span>
                       <span className="text-xs text-brand-ink/80 uppercase">
-                        {esAdmin ? "Perfil Gestión" : "Perfil Día a día"}
+                        Administradora
                       </span>
                     </div>
                   </div>

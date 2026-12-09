@@ -1,8 +1,17 @@
 // @vitest-environment jsdom
 import "@testing-library/jest-dom/vitest";
-import { describe, it, expect, vi, beforeEach } from "vitest";
-import { render, screen, fireEvent, waitFor } from "@testing-library/react";
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import { render, screen, fireEvent, waitFor, cleanup } from "@testing-library/react";
 import { ModuloConsumos } from "./ModuloConsumos";
+import {
+  UMBRAL_MARGEN_VERDE,
+  UMBRAL_MARGEN_AMARILLO,
+  VARIANZA_ACEPTABLE_PCT,
+  VARIANZA_ALERTA_PCT,
+  UMBRAL_COBERTURA_CONTEO,
+  COSTO_DIARIO_TRABAJADOR_SUPUESTO,
+  COBERTURA_RENDIMIENTO_CONFIABLE
+} from "../../features/costos/umbralesMargen";
 
 const mockSeleccionarMenuDia = vi.fn().mockResolvedValue(undefined);
 const mockConsumoRapido = vi.fn().mockResolvedValue([{ trabajadorId: "t-1", ok: true }, { trabajadorId: "t-2", ok: true }]);
@@ -68,12 +77,31 @@ vi.mock("../../features/consumo/consumoRapido", () => ({
 
 vi.mock("../../features/consumo/registrarConsumo", () => ({
   registrarConsumo: (...args: unknown[]) => mockRegistrarConsumo(...args),
-  ConsumoDuplicadoError: class extends Error {}
+  ConsumoDuplicadoError: class extends Error {},
+  // corregirConsumo importa TIPOS_CONSUMO de este modulo para su esquema de
+  // Zod, asi que el mock tiene que exponerlo o la suite no llega a cargar.
+  TIPOS_CONSUMO: ["cama_noche", "desayuno", "almuerzo", "cena", "colacion"] as const
 }));
 
 vi.mock("../../features/costos/useUmbralesCostos", () => ({
   useInterruptoresCostos: () => ({
     interruptores: { recetasHabilitado: mockRecetasHabilitado, conteoStockHabilitado: false }
+  }),
+  // El aviso de cobertura de raciones se muestra ahora a las dos
+  // administradoras, y llega hasta aca por useMargenProyectado.
+  // Los umbrales se arman con las mismas constantes del modulo real
+  // (umbralesMargen), no con numeros inventados aqui.
+  useUmbralesCostos: () => ({
+    umbrales: {
+      margenObjetivoPct: UMBRAL_MARGEN_VERDE,
+      margenRojoPct: UMBRAL_MARGEN_AMARILLO,
+      varianzaAceptablePct: VARIANZA_ACEPTABLE_PCT,
+      varianzaAlertaPct: VARIANZA_ALERTA_PCT,
+      coberturaMinimaConteoPct: Math.round(UMBRAL_COBERTURA_CONTEO * 100),
+      supuestoCostoDiario: COSTO_DIARIO_TRABAJADOR_SUPUESTO,
+      minimoRendimientoDeclaradoPct: Math.round(COBERTURA_RENDIMIENTO_CONFIABLE * 100)
+    },
+    isLoading: false
   })
 }));
 
@@ -87,11 +115,13 @@ vi.mock("../../features/costos/usePlatosYRecetas", () => ({
   seleccionarMenuDia: (...args: unknown[]) => mockSeleccionarMenuDia(...args)
 }));
 
-vi.mock("../sprint4/AvisoCoberturaEncargada", () => ({
-  AvisoCoberturaEncargada: () => null
+vi.mock("../sprint4/AvisoCoberturaRaciones", () => ({
+  AvisoCoberturaRaciones: () => null
 }));
 
 describe("ModuloConsumos: flujo guiado de 4 pasos", () => {
+  afterEach(() => cleanup());
+
   beforeEach(() => {
     vi.clearAllMocks();
     mockRecetasHabilitado = true;
@@ -115,7 +145,7 @@ describe("ModuloConsumos: flujo guiado de 4 pasos", () => {
   });
 
   it("siempre parte en el Paso 1 incluso con una sola empresa y recorre los 4 pasos hasta guardar en lote", async () => {
-    render(<ModuloConsumos usuarioId="usr-1" usuarioRol="encargada" />);
+    render(<ModuloConsumos usuarioId="usr-1" usuarioRol="administradora" />);
 
     // Paso 1: Empresa
     expect(screen.getByText(/Paso 1 de 4/)).toBeInTheDocument();
@@ -148,7 +178,13 @@ describe("ModuloConsumos: flujo guiado de 4 pasos", () => {
 
     // Seleccionar todos y guardar desde la barra fija inferior
     fireEvent.click(screen.getByRole("button", { name: /Seleccionar a los 2 que faltan/ }));
-    fireEvent.click(screen.getByRole("button", { name: /Guardar 2 personas/ }));
+    // El redisenio renombro este boton: antes "Guardar N personas",
+    // hoy "Marcar N seleccionados". Y aparece DOS veces a proposito:
+    // en el panel de seleccion y en la barra fija inferior, para poder
+    // guardar sin hacer scroll (ConsumoScreen.tsx lineas 527 y 769).
+    const botonesMarcar = screen.getAllByRole("button", { name: /Marcar 2 seleccionados/ });
+    expect(botonesMarcar).toHaveLength(2);
+    fireEvent.click(botonesMarcar[botonesMarcar.length - 1]);
 
     await waitFor(() => {
       expect(mockConsumoRapido).toHaveBeenCalledWith(
@@ -187,7 +223,7 @@ describe("ModuloConsumos: flujo guiado de 4 pasos", () => {
   });
 
   it("para Colación muestra el catálogo de extras en el Paso 3 y avanza al Paso 4 al elegir uno", () => {
-    render(<ModuloConsumos usuarioId="usr-1" usuarioRol="encargada" />);
+    render(<ModuloConsumos usuarioId="usr-1" usuarioRol="administradora" />);
 
     fireEvent.click(screen.getByRole("button", { name: /Minera Paposo SpA/ }));
     fireEvent.click(screen.getByRole("button", { name: /Colación/ }));
@@ -202,7 +238,7 @@ describe("ModuloConsumos: flujo guiado de 4 pasos", () => {
 
   it("salta directo del Paso 2 al Paso 4 si recetas está apagado y no es colación", () => {
     mockRecetasHabilitado = false;
-    render(<ModuloConsumos usuarioId="usr-1" usuarioRol="encargada" />);
+    render(<ModuloConsumos usuarioId="usr-1" usuarioRol="administradora" />);
 
     fireEvent.click(screen.getByRole("button", { name: /Minera Paposo SpA/ }));
     fireEvent.click(screen.getByRole("button", { name: /Desayuno/ }));

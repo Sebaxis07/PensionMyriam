@@ -1,7 +1,7 @@
 import { useMargenProyectado } from "../../features/costos/useMargenProyectado";
 import { IconAlertTriangle } from "../../components/Icons";
 
-interface AvisoCoberturaEncargadaProps {
+interface AvisoCoberturaRacionesProps {
   /**
    * Prop opcional para pruebas unitarias (permite inyectar datos sin montar PowerSync).
    * En producción se omite y el componente lee directamente desde `useMargenProyectado()`.
@@ -14,16 +14,16 @@ interface AvisoCoberturaEncargadaProps {
 }
 
 /**
- * Sección 6 del contrato EP-04: único aviso de EP-04 visible para la Encargada.
+ * Sección 6 del contrato EP-04: aviso de EP-04 que se muestra en el módulo de consumos.
  * Prohibido mostrar cifras de dinero, costo por ración o margen.
  *
  * Resguardo de replicación: en `infra/powersync/config.yaml` el bucket
  * `costos_insumos` solo replica `compra_insumo` a la Administradora, por lo que
- * en el celular de la Encargada `racionesCompradas` es 0 mientras no exista un
+ * en un celular sin compras registradas `racionesCompradas` es 0 mientras no exista un
  * bucket no monetario. Exigir `racionesCompradas > 0` evita falsas alarmas
  * permanentes cuando la tabla local está vacía.
  */
-export function debeMostrarAvisoCoberturaEncargada(datos: {
+export function debeMostrarAvisoCoberturaRaciones(datos: {
   racionesCompradas: number;
   hayDescuadreStock: boolean;
   coberturaDias: number | null;
@@ -32,7 +32,7 @@ export function debeMostrarAvisoCoberturaEncargada(datos: {
   return datos.hayDescuadreStock || (datos.coberturaDias !== null && datos.coberturaDias < 3);
 }
 
-function AvisoCoberturaEncargadaContenido({
+function AvisoCoberturaRacionesContenido({
   racionesCompradas,
   hayDescuadreStock,
   coberturaDias
@@ -41,7 +41,7 @@ function AvisoCoberturaEncargadaContenido({
   hayDescuadreStock: boolean;
   coberturaDias: number | null;
 }) {
-  if (!debeMostrarAvisoCoberturaEncargada({ racionesCompradas, hayDescuadreStock, coberturaDias })) {
+  if (!debeMostrarAvisoCoberturaRaciones({ racionesCompradas, hayDescuadreStock, coberturaDias })) {
     return null;
   }
 
@@ -56,10 +56,10 @@ function AvisoCoberturaEncargadaContenido({
   );
 }
 
-function AvisoCoberturaEncargadaConectado() {
+function AvisoCoberturaRacionesConectado() {
   const m = useMargenProyectado();
   return (
-    <AvisoCoberturaEncargadaContenido
+    <AvisoCoberturaRacionesContenido
       racionesCompradas={m.racionesCompradas}
       hayDescuadreStock={m.hayDescuadreStock}
       coberturaDias={m.coberturaDias}
@@ -67,9 +67,9 @@ function AvisoCoberturaEncargadaConectado() {
   );
 }
 
-export function AvisoCoberturaEncargada({ datosPrueba }: AvisoCoberturaEncargadaProps) {
+export function AvisoCoberturaRaciones({ datosPrueba }: AvisoCoberturaRacionesProps) {
   if (datosPrueba) {
-    return <AvisoCoberturaEncargadaContenido {...datosPrueba} />;
+    return <AvisoCoberturaRacionesContenido {...datosPrueba} />;
   }
-  return <AvisoCoberturaEncargadaConectado />;
+  return <AvisoCoberturaRacionesConectado />;
 }

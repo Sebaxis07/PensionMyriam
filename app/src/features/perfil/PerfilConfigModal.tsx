@@ -97,7 +97,7 @@ const SECCIONES: SeccionNav[] = [
     id: "cuentas",
     grupo: "La pensión",
     titulo: "Equipo y cuentas",
-    subtitulo: "Accesos de Gestión y Día a día",
+    subtitulo: "Las cuentas de las administradoras",
     soloAdmin: true,
     icono: (cls) => <IconUsers className={cls} />
   },
@@ -476,7 +476,7 @@ export function PerfilConfigModal({
                       : "bg-emerald-100 text-emerald-800"
                   }`}
                 >
-                  {esAdmin ? "Gestión" : "Día a día"}
+                  Administradora
                 </span>
               </div>
             </div>
@@ -509,7 +509,7 @@ export function PerfilConfigModal({
                     {usuario.nombre}
                   </p>
                   <p className="text-sm font-semibold text-brand-ink/75">
-                    {esAdmin ? "Perfil Gestión" : "Perfil Día a día"}
+                    Administradora
                   </p>
                 </div>
                 <span

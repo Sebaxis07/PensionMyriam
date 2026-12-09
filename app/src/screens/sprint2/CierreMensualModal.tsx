@@ -547,6 +547,12 @@ export function CierreMensualModal({
                             {formatearMonedaCLP(cierre.totalFinalConIva)}
                           </span>
                         </p>
+                        {/* Las dos administradoras pueden cerrar el mes, y el
+                            cierre es inmutable (trigger app.bloquear_edicion_cierre,
+                            migración 0018). Conviene decirlo antes, no después. */}
+                        <p className="text-sm font-bold text-brand-ink">
+                          Este cierre no se puede deshacer.
+                        </p>
                         <p className="text-xs text-brand-muted">
                           Se guardará en este celular y se sincronizará con el servidor.
                         </p>

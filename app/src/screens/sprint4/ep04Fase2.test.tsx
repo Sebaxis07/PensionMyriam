@@ -129,13 +129,13 @@ describe("EP-04 Fase 2 (10.1) — ConteoSemanalScreen", () => {
     );
 
     expect(
-      screen.getByText("María todavía no ha elegido qué productos contar.")
+      screen.getByText("Todavía no se han elegido qué productos contar.")
     ).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: /Configurar lista/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Elegir productos/i })).not.toBeInTheDocument();
     expect(container.textContent).not.toContain("$");
 
     rerender(<ConteoSemanalScreen usuarioId="u-adm" esAdmin={true} />);
-    expect(screen.getByRole("button", { name: /Configurar lista/i })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /^Elegir productos para contar$/i })).toBeInTheDocument();
   });
 
   it("muestra aviso de primer conteo cuando nuncaSeHaContado es true", () => {
@@ -152,7 +152,7 @@ describe("EP-04 Fase 2 (10.1) — ConteoSemanalScreen", () => {
     render(<ConteoSemanalScreen usuarioId="u-enc" esAdmin={false} />);
 
     expect(
-      screen.getByText(/Este es el primer conteo\. Después del segundo ya vas a poder ver/i)
+      screen.getByText(/Este es el primer conteo\. Anota cuánto queda hoy de cada producto/i)
     ).toBeInTheDocument();
   });
 

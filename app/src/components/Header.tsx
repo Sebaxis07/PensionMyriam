@@ -81,7 +81,11 @@ export function Header({
 }: HeaderProps) {
   const metaBase = META_VISTAS[tab] ?? META_VISTAS.inicio;
   const esAdmin = usuario?.rol === "administradora";
-  const labelRol = esAdmin ? "Gestión" : "Día a día";
+  // Las dos personas de la pensión son administradoras, así que la
+  // etiqueta ya no distingue perfiles: nombra el único rol que existe.
+  // "Día a Día" y "Gestión" siguen siendo los dos MODOS del
+  // interruptor de más abajo, que es otra cosa.
+  const labelRol = "Administradora";
 
   // Si estamos en la pestaña inicio y en modo admin, cambiar título
   const tituloHeader =

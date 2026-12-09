@@ -98,7 +98,7 @@ export function ConfigUmbralesCostosModal({ onCerrar }: ConfigUmbralesCostosModa
                 Metas de ganancia y avisos
               </h3>
               <p className="text-xs sm:text-sm text-brand-ink/80">
-                Solo se ve en Gestión. El perfil Día a día no ve estos números.
+                Son las metas con las que el sistema pinta el semáforo del mes.
               </p>
             </div>
           </div>
