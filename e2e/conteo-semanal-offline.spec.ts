@@ -8,7 +8,7 @@
 import { test, expect, type Page } from "@playwright/test";
 import { Client } from "pg";
 import crypto from "node:crypto";
-import { DB_URL, EMAIL_ADMIN, EMAIL_ENCARGADA, PASSWORD, esperarSincronizado } from "./entorno";
+import { DB_URL, EMAIL_ADMIN, EMAIL_SEGUNDA_ADMIN, PASSWORD, esperarSincronizado } from "./entorno";
 
 async function omitirTourDeBienvenida(page: Page) {
   await page.addInitScript(() => {
@@ -76,7 +76,7 @@ test("EP-04 Fase 2 (4.8c): dos celulares offline registran conteos y reconectan 
       await omitirTourDeBienvenida(pageA);
       await omitirTourDeBienvenida(pageB);
 
-      await loginComo(pageA, EMAIL_ENCARGADA, PASSWORD);
+      await loginComo(pageA, EMAIL_SEGUNDA_ADMIN, PASSWORD);
       await loginComo(pageB, EMAIL_ADMIN, PASSWORD);
 
       // Navegar a Conteo en ambos celulares y esperar que bajen ambos productos

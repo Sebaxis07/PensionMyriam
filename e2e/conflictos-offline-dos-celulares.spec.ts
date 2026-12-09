@@ -12,7 +12,7 @@ import {
   BOTON_INICIO,
   DB_URL,
   EMAIL_ADMIN,
-  EMAIL_ENCARGADA,
+  EMAIL_SEGUNDA_ADMIN,
   PASSWORD,
   esperarSincronizado
 } from "./entorno";
@@ -86,7 +86,7 @@ test.describe("Fase 1 conflictos offline — dos celulares", () => {
       );
 
       const maria = await abrirCelular(browser, EMAIL_ADMIN);
-      const encargada = await abrirCelular(browser, EMAIL_ENCARGADA);
+      const encargada = await abrirCelular(browser, EMAIL_SEGUNDA_ADMIN);
 
       try {
         await expect(maria.page.getByRole("button", { name: new RegExp(`^#${numero} `) })).toBeVisible({
@@ -225,7 +225,7 @@ test.describe("Fase 1 conflictos offline — dos celulares", () => {
       );
 
       const maria = await abrirCelular(browser, EMAIL_ADMIN);
-      const encargada = await abrirCelular(browser, EMAIL_ENCARGADA);
+      const encargada = await abrirCelular(browser, EMAIL_SEGUNDA_ADMIN);
 
       try {
         await expect(maria.page.getByRole("button", { name: new RegExp(`^#${numero} `) })).toBeVisible({
@@ -340,7 +340,7 @@ test.describe("Fase 1 conflictos offline — dos celulares", () => {
 
       const maria = await abrirCelular(browser, EMAIL_ADMIN);
       const maria2 = await abrirCelular(browser, EMAIL_ADMIN);
-      const encargada = await abrirCelular(browser, EMAIL_ENCARGADA);
+      const encargada = await abrirCelular(browser, EMAIL_SEGUNDA_ADMIN);
 
       try {
         await expect(maria.page.getByRole("button", { name: new RegExp(`^#${numero} `) })).toBeVisible({

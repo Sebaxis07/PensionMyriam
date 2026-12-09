@@ -20,7 +20,7 @@
 //    Encargada reciba una denegación real del servidor.
 import { test, expect, type Page, type APIRequestContext } from "@playwright/test";
 import { Client } from "pg";
-import { ANON_KEY, API_BASE, BOTON_INICIO, DB_URL, EMAIL_ADMIN, EMAIL_ENCARGADA, GOTRUE_URL, PASSWORD, esperarSincronizado } from "./entorno";
+import { ANON_KEY, API_BASE, BOTON_INICIO, DB_URL, EMAIL_ADMIN, EMAIL_SEGUNDA_ADMIN, GOTRUE_URL, PASSWORD, esperarSincronizado } from "./entorno";
 
 async function omitirTourDeBienvenida(page: Page) {
   await page.addInitScript(() => {
@@ -151,7 +151,7 @@ test.describe.serial("Sprint 5 — cuentas y protección de datos (stack real)",
     request
   }) => {
     await omitirTourDeBienvenida(page);
-    await login(page, EMAIL_ENCARGADA);
+    await login(page, EMAIL_SEGUNDA_ADMIN);
     const token = await tokenDeLaSesion(page);
 
     const correoIntruso = `intrusa.e2e.${Date.now()}@pension-local.test`;
@@ -192,7 +192,7 @@ test.describe.serial("Sprint 5 — cuentas y protección de datos (stack real)",
     page
   }) => {
     await omitirTourDeBienvenida(page);
-    await login(page, EMAIL_ENCARGADA);
+    await login(page, EMAIL_SEGUNDA_ADMIN);
 
     await expect(async () => {
       const filas = await leerReplicaLocal(page, "select auth_uid, rol, nombre, email from usuario");
@@ -200,7 +200,7 @@ test.describe.serial("Sprint 5 — cuentas y protección de datos (stack real)",
       // usuario` sin filtro: acá llegaban TODAS las cuentas.
       expect(filas.length).toBe(1);
       expect(filas[0].rol).toBe("encargada");
-      expect(filas[0].email).toBe(EMAIL_ENCARGADA);
+      expect(filas[0].email).toBe(EMAIL_SEGUNDA_ADMIN);
     }).toPass({ timeout: 20_000 });
 
     const correos = await leerReplicaLocal(page, "select email from usuario");
@@ -221,7 +221,7 @@ test.describe.serial("Sprint 5 — cuentas y protección de datos (stack real)",
       expect(filas.length).toBeGreaterThanOrEqual(2);
       const correos = filas.map((f) => f.email);
       expect(correos).toContain(EMAIL_ADMIN);
-      expect(correos).toContain(EMAIL_ENCARGADA);
+      expect(correos).toContain(EMAIL_SEGUNDA_ADMIN);
       // Los cuatro datos que pide el criterio deben estar disponibles sin red.
       for (const fila of filas) {
         expect(fila.nombre).toBeTruthy();
@@ -370,7 +370,7 @@ test.describe.serial("Sprint 5 — cuentas y protección de datos (stack real)",
     }
 
     await omitirTourDeBienvenida(page);
-    await login(page, EMAIL_ENCARGADA);
+    await login(page, EMAIL_SEGUNDA_ADMIN);
     const token = await tokenDeLaSesion(page);
 
     const respuesta = await rpcDirecto(request, token, "atender_derecho_supresion", {

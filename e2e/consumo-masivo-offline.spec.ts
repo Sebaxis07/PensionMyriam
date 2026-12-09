@@ -16,7 +16,7 @@
 //   3) `npm run dev` en app/ con app/.env apuntando a ese stack.
 import { test, expect, type Page } from "@playwright/test";
 import { Client } from "pg";
-import { BOTON_INICIO, DB_URL, EMAIL_ENCARGADA, PASSWORD, esperarSincronizado } from "./entorno";
+import { BOTON_INICIO, DB_URL, EMAIL_SEGUNDA_ADMIN, PASSWORD, esperarSincronizado } from "./entorno";
 
 async function omitirTourDeBienvenida(page: Page) {
   await page.addInitScript(() => {
@@ -31,7 +31,7 @@ test("HU-14: consumo masivo offline — recarga, reconecta, sin duplicados en Po
   await omitirTourDeBienvenida(page);
 
   await page.goto("/");
-  await page.locator('input[type="email"]').fill(EMAIL_ENCARGADA);
+  await page.locator('input[type="email"]').fill(EMAIL_SEGUNDA_ADMIN);
   await page.locator('input[type="password"]').fill(PASSWORD);
   await page.getByRole("button", { name: "Ingresar" }).click();
   await expect(page.getByRole("button", { name: BOTON_INICIO }).first()).toBeVisible({ timeout: 15_000 });

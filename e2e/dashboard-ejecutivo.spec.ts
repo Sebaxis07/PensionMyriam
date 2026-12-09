@@ -7,7 +7,7 @@
 // sobre los datos financieros subyacentes).
 import { test, expect, type Page } from "@playwright/test";
 import { Client } from "pg";
-import { BOTON_INICIO, DB_URL, EMAIL_ADMIN, EMAIL_ENCARGADA, PASSWORD, esperarSincronizado } from "./entorno";
+import { BOTON_INICIO, DB_URL, EMAIL_ADMIN, EMAIL_SEGUNDA_ADMIN, PASSWORD, esperarSincronizado } from "./entorno";
 
 async function omitirTourDeBienvenida(page: Page) {
   await page.addInitScript(() => {
@@ -95,7 +95,7 @@ test.describe("HU-30: panel ejecutivo con datos reales, no de relleno", () => {
     page
   }) => {
     await omitirTourDeBienvenida(page);
-    await login(page, EMAIL_ENCARGADA);
+    await login(page, EMAIL_SEGUNDA_ADMIN);
 
     await expect(page.getByRole("button", { name: "Modo Administración" })).toHaveCount(0);
     await expect(page.getByRole("heading", { name: "Resumen del mes" })).toHaveCount(0);

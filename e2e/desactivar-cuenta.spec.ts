@@ -65,7 +65,7 @@ test.describe.serial("Migración 0037: desactivar y reactivar cuentas (stack rea
     tokenAdmin = (await sesionAdmin.json()).access_token;
 
     const creada = await rpc(request, tokenAdmin, "crear_cuenta_usuario", {
-      p_email: correo, p_password: clave, p_nombre: "Encargada Celular Perdido", p_rol: "encargada"
+      p_email: correo, p_password: clave, p_nombre: "Cuenta Celular Perdido", p_rol: "administradora"
     });
     expect(creada.status(), await creada.text()).toBe(200);
     idVictima = (await creada.json()).id;

@@ -6,7 +6,7 @@ import {
   BOTON_INICIO,
   DB_URL,
   EMAIL_ADMIN,
-  EMAIL_ENCARGADA,
+  EMAIL_SEGUNDA_ADMIN,
   PASSWORD,
   esperarSincronizado
 } from "./entorno";
@@ -47,7 +47,7 @@ test.describe("Vigencia de costos, margen Provisional y declaración sin compras
       );
 
       const maria = await abrirCelular(browser, EMAIL_ADMIN);
-      const diaADia = await abrirCelular(browser, EMAIL_ENCARGADA);
+      const diaADia = await abrirCelular(browser, EMAIL_SEGUNDA_ADMIN);
 
       try {
         // 1. Día a día NUNCA ve el recordatorio de compras en su inicio

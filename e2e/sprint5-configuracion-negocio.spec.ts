@@ -10,7 +10,7 @@
 import { test, expect, type Page, type BrowserContext } from "@playwright/test";
 import { Client } from "pg";
 import { execFileSync } from "node:child_process";
-import { API_BASE, BOTON_INICIO, DB_URL, EMAIL_ADMIN, EMAIL_ENCARGADA, PASSWORD, esperarSincronizado } from "./entorno";
+import { API_BASE, BOTON_INICIO, DB_URL, EMAIL_ADMIN, EMAIL_SEGUNDA_ADMIN, PASSWORD, esperarSincronizado } from "./entorno";
 
 const VALORES_DE_FABRICA = {
   banco_nombre: "BancoEstado",
@@ -159,7 +159,7 @@ test.describe.serial("Sprint 5 — configuración del negocio (stack real)", () 
       await omitirTourDeBienvenida(paginaAdmin);
       await omitirTourDeBienvenida(paginaEncargada);
       await login(paginaAdmin, EMAIL_ADMIN);
-      await login(paginaEncargada, EMAIL_ENCARGADA);
+      await login(paginaEncargada, EMAIL_SEGUNDA_ADMIN);
 
       const nuevoRut = `9.876.${String(Date.now()).slice(-3)}-2`;
 
@@ -247,7 +247,7 @@ test.describe.serial("Sprint 5 — configuración del negocio (stack real)", () 
   }) => {
     await restaurarConfigDeFabrica();
     await omitirTourDeBienvenida(page);
-    await login(page, EMAIL_ENCARGADA);
+    await login(page, EMAIL_SEGUNDA_ADMIN);
 
     await expect(async () => {
       const filas = await leerReplicaLocal(page, "select tarifa_base_noche from config_negocio");
@@ -287,7 +287,7 @@ test.describe.serial("Sprint 5 — configuración del negocio (stack real)", () 
   }) => {
     await restaurarConfigDeFabrica();
     await omitirTourDeBienvenida(page);
-    await login(page, EMAIL_ENCARGADA);
+    await login(page, EMAIL_SEGUNDA_ADMIN);
 
     await expect(async () => {
       const filas = await leerReplicaLocal(page, "select tarifa_base_noche from config_negocio");
@@ -343,7 +343,7 @@ test.describe.serial("Sprint 5 — configuración del negocio (stack real)", () 
 
     await restaurarConfigDeFabrica();
     await omitirTourDeBienvenida(page);
-    await login(page, EMAIL_ENCARGADA);
+    await login(page, EMAIL_SEGUNDA_ADMIN);
 
     await expect(async () => {
       const filas = await leerReplicaLocal(page, "select tarifa_base_noche from config_negocio");
@@ -387,7 +387,7 @@ test.describe.serial("Sprint 5 — configuración del negocio (stack real)", () 
     page
   }) => {
     await omitirTourDeBienvenida(page);
-    await login(page, EMAIL_ENCARGADA);
+    await login(page, EMAIL_SEGUNDA_ADMIN);
 
     const nombreProducto = `Bebida lata E2E ${Date.now()}`;
     await escribirEnReplicaLocal(
@@ -450,7 +450,7 @@ test.describe.serial("Sprint 5 — configuración del negocio (stack real)", () 
     }
 
     await omitirTourDeBienvenida(page);
-    await login(page, EMAIL_ENCARGADA);
+    await login(page, EMAIL_SEGUNDA_ADMIN);
     const token = await tokenDeLaSesion(page);
     const apiBase = API_BASE;
 

@@ -28,9 +28,12 @@ function leerEnv(rutaRelativa: string, clave: string): string | undefined {
   return undefined;
 }
 
-/** Cuentas de demostración que crea db/seed-instalacion-demo.sql. */
+/** Cuentas de demostración que crea db/seed-instalacion-demo.sql (ambas con rol administradora). */
 export const EMAIL_ADMIN = process.env.E2E_ADMIN_EMAIL ?? "admin.demo@pension-local.test";
-export const EMAIL_ENCARGADA = process.env.E2E_ENCARGADA_EMAIL ?? "encargada.demo@pension-local.test";
+export const EMAIL_SEGUNDA_ADMIN =
+  process.env.E2E_SEGUNDA_ADMIN_EMAIL ??
+  process.env.E2E_ENCARGADA_EMAIL ??
+  "encargada.demo@pension-local.test";
 export const PASSWORD = process.env.E2E_PASSWORD ?? "DemoPension2026!";
 
 /**

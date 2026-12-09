@@ -8,7 +8,7 @@
 // la app por completo.
 import { test, expect, type Page } from "@playwright/test";
 import { Client } from "pg";
-import { API_BASE, BOTON_INICIO, DB_URL, EMAIL_ADMIN, EMAIL_ENCARGADA, PASSWORD, esperarSincronizado } from "./entorno";
+import { API_BASE, BOTON_INICIO, DB_URL, EMAIL_ADMIN, EMAIL_SEGUNDA_ADMIN, PASSWORD, esperarSincronizado } from "./entorno";
 
 async function omitirTourDeBienvenida(page: Page) {
   await page.addInitScript(() => {
@@ -55,7 +55,7 @@ async function registrarCompra(page: Page, nombreInsumo: string, monto: string, 
   await expect(page.getByText(nombreInsumo).first()).toBeVisible({ timeout: 10_000 });
 }
 
-test.describe.serial("Seguridad de datos financieros — Encargada nunca ve costos ni márgenes", () => {
+test.describe.serial("Seguridad de datos financieros — aislamiento de buckets en PowerSync", () => {
   const nombreInsumo = `Arroz E2E seguridad ${Date.now()}`;
 
   test("Caso A: la Administradora registra una compra y su réplica local SÍ refleja tarifa_convenida e insumo/compra_insumo", async ({
@@ -95,7 +95,7 @@ test.describe.serial("Seguridad de datos financieros — Encargada nunca ve cost
     page
   }) => {
     await omitirTourDeBienvenida(page);
-    await login(page, EMAIL_ENCARGADA);
+    await login(page, EMAIL_SEGUNDA_ADMIN);
 
     // Dar tiempo a que la sincronización inicial de buckets termine.
     await page.waitForTimeout(3000);
@@ -139,7 +139,7 @@ test.describe.serial("Seguridad de datos financieros — Encargada nunca ve cost
     request
   }) => {
     await omitirTourDeBienvenida(page);
-    await login(page, EMAIL_ENCARGADA);
+    await login(page, EMAIL_SEGUNDA_ADMIN);
 
     const token: string | null = await page.evaluate(() => {
       for (let i = 0; i < localStorage.length; i++) {
@@ -301,7 +301,7 @@ test.describe.serial("Seguridad de datos financieros — Encargada nunca ve cost
     }).toPass({ timeout: 20_000 });
 
     await logout(page);
-    await login(page, EMAIL_ENCARGADA);
+    await login(page, EMAIL_SEGUNDA_ADMIN);
     await page.waitForTimeout(3000);
 
     // El dispositivo ya tuvo tarifa_convenida en SQLite bajo la sesión
@@ -322,7 +322,7 @@ test.describe.serial("Seguridad de datos financieros — Encargada nunca ve cost
     context
   }) => {
     await omitirTourDeBienvenida(page);
-    await login(page, EMAIL_ENCARGADA);
+    await login(page, EMAIL_SEGUNDA_ADMIN);
     await page.waitForTimeout(2000);
 
     await context.setOffline(true);
