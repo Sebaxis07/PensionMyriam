@@ -3,7 +3,7 @@
 **Sistema de Gestión — Pensión Señora Myriam (Paposo)**  
 **Versión:** `v1.0.0`  
 **Motor:** PostgreSQL `15.8.1.049` (`supabase/postgres:15.8.1.049`)  
-**Alcance verificado:** **37 migraciones SQL** (`db/migrations/0001_init.sql` a `0037_desactivar_cuenta.sql`), **34 tablas de negocio** en `public` (todas con RLS habilitada), **5 vistas**, **56 funciones**, **3 tareas `pg_cron`** y **36 suites pgTAP**.
+**Alcance verificado:** **47 migraciones SQL** (`db/migrations/0001_init.sql` a `0047_rol_unico_administradora.sql`), **36 tablas de negocio** en `public` (todas con RLS habilitada), **14 tipos ENUM**, **5 vistas vigentes**, **12 tablas append-only**, **3 tareas `pg_cron`** y **46 suites pgTAP** (438 aserciones).
 
 ---
 
@@ -11,12 +11,12 @@
 
 1. [Visión general, esquemas, extensiones y roles](#1-visión-general-esquemas-extensiones-y-roles)
 2. [Modelo Entidad-Relación (por dominios)](#2-modelo-entidad-relación-por-dominios)
-3. [Catálogo completo de tablas (34 tablas)](#3-catálogo-completo-de-tablas-34-tablas)
+3. [Catálogo completo de tablas (36 tablas)](#3-catálogo-completo-de-tablas-36-tablas)
 4. [Restricciones de integridad, máquina de estados y vistas](#4-restricciones-de-integridad-máquina-de-estados-y-vistas)
 5. [Ledger inmutable y tablas append-only](#5-ledger-inmutable-y-tablas-append-only)
 6. [Matriz de Row Level Security (RLS) y privilegios mínimos](#6-matriz-de-row-level-security-rls-y-privilegios-mínimos)
 7. [Tareas programadas (`pg_cron`) y zona horaria](#7-tareas-programadas-pg_cron-y-zona-horaria)
-8. [Índice de las 37 migraciones](#8-índice-de-las-37-migraciones)
+8. [Índice de las 47 migraciones](#8-índice-de-las-47-migraciones)
 
 ---
 
@@ -25,16 +25,16 @@
 - **Zona horaria operativa:** todos los cortes de día (ledger, conciliación, check-out, purga) se calculan en **`America/Santiago`** mediante `app.fecha_santiago()`, independientemente de la zona horaria UTC del servidor.
 - **Extensiones activas:** `pg_cron` (tareas programadas), `btree_gist` (restricciones `EXCLUDE USING gist` para rangos de fechas sin solape), `pgcrypto` (hashing de contraseñas y UUIDs) y `pgtap` (entorno de pruebas).
 - **Esquemas:**
-  - `public`: 34 tablas de negocio, 2 vistas (`v_consumo_vigente`, `contrato_empresa_rest`), 13 funciones RPC expuestas y tabla de control `schema_migrations`.
-  - `app`: 3 vistas analíticas de costos/recetas (`v_consumo_real_insumo`, `v_consumo_teorico_diario`, `v_varianza_insumo_receta`) y 43 funciones internas de triggers, helpers de seguridad (`app.uid()`, `app.rol()`, `app.es_administradora()`) y purga.
+  - `public`: 36 tablas de negocio, 2 vistas (`v_consumo_vigente`, `contrato_empresa_rest`), funciones RPC expuestas solo a `authenticated` (`0046`) y tabla de control `schema_migrations`.
+  - `app`: 3 vistas analíticas de costos/recetas (`v_consumo_real_insumo`, `v_consumo_teorico_diario`, `v_varianza_insumo_receta`) y funciones internas de triggers, helpers de seguridad (`app.uid()`, `app.rol()`, `app.es_administradora()`) y purga.
   - `auth`: gestionado por GoTrue (`auth.users`, `auth.sessions`, `auth.refresh_tokens`).
 - **Roles internos de PostgreSQL:**
   - `supabase_admin` / `postgres`: administración y ejecución de migraciones.
   - `authenticator`: rol de conexión de PostgREST (cambia a `anon` o `authenticated` según JWT).
   - `authenticated`: único rol con permisos granulares sobre `public` (privilegios mínimos aplicados en `0021_privilegios_minimos.sql`).
-  - `anon`: sin acceso a datos de negocio.
+  - `anon`: sin acceso a datos de negocio ni permiso `EXECUTE` sobre funciones propias en `public` (`0046`).
   - `supabase_auth_admin`: rol exclusivo de GoTrue.
-  - `powersync_replication`: rol de replicación lógica con `REPLICATION` y `BYPASSRLS`, cuyas reglas de aislamiento viven en [`infra/powersync/config.yaml`](../../infra/powersync/config.yaml).
+  - `powersync_replication`: rol de replicación lógica con `REPLICATION` y `BYPASSRLS`, cuyas reglas de sincronización viven en los 6 buckets de [`infra/powersync/config.yaml`](../../infra/powersync/config.yaml).
 
 ---
 
@@ -51,6 +51,8 @@ erDiagram
     HABITACION ||--|{ CAMA : tiene
     HABITACION ||--o{ ASEO : registra
     HABITACION ||--o{ HABITACION_AUDITORIA : audita
+    HABITACION ||--o{ AVISO_CONFLICTO : genera_aviso
+    USUARIO ||--o{ AVISO_CONFLICTO : recibe
     CAMA ||--o{ RESERVA : asigna
     RESERVA ||--o| CHECKIN : concreta
     CHECKIN ||--o| CHECKOUT : cierra
@@ -87,11 +89,12 @@ erDiagram
     RECETA_VERSION ||--|{ RECETA_ITEM : detalla
     PLATO ||--o{ MENU_DIA : programa
     CONFIG_COSTOS ||--o{ AUDITORIA_CONFIG_COSTOS : audita
+    USUARIO ||--o{ DECLARACION_SIN_COMPRAS : declara
 ```
 
 ---
 
-## 3. Catálogo completo de tablas (34 tablas)
+## 3. Catálogo completo de tablas (36 tablas)
 
 ### 3.1 Operación hotelera y habitaciones (7 tablas)
 
@@ -120,67 +123,68 @@ erDiagram
 | `public.justificacion_descuadre` | Justificación tipificada de diferencias diarias (`0006`, `0011`). | `id`, `conciliacion_id`, `motivo` (`Turno Extra`, `Almuerzo en Mina`, `Corte de Ruta`, `Ausencia Justificada`, `Otro`), `supervisor` (anonimizable). Trigger actualiza estado a `facturable`. |
 | `public.cierre_facturacion` | Cierre mensual inmutable por contrato (`0018`). | `id`, `contrato_empresa_id`, `periodo`, `total_facturado`, `cerrado_por`, `cerrado_en`. Inicia el reloj de anonimización Ley 21.719. Append-only. |
 
-### 3.3 Costos, stock, recetas y menú del día (10 tablas)
+### 3.3 Costos, stock, recetas, menú del día y vigencia (12 tablas)
 
 | Tabla | Descripción | Columnas y restricciones clave |
 |---|---|---|
-| `public.insumo` | Catálogo de insumos con costo promedio móvil ponderado (PMP). | `id`, `nombre`, `unidad`, `costo_promedio` (derivado por trigger desde `compra_insumo`). |
-| `public.compra_insumo` | Histórico de compras de mercadería (`0001`, `0024`). | `id`, `insumo_id`, `categoria`, `monto`, `cantidad`, `rendimiento`, `fecha_compra`. Dispara `app.recalcular_costo_promedio()`. |
+| `public.insumo` | Catálogo de insumos con costo promedio móvil ponderado (PMP). | `id`, `nombre`, `unidad_base`, `costo_promedio` (derivado por trigger desde `compra_insumo`). |
+| `public.compra_insumo` | Histórico de compras de mercadería (`0001`, `0024`, `0043`). | `id`, `insumo_id`, `categoria`, `monto`, `cantidad`, `rendimiento`, `medio_pago`, `fecha_compra`. Dispara `app.recalcular_costo_promedio()` y rechaza fechas futuras en `America/Santiago`. |
 | `public.insumo_unidad_conversion` | Factores de conversión hacia unidad base (`0031`). | `id`, `insumo_id`, `unidad_origen`, `factor_a_base`. |
-| `public.conteo_insumo_config` | Lista de insumos habilitados para conteo semanal sin precios (`0030`). | `insumo_id` (PK/FK), `nombre_visible`, `unidad_conteo`, `activo`. |
-| `public.movimiento_stock` | Registros append-only de conteo físico semanal (`0030`). | `id`, `insumo_id`, `cantidad`, `unidad`, `registrado_por`, `fecha_hora`, `uuid_idempotente`. |
-| `public.config_costos` | Parámetros de umbrales de margen y alertas (fila única, `0031`). | `id`, `umbral_alerta_pct`, `margen_objetivo_pct`, etc. |
+| `public.conteo_insumo_config` | Lista de insumos habilitados para conteo físico periódico (`0030`). | `insumo_id` (PK/FK), `nombre_visible`, `unidad_conteo`, `activo`. |
+| `public.movimiento_stock` | Registros append-only de conteo, ajuste y merma (`0030`). | `id`, `insumo_id`, `tipo`, `cantidad`, `motivo`, `registrado_por`, `fecha_hora`, `uuid_idempotente`. |
+| `public.config_costos` | Parámetros de umbrales de margen y alertas (fila única, `0031`). | `id`, umbrales verde/amarillo/rojo y supuesto provisional sin compras (\$14.000/día). |
 | `public.auditoria_config_costos` | Bitácora inmutable de cambios en `config_costos` (`0031`). | `id`, `cambios`, `realizado_por`, `fecha_hora`. Append-only. |
 | `public.plato` | Catálogo de platos del comedor (`0032`). | `id`, `nombre`, `tipo_comida`, `es_estandar`, `activo`. Índice único parcial para plato estándar por tipo. |
 | `public.receta_version` | Versiones inmutables de recetas por plato (`0032`). | `id`, `plato_id`, `version`, `vigente_desde`. Append-only. |
-| `public.receta_item` | Ingredientes y gramos/unidades por porción (`0032`). | `id`, `receta_version_id`, `insumo_id`, `cantidad_porcion`. Append-only. |
+| `public.receta_item` | Ingredientes y gramos/unidades por porción (`0032`). | `id`, `receta_version_id`, `insumo_id`, `cantidad_porcion`, `merma_pct`. Append-only. |
 | `public.menu_dia` | Selección diaria de platos servidos (`0032`). | `id`, `fecha`, `tipo_comida`, `plato_id`. Append-only. |
+| `public.declaracion_sin_compras` | Confirmación explícita e inmutable de período sin compras para vigencia de costos (`0043`). | `id`, `fecha_desde`, `fecha_hasta`, `registrado_por`, `uuid_idempotente` (UNIQUE). Append-only; valida `fecha_hasta <= hoy` en `America/Santiago`. |
 
-*(Nota: la sección 3.3 lista 11 tablas incluyendo `menu_dia`; sumadas a las 7 de 3.1, 10 de 3.2 y las 6 de 3.4 totalizan exactamente las **34 tablas** de negocio).*
-
-### 3.4 Seguridad, configuración, privacidad y operación (6 tablas)
+### 3.4 Seguridad, configuración, conflictos, privacidad y operación (7 tablas)
 
 | Tabla | Descripción | Columnas y restricciones clave |
 |---|---|---|
-| `public.usuario` | Directorio de usuarias y estado de cuenta (`0001`, `0017`, `0037`). | `id` (PK), `auth_uid` (UNIQUE FK `auth.users`), `nombre`, `email`, `rol` (`administradora`/`encargada`), `activa` (boolean, default `true`), `desactivada_en`, `desactivada_por`. |
-| `public.config_negocio` | Parámetros del negocio replicados a ambos celulares (fila única, `0018`). | Nombre pensión, teléfono, tarifa base, datos de transferencia, días de gracia Ley 21.719 (`7`). |
-| `public.tarifa_general` | Histórico versionado de tarifas base para turistas (`0025`). | `id`, `vigencia_desde`, `vigencia_hasta`, `monto_noche`. `EXCLUDE USING gist` sin solape. |
-| `public.bitacora_acceso_datos_personales` | Registro inmutable de purgas Ley 21.719 y supresiones ARCO (`0013`, `0019`). | `id`, `tipo_evento`, `detalle`, `ejecutado_por`, `fecha_hora`. Append-only. |
-| `public.contrasena_filtrada` | Lista local de 255 contraseñas comunes prohibidas (`0035`). | `hash_sha256` o texto normalizado consultado por `app.contrasena_es_filtrada()`. |
+| `public.usuario` | Directorio de usuarias y estado de cuenta (`0001`, `0017`, `0037`, `0047`). | `id` (PK), `auth_uid` (UNIQUE FK `auth.users`), `nombre`, `email`, `rol` (`CHECK usuario_rol_unico: rol = 'administradora'`), `activa` (boolean, default `true`), `desactivada_en`, `desactivada_por`. |
+| `public.aviso_conflicto` | Avisos de conflictos offline sincronizados hacia el celular afectado (`0038`, `0044`). | `id`, `destinatario_id` (FK `usuario`), `tipo`, `severidad` (`amarillo`/`rojo`), `habitacion_id`, `habitacion_numero`, `fecha_hora`, `resuelto`, `resuelto_en`. |
+| `public.config_negocio` | Parámetros del negocio replicados a ambos celulares (fila única, `0018`). | Nombre pensión, teléfono, tarifa base (\$15.000 por defecto), datos de transferencia, días de gracia Ley 21.719 (`7`). |
+| `public.tarifa_general` | Histórico versionado de tarifas particulares (`0025`). | `id`, `tipo`, `vigencia_desde`, `vigencia_hasta`, `monto`. `EXCLUDE USING gist` sin solape. |
+| `public.bitacora_acceso_datos_personales` | Registro inmutable de purgas Ley 21.719 y supresiones ARCO (`0013`, `0019`, `0039`). | `id`, `tipo_evento`, `detalle`, `ejecutado_por`, `fecha_hora`. Append-only. |
+| `public.contrasena_filtrada` | Lista local de 255 contraseñas comunes prohibidas (`0035`). | Consultada por `app.contrasena_es_filtrada()`. |
 | `public.respaldo_ejecucion` | Bitácora inmutable de ejecuciones del contenedor `respaldo` (`0036`). | `id`, `iniciado_en`, `estado`, `archivo`, `tamano_bytes`, `cifrado`, `copia_externa`, `mensaje_error`. Append-only. |
 
-*(Adicionalmente, el contenedor `migrate` mantiene `public.schema_migrations(version text primary key, applied_at timestamptz)` para garantizar idempotencia).*
+*(Suma de tablas de negocio en `public`: 7 + 10 + 12 + 7 = **36 tablas**. Adicionalmente, el contenedor `migrate` mantiene `public.schema_migrations(version text primary key, applied_at timestamptz)` para garantizar idempotencia).*
 
 ---
 
 ## 4. Restricciones de integridad, máquina de estados y vistas
 
-### 4.1 Restricciones `EXCLUDE USING gist`
-1. **`reserva` (`0001`, `0003`):** impide dos reservas activas solapadas en fechas sobre la misma `cama_id`.
-2. **`contrato_empresa` (`0005`):** impide dos contratos solapados en vigencia para la misma `empresa_id`.
-3. **`tarifa_general` (`0025`):** impide vigencias solapadas de tarifa base turista.
+### 4.1 Restricciones `EXCLUDE USING gist` (4)
+1. **`reserva(cama_id)` (`0001`, `0003`):** impide dos reservas confirmadas solapadas en fechas sobre la misma cama.
+2. **`reserva(trabajador_id)` (`0038`):** impide que un mismo trabajador tenga dos reservas confirmadas solapadas en fechas.
+3. **`contrato_empresa(empresa_id)` (`0005`):** impide dos contratos solapados en vigencia para la misma empresa.
+4. **`tarifa_general(tipo)` (`0025`):** impide vigencias solapadas para el mismo tipo de tarifa particular.
 
 ### 4.2 Máquina de estados de `habitacion`
-Reforzada por `app.impedir_salto_estado_habitacion()`, `app.checkin_ocupa_habitacion()`, `app.checkout_dispara_aseo()` y `app.aseo_completado_libera_habitacion()`:
-- `disponible` → `ocupada` (vía `checkin`) o `en_mantencion`.
-- `ocupada` → `en_aseo` (automático vía `checkout`) o `en_mantencion`.
-- `en_aseo` → `disponible` (automático vía `aseo`). **Prohibido saltar de `en_aseo` directo a `ocupada`.**
-- `en_mantencion` → `disponible` o `en_aseo` (liberación manual por Administradora).
+Reforzada por `app.impedir_salto_estado_habitacion()`, `app.checkin_ocupa_habitacion()`, `app.checkout_dispara_aseo()`, `app.aseo_completado_libera_habitacion()` y `0038_conflictos_sync.sql`:
+- `disponible` → `ocupada` (vía `checkin`) o `en_mantencion` (con motivo obligatorio).
+- `ocupada` → `en_aseo` (automático vía `checkout`). **Prohibido pasar directo a `disponible` o a `en_mantencion` con huésped activo.**
+- `en_aseo` → `disponible` (automático vía `aseo` con `tipo = 'post_checkout'`) o `en_mantencion`. **Prohibido saltar de `en_aseo` directo a `ocupada`.**
+- `en_mantencion` → `disponible` (liberación manual, limpiando motivo).
 
 ### 4.3 Vistas (5 vistas)
 | Vista | Esquema | Propósito |
 |---|---|---|
 | `v_consumo_vigente` | `public` | Excluye filas de `consumo` anuladas por una corrección posterior; base de reportes y conciliación. |
-| `contrato_empresa_rest` | `public` | Proyección segura de `contrato_empresa` para acceso REST según rol (`0015`). |
+| `contrato_empresa_rest` | `public` | Proyección segura de `contrato_empresa` para acceso REST, cerrada a cuentas desactivadas (`WHERE app.rol() is not null`, `0047`). |
 | `v_consumo_real_insumo` | `app` | Consumo real medido desde `movimiento_stock` y `compra_insumo` (`security_invoker`, `0033`). |
 | `v_consumo_teorico_diario` | `app` | Consumo teórico calculado desde `menu_dia`, `receta_item` y consumos servidos (`0033`). |
-| `v_varianza_insumo_receta` | `app` | Comparación de consumo real vs. teórico para detección de mermas (`0033`, solo Administradora vía RLS). |
+| `v_varianza_insumo_receta` | `app` | Comparación de consumo real vs. teórico para detección de mermas (`0033`). |
 
 ---
 
 ## 5. Ledger inmutable y tablas append-only
 
-Once tablas cuentan con triggers `BEFORE UPDATE OR DELETE` que impiden alteración o borrado histórico:
+Doce tablas cuentan con triggers `BEFORE UPDATE OR DELETE` que impiden alteración o borrado histórico:
 
 1. `public.consumo` (`app.bloquear_edicion_consumo`) — **Ledger contable principal (RNF-03)**.
 2. `public.aseo` (`app.bloquear_edicion_aseo`).
@@ -193,25 +197,26 @@ Once tablas cuentan con triggers `BEFORE UPDATE OR DELETE` que impiden alteraci�
 9. `public.receta_item` (`app.bloquear_edicion_receta`).
 10. `public.menu_dia` (`app.bloquear_edicion_menu_dia`).
 11. `public.respaldo_ejecucion` (`app.bloquear_edicion_respaldo`).
+12. `public.declaracion_sin_compras` (`app.declaracion_sin_compras_inmutable`, `0043`).
 
 ---
 
 ## 6. Matriz de Row Level Security (RLS) y privilegios mínimos
 
-La compuerta central es `app.rol()` (actualizada en `0037_desactivar_cuenta.sql`): devuelve `'administradora'` o `'encargada'` **solo si `usuario.activa = true`**; en caso contrario retorna `NULL` y **todas** las políticas RLS deniegan acceso de inmediato.
+La compuerta central es `app.rol()` (`0037` + `0047`): devuelve `'administradora'` **solo si la cuenta existe en `usuario` con `activa = true`**; en caso contrario retorna `NULL` y todas las políticas RLS deniegan acceso de inmediato. No existe un segundo rol operativo.
 
-| Grupo de tablas | `administradora` | `encargada` | `anon` | Aislamiento PowerSync |
-|---|---|---|---|---|
-| `habitacion`, `cama`, `reserva`, `checkin`, `checkout`, `aseo` | Lectura y operación (CRUD piezas solo Admin) | Lectura y operación diaria | Sin acceso | Bucket `operacion` (`activa = 1`) |
-| `consumo`, `producto_extra`, `tipo_consumo_config` | Lectura e `INSERT` (nunca `UPDATE`/`DELETE` en `consumo`) | Lectura e `INSERT` | Sin acceso | Bucket `operacion` (`activa = 1`) |
-| `empresa`, `trabajador`, `conciliacion_diaria`, `justificacion_descuadre`, `contrato_empresa_ajuste` | Lectura y escritura operativa | Solo lectura operativa (sin gestión financiera) | Sin acceso | Bucket `operacion` (`activa = 1`) |
-| `contrato_empresa` | Completo (incluye `tarifa_convenida` y condiciones tributarias) | Solo columnas operativas (sin tarifa ni condiciones) | Sin acceso | Buckets excluyentes `contrato_empresa_administradora` vs. `contrato_empresa_encargada` |
-| `cierre_facturacion` | Lectura e `INSERT` (append-only) | **Sin acceso** | Sin acceso | Bucket `cierre_facturacion_administradora` |
-| `insumo`, `compra_insumo`, `insumo_unidad_conversion`, `config_costos`, `auditoria_config_costos`, `receta_version`, `receta_item` | Lectura y escritura según inmutabilidad | **Sin acceso** | Sin acceso | Bucket `costos_insumos` (solo Administradora) |
-| `movimiento_stock`, `conteo_insumo_config`, `plato`, `menu_dia` | Lectura y escritura (conteo/menú sin precios) | Lectura e `INSERT` de conteo semanal y menú | Sin acceso | Bucket `operacion` (`activa = 1`) |
-| `usuario` | Directorio completo + RPC `crear`/`desactivar`/`reactivar` | Solo su propia fila | Sin acceso | Buckets `usuario_directorio_administradora` vs. `usuario_propio_encargada` |
-| `config_negocio`, `tarifa_general` | Lectura y edición | Solo lectura (para vouchers/WhatsApp) | Sin acceso | `config_negocio` en `operacion` |
-| `bitacora_acceso_datos_personales`, `respaldo_ejecucion`, `contrasena_filtrada`, `habitacion_auditoria` | Lectura auditoría (escritura vía RPC/sistema) | **Sin acceso** | Sin acceso | No replicadas a móviles |
+| Grupo de tablas | `administradora` (activa) | Cuenta desactivada (`activa = false`) / `anon` | Sincronización PowerSync (6 buckets) |
+|---|---|---|---|
+| `habitacion`, `cama`, `reserva`, `checkin`, `checkout`, `aseo`, `aviso_conflicto` | Lectura y operación completa | Sin acceso (0 filas en `SELECT`/`UPDATE`, `42501` en `INSERT`) | Bucket `operacion` (`activa = 1`) |
+| `consumo`, `producto_extra`, `tipo_consumo_config` | Lectura e `INSERT` (nunca `UPDATE`/`DELETE` en `consumo`) | Sin acceso | Bucket `operacion` (`activa = 1`) |
+| `empresa`, `trabajador`, `conciliacion_diaria`, `justificacion_descuadre`, `contrato_empresa_ajuste` | Lectura y escritura operativa | Sin acceso | Bucket `operacion` (`activa = 1`) |
+| `contrato_empresa` | Completo (incluye `tarifa_convenida` y condiciones tributarias) | Sin acceso (también cerrado en `contrato_empresa_rest`) | Bucket `contrato_empresa_administradora` |
+| `cierre_facturacion` | Lectura e `INSERT` (append-only) | Sin acceso | Bucket `cierre_facturacion_administradora` |
+| `insumo`, `compra_insumo`, `insumo_unidad_conversion`, `config_costos`, `auditoria_config_costos`, `receta_version`, `receta_item`, `declaracion_sin_compras` | Lectura y escritura según inmutabilidad | Sin acceso | Bucket `costos_insumos` |
+| `movimiento_stock`, `conteo_insumo_config`, `plato`, `menu_dia` | Lectura y escritura según inmutabilidad | Sin acceso | Bucket `operacion` (`activa = 1`) |
+| `usuario` | Directorio completo + RPC `crear`/`desactivar`/`reactivar` | Sin acceso | Bucket `usuario_directorio_administradora` |
+| `config_negocio`, `tarifa_general` | Lectura y edición | Sin acceso | Bucket `operacion` / `tarifas` |
+| `bitacora_acceso_datos_personales`, `respaldo_ejecucion`, `contrasena_filtrada`, `habitacion_auditoria` | Lectura auditoría (escritura vía RPC/sistema) | Sin acceso | No replicadas a móviles |
 
 ---
 
