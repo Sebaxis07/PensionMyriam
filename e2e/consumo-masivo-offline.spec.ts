@@ -38,13 +38,23 @@ test("HU-14: consumo masivo offline — recarga, reconecta, sin duplicados en Po
   await esperarSincronizado(page);
 
   // Ir al panel de Consumos (nav con botón id="tour-nav-consumos", ver
-  // Piezas.tsx) y elegir "Almuerzo" entre los botones de servicio.
+  // Piezas.tsx) y recorrer el flujo guiado de 4 pasos:
+  // Paso 1: elegir empresa -> Paso 2: Almuerzo -> Paso 3 (si hay menú): omitir -> Paso 4: personas.
   await page.locator("#tour-nav-consumos").click();
+  await expect(page.getByText("¿De qué empresa son?")).toBeVisible({ timeout: 10_000 });
+  await page.getByRole("button", { name: /personas/ }).first().click();
+
+  await expect(page.getByText("¿Qué comida vas a anotar?")).toBeVisible({ timeout: 10_000 });
   await page.getByRole("button", { name: /Almuerzo/ }).click();
+
+  const botonOmitirMenu = page.getByRole("button", { name: /Omitir por ahora/ });
+  if (await botonOmitirMenu.isVisible().catch(() => false)) {
+    await botonOmitirMenu.click();
+  }
 
   const nombres = ["Pedro Almonte", "Luis Vergara", "Manuel Rojas", "Sergio Cortés"];
 
-  // Confirmar que parten "Pendiente de servicio" (no vienen pre-seedeados
+  // Confirmar que parten pendientes en el Paso 4 (no vienen pre-seedeados
   // para hoy — ver db/seed-demo-empresa.sh, que solo llena hasta ayer).
   for (const nombre of nombres) {
     await expect(page.getByRole("heading", { name: nombre })).toBeVisible({ timeout: 10_000 });
@@ -53,20 +63,14 @@ test("HU-14: consumo masivo offline — recarga, reconecta, sin duplicados en Po
   // Cortar la red antes de marcar (emulación de corte de señal real).
   await context.setOffline(true);
 
-  // Seleccionar la cuadrilla completa pendiente de un toque y registrar
-  // en lote — el flujo real de HU-14, no 4 marcas individuales.
-  await page.getByRole("button", { name: /Seleccionar toda la cuadrilla pendiente/ }).click();
-  await page.getByRole("button", { name: /Registrar \d+ almuerzo\(s\) en lote/ }).click();
+  // Seleccionar la cuadrilla completa pendiente de un toque y guardar
+  // en lote desde la barra fija inferior — el flujo real de HU-14.
+  await page.getByRole("button", { name: /Seleccionar a los 4 que faltan/ }).click();
+  await page.getByRole("button", { name: /Guardar 4 personas/ }).click();
 
-  // Debe verse guardado al instante, offline (optimista, local): el
-  // botón de servicio pasa a mostrar 4/4 y el resumen confirma a los 4
-  // trabajadores por nombre.
-  await expect(page.getByRole("button", { name: /Almuerzo.*4\/4 servidos/ })).toBeVisible({
-    timeout: 5_000
-  });
-  await expect(
-    page.getByText("¡Excelente! Toda la nómina (4 trabajadores) ya tiene su almuerzo registrado hoy.")
-  ).toBeVisible();
+  // Debe verse guardado al instante, offline (optimista, local).
+  await expect(page.getByText("¡Todos listos!")).toBeVisible({ timeout: 5_000 });
+  await expect(page.getByText(/Todos listos \(4 de 4\)/)).toBeVisible();
 
   // NOTA: no se recarga la página mientras sigue offline. El shell de
   // la PWA (vite-plugin-pwa) solo se instala contra un build de
@@ -79,7 +83,7 @@ test("HU-14: consumo masivo offline — recarga, reconecta, sin duplicados en Po
   // verdad; acá se verifica la parte que SÍ es responsabilidad de este
   // flujo: que la UI se mantiene optimista mientras se sigue offline,
   // sin recargar.
-  await expect(page.getByRole("button", { name: /Almuerzo.*4\/4 servidos/ })).toBeVisible();
+  await expect(page.getByText(/Todos listos \(4 de 4\)/)).toBeVisible();
 
   // Reconectar: la cola sube sola (HU-28), sin botón.
   await context.setOffline(false);

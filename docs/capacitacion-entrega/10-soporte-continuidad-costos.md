@@ -50,6 +50,8 @@ Según `CLAUDE.md` del proyecto: infraestructura autoalojada en un Droplet de Di
 - Si el teléfono se rompe o se pierde: lo que ya estaba **sincronizado** (enviado a la nube) no se pierde — se recupera iniciando sesión en otro teléfono.
 - Lo que estaba **pendiente de enviar** en ese teléfono en el momento de la falla **sí puede perderse**, si el teléfono no vuelve a encender. Por eso es importante no dejar pasar muchos días sin que el teléfono recupere señal y sincronice.
 - Recomendación operativa (no una garantía técnica): sincronizar al menos una vez al día cuando sea posible, en especial después de una jornada con muchos registros.
+- Si el teléfono **se pierde o lo roban**: la Administradora entra a **Cuentas Personal**, desactiva la cuenta de esa persona y ese celular deja de poder leer o escribir datos de inmediato, aunque conserve la sesión abierta (migración 0037). Después cambia la contraseña y registra de nuevo lo que faltó. Esto **no requiere al equipo de desarrollo ni acceso al servidor**.
+- Límite que sigue vigente: los datos que el celular ya tenía guardados permanecen ahí hasta que vuelva a tener señal, momento en que la app los borra sola. Por eso se recomienda tener el bloqueo de pantalla del propio celular activado.
 
 ## 7. Quién tiene acceso administrativo
 

@@ -215,7 +215,17 @@ else
       fi
     done
 
-    docker exec \
+    # -i es obligatorio. Sin esa opcion, `docker exec` no conecta la
+    # entrada estandar, psql no recibe este heredoc, no ejecuta nada y
+    # termina con codigo 0. El guion leia ese 0, marcaba CUENTA_CREADA=1
+    # y escribia "Cuenta Administradora creada" sin haber creado nada.
+    # El sintoma recien aparecia en el paso siguiente, cuando
+    # db/seed-instalacion-demo.sql abortaba con "No hay ninguna cuenta
+    # Administradora creada todavia", y la usuaria no podia entrar al
+    # sistema. La version PowerShell de este mismo paso (instalar.ps1) ya
+    # llevaba -i, asi que solo afectaba a Linux y macOS, que es justo el
+    # camino que documenta el manual de instalacion en servidor.
+    docker exec -i \
       -e PGPASSWORD="$(env_obtener "$ARCHIVO_ENV_INFRA" POSTGRES_PASSWORD)" \
       -e ADMIN_EMAIL="$ADMIN_EMAIL" -e ADMIN_PASS="$ADMIN_PASS" -e ADMIN_NOMBRE="$ADMIN_NOMBRE" \
       "$CONTENEDOR_PG" psql -U supabase_admin -d postgres -v ON_ERROR_STOP=1 <<'SQL' >> "$ARCHIVO_LOG" 2>&1

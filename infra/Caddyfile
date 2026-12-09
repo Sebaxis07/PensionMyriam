@@ -108,6 +108,15 @@
 		}
 	}
 
+	# Envío de correos transaccionales (restablecimiento de contraseña vía Resend).
+	handle_path /api/auth-correo/* {
+		reverse_proxy mailer:3005 {
+			header_down -Access-Control-Allow-Origin
+			header_down -Access-Control-Allow-Credentials
+			header_down -Access-Control-Allow-Methods
+		}
+	}
+
 	# El resto sirve el build estático de la PWA (Sprint 0: placeholder;
 	# se monta el `dist/` real cuando el CI publique un build).
 	handle {

@@ -1,3 +1,18 @@
+# Nombre del proyecto de Compose. Define tambien el prefijo de los
+# volumenes: pension-myriam_pg_data, pension-myriam_caddy_data, etc.
+#
+# OJO si vas a levantar DOS instalaciones en un mismo computador, por
+# ejemplo la del equipo y una copia del paquete de entrega para probarlo.
+# Con el mismo nombre las dos comparten volumenes, y la segunda hereda el
+# pg_data de la primera. Como Postgres solo aplica POSTGRES_PASSWORD al
+# inicializar un directorio de datos VACIO, la contrasena nueva que genera
+# el instalador no sirve contra ese volumen ya inicializado, y el servicio
+# `migrate` se cae con "password authentication failed for user
+# supabase_admin" sin que el mensaje explique el porque.
+#
+# Para darle volumenes propios a una segunda instalacion, agrega
+# COMPOSE_PROJECT_NAME=otro-nombre a su infra/.env. Tiene precedencia
+# sobre esta linea, asi que no hace falta editar este archivo.
 name: pension-myriam
 
 # Riesgo M (revisado en la planificación) — CONFIRMADO 29-09-2026 con el
@@ -196,7 +211,7 @@ services:
           memory: 100m
 
   powersync:
-    image: journeyapps/powersync-service:latest
+    image: journeyapps/powersync-service:1.26.1
     restart: unless-stopped
     depends_on:
       postgres:
@@ -223,6 +238,30 @@ services:
         limits:
           memory: 300m
 
+  # Servicio liviano de correos transaccionales (restablecimiento de
+  # contraseña vía API HTTP de Resend con fetch nativo de Node 22, sin
+  # dependencias externas ni SMTP). Plan B (Brevo): solo editar
+  # infra/mailer/enviarCorreo.mjs.
+  mailer:
+    image: node:22-alpine
+    restart: unless-stopped
+    depends_on:
+      - gotrue
+    volumes:
+      - ./mailer:/app:ro
+    command: ["node", "/app/server.mjs"]
+    environment:
+      PORT: "3005"
+      GOTRUE_URL: http://gotrue:9999
+      JWT_SECRET: ${JWT_SECRET}
+      SITE_URL: ${SITE_URL}
+      RESEND_API_KEY: ${RESEND_API_KEY:-}
+      RESEND_FROM: ${RESEND_FROM:-Pensión Señora Miriam <onboarding@resend.dev>}
+    deploy:
+      resources:
+        limits:
+          memory: 64m
+
   caddy:
     image: caddy:2.8-alpine
     restart: unless-stopped
@@ -230,6 +269,7 @@ services:
       - gotrue
       - postgrest
       - powersync
+      - mailer
     environment:
       # El Caddyfile usa {$SITE_DOMAIN}: sin pasarla como variable de
       # entorno del propio contenedor, Caddy la ve vacía y confunde todo

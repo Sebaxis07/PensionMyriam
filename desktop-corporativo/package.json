@@ -4,9 +4,14 @@
   "version": "1.0.0",
   "description": "Consola corporativa de escritorio para Pensión Señora Miriam (Tauri v2)",
   "type": "module",
+  "bin": {
+    "pm-corp": "./dist-cli/pm-corp.mjs"
+  },
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
+    "build:cli": "esbuild src/cli/index.ts --bundle --platform=node --format=esm --packages=external --outfile=dist-cli/pm-corp.mjs",
+    "cli": "node dist-cli/pm-corp.mjs",
     "typecheck": "tsc --noEmit",
     "preview": "vite preview",
     "test": "vitest run",
