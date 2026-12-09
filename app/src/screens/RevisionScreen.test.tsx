@@ -183,7 +183,7 @@ describe("RevisionScreen (Fase 2)", () => {
     });
   });
 
-  it("B06 muestra 'Ver al trabajador' solo a la Administradora y lo oculta a la Encargada", () => {
+  it("B06 muestra 'Ver al trabajador' solo cuando el rol es administradora y lo oculta sin rol válido", () => {
     mocks.rechazos = [
       {
         id: "r-b06",
@@ -205,8 +205,8 @@ describe("RevisionScreen (Fase 2)", () => {
     const onVerTrabajador = vi.fn();
     const { rerender } = render(
       <RevisionScreen
-        usuarioId="u-enc"
-        usuarioRol="encargada"
+        usuarioId="u-sin-rol"
+        usuarioRol=""
         onVolver={() => {}}
         onIrAPieza={() => {}}
         onReservarOtraCama={() => {}}

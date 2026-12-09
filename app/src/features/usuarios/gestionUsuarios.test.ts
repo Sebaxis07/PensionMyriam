@@ -21,7 +21,7 @@ const VALIDO: CrearUsuarioInput = {
   nombre: "Rosa Alvarado",
   email: "rosa@pension-myriam.local",
   password: "ClaveLargaSegura2026",
-  rol: "encargada"
+  rol: "administradora"
 };
 
 describe("HU-35 — validación del alta de cuenta", () => {
@@ -29,15 +29,10 @@ describe("HU-35 — validación del alta de cuenta", () => {
     expect(LARGO_MINIMO_PASSWORD).toBe(12);
   });
 
-  it("acepta una cuenta de Encargada con datos completos", () => {
+  it("acepta una cuenta de Administradora con datos completos", () => {
     const datos = validarDatosCuenta(VALIDO);
-    expect(datos.rol).toBe("encargada");
-    expect(datos.nombre).toBe("Rosa Alvarado");
-  });
-
-  it("acepta una cuenta de Administradora", () => {
-    const datos = validarDatosCuenta({ ...VALIDO, rol: "administradora" });
     expect(datos.rol).toBe("administradora");
+    expect(datos.nombre).toBe("Rosa Alvarado");
   });
 
   it("normaliza el correo a minúsculas y sin espacios: GoTrue autentica así", () => {
@@ -89,10 +84,10 @@ describe("HU-35 — validación del alta de cuenta", () => {
     expect(() => validarDatosCuenta({ ...VALIDO, nombre: "   " })).toThrow(/nombre de la persona/);
   });
 
-  it("rechaza cualquier rol distinto de administradora o encargada", () => {
-    for (const rol of ["superadmin", "turista", "invitado", ""]) {
+  it("rechaza cualquier rol distinto de administradora (incluido el rol retirado encargada)", () => {
+    for (const rol of ["encargada", "superadmin", "turista", "invitado", ""]) {
       expect(() => validarDatosCuenta({ ...VALIDO, rol: rol as any })).toThrow(
-        /Gestión o de Día a día/
+        /debe ser administradora/
       );
     }
   });

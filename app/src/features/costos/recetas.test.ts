@@ -70,7 +70,7 @@ describe("Fase 2 — Platos, recetas versionadas y menú del día", () => {
       fecha: "2026-11-26",
       tipo_comida: "almuerzo",
       plato_id: "plato-cazuela",
-      registrado_por: "encargada",
+      registrado_por: "usuaria-2",
       uuid_idempotente: "zzzz-uuid-a",
       created_at: "2026-11-26T13:00:00.000Z" // tocó primero
     };
@@ -100,7 +100,7 @@ describe("Fase 2 — Platos, recetas versionadas y menú del día", () => {
       fecha: "2026-11-26",
       tipo_comida: "cena",
       plato_id: "plato-1",
-      registrado_por: "encargada",
+      registrado_por: "usuaria-2",
       uuid_idempotente: "11111111-1111-1111-1111-111111111111",
       created_at: "2026-11-26T20:00:00.000Z"
     };

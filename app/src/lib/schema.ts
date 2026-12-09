@@ -312,9 +312,10 @@ const config_negocio = new Table({
   // (Fase 2). SQLite: boolean como 0/1. Apagado oculta la pantalla sin
   // borrar ningún conteo ya registrado.
   conteo_stock_habilitado: column.integer,
-  // Migración 0031 (Fase 1 v2): interruptores de recetas y compras por
-  // Encargada (apagados por defecto).
+  // Migración 0031 (Fase 1 v2): interruptor de recetas (apagado por defecto).
   recetas_habilitado: column.integer,
+  // Columna conservada por compatibilidad con el esquema de 0031: el rol
+  // único retiró el interruptor de la interfaz, pero la columna sigue en Postgres.
   compras_encargada_habilitado: column.integer,
   actualizado_por: column.text,
   updated_at: column.text

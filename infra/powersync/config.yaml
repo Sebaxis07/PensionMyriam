@@ -40,17 +40,12 @@ sync_rules:
         # token (7 días) siga vigente. Ver db/migrations/0037_desactivar_cuenta.sql.
         parameters: SELECT 1 as activa FROM usuario WHERE usuario.auth_uid = request.user_id() AND usuario.activa = true
         data:
-          # `usuario` SALIÓ de este bucket global (Sprint 5, HU-36): ver
-          # los buckets usuario_propio_encargada / usuario_directorio_
-          # administradora más abajo. El comentario que estaba acá decía
-          # "solo lectura de la propia fila", pero el select no filtraba
-          # nada: replicaba la tabla COMPLETA (nombre, rol y, desde
-          # 0017, el correo de todas las cuentas) al celular de la
-          # Encargada. PowerSync bypassa la RLS de Postgres al replicar,
-          # así que la policy usuario_select ("su propia fila, o todas
-          # si es administradora") no intervenía en absoluto. HU-36 pide
-          # justamente lo contrario: que la gestión de cuentas no esté
-          # al alcance de la Encargada.
+          # `usuario` SALIÓ de este bucket global (Sprint 5, HU-36): ver el
+          # bucket usuario_directorio_administradora más abajo. PowerSync
+          # bypassa la RLS de Postgres al replicar, así que mantener el
+          # directorio en un bucket filtrado por rol = 'administradora' y
+          # activa = true asegura que una cuenta desactivada o sin rol no
+          # reciba el directorio.
           - select * from habitacion where bucket.activa = 1
           - select * from cama where bucket.activa = 1
           - select * from reserva where bucket.activa = 1
@@ -97,81 +92,43 @@ sync_rules:
           # Administradora (policy config_negocio_update).
           - select * from config_negocio where bucket.activa = 1
           # Migración 0030 (Fase 2 de EP-04): conteo físico de
-          # insumos. Van en el bucket GLOBAL, para los dos roles, y eso
-          # es deliberado: ninguna de las dos tablas tiene un peso.
-          # `movimiento_stock` guarda cantidades contadas y
-          # `conteo_insumo_config` guarda qué contar, con el nombre y la
-          # unidad copiados. La Encargada necesita exactamente eso para
-          # poder contar sin recibir `insumo` (que sí lleva
-          # costo_promedio y sigue restringido al bucket
-          # costos_insumos, más abajo). El costo del consumo medido se
-          # calcula cruzando estas filas con `insumo` — un cruce que
-          # solo puede hacer el celular de la Administradora, porque es
-          # el único que tiene la otra mitad.
+          # insumos. Van en el bucket operativo y eso es deliberado:
+          # ninguna de las dos tablas tiene un peso. `movimiento_stock`
+          # guarda cantidades contadas y `conteo_insumo_config` guarda
+          # qué contar, con el nombre y la unidad copiados. Los costos
+          # (`insumo`, `compra_insumo`) siguen aislados en el bucket
+          # `costos_insumos`, filtrado por rol = 'administradora'.
           - select * from movimiento_stock where bucket.activa = 1
           - select * from conteo_insumo_config where bucket.activa = 1
           # Migración 0032 (Fase 2 v2): catálogo de platos y menú del día.
-          # Sin montos ni recetas: ambos roles los necesitan (la Encargada
-          # elige el menú del día en 2 toques sin ver precios ni ingredientes).
+          # Sin montos ni recetas: se replican en el bucket operativo para
+          # elegir el menú del día en 2 toques.
           - select * from plato where bucket.activa = 1
           - select * from menu_dia where bucket.activa = 1
-          # Sprint 4 (EP-04): insumo/compra_insumo ya estaban
-          # correctamente restringidos solo a Administradora por RLS en
-          # Postgres (decisión E), pero PowerSync los replica a TODOS
-          # los dispositivos igual (bypassa RLS) — mismo defecto que
-          # tarifa_convenida, nunca se había verificado hasta ahora. Se
-          # mueven a un bucket parametrizado por rol (costos_insumos).
+          # Sprint 4 (EP-04): insumo/compra_insumo viven en un bucket
+          # parametrizado por rol = 'administradora' y activa = true
+          # (`costos_insumos`), porque PowerSync replica con BYPASSRLS.
 
-      # contrato_empresa completo, UNA sola fuente por rol (nunca dos
-      # buckets a la vez para la misma tabla — ver el comentario en
-      # "operacion" arriba sobre por qué eso rompe la fila entera, no
-      # solo la columna sensible). Cada dispositivo recibe exactamente
-      # uno de estos dos buckets según su rol real en la tabla usuario
-      # (lookup vía request.user_id(), el "sub" del JWT) — la Encargada
-      # nunca recibe tarifa_convenida, ni siquiera como columna
-      # presente en null; a la Administradora SÍ le llega el valor
-      # real. PowerSync bypassa RLS de Postgres al replicar (rol propio
-      # BYPASSRLS): esta es la única barrera real contra ese bypass.
-      contrato_empresa_encargada:
-        parameters: SELECT 1 as puede_ver FROM usuario WHERE usuario.auth_uid = request.user_id() AND usuario.rol = 'encargada' AND usuario.activa = true
-        data:
-          - SELECT id, empresa_id, vigencia_desde, vigencia_hasta, headcount, creado_por, created_at FROM contrato_empresa WHERE bucket.puede_ver = 1
-
-      # Migración 0026: incluye_desayuno/incluye_almuerzo/incluye_cena y
-      # condicion_tributaria son la misma condición económica
-      # confidencial que tarifa_convenida (describen la tarifa pactada,
-      # no datos operativos) — mismo tratamiento: solo administradora.
+      # contrato_empresa completo (incluye tarifa_convenida,
+      # incluye_desayuno/almuerzo/cena y condicion_tributaria, migración
+      # 0026). Filtrado por rol = 'administradora' y activa = true:
+      # PowerSync replica con BYPASSRLS y el rol único retiró el bucket
+      # parcial que existía para el rol antiguo.
       contrato_empresa_administradora:
         parameters: SELECT 1 as puede_ver FROM usuario WHERE usuario.auth_uid = request.user_id() AND usuario.rol = 'administradora' AND usuario.activa = true
         data:
           - SELECT id, empresa_id, vigencia_desde, vigencia_hasta, headcount, tarifa_convenida, incluye_desayuno, incluye_almuerzo, incluye_cena, condicion_tributaria, creado_por, created_at FROM contrato_empresa WHERE bucket.puede_ver = 1
 
-      # usuario (Sprint 5, HU-36). Dos buckets MUTUAMENTE EXCLUYENTES
-      # por rol — nunca los dos a la vez para la misma tabla, por la
-      # razón explicada en el comentario de "operacion" sobre
-      # contrato_empresa (dos entregas de la misma fila se reemplazan
-      # entre sí en vez de fusionarse).
-      #
-      # La Encargada recibe EXACTAMENTE su propia fila, que es todo lo
-      # que la app necesita de esta tabla para funcionar offline:
-      # resolver su `usuario.id` y completar realizado_por / responsable
-      # / creado_por al escribir. No recibe el directorio de cuentas.
-      usuario_propio_encargada:
-        parameters: SELECT usuario.auth_uid as propio FROM usuario WHERE usuario.auth_uid = request.user_id() AND usuario.rol = 'encargada' AND usuario.activa = true
-        data:
-          - SELECT * FROM usuario WHERE usuario.auth_uid = bucket.propio
-
-      # La Administradora sí recibe el directorio completo: es el dato
-      # que muestra la pestaña Cuentas (HU-36: nombre, correo, rol y
-      # fecha de registro) y tiene que poder consultarlo sin señal.
+      # usuario (Sprint 5, HU-36). Solo cuentas activas con rol
+      # administradora reciben el directorio completo (nombre, correo,
+      # rol y fecha de registro) para la pestaña Cuentas sin señal.
       usuario_directorio_administradora:
         parameters: SELECT 1 as puede_ver FROM usuario WHERE usuario.auth_uid = request.user_id() AND usuario.rol = 'administradora' AND usuario.activa = true
         data:
           - SELECT * FROM usuario WHERE bucket.puede_ver = 1
 
       # cierre_facturacion (Sprint 5, HU-33): lleva total_facturado, que
-      # es dato financiero — mismo criterio que tarifa_convenida y los
-      # costos de insumos (decisión E de CLAUDE.md). Solo Administradora.
+      # es dato financiero — solo cuentas activas con rol administradora.
       cierre_facturacion_administradora:
         parameters: SELECT 1 as puede_ver FROM usuario WHERE usuario.auth_uid = request.user_id() AND usuario.rol = 'administradora' AND usuario.activa = true
         data:
@@ -179,9 +136,9 @@ sync_rules:
           - SELECT * FROM justificacion_descuadre WHERE bucket.puede_ver = 1
 
       # insumo/compra_insumo (Sprint 4, HU-22/23) + Fase 1 v2 (0031):
-      # costos de mercadería, PMP, factores de conversión y umbrales
-      # financieros (`config_costos`) — "la Encargada no ve costos ni
-      # márgenes" (CLAUDE.md, decisión E).
+      # costos de mercadería, PMP, factores de conversión, recetas y
+      # umbrales financieros (`config_costos`). Aislados en bucket
+      # filtrado por rol = 'administradora' y activa = true.
       costos_insumos:
         parameters: SELECT 1 as puede_ver FROM usuario WHERE usuario.auth_uid = request.user_id() AND usuario.rol = 'administradora' AND usuario.activa = true
         data:

@@ -250,15 +250,6 @@ export function ConfigUmbralesCostosModal({ onCerrar }: ConfigUmbralesCostosModa
             cargando={cambiandoFlag === "recetas_habilitado"}
             onToggle={() => handleToggle("recetas_habilitado", interruptores.recetasHabilitado)}
           />
-          <FilaInterruptor
-            titulo="Permitir anotar compras en perfil Día a día"
-            descripcion="Reservado para una etapa futura. Por ahora solo se anotan compras desde Gestión."
-            activo={interruptores.comprasEncargadaHabilitado}
-            cargando={cambiandoFlag === "compras_encargada_habilitado"}
-            onToggle={() =>
-              handleToggle("compras_encargada_habilitado", interruptores.comprasEncargadaHabilitado)
-            }
-          />
         </div>
       </div>
     </Dialogo>
