@@ -1,9 +1,8 @@
 # Propuesta de redacción para las 16 historias que nombran a la Encargada
 
-**Estado: propuesta. Nada de esto está aplicado.**
-`docs/historia_v2/historias_usuario.csv` sigue intacto y es la fuente oficial
-vigente. Este archivo existe para que la revises y decidas. Si lo apruebas, se
-aplica al CSV en un commit aparte.
+**Estado: aplicada en `docs/historia_v2/historias_usuario.csv`.**
+Las 16 historias de usuario aprobadas ya fueron actualizadas en la fuente
+oficial vigente. Este archivo queda como registro de trazabilidad del cambio.
 
 **Por qué.** El sistema tenía dos roles, `administradora` y `encargada`. En la
 pensión trabajan dos personas y las dos son administradoras: María y la señora
