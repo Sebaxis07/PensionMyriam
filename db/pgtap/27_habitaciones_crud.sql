@@ -81,9 +81,15 @@ select lives_ok(
 insert into public.cama (id, habitacion_id, numero) values
   ('50000000-0000-0000-0000-00000000d001', '40000000-0000-0000-0000-00000000d001', 1),
   ('50000000-0000-0000-0000-00000000d002', '40000000-0000-0000-0000-00000000d001', 2);
-insert into public.reserva (id, tipo_cliente, cama_id, huesped_nombre, fecha_inicio, estado, creado_por, uuid_idempotente) values
-  ('60000000-0000-0000-0000-00000000d001', 'turista', '50000000-0000-0000-0000-00000000d001', 'Huésped de prueba 1', '2035-06-01', 'confirmada', '10000000-0000-0000-0000-00000000d001', gen_random_uuid()),
-  ('60000000-0000-0000-0000-00000000d002', 'turista', '50000000-0000-0000-0000-00000000d002', 'Huésped de prueba 2', '2035-06-01', 'confirmada', '10000000-0000-0000-0000-00000000d001', gen_random_uuid());
+-- Las dos reservas van en fechas que NO se traslapan desde la migración
+-- 0044 (Regla 8): una reserva de turista ocupa la pieza completa, así
+-- que dos turistas distintos con fechas traslapadas en la misma pieza
+-- son un estado prohibido. Lo que las pruebas 6 y 7 necesitan es que
+-- las DOS camas tengan reserva activa sobre la misma pieza, no que
+-- coincidan las fechas, así que la intención se conserva entera.
+insert into public.reserva (id, tipo_cliente, cama_id, huesped_nombre, fecha_inicio, fecha_fin, estado, creado_por, uuid_idempotente) values
+  ('60000000-0000-0000-0000-00000000d001', 'turista', '50000000-0000-0000-0000-00000000d001', 'Huésped de prueba 1', '2035-06-01', '2035-06-05', 'confirmada', '10000000-0000-0000-0000-00000000d001', gen_random_uuid()),
+  ('60000000-0000-0000-0000-00000000d002', 'turista', '50000000-0000-0000-0000-00000000d002', 'Huésped de prueba 2', '2035-07-01', '2035-07-05', 'confirmada', '10000000-0000-0000-0000-00000000d001', gen_random_uuid());
 
 -- 6) No se puede desactivar con reservas futuras/en curso.
 select throws_ok(
