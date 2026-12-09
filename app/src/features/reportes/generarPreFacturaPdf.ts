@@ -143,7 +143,7 @@ export function construirDocDefinicionPreFactura(datos: DatosPreFactura): TDocum
         ]
       },
       { text: "", margin: [0, 10, 0, 0] },
-      { canvas: [{ type: "line", x1: 0, y1: 0, x2: 542, y2: 0, lineWidth: 1.5, lineColor: "#B45309" }] },
+      { canvas: [{ type: "line", x1: 0, y1: 0, x2: 542, y2: 0, lineWidth: 1.5, lineColor: "#1665B5" }] },
       { text: "", margin: [0, 10, 0, 0] },
 
       // Información de la Empresa Cliente
@@ -154,7 +154,7 @@ export function construirDocDefinicionPreFactura(datos: DatosPreFactura): TDocum
           body: [
             [
               {
-                fillColor: "#F9FAFB",
+                fillColor: "#F4EFE2",
                 stack: [
                   {
                     columns: [
@@ -366,28 +366,28 @@ export function construirDocDefinicionPreFactura(datos: DatosPreFactura): TDocum
       }
     ],
     styles: {
-      headerMarca: { fontSize: 13, bold: true, color: "#92400E" },
-      tituloPrivacidad: { fontSize: 10, bold: true, color: "#731D0A", margin: [0, 0, 0, 5] },
-      textoPrivacidad: { fontSize: 9, color: "#2a2418", lineHeight: 1.3 },
-      subMarca: { fontSize: 9, color: "#78350F" },
-      metaMarca: { fontSize: 7.5, color: "#6B7280" },
-      tituloDoc: { fontSize: 13, bold: true, color: "#1F2937" },
-      metaDocDestacado: { fontSize: 9.5, bold: true, color: "#92400E" },
-      metaDoc: { fontSize: 8, color: "#4B5563" },
+      headerMarca: { fontSize: 13, bold: true, color: "#0F4C8A" },
+      tituloPrivacidad: { fontSize: 10, bold: true, color: "#0F4C8A", margin: [0, 0, 0, 5] },
+      textoPrivacidad: { fontSize: 9, color: "#161616", lineHeight: 1.3 },
+      subMarca: { fontSize: 9, color: "#1665B5" },
+      metaMarca: { fontSize: 7.5, color: "#5C564A" },
+      tituloDoc: { fontSize: 13, bold: true, color: "#161616" },
+      metaDocDestacado: { fontSize: 9.5, bold: true, color: "#0F4C8A" },
+      metaDoc: { fontSize: 8, color: "#5C564A" },
       cajaInfo: { margin: [0, 5, 0, 5] },
-      textoInfo: { fontSize: 9, color: "#1F2937", lineHeight: 1.3 },
-      seccionTitulo: { fontSize: 10, bold: true, color: "#92400E", margin: [0, 8, 0, 3] },
-      parrafoNota: { fontSize: 8, color: "#4B5563", margin: [0, 0, 0, 5] },
-      parrafoVacio: { fontSize: 8.5, italics: true, color: "#6B7280", margin: [0, 3, 0, 3] },
-      th: { bold: true, fontSize: 8.5, color: "#4B5563", margin: [0, 2, 0, 2] },
-      tdTexto: { fontSize: 8.5, color: "#1F2937", margin: [0, 2, 0, 2] },
-      tdNum: { fontSize: 8.5, color: "#1F2937", alignment: "right", margin: [0, 2, 0, 2] },
-      tdNumTotal: { fontSize: 9, bold: true, color: "#92400E", alignment: "right", margin: [0, 2, 0, 2] },
-      tdTotalLabel: { fontSize: 8.5, bold: true, color: "#4B5563", alignment: "right", margin: [0, 2, 0, 2] },
-      thGranTotal: { fontSize: 10.5, bold: true, color: "#92400E", margin: [0, 4, 0, 4] },
-      tdGranTotal: { fontSize: 13, bold: true, color: "#92400E", alignment: "right", margin: [0, 4, 0, 4] },
-      textoFirma: { fontSize: 8.5, bold: true, color: "#374151", margin: [0, 4, 0, 2] },
-      subFirma: { fontSize: 7.5, color: "#6B7280" }
+      textoInfo: { fontSize: 9, color: "#161616", lineHeight: 1.3 },
+      seccionTitulo: { fontSize: 10, bold: true, color: "#0F4C8A", margin: [0, 8, 0, 3] },
+      parrafoNota: { fontSize: 8, color: "#5C564A", margin: [0, 0, 0, 5] },
+      parrafoVacio: { fontSize: 8.5, italics: true, color: "#5C564A", margin: [0, 3, 0, 3] },
+      th: { bold: true, fontSize: 8.5, color: "#5C564A", margin: [0, 2, 0, 2] },
+      tdTexto: { fontSize: 8.5, color: "#161616", margin: [0, 2, 0, 2] },
+      tdNum: { fontSize: 8.5, color: "#161616", alignment: "right", margin: [0, 2, 0, 2] },
+      tdNumTotal: { fontSize: 9, bold: true, color: "#0F4C8A", alignment: "right", margin: [0, 2, 0, 2] },
+      tdTotalLabel: { fontSize: 8.5, bold: true, color: "#5C564A", alignment: "right", margin: [0, 2, 0, 2] },
+      thGranTotal: { fontSize: 10.5, bold: true, color: "#0F4C8A", margin: [0, 4, 0, 4] },
+      tdGranTotal: { fontSize: 13, bold: true, color: "#0F4C8A", alignment: "right", margin: [0, 4, 0, 4] },
+      textoFirma: { fontSize: 8.5, bold: true, color: "#161616", margin: [0, 4, 0, 2] },
+      subFirma: { fontSize: 7.5, color: "#5C564A" }
     }
   };
 }

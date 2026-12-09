@@ -7,7 +7,7 @@ html, body, #root {
 }
 
 body {
-  @apply bg-brand-sand font-sans text-brand-ink antialiased selection:bg-brand-terracotta/20 selection:text-brand-terracotta-deep;
+  @apply bg-brand-sand font-sans text-brand-ink antialiased selection:bg-brand-mar/20 selection:text-brand-mar-deep;
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -35,7 +35,7 @@ h1, h2, h3, h4 {
   }
   .ui-operativa :where(button):focus-visible,
   .ui-operativa :where(input, select, textarea):focus-visible {
-    outline: 2px solid theme('colors.brand.terracotta-deep');
+    outline: 2px solid theme('colors.brand.mar-deep');
     outline-offset: 3px;
   }
   .ui-operativa :where(button):disabled {
@@ -69,7 +69,7 @@ h1, h2, h3, h4 {
 @layer components {
   .ui-operativa input[type="checkbox"] { width: 24px; height: 24px; flex-shrink: 0; }
   .ui-operativa :where([role="button"], summary):focus-visible {
-    outline: 2px solid theme('colors.brand.terracotta-deep'); outline-offset: 3px;
+    outline: 2px solid theme('colors.brand.mar-deep'); outline-offset: 3px;
   }
   .ui-operativa summary { min-height: 44px; display: flex; align-items: center; }
   .ui-operativa :where([role="button"]) { min-width: 0; }

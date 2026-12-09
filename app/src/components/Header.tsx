@@ -112,7 +112,7 @@ export function Header({
             <img
               src={logo}
               alt="Pensión Señora Myriam"
-              className="h-9 w-9 shrink-0 rounded-xl object-contain p-0.5 bg-white/80 border border-brand-border/50"
+              className="h-9 w-auto max-w-[72px] shrink-0 rounded-xl object-contain px-1.5 py-0.5 bg-white/90 border border-brand-border/60"
             />
             <div className="min-w-0 leading-tight">
               <h1 className="font-display text-lg font-black text-brand-ink truncate">

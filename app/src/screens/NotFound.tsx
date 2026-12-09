@@ -21,13 +21,13 @@ export function NotFound() {
           <img
             src={logo}
             alt="Pensión Señora Myriam"
-            className="h-9 w-9 rounded-xl object-contain drop-shadow-xs p-0.5 bg-white/80 border border-brand-border/60"
+            className="h-9 w-auto max-w-[72px] rounded-xl object-contain drop-shadow-xs px-1.5 py-0.5 bg-white/90 border border-brand-border/60"
           />
           <div>
-            <p className="text-[10px] font-black uppercase tracking-widest text-brand-terracotta leading-none">
-              Pensión Myriam
+            <p className="font-brand text-2xl text-brand-ink leading-none">
+              Pensión Señora Myriam
             </p>
-            <h1 className="font-display text-sm font-extrabold text-brand-ink leading-tight">
+            <h1 className="text-[11px] font-bold uppercase tracking-wider text-brand-arena-text leading-tight mt-0.5">
               Caleta Paposo
             </h1>
           </div>

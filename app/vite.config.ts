@@ -20,11 +20,9 @@ export default defineConfig({
         // pronunciación.
         lang: "es-CL",
         dir: "ltr",
-        // Colores de marca (Guiaestilos/.../styles.css): terracotta y
-        // sand. El terracota se oscureció en P-09 por contraste, ver
-        // app/tailwind.config.js.
-        theme_color: "#BD4126",
-        background_color: "#e1dcd2",
+        // Colores de marca (Guía de estilos Paposo): Mar AA y fondo crema.
+        theme_color: "#1665B5",
+        background_color: "#F4EFE2",
         display: "standalone",
         start_url: "/",
         icons: [

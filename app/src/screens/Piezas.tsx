@@ -154,8 +154,8 @@ export function Piezas({ onLogout }: { onLogout?: () => void }) {
   if (!usuario) {
     return (
       <div className="flex min-h-screen flex-col items-center justify-center bg-brand-sand p-6 text-center">
-        <img src={logo} alt="Pensión Señora Myriam" className="mb-4 h-16 w-16 opacity-80" />
-        <p className="font-display text-lg font-bold text-brand-ink">Pensión Señora Myriam</p>
+        <img src={logo} alt="Pensión Señora Myriam" className="mb-4 h-20 w-auto opacity-90 object-contain" />
+        <p className="font-brand text-3xl text-brand-ink">Pensión Señora Myriam</p>
         <p className="mt-1 text-sm text-brand-muted">Cargando datos locales…</p>
       </div>
     );
@@ -170,12 +170,12 @@ export function Piezas({ onLogout }: { onLogout?: () => void }) {
         <div>
           {/* Marca / Identidad */}
           <div id="tour-logo-identidad-desktop" className="flex items-center gap-3 pb-6 border-b border-brand-border/60">
-            <img src={logo} alt="Logo" className="h-11 w-11 object-contain" />
-            <div>
-              <p className="text-[10px] font-bold uppercase tracking-widest text-brand-terracotta">
+            <img src={logo} alt="Pensión Señora Myriam" className="h-11 w-auto max-w-[78px] object-contain shrink-0" />
+            <div className="min-w-0">
+              <p className="text-[10px] font-bold uppercase tracking-widest text-brand-arena-text">
                 Pensión Familiar
               </p>
-              <h2 className="font-display text-lg font-black leading-tight text-brand-ink">
+              <h2 className="font-brand text-2xl leading-tight text-brand-ink">
                 Señora Myriam
               </h2>
               <p className="text-[11px] text-brand-muted">Paposo, Antofagasta</p>
