@@ -176,7 +176,7 @@ export function CierreMensualModal({
       const res = await conciliarPeriodo(contratoEmpresaId, desde, hasta);
       if (res?.modo === "local") {
         setAvisoReporte(
-          "Se revisó el mes con los datos de este celular. Al volver la señal se confirmará con el otro celular."
+          "Se revisó el mes con los datos de este celular. Al volver la señal se juntarán los registros del otro celular y los números pueden cambiar."
         );
       }
     } catch {

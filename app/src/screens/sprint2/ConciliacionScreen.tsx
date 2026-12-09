@@ -177,7 +177,7 @@ export function ConciliacionScreen({
       const res = await recalcularConciliacion(contratoEmpresaId, fechaSeleccionada);
       setMensajeExito(
         res.modo === "local"
-          ? `Se revisó el ${formatearFechaLegible(fechaSeleccionada)} con los datos de este celular. Al volver la señal se confirmará con el otro celular.`
+          ? `Se revisó el ${formatearFechaLegible(fechaSeleccionada)} con los datos de este celular. Al volver la señal se juntarán los registros del otro celular y los números pueden cambiar.`
           : `¡Listo! Se revisó el ${formatearFechaLegible(fechaSeleccionada)}.`
       );
     } catch (err) {
@@ -205,7 +205,7 @@ export function ConciliacionScreen({
       const res = await conciliarPeriodo(contratoEmpresaId, desde, hasta);
       setMensajeExito(
         res.modo === "local"
-          ? `Se revisaron ${res.diasProcesados} días con los datos de este celular. Al volver la señal se confirmará con el otro celular.`
+          ? `Se revisaron ${res.diasProcesados} días con los datos de este celular. Al volver la señal se juntarán los registros del otro celular y los números pueden cambiar.`
           : `¡Listo! Se revisaron ${res.diasProcesados} días del mes.`
       );
     } catch (err) {

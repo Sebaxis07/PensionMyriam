@@ -1,10 +1,11 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { UpdateType } from "@powersync/web";
 
-const { rpcMock, upsertMock, selectConcMock } = vi.hoisted(() => ({
+const { rpcMock, upsertMock, selectConcMock, selectConcExisteMock } = vi.hoisted(() => ({
   rpcMock: vi.fn(),
   upsertMock: vi.fn(),
-  selectConcMock: vi.fn()
+  selectConcMock: vi.fn(),
+  selectConcExisteMock: vi.fn()
 }));
 
 vi.mock("./supabase", () => ({
@@ -19,7 +20,8 @@ vi.mock("./supabase", () => ({
               eq: () => ({
                 eq: () => ({
                   maybeSingle: () => selectConcMock()
-                })
+                }),
+                limit: () => selectConcExisteMock()
               })
             })
           }),
@@ -45,6 +47,7 @@ describe("SupabaseConnector.uploadData — reconciliación offline de conciliaci
     rpcMock.mockResolvedValue({ data: null, error: null });
     upsertMock.mockResolvedValue({ data: null, error: null });
     selectConcMock.mockResolvedValue({ data: { id: "conc-oficial-servidor" }, error: null });
+    selectConcExisteMock.mockResolvedValue({ data: [], error: null });
   });
 
   it("reemplaza el PUT local de conciliacion_diaria por recalcular_conciliacion en Postgres sin hacer upsert ciego", async () => {
@@ -122,6 +125,74 @@ describe("SupabaseConnector.uploadData — reconciliación offline de conciliaci
       }),
       expect.any(Object)
     );
+    expect(complete).toHaveBeenCalledTimes(1);
+  });
+
+  it("si el segundo celular sube un consumo de un día ya conciliado en Postgres, dispara recalcular_conciliacion", async () => {
+    selectConcExisteMock.mockResolvedValueOnce({ data: [{ id: "conc-ya-existente" }], error: null });
+    const complete = vi.fn(async () => {});
+    const db = {
+      getNextCrudTransaction: vi.fn(async () => ({
+        crud: [
+          {
+            table: "consumo",
+            op: UpdateType.PUT,
+            id: "cons-cel-b-1",
+            opData: {
+              trabajador_id: "trab-1",
+              tipo_consumo: "cena",
+              // 22:30 en America/Santiago (UTC-3 en diciembre) -> corresponde al 2026-12-09, no al 2026-12-10
+              fecha_hora: "2026-12-10T01:30:00.000Z"
+            }
+          }
+        ],
+        complete
+      })),
+      getAll: vi.fn(async () => [{ contrato_empresa_id: "cont-1" }]),
+      execute: vi.fn(async () => {})
+    };
+
+    await new SupabaseConnector().uploadData(db as any);
+
+    expect(upsertMock).toHaveBeenCalledWith(
+      "consumo",
+      expect.objectContaining({ id: "cons-cel-b-1" }),
+      expect.any(Object)
+    );
+    expect(rpcMock).toHaveBeenCalledWith("recalcular_conciliacion", {
+      p_contrato_empresa_id: "cont-1",
+      p_fecha: "2026-12-09"
+    });
+    expect(complete).toHaveBeenCalledTimes(1);
+  });
+
+  it("si se sube un consumo de un día sin conciliación previa en Postgres, no crea conciliación prematura", async () => {
+    selectConcExisteMock.mockResolvedValueOnce({ data: [], error: null });
+    const complete = vi.fn(async () => {});
+    const db = {
+      getNextCrudTransaction: vi.fn(async () => ({
+        crud: [
+          {
+            table: "consumo",
+            op: UpdateType.PUT,
+            id: "cons-cel-b-2",
+            opData: {
+              trabajador_id: "trab-1",
+              tipo_consumo: "almuerzo",
+              fecha_hora: "2026-12-09T16:00:00.000Z"
+            }
+          }
+        ],
+        complete
+      })),
+      getAll: vi.fn(async () => [{ contrato_empresa_id: "cont-1" }]),
+      execute: vi.fn(async () => {})
+    };
+
+    await new SupabaseConnector().uploadData(db as any);
+
+    expect(upsertMock).toHaveBeenCalledTimes(1);
+    expect(rpcMock).not.toHaveBeenCalled();
     expect(complete).toHaveBeenCalledTimes(1);
   });
 });

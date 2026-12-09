@@ -3,6 +3,7 @@ import { UpdateType } from "@powersync/web";
 import { supabase } from "./supabase";
 import { subirCuposEmpresa } from "../features/nomina/subirCuposEmpresa";
 import { clasificarMetaConflicto } from "../features/sync/clasificarConflicto";
+import { fechaSantiago } from "./fechaNegocio";
 import { POWERSYNC_URL } from "./env";
 
 // Tablas de solo inserción que no otorgan GRANT UPDATE en Postgres:
@@ -159,6 +160,7 @@ export class SupabaseConnector implements PowerSyncBackendConnector {
     let ingresoRechazado = false;
     const trabajadoresConReservaRechazada = new Set<string>();
     const conciliacionesRecalculadas = new Set<string>();
+    const consumosSubidos: Array<{ trabajadorId: string; fecha: string }> = [];
 
     async function recalcularEnServidor(contratoId: string, fecha: string): Promise<void> {
       const clave = `${contratoId}|${fecha}`;
@@ -306,6 +308,16 @@ export class SupabaseConnector implements PowerSyncBackendConnector {
                   ...(op.table === "contrato_empresa" ? { ignoreDuplicates: true } : {})
                 })
                 .throwOnError();
+              if (op.table === "consumo" && op.opData?.trabajador_id && op.opData?.fecha_hora) {
+                try {
+                  consumosSubidos.push({
+                    trabajadorId: String(op.opData.trabajador_id),
+                    fecha: fechaSantiago(String(op.opData.fecha_hora))
+                  });
+                } catch {
+                  // fecha_hora inválida: omitir recálculo auxiliar
+                }
+              }
               break;
             case UpdateType.PATCH: {
               // P-06: `count: "exact"` agrega el encabezado Prefer:
@@ -590,6 +602,48 @@ export class SupabaseConnector implements PowerSyncBackendConnector {
           );
         }
       }
+
+      // Dos celulares reconectando casi a la vez: si el otro celular ya había
+      // conciliado este día en Postgres y este celular solo subió consumos sin
+      // abrir Revisión, se dispara recalcular_conciliacion para converger al
+      // total combinado de ambos celulares (sin crear conciliaciones en días
+      // que todavía nadie ha revisado).
+      if (consumosSubidos.length > 0 && typeof database.getAll === "function") {
+        const contratoPorTrabajador = new Map<string, string | null>();
+        const paresRevisados = new Set<string>();
+        for (const item of consumosSubidos) {
+          let contratoId = contratoPorTrabajador.get(item.trabajadorId);
+          if (contratoId === undefined) {
+            const filasTrab = await database.getAll<{ contrato_empresa_id: string | null }>(
+              "select contrato_empresa_id from trabajador where id = ? limit 1",
+              [item.trabajadorId]
+            );
+            contratoId = filasTrab[0]?.contrato_empresa_id ?? null;
+            contratoPorTrabajador.set(item.trabajadorId, contratoId);
+          }
+          if (!contratoId) continue;
+          const clave = `${contratoId}|${item.fecha}`;
+          if (conciliacionesRecalculadas.has(clave) || paresRevisados.has(clave)) continue;
+          paresRevisados.add(clave);
+
+          const tablaConc: any = supabase.from("conciliacion_diaria");
+          if (typeof tablaConc?.select === "function") {
+            const consulta = tablaConc
+              .select("id")
+              .eq("contrato_empresa_id", contratoId)
+              .eq("fecha", item.fecha);
+            if (typeof consulta?.limit === "function") {
+              const { data: existentes, error: errExist } = await consulta.limit(1);
+              if (errExist) {
+                if (clasificarErrorSync(errExist) === "transitorio") throw errExist;
+              } else if (Array.isArray(existentes) && existentes.length > 0) {
+                await recalcularEnServidor(contratoId, item.fecha);
+              }
+            }
+          }
+        }
+      }
+
       await transaction.complete();
     } catch (err) {
       console.error("[PowerSync] Error subiendo transacción (se reintentará):", err);

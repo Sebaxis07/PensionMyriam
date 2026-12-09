@@ -213,6 +213,47 @@ describe("conciliacionLocal — cálculo offline de conciliación diaria y por p
     );
   });
 
+  it("corta el día en America/Santiago: un consumo a las 22:30 Chile (01:30 UTC del día siguiente) pertenece al día chileno", async () => {
+    // 2026-12-10T01:30:00.000Z equivale a 2026-12-09 22:30 en America/Santiago (UTC-3).
+    const consumoNocturnoChile = "2026-12-10T01:30:00.000Z";
+    const rangosConsultados: Array<{ inicio: string; fin: string }> = [];
+
+    const estado: EstadoMock = {
+      contrato: { id: "cont-1", headcount: 1, vigencia_desde: "2026-12-01", vigencia_hasta: "2026-12-31" },
+      consumosPorTipo: [],
+      trabajadoresConCama: 1,
+      conciliaciones: [],
+      justificaciones: [],
+      insertsEnConsumo: 0
+    };
+    const dbBase = crearDbMock(estado);
+    const db: BaseLocalConciliacion = {
+      ...dbBase,
+      getAll: async <T = Record<string, unknown>>(sql: string, params: unknown[] = []): Promise<T[]> => {
+        if (sql.toLowerCase().includes("from consumo c")) {
+          const inicio = String(params[1]);
+          const fin = String(params[2]);
+          rangosConsultados.push({ inicio, fin });
+          const dentroDelDia = consumoNocturnoChile >= inicio && consumoNocturnoChile < fin;
+          return (dentroDelDia ? [{ tipo_consumo: "cena", n: 1 }] : []) as unknown as T[];
+        }
+        return dbBase.getAll<T>(sql, params);
+      }
+    };
+
+    await recalcularConciliacionLocal("cont-1", "2026-12-09", db);
+    await recalcularConciliacionLocal("cont-1", "2026-12-10", db);
+
+    expect(rangosConsultados[0]).toEqual({
+      inicio: "2026-12-09T03:00:00.000Z",
+      fin: "2026-12-10T03:00:00.000Z"
+    });
+    const cena09 = estado.conciliaciones.find((c) => c.fecha === "2026-12-09" && c.tipo === "cena");
+    const cena10 = estado.conciliaciones.find((c) => c.fecha === "2026-12-10" && c.tipo === "cena");
+    expect(cena09?.cantidad_servida).toBe(1);
+    expect(cena10?.cantidad_servida).toBe(0);
+  });
+
   it("clasifica errores de red vs errores de negocio Postgres para el fallback", () => {
     expect(esErrorDeRed(new TypeError("Failed to fetch"))).toBe(true);
     expect(esErrorDeRed({ status: 503, message: "Service Unavailable" })).toBe(true);
