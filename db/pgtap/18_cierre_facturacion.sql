@@ -1,9 +1,8 @@
 -- HU-33 (soporte): `cierre_facturacion` es el hecho que arranca el
 -- plazo de retención de datos personales. Si se pudiera editar o
 -- borrar, se podría estirar o adelantar a voluntad el plazo legal de
--- conservación — por eso es append-only y exclusivo de la
--- Administradora, y por eso no viaja al celular de la Encargada
--- (lleva total_facturado, dato financiero: decisión E de CLAUDE.md).
+-- conservación — por eso es append-only y exclusivo de cuentas activas
+-- con rol Administradora (dato financiero).
 begin;
 select plan(8);
 
@@ -11,11 +10,11 @@ insert into auth.users (id) values
   ('00000000-0000-0000-0000-00000000c001'),
   ('00000000-0000-0000-0000-00000000c002');
 
-insert into public.usuario (id, auth_uid, rol, nombre) values
+insert into public.usuario (id, auth_uid, rol, nombre, activa) values
   ('10000000-0000-0000-0000-00000000c001',
-   '00000000-0000-0000-0000-00000000c001', 'administradora', 'María'),
+   '00000000-0000-0000-0000-00000000c001', 'administradora', 'María', true),
   ('10000000-0000-0000-0000-00000000c002',
-   '00000000-0000-0000-0000-00000000c002', 'encargada', 'Encargada de Registro');
+   '00000000-0000-0000-0000-00000000c002', 'administradora', 'Cuenta desactivada', false);
 
 insert into public.empresa (id, razon_social)
   values ('20000000-0000-0000-0000-00000000c001', 'Minera Paposo SpA');
@@ -86,7 +85,7 @@ select throws_ok(
 );
 
 -- =====================================================================
--- Encargada: ni lo ve ni lo escribe (dato financiero)
+-- Cuenta desactivada: ni lo ve ni lo escribe (dato financiero)
 -- =====================================================================
 set local role authenticated;
 select set_config('request.jwt.claims',
@@ -95,7 +94,7 @@ select set_config('request.jwt.claims',
 select is(
   (select count(*)::int from public.cierre_facturacion),
   0,
-  'la Encargada NO debe ver los cierres de facturación: llevan el monto facturado (decisión E)'
+  'una cuenta desactivada NO debe ver los cierres de facturación'
 );
 
 select throws_ok(
@@ -105,8 +104,9 @@ select throws_ok(
      values ('30000000-0000-0000-0000-00000000c001', 2026, 4, 1,
              '10000000-0000-0000-0000-00000000c002',
              '90000000-0000-0000-0000-00000000c003') $$,
+  '42501',
   null,
-  'la Encargada NO debe poder cerrar la facturación de un período'
+  'una cuenta desactivada NO debe poder cerrar la facturación de un período'
 );
 
 reset role;

@@ -19,7 +19,7 @@ select plan(12);
 insert into auth.users (id) values ('00000000-0000-0000-0000-0000000000e1');
 insert into public.usuario (id, auth_uid, rol, nombre) values
   ('10000000-0000-0000-0000-0000000000e1',
-   '00000000-0000-0000-0000-0000000000e1', 'encargada', 'Encargada');
+   '00000000-0000-0000-0000-0000000000e1', 'administradora', 'Administradora');
 
 -- Habitación con 2 camas, para poder probar "check-in bloqueado si la
 -- pieza ya no está Disponible" sin chocar con el EXCLUDE de reserva.

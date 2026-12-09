@@ -42,7 +42,7 @@ begin
   -- -------------------------------------------------------------------
   if not exists (select 1 from auth.users where email = 'encargada.demo@pension-local.test') then
     perform public.crear_cuenta_usuario(
-      'encargada.demo@pension-local.test', 'DemoPension2026!', 'Segunda administradora (cuenta de demostración)', 'encargada'
+      'encargada.demo@pension-local.test', 'DemoPension2026!', 'Segunda administradora (cuenta de demostración)', 'administradora'
     );
   end if;
 

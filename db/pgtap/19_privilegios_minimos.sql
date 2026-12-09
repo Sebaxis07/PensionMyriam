@@ -136,7 +136,7 @@ select isnt_empty(
   $$ select 1 from information_schema.role_table_grants
       where table_schema = 'public' and grantee = 'authenticated'
         and table_name = 'consumo' and privilege_type = 'INSERT' $$,
-  'la Encargada debe seguir pudiendo registrar consumo'
+  'authenticated debe seguir pudiendo registrar consumo'
 );
 
 -- El conector sube cada inserción como upsert (INSERT … ON CONFLICT DO
@@ -151,7 +151,7 @@ select isnt_empty(
 );
 
 -- Y la restricción de columna de 0015 sobrevive al revoke/regrant: la
--- tarifa convenida no vuelve a quedar legible para la Encargada.
+-- tarifa convenida no vuelve a quedar legible por SELECT directo a tabla.
 select is_empty(
   $$ select 1 from information_schema.column_privileges
       where table_schema = 'public' and grantee = 'authenticated'

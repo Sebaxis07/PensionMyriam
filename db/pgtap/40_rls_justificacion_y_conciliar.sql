@@ -5,9 +5,9 @@ insert into auth.users(id) values
   ('00000000-0000-0000-0000-00000000fc01'),
   ('00000000-0000-0000-0000-00000000fc02');
 
-insert into public.usuario(id, auth_uid, rol, nombre) values
-  ('10000000-0000-0000-0000-00000000fc01', '00000000-0000-0000-0000-00000000fc01', 'administradora', 'Gestión prueba'),
-  ('10000000-0000-0000-0000-00000000fc02', '00000000-0000-0000-0000-00000000fc02', 'encargada', 'Día a día prueba');
+insert into public.usuario(id, auth_uid, rol, nombre, activa) values
+  ('10000000-0000-0000-0000-00000000fc01', '00000000-0000-0000-0000-00000000fc01', 'administradora', 'Administradora prueba', true),
+  ('10000000-0000-0000-0000-00000000fc02', '00000000-0000-0000-0000-00000000fc02', 'administradora', 'Cuenta desactivada prueba', false);
 
 insert into public.empresa(id, razon_social, rut) values
   ('20000000-0000-0000-0000-00000000fc01', 'Minera Conciliación SpA', '77.993.001-2');
@@ -28,14 +28,14 @@ select lives_ok(
   'pg_cron / superusuario sin JWT puede ejecutar conciliar_dia()'
 );
 
--- 2. Perfil Día a día (encargada) NO ve, NO inserta, NO edita justificacion_descuadre y NO puede llamar conciliar_dia()
+-- 2. Cuenta desactivada NO ve, NO inserta, NO edita justificacion_descuadre y NO puede llamar conciliar_dia()
 set local role authenticated;
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-00000000fc02"}', true);
 
 select is(
   (select count(*)::int from public.justificacion_descuadre where id = '70000000-0000-0000-0000-00000000fc01'),
   0,
-  'Día a día no ve filas de justificacion_descuadre'
+  'Cuenta desactivada no ve filas de justificacion_descuadre'
 );
 
 select throws_ok(
@@ -43,7 +43,7 @@ select throws_ok(
     values ('60000000-0000-0000-0000-00000000fc01', 'turno_extra', 'Supervisor Intruso', '10000000-0000-0000-0000-00000000fc02')$$,
   '42501',
   null,
-  'Día a día no puede insertar en justificacion_descuadre'
+  'Cuenta desactivada no puede insertar en justificacion_descuadre'
 );
 
 update public.justificacion_descuadre
@@ -54,7 +54,7 @@ select throws_ok(
   $$select public.conciliar_dia('2030-03-10')$$,
   '42501',
   null,
-  'Día a día no puede ejecutar conciliar_dia()'
+  'Cuenta desactivada no puede ejecutar conciliar_dia()'
 );
 
 -- 3. Perfil Gestión (administradora) SÍ ve, inserta, edita justificacion_descuadre y ejecuta conciliar_dia()

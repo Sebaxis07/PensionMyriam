@@ -5,9 +5,9 @@ insert into auth.users(id) values
   ('00000000-0000-0000-0000-00000000dc01'),
   ('00000000-0000-0000-0000-00000000dc02');
 
-insert into public.usuario(id, auth_uid, rol, nombre) values
-  ('10000000-0000-0000-0000-00000000dc01', '00000000-0000-0000-0000-00000000dc01', 'administradora', 'Gestión prueba'),
-  ('10000000-0000-0000-0000-00000000dc02', '00000000-0000-0000-0000-00000000dc02', 'encargada', 'Día a día prueba');
+insert into public.usuario(id, auth_uid, rol, nombre, activa) values
+  ('10000000-0000-0000-0000-00000000dc01', '00000000-0000-0000-0000-00000000dc01', 'administradora', 'Administradora prueba', true),
+  ('10000000-0000-0000-0000-00000000dc02', '00000000-0000-0000-0000-00000000dc02', 'administradora', 'Cuenta desactivada prueba', false);
 
 insert into public.insumo(id, nombre, categoria, unidad_medida, unidad_base) values
   ('80000000-0000-0000-0000-00000000dc01', 'Arroz Prueba Tardía', 'abarrotes', 'g', 'g');
@@ -86,14 +86,14 @@ select throws_ok(
   'declaracion_sin_compras no permite DELETE'
 );
 
--- 6. Perfil Día a día no lee ni inserta declaracion_sin_compras
+-- 6. Cuenta desactivada no lee ni inserta declaracion_sin_compras
 set local role authenticated;
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-00000000dc02"}', true);
 
 select is(
   (select count(*)::int from public.declaracion_sin_compras where id = '90000000-0000-0000-0000-00000000dc01'),
   0,
-  'Día a día no ve declaraciones de semana sin compras'
+  'Cuenta desactivada no ve declaraciones de semana sin compras'
 );
 
 select throws_ok(
@@ -106,7 +106,7 @@ select throws_ok(
     )$$,
   '42501',
   null,
-  'Día a día no puede insertar en declaracion_sin_compras'
+  'Cuenta desactivada no puede insertar en declaracion_sin_compras'
 );
 
 -- 7. Compra en compra_insumo: fecha futura rechazada (23514) y compra tardía aceptada con PMP

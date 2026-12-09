@@ -89,14 +89,14 @@ begin
   end if;
 
   -- ===================================================================
-  -- USUARIOS EXISTENTES (Administradora y Encargada)
+  -- USUARIOS EXISTENTES (dos cuentas administradoras)
   -- ===================================================================
   select id into v_admin from public.usuario where rol = 'administradora' order by created_at asc limit 1;
   if v_admin is null then
     raise exception 'No existe una cuenta Administradora en public.usuario. Crea la cuenta inicial primero.';
   end if;
 
-  select id into v_encargada from public.usuario where rol = 'encargada' order by created_at asc limit 1;
+  select id into v_encargada from public.usuario where rol = 'administradora' and id <> v_admin order by created_at asc limit 1;
   if v_encargada is null then
     v_encargada := v_admin;
   end if;

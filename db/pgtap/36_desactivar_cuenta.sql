@@ -15,15 +15,19 @@ select plan(15);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-00000000e001', 'maria37@pension-myriam.local'),
-  ('00000000-0000-0000-0000-00000000e002', 'encargada37@pension-myriam.local');
+  ('00000000-0000-0000-0000-00000000e002', 'myriam37@pension-myriam.local'),
+  ('00000000-0000-0000-0000-00000000e003', 'desactivada37@pension-myriam.local');
 
-insert into public.usuario (id, auth_uid, rol, nombre, email) values
+insert into public.usuario (id, auth_uid, rol, nombre, email, activa) values
   ('10000000-0000-0000-0000-00000000e001',
    '00000000-0000-0000-0000-00000000e001', 'administradora', 'María',
-   'maria37@pension-myriam.local'),
+   'maria37@pension-myriam.local', true),
   ('10000000-0000-0000-0000-00000000e002',
-   '00000000-0000-0000-0000-00000000e002', 'encargada', 'Encargada de Registro',
-   'encargada37@pension-myriam.local');
+   '00000000-0000-0000-0000-00000000e002', 'administradora', 'Myriam',
+   'myriam37@pension-myriam.local', true),
+  ('10000000-0000-0000-0000-00000000e003',
+   '00000000-0000-0000-0000-00000000e003', 'administradora', 'Cuenta desactivada',
+   'desactivada37@pension-myriam.local', false);
 
 -- =====================================================================
 -- Estado de la cuenta
@@ -44,7 +48,7 @@ set local role authenticated;
 select set_config('request.jwt.claims',
   json_build_object('sub', '00000000-0000-0000-0000-00000000e002')::text, true);
 
-select is(app.rol(), 'encargada', 'una cuenta activa conserva su rol');
+select is(app.rol(), 'administradora', 'una cuenta activa conserva su rol');
 
 reset role;
 update public.usuario set activa = false
@@ -79,22 +83,22 @@ update public.usuario set activa = true
  where id in ('10000000-0000-0000-0000-00000000e001', '10000000-0000-0000-0000-00000000e002');
 
 -- =====================================================================
--- Autorización: solo la Administradora
+-- Autorización: una cuenta desactivada no puede desactivar ni reactivar
 -- =====================================================================
 set local role authenticated;
 select set_config('request.jwt.claims',
-  json_build_object('sub', '00000000-0000-0000-0000-00000000e002')::text, true);
+  json_build_object('sub', '00000000-0000-0000-0000-00000000e003')::text, true);
 
 select throws_ok(
   $$ select public.desactivar_cuenta_usuario('10000000-0000-0000-0000-00000000e001') $$,
   '42501', null,
-  'la Encargada NO puede desactivar cuentas, menos aún la de la Administradora'
+  'una cuenta desactivada NO puede desactivar cuentas'
 );
 
 select throws_ok(
   $$ select public.reactivar_cuenta_usuario('10000000-0000-0000-0000-00000000e001') $$,
   '42501', null,
-  'la Encargada NO puede reactivar cuentas'
+  'una cuenta desactivada NO puede reactivar cuentas'
 );
 
 -- =====================================================================

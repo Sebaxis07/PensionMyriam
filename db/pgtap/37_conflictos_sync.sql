@@ -10,7 +10,7 @@ insert into auth.users (id) values
 
 insert into public.usuario (id, auth_uid, rol, nombre) values
   ('10000000-0000-0000-0000-0000000000f1', '00000000-0000-0000-0000-0000000000f1', 'administradora', 'María'),
-  ('10000000-0000-0000-0000-0000000000f2', '00000000-0000-0000-0000-0000000000f2', 'encargada', 'Encargada');
+  ('10000000-0000-0000-0000-0000000000f2', '00000000-0000-0000-0000-0000000000f2', 'administradora', 'Myriam');
 
 -- Habitaciones y camas aisladas para las pruebas
 insert into public.habitacion (id, numero, capacidad) values

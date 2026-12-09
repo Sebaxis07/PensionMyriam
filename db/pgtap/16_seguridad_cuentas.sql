@@ -22,15 +22,15 @@ select plan(7);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-00000000f001', 'maria@pension-myriam.local'),
-  ('00000000-0000-0000-0000-00000000f002', 'encargada@pension-myriam.local');
+  ('00000000-0000-0000-0000-00000000f002', 'desactivada@pension-myriam.local');
 
-insert into public.usuario (id, auth_uid, rol, nombre, email) values
+insert into public.usuario (id, auth_uid, rol, nombre, email, activa) values
   ('10000000-0000-0000-0000-00000000f001',
    '00000000-0000-0000-0000-00000000f001', 'administradora', 'María',
-   'maria@pension-myriam.local'),
+   'maria@pension-myriam.local', true),
   ('10000000-0000-0000-0000-00000000f002',
-   '00000000-0000-0000-0000-00000000f002', 'encargada', 'Encargada de Registro',
-   'encargada@pension-myriam.local');
+   '00000000-0000-0000-0000-00000000f002', 'administradora', 'Cuenta desactivada',
+   'desactivada@pension-myriam.local', false);
 
 -- =====================================================================
 -- HU-36: la tabla debe poder responder "nombre, correo, rol y fecha de
@@ -49,14 +49,14 @@ select is(
 
 select throws_ok(
   $$ insert into public.usuario (auth_uid, rol, nombre, email)
-     values ('00000000-0000-0000-0000-00000000f003', 'encargada', 'Otra',
+     values ('00000000-0000-0000-0000-00000000f003', 'administradora', 'Otra',
              'MARIA@pension-myriam.local') $$,
   null,
   'un mismo correo no puede quedar en dos cuentas, ni cambiando mayúsculas (GoTrue normaliza a minúsculas)'
 );
 
 -- =====================================================================
--- HU-35: escalamiento de privilegios — la Encargada NO crea cuentas
+-- HU-35: autorización real — una cuenta desactivada NO crea cuentas
 -- =====================================================================
 set local role authenticated;
 select set_config('request.jwt.claims',
@@ -67,16 +67,16 @@ select throws_ok(
        'intrusa@pension-myriam.local', 'ClaveLargaSegura2026', 'Intrusa', 'administradora') $$,
   '42501',
   null,
-  'REGRESIÓN: la Encargada NO debe poder crear cuentas, menos aún de rol administradora (HU-35)'
+  'REGRESIÓN: una cuenta desactivada NO debe poder crear cuentas nuevas (HU-35)'
 );
+
+reset role;
 
 select is(
   (select count(*)::int from public.usuario where email = 'intrusa@pension-myriam.local'),
   0,
-  'tras el intento de la Encargada no debe existir ninguna cuenta nueva'
+  'tras el intento rechazado no debe existir ninguna cuenta nueva'
 );
-
-reset role;
 
 -- =====================================================================
 -- HU-35: la Administradora sí, con la política de 12 caracteres
@@ -87,7 +87,7 @@ select set_config('request.jwt.claims',
 
 select throws_ok(
   $$ select public.crear_cuenta_usuario(
-       'rosa@pension-myriam.local', 'Corta123', 'Rosa Alvarado', 'encargada') $$,
+       'rosa@pension-myriam.local', 'Corta123', 'Rosa Alvarado', 'administradora') $$,
   '22023',
   null,
   'una contraseña de menos de 12 caracteres debe rechazarse (HU-35: política propia sobre el mínimo de 8 de OWASP ASVS 5.0)'
@@ -98,7 +98,7 @@ select throws_ok(
        'rosa@pension-myriam.local', 'ClaveLargaSegura2026', 'Rosa Alvarado', 'superadmin') $$,
   '22023',
   null,
-  'un rol fuera de administradora/encargada debe rechazarse'
+  'un rol distinto de administradora debe rechazarse'
 );
 
 reset role;
