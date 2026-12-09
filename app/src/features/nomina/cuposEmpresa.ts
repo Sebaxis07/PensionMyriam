@@ -16,8 +16,13 @@ export async function reservarCuposEmpresa(entrada:z.infer<typeof ReservarSchema
     const usados=new Set(existentes.map(r=>r.cupo_numero));
     for(const cama of datos.camas){
       const disponibles=await tx.getAll<{id:string}>(`select c.id from cama c join habitacion h on h.id=c.habitacion_id
-        where c.id=? and h.estado<>'en_mantencion' and not exists(select 1 from reserva r where r.cama_id=c.id and r.estado='confirmada'
-        and date(r.fecha_inicio)<=date(?) and (r.fecha_fin is null or date(r.fecha_fin)>=date(?)))`,[cama,contrato.vigencia_hasta??"9999-12-31",contrato.vigencia_desde]);
+        where c.id=? and h.estado<>'en_mantencion'
+        and not exists(select 1 from reserva r where r.cama_id=c.id and r.estado='confirmada'
+          and date(r.fecha_inicio)<=date(?) and (r.fecha_fin is null or date(r.fecha_fin)>=date(?)))
+        and not exists(select 1 from reserva r2 join cama c2 on c2.id=r2.cama_id
+          where c2.habitacion_id=c.habitacion_id and r2.estado='confirmada'
+            and (r2.tipo_cliente='turista' or r2.contrato_empresa_id is null or r2.contrato_empresa_id<>?)
+            and date(r2.fecha_inicio)<=date(?) and (r2.fecha_fin is null or date(r2.fecha_fin)>=date(?)))`,[cama,contrato.vigencia_hasta??"9999-12-31",contrato.vigencia_desde,datos.contratoId,contrato.vigencia_hasta??"9999-12-31",contrato.vigencia_desde]);
       if(!disponibles.length)throw new Error("Una cama ya no está disponible durante todo el contrato. Revisa tu selección.");
       let numero=1;while(usados.has(numero))numero++;usados.add(numero);
       await tx.execute(`insert into reserva (id,tipo_cliente,cama_id,contrato_empresa_id,cupo_numero,fecha_inicio,fecha_fin,estado,creado_por,uuid_idempotente,created_at)

@@ -11,7 +11,12 @@ const mocks = vi.hoisted(() => ({
   resolverUno: vi.fn().mockResolvedValue(undefined),
   resolverTodos: vi.fn().mockResolvedValue(undefined),
   marcarAvisoUno: vi.fn().mockResolvedValue(undefined),
-  marcarAvisoTodos: vi.fn().mockResolvedValue(undefined)
+  marcarAvisoTodos: vi.fn().mockResolvedValue(undefined),
+  abrirWhatsAppDesplazamiento: vi.fn()
+}));
+
+vi.mock("../features/reservas/compartirWhatsApp", () => ({
+  abrirWhatsAppDesplazamiento: mocks.abrirWhatsAppDesplazamiento
 }));
 
 vi.mock("../features/sync/operacionesRechazadas", async () => {
@@ -227,6 +232,59 @@ describe("RevisionScreen (Fase 2)", () => {
     expect(onVerTrabajador).toHaveBeenCalledWith({
       contratoEmpresaId: "cont-1",
       trabajadorId: "trab-1"
+    });
+  });
+
+  it("muestra alerta prioritaria roja con contacto y botones WhatsApp + Reubicar cuando una empresa desplaza a un turista", () => {
+    mocks.avisos = [
+      {
+        id: "aviso-prioritario-1",
+        destinatario_id: "u-admin",
+        tipo: "turista_desplazado_por_empresa",
+        severidad: "rojo",
+        habitacion_id: "hab-4",
+        habitacion_numero: 4,
+        fecha_hora: new Date().toISOString(),
+        detalle_json: JSON.stringify({
+          huesped_nombre: "Carlos Soto",
+          huesped_telefono: "+56912345678",
+          fecha_inicio: "2026-08-10",
+          fecha_fin: "2026-08-12"
+        }),
+        resuelto: 0,
+        resuelto_en: null
+      }
+    ];
+
+    const onReservarOtraCama = vi.fn();
+    render(
+      <RevisionScreen
+        usuarioId="u-admin"
+        usuarioRol="administradora"
+        onVolver={() => {}}
+        onIrAPieza={() => {}}
+        onReservarOtraCama={onReservarOtraCama}
+        onVerTrabajador={() => {}}
+      />
+    );
+
+    expect(screen.getByText(/Prioritario · Turista desplazado por empresa/i)).toBeVisible();
+    expect(screen.getByText(/Carlos Soto/i)).toBeVisible();
+    expect(screen.getByText(/\+56912345678/)).toBeVisible();
+
+    fireEvent.click(screen.getByRole("button", { name: "Avisar por WhatsApp" }));
+    expect(mocks.abrirWhatsAppDesplazamiento).toHaveBeenCalledWith({
+      huespedNombre: "Carlos Soto",
+      telefonoDestino: "+56912345678",
+      habitacionNumero: 4,
+      fechaInicio: "2026-08-10",
+      fechaFin: "2026-08-12"
+    });
+
+    fireEvent.click(screen.getByRole("button", { name: "Reubicar en otra pieza" }));
+    expect(onReservarOtraCama).toHaveBeenCalledWith({
+      fechaInicio: "2026-08-10",
+      fechaFin: "2026-08-12"
     });
   });
 });

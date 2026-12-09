@@ -149,7 +149,11 @@ export function Reservar({
       const camasHab = camas.filter((c) => c.habitacion_id === hab.id);
       const camasLibres = camasHab.filter((c) => !camasOcupadasIds.has(c.id));
       const enMantencion = hab.estado === "en_mantencion";
-      const disponible = !enMantencion && camasLibres.length > 0;
+      // Regla oficial (migración 0044): prohibido compartir habitaciones entre
+      // desconocidos. Una reserva de turista ocupa la habitación completa, por
+      // lo que solo está disponible si TODAS sus camas están libres.
+      const disponible =
+        !enMantencion && camasHab.length > 0 && camasLibres.length === camasHab.length;
 
       mapa.set(hab.id, {
         habitacion: hab,
@@ -222,7 +226,7 @@ export function Reservar({
           )} al ${formatearFechaCorta(primerOcupante.hasta || "indefinido")})`
         : "ocupada";
       setMensajeBloqueo(
-        `La Pieza #${estado.habitacion.numero} no tiene camas libres en el rango seleccionado: ${periodoTexto}.`
+        `La Pieza #${estado.habitacion.numero} no está disponible (no se comparten habitaciones entre desconocidos): ${periodoTexto}.`
       );
       return;
     }
@@ -257,12 +261,13 @@ export function Reservar({
     try {
       await powersync.execute(
         `insert into reserva
-           (id, tipo_cliente, cama_id, huesped_nombre, fecha_inicio, fecha_fin, estado, creado_por, uuid_idempotente, created_at)
-         values (?, 'turista', ?, ?, ?, ?, 'confirmada', ?, ?, ?)`,
+           (id, tipo_cliente, cama_id, huesped_nombre, huesped_telefono, fecha_inicio, fecha_fin, estado, creado_por, uuid_idempotente, created_at)
+         values (?, 'turista', ?, ?, ?, ?, ?, 'confirmada', ?, ?, ?)`,
         [
           nuevoId,
           camaElegida.id,
           nombre.trim(),
+          telefono.trim() || null,
           desde,
           hasta || null,
           usuarioId,

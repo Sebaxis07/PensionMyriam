@@ -9,6 +9,7 @@ import { powersync, connectPowerSync } from "../lib/powersync";
 import { useQuery } from "@powersync/react";
 import { useOperacionesRechazadas, resolverOperacionRechazada } from "../features/sync/operacionesRechazadas";
 import { useAvisosConflicto, marcarAvisoConflictoResuelto } from "../features/sync/avisosConflicto";
+import { abrirWhatsAppDesplazamiento } from "../features/reservas/compartirWhatsApp";
 import {
   IconAlertTriangle,
   IconClose,
@@ -260,6 +261,26 @@ export function SyncStatusModal({ usuarioId, onCerrar }: SyncStatusModalProps) {
               {avisosAmarillos.length} aviso(s) por revisar
             </h4>
             {avisosAmarillos.map((aviso) => {
+              const esDesplazamiento = aviso.tipo === "turista_desplazado_por_empresa";
+              let detalle: Record<string, unknown> = {};
+              if (aviso.detalle_json) {
+                try {
+                  const parsed = JSON.parse(aviso.detalle_json);
+                  if (parsed && typeof parsed === "object") detalle = parsed as Record<string, unknown>;
+                } catch {
+                  detalle = {};
+                }
+              }
+              const huespedNombre =
+                typeof detalle.huesped_nombre === "string" && detalle.huesped_nombre.trim()
+                  ? detalle.huesped_nombre.trim()
+                  : "el turista";
+              const huespedTelefono =
+                typeof detalle.huesped_telefono === "string" && detalle.huesped_telefono.trim()
+                  ? detalle.huesped_telefono.trim()
+                  : null;
+              const fechaInicio = typeof detalle.fecha_inicio === "string" ? detalle.fecha_inicio : null;
+              const fechaFin = typeof detalle.fecha_fin === "string" ? detalle.fecha_fin : null;
               const etiquetaPieza = aviso.habitacion_numero
                 ? `La pieza ${aviso.habitacion_numero}`
                 : "Esa pieza";
@@ -276,16 +297,28 @@ export function SyncStatusModal({ usuarioId, onCerrar }: SyncStatusModalProps) {
               return (
                 <article
                   key={aviso.id}
-                  className="space-y-3 rounded-2xl border border-amber-400 bg-amber-50/90 p-4"
+                  className={`space-y-3 rounded-2xl border p-4 ${
+                    esDesplazamiento
+                      ? "border-red-400 bg-red-50/90"
+                      : "border-amber-400 bg-amber-50/90"
+                  }`}
                 >
                   <div className="flex items-start gap-2.5">
                     <IconAlertTriangle
                       aria-hidden="true"
-                      className="mt-1 h-5 w-5 shrink-0 text-amber-700"
+                      className={`mt-1 h-5 w-5 shrink-0 ${
+                        esDesplazamiento ? "text-red-700" : "text-amber-700"
+                      }`}
                     />
                     <div className="min-w-0">
-                      <p className="text-xs font-bold uppercase tracking-wide text-amber-900">
-                        Aviso · Quedó distinto a lo pedido
+                      <p
+                        className={`text-xs font-bold uppercase tracking-wide ${
+                          esDesplazamiento ? "text-red-900" : "text-amber-900"
+                        }`}
+                      >
+                        {esDesplazamiento
+                          ? "Prioritario · Turista desplazado por empresa"
+                          : "Aviso · Quedó distinto a lo pedido"}
                       </p>
                       <h5 className="mt-1 font-display text-lg font-bold text-brand-ink">
                         {aviso.habitacion_numero ? `Pieza ${aviso.habitacion_numero}` : "Habitación"}
@@ -294,13 +327,45 @@ export function SyncStatusModal({ usuarioId, onCerrar }: SyncStatusModalProps) {
                     </div>
                   </div>
                   <div className="space-y-1.5 text-sm leading-relaxed text-brand-ink">
-                    <p>
-                      {etiquetaPieza} estaba marcada en mantención, pero ya tenía un huésped adentro.
-                    </p>
-                    <p className="font-semibold text-brand-ink">
-                      Quedó ocupada. Revisa si hay que cambiarlo de pieza.
-                    </p>
+                    {esDesplazamiento ? (
+                      <>
+                        <p>
+                          La reserva de <strong>{huespedNombre}</strong>
+                          {huespedTelefono ? ` (Tel: ${huespedTelefono})` : ""} en{" "}
+                          {etiquetaPieza.toLowerCase()} fue desplazada por prioridad comercial de una empresa contratista.
+                        </p>
+                        <p className="font-semibold text-brand-ink">
+                          Reubica al turista en otra pieza o avísale por WhatsApp.
+                        </p>
+                      </>
+                    ) : (
+                      <>
+                        <p>
+                          {etiquetaPieza} estaba marcada en mantención, pero ya tenía un huésped adentro.
+                        </p>
+                        <p className="font-semibold text-brand-ink">
+                          Quedó ocupada. Revisa si hay que cambiarlo de pieza.
+                        </p>
+                      </>
+                    )}
                   </div>
+                  {esDesplazamiento && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        abrirWhatsAppDesplazamiento({
+                          huespedNombre,
+                          telefonoDestino: huespedTelefono,
+                          habitacionNumero: aviso.habitacion_numero,
+                          fechaInicio,
+                          fechaFin
+                        })
+                      }
+                      className="min-h-11 w-full rounded-xl bg-emerald-700 px-4 py-3 text-sm font-bold text-white"
+                    >
+                      Avisar por WhatsApp
+                    </button>
+                  )}
                   <button
                     type="button"
                     disabled={resolviendoId === aviso.id}
@@ -310,7 +375,9 @@ export function SyncStatusModal({ usuarioId, onCerrar }: SyncStatusModalProps) {
                         setErrorRevision("No se pudo marcar el aviso. Intenta nuevamente.")
                       );
                     }}
-                    className="min-h-11 w-full rounded-xl bg-amber-700 px-4 py-3 text-sm font-bold text-white disabled:opacity-50"
+                    className={`min-h-11 w-full rounded-xl px-4 py-3 text-sm font-bold text-white disabled:opacity-50 ${
+                      esDesplazamiento ? "bg-red-700" : "bg-amber-700"
+                    }`}
                   >
                     {resolviendoId === aviso.id ? "Guardando…" : "Entendido"}
                   </button>

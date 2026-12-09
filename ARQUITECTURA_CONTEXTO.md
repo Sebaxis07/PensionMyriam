@@ -6,7 +6,7 @@ Estado real del repositorio al 30 de noviembre de 2026 (rama `cierre/entrega`). 
 
 1. Alcance congelado en 42 historias de usuario (HU-01 a HU-42, epicas EP-01 a EP-10), cuya fuente oficial vigente es `docs/historia_v2/historias_usuario.csv`.
 2. Capacidad real de la pension: 12 habitaciones (9 dobles y 3 individuales), gestionadas dinamicamente sin numeros ni limites fijos en la interfaz ni en la base de datos (`db/migrations/0028_habitaciones_crud.sql`, `app/src/features/habitaciones/HabitacionesTab.tsx`).
-3. Un solo rol: `administradora`, con acceso total y modo doble Dia a Dia / Administracion sin PIN. Lo usan las dos personas de la pension: Maria, la administradora, y la senora Myriam, la duena del negocio. Tienen el mismo acceso y cada accion queda registrada a nombre de su propia cuenta. Hubo un segundo rol `encargada`, sin acceso a tarifas de empresas, compras, costos, margenes, cierres ni cuentas, pero nunca existio en la operacion real: lo definio el equipo en el diseno y se retiro (migracion `0044`).
+3. Un solo rol: `administradora`, con acceso total y modo doble Dia a Dia / Administracion sin PIN. Lo usan las dos personas de la pension: Maria, la administradora, y la senora Myriam, la duena del negocio. Tienen el mismo acceso y cada accion queda registrada a nombre de su propia cuenta. Hubo un segundo rol `encargada`, sin acceso a tarifas de empresas, compras, costos, margenes, cierres ni cuentas, pero nunca existio en la operacion real: lo definio el equipo en el diseno y se retiro (migracion `0045`).
 
 ## 2. Stack y contenedores (`infra/docker-compose.yml`)
 

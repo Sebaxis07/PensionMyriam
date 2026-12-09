@@ -56,6 +56,9 @@ const reserva = new Table({
   tipo_cliente: column.text,
   cama_id: column.text,
   huesped_nombre: column.text,
+  // Migración 0044: contacto opcional del turista para avisarle por WhatsApp
+  // si su reserva es desplazada por prioridad comercial de empresa contratista.
+  huesped_telefono: column.text,
   trabajador_id: column.text,
   contrato_empresa_id: column.text,
   fecha_inicio: column.text,
@@ -451,6 +454,8 @@ const aviso_conflicto = new Table({
   habitacion_id: column.text,
   habitacion_numero: column.integer,
   fecha_hora: column.text,
+  // Migración 0044: detalle JSON con datos de contacto del turista desplazado.
+  detalle_json: column.text,
   resuelto: column.integer,
   resuelto_en: column.text
 });
