@@ -275,7 +275,7 @@ Verifica que `migrate` y `fijar-secretos` terminaron con código `0` y los 7 ser
 docker compose -f infra/docker-compose.yml ps -a
 ```
 
-### 7.2 Crear la primera cuenta administrativa
+### 7.2 Crear las dos cuentas de administradora
 
 El autorregistro está desactivado (`GOTRUE_DISABLE_SIGNUP=true`). La primera cuenta con rol `administradora` se crea directamente invocando la función protegida `public.crear_cuenta_usuario(...)` desde PostgreSQL en modo mantenimiento (sesión `supabase_admin` sin JWT), la cual valida la longitud mínima de **12 caracteres** y rechaza contraseñas filtradas (`public.contrasena_filtrada`):
 
@@ -290,7 +290,39 @@ docker compose -f infra/docker-compose.yml exec -T postgres \
    );"
 ```
 
-Una vez creada la cuenta de la Administradora, ella puede crear la cuenta de la **Encargada de Registro** (y cualquier otra cuenta) directamente desde la aplicación web en **Mi Perfil y Ajustes → Cuentas del personal**, sin volver a tocar el servidor.
+La segunda cuenta, la de la señora Myriam, se crea **desde la aplicación**, sin
+volver a tocar el servidor: la primera administradora entra a **Mi Perfil y
+Ajustes → Cuentas del personal → Crear cuenta** y completa nombre, correo y
+contraseña. No hay rol que elegir: el sistema tiene un solo rol y toda cuenta
+nueva nace administradora, con el mismo acceso que la primera.
+
+Las dos cuentas quedan así:
+
+| | Correo | Nombre que se guarda |
+|---|---|---|
+| Primera, desde el servidor | el correo que use María | `María (Administradora)` |
+| Segunda, desde la aplicación | el correo que use la señora Myriam | `Myriam (dueña)` |
+
+Tres cosas que conviene saber:
+
+- **Cada una usa su propia contraseña.** No se comparte. Cada acción queda
+  registrada a nombre de la cuenta que la hizo, y eso es lo que permite saber
+  después quién anotó un consumo o cerró un mes.
+- **La contraseña necesita al menos 12 caracteres** y el sistema rechaza las
+  conocidas, como `password1234`. Sirve bien poner tres palabras seguidas que
+  se recuerden.
+- **Crear una cuenta necesita Internet.** Es lo único del sistema que no
+  funciona sin señal, porque la credencial la emite el servidor.
+
+> Las contraseñas de este manual son de ejemplo. Reemplázalas antes de
+> ejecutar cualquier comando y no las anotes en ningún documento que se
+> comparta.
+
+**El sistema no se queda sin administradoras.** Si alguien intenta desactivar
+la última cuenta activa, la base de datos lo rechaza con el mensaje "No se
+puede desactivar a la última Administradora activa"
+(`public.desactivar_cuenta_usuario`, migración `0037`). Tampoco se puede
+desactivar la cuenta con la que se está usando el sistema en ese momento.
 
 ---
 
@@ -307,7 +339,8 @@ Ejecuta este checklist completo antes de dar por terminado el despliegue:
 | 5 | Inicio de sesión | Abrir `https://pensionmiriam.cl` en navegador e ingresar con la cuenta Administradora. | Carga pantalla **Piezas** con indicador verde **Al día**. |
 | 6 | Sincronización PowerSync | Crear una pieza o editar datos en **Mi Perfil → Negocio** y recargar la página. | El cambio persiste y sincroniza en segundos. |
 | 7 | Modo offline | Activar modo avión en el celular, registrar un cambio y reconectar. | Indicador cambia a **Sin red**, guarda localmente y al reconectar sincroniza sin errores. |
-| 8 | Aislamiento de roles | Ingresar con cuenta **Encargada** en otro navegador/celular. | No aparecen pestañas Empresas, Costos ni Administración. |
+| 8 | Las dos cuentas ven lo mismo | Ingresar con la segunda cuenta de administradora en otro navegador o celular. | Aparecen las mismas pestañas que en la primera, incluidas Empresas, Costos y Administración. |
+| 8b | No se puede quedar sin administradoras | Intentar desactivar la única cuenta activa desde **Cuentas del personal**. | El sistema lo rechaza: "No se puede desactivar a la última Administradora activa". |
 | 9 | Respaldo cifrado y `rclone` | `docker compose -f infra/docker-compose.yml run --rm respaldo --probar-copia-externa` | Prueba exitosa y fila registrada en `public.respaldo_ejecucion`. |
 | 10 | Consumo de memoria | `docker stats --no-stream` y `free -h` | Sin contenedores en reinicio ni `OOMKilled`. |
 
