@@ -479,11 +479,20 @@ test.describe("Fase 1 conflictos offline — dos celulares", () => {
         // En el celular de Día a día se abre la pantalla Revisión con B03
         await abrirPantallaRevision(encargada.page);
         await expect(encargada.page.getByRole("heading", { name: "Hay 1 cosa que revisar" })).toBeVisible();
+        // El texto esperado es el de la migración 0044 (prohibición de
+        // habitaciones compartidas entre desconocidos), que es la regla que
+        // rechaza primero: el trigger de ocupación corta antes de que la
+        // restricción de solapamiento 23P01 llegue a dispararse. La rama
+        // genérica de 23P01 en RegistroRechazado.tsx sigue cubierta por
+        // Vitest (RegistroRechazado.test.tsx).
         await expect(
-          encargada.page.getByText(/Esa cama ya estaba reservada en esas fechas/)
+          encargada.page.getByText(/ya está reservada en esas fechas/)
         ).toBeVisible();
         await expect(
-          encargada.page.getByText("Quedó la otra reserva. La tuya no se guardó.")
+          encargada.page.getByText(/no se comparten habitaciones entre desconocidos/)
+        ).toBeVisible();
+        await expect(
+          encargada.page.getByText("Quedó la primera reserva confirmada. La tuya no se guardó.")
         ).toBeVisible();
         // Día a día no ve el acceso a Empresas/Nómina
         await expect(
