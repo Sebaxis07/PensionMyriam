@@ -28,6 +28,7 @@ import { BotonSinComprasSemana } from "./sprint4/BotonSinComprasSemana";
 import { RegistrarCompraModal } from "./sprint4/RegistrarCompraModal";
 import { SyncStatusModal } from "../components/SyncStatusModal";
 import { useTour } from "../features/tour/useTour";
+import type { GuiaTareaId } from "../features/tour/tourConfig";
 import { TourMenuModal } from "../features/tour/TourMenuModal";
 import { TourWelcomeModal } from "../features/tour/TourWelcomeModal";
 import { PerfilConfigModal, type TabActivoPerfil } from "../features/perfil/PerfilConfigModal";
@@ -63,7 +64,7 @@ export function Piezas({ onLogout }: { onLogout?: () => void }) {
   const [mostrarPerfilModal, setMostrarPerfilModal] = useState(false);
   const [tabPerfilInicial, setTabPerfilInicial] = useState<TabActivoPerfil>("perfil");
 
-  const { haVistoTour, marcarTourVisto, resetearTourVisto, iniciarTourGeneral, iniciarTourAdmin } = useTour();
+  const { haVistoTour, marcarTourVisto, resetearTourVisto, iniciarGuiaTarea } = useTour();
   const { habilitado: conteoHabilitado } = useConteoStockHabilitado();
   const { pendientes: pendientesConteo } = useConteoSemanal();
   const esGestion = usuario?.rol === "administradora";
@@ -87,23 +88,25 @@ export function Piezas({ onLogout }: { onLogout?: () => void }) {
     }
   }, [haVistoTour]);
 
-  const handleIniciarTourGeneral = () => {
-    if (tab !== "inicio" || modo !== "operativo") {
-      setTab("inicio");
-      setModo("operativo");
-      setTimeout(() => iniciarTourGeneral(), 250);
-    } else {
-      iniciarTourGeneral();
-    }
-  };
+  const handleIniciarGuia = (guiaId: GuiaTareaId) => {
+    const destinoPorGuia: Record<GuiaTareaId, { tab?: TabType; modo?: "operativo" | "admin" }> = {
+      comidas: { tab: "consumo" },
+      cobro_empresa: { tab: "empresas" },
+      piezas: { tab: "inicio", modo: "operativo" },
+      sin_internet: {},
+      admin: { tab: "inicio", modo: "admin" }
+    };
 
-  const handleIniciarTourAdmin = () => {
-    if (tab !== "inicio" || modo !== "admin") {
-      setTab("inicio");
-      setModo("admin");
-      setTimeout(() => iniciarTourAdmin(), 250);
+    const destino = destinoPorGuia[guiaId];
+    const cambiaTab = destino.tab !== undefined && tab !== destino.tab;
+    const cambiaModo = destino.modo !== undefined && modo !== destino.modo;
+
+    if (cambiaTab || cambiaModo) {
+      if (destino.tab) setTab(destino.tab);
+      if (destino.modo) setModo(destino.modo);
+      setTimeout(() => iniciarGuiaTarea(guiaId), 260);
     } else {
-      iniciarTourAdmin();
+      iniciarGuiaTarea(guiaId);
     }
   };
 
@@ -500,7 +503,10 @@ export function Piezas({ onLogout }: { onLogout?: () => void }) {
                       )}
                     </div>
 
-                    <div className="grid grid-cols-1 min-[480px]:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-3 md:gap-4">
+                    <div
+                      id="tour-grid-piezas"
+                      className="grid grid-cols-1 min-[480px]:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-3 md:gap-4"
+                    >
                       {piezasFiltradas.map((p) => (
                         <RoomCard key={p.id} pieza={p} onTap={() => setPiezaAbierta(p)} />
                       ))}
@@ -843,13 +849,14 @@ export function Piezas({ onLogout }: { onLogout?: () => void }) {
         <SyncStatusModal usuarioId={usuario.id} onCerrar={() => setMostrarSyncModal(false)} />
       )}
 
-      {/* Menú Interactivo de Ayuda y Guía */}
+      {/* Menú Interactivo de Ayuda por Tareas (? inteligente) */}
       {mostrarMenuGuia && (
         <TourMenuModal
           esAdmin={usuario.rol === "administradora"}
+          tabActual={tab}
+          modoActual={modo}
           onCerrar={() => setMostrarMenuGuia(false)}
-          onIniciarGeneral={handleIniciarTourGeneral}
-          onIniciarAdmin={handleIniciarTourAdmin}
+          onIniciarGuia={handleIniciarGuia}
         />
       )}
 
@@ -859,7 +866,7 @@ export function Piezas({ onLogout }: { onLogout?: () => void }) {
           onIniciar={() => {
             setMostrarBienvenidaTour(false);
             marcarTourVisto();
-            handleIniciarTourGeneral();
+            setMostrarMenuGuia(true);
           }}
           onDescartar={() => {
             setMostrarBienvenidaTour(false);
@@ -886,7 +893,7 @@ export function Piezas({ onLogout }: { onLogout?: () => void }) {
           onReiniciarTour={() => {
             setMostrarPerfilModal(false);
             resetearTourVisto();
-            handleIniciarTourGeneral();
+            setMostrarMenuGuia(true);
           }}
           onAbrirSyncModal={() => setMostrarSyncModal(true)}
           tabInicial={tabPerfilInicial}

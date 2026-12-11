@@ -291,6 +291,7 @@ export function ModuloEmpresas({
               </button>
 
               <button
+                id="tour-empresa-tab-cierre"
                 type="button"
                 onClick={() => setSubTab("cierre")}
                 className={`flex min-h-14 flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 rounded-xl px-2 py-2 text-xs sm:text-sm font-black transition-all ${

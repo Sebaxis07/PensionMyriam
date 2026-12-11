@@ -211,7 +211,7 @@ export function ModuloConsumos({
   };
 
   return (
-    <div className="ui-operativa mx-auto flex w-full max-w-2xl flex-col gap-3">
+    <div id="tour-consumos-pasos" className="ui-operativa mx-auto flex w-full max-w-2xl flex-col gap-3">
       <AvisoCoberturaRaciones />
 
       <ComidasStepperHeader

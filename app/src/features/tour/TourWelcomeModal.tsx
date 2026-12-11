@@ -36,23 +36,25 @@ export function TourWelcomeModal({
         </h2>
 
         <p className="text-sm text-brand-ink/80 mt-2 px-2 leading-relaxed">
-          Diseñamos este sistema para que sea fácil, rápido y funcione incluso sin Internet.
+          Diseñamos este sistema para que sea simple, rápido y funcione incluso sin Internet.
           <br className="hidden sm:inline" />
-          ¿Deseas hacer un <strong>recorrido guiado de 1 minuto</strong> para ver cómo funciona cada parte?
+          ¿Quieres ver las <strong>guías rápidas de 3 pasos</strong> para aprender a usarlo?
         </p>
 
         <div className="mt-6 flex flex-col gap-2.5">
           <button
+            type="button"
             onClick={onIniciar}
-            className="w-full py-3 px-4 rounded-xl bg-brand-terracotta text-white text-sm font-black shadow-md hover:bg-brand-terracotta-deep active:scale-98 transition-all flex items-center justify-center gap-2"
+            className="min-h-[48px] w-full py-3 px-4 rounded-xl bg-brand-terracotta-deep text-white text-base font-black shadow-md active:scale-98 transition-all flex items-center justify-center gap-2"
           >
-            <IconCompass className="h-4 w-4" />
-            <span>Sí, ver recorrido guiado →</span>
+            <IconCompass className="h-5 w-5 shrink-0" />
+            <span>Sí, ver guías rápidas →</span>
           </button>
 
           <button
+            type="button"
             onClick={onDescartar}
-            className="w-full py-2.5 px-4 rounded-xl bg-brand-sand-light text-brand-ink/80 hover:text-brand-ink text-sm font-bold transition-colors"
+            className="min-h-[44px] w-full py-2.5 px-4 rounded-xl bg-brand-sand-light text-brand-ink/80 hover:text-brand-ink text-sm font-bold transition-colors"
           >
             Ahora no, gracias
           </button>
