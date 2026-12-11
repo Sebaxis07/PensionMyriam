@@ -48,10 +48,15 @@ async function registrarCompra(page: Page, nombreInsumo: string, monto: string, 
   await page.locator("#tour-nav-costos").click();
   await expect(page.getByRole("button", { name: /Anotar compra/i }).first()).toBeVisible({ timeout: 10_000 });
   await page.getByRole("button", { name: /Anotar compra/i }).first().click();
-  await page.getByPlaceholder("Ej. Pollo entero, Papas, Gas 45kg...").fill(nombreInsumo);
+  // El formulario cambió con el trabajo de lenguaje simple y pasos
+  // numerados: ahora son 3 pasos (producto, precio y cantidad, fecha) y
+  // el botón final dice "Guardar compra".
+  await page.getByPlaceholder(/Papas, Gas 45kg/).fill(nombreInsumo);
+  await page.getByRole("button", { name: /Siguiente: Precio y cantidad/i }).click();
   await page.getByPlaceholder("Ej. 45000").fill(monto);
   await page.getByPlaceholder("Ej. 10").fill(cantidad);
-  await page.getByRole("button", { name: "Guardar Compra de Mercadería" }).click();
+  await page.getByRole("button", { name: /Siguiente: Fecha/i }).click();
+  await page.getByRole("button", { name: /^Guardar compra$/i }).click();
   await expect(page.getByText(nombreInsumo).first()).toBeVisible({ timeout: 10_000 });
 }
 
@@ -89,6 +94,28 @@ test.describe.serial("Seguridad de datos financieros — aislamiento de buckets 
       );
       expect(compras[0].n).toBe(1);
     }).toPass({ timeout: 20_000 });
+
+    // La réplica local es optimista: confirmar que la compra llegó de
+    // verdad a Postgres antes de terminar. Sin esto, el Caso B miraría
+    // un servidor que todavía no tiene el dato y el rojo apuntaría al
+    // lugar equivocado.
+    const pg = new Client({ connectionString: DB_URL });
+    await pg.connect();
+    try {
+      await expect
+        .poll(
+          async () =>
+            (
+              await pg.query("select count(*)::int as n from public.insumo where nombre = $1", [
+                nombreInsumo
+              ])
+            ).rows[0]?.n,
+          { timeout: 30_000 }
+        )
+        .toBe(1);
+    } finally {
+      await pg.end();
+    }
   });
 
   test("Caso B: pese a que esa compra ya existe en Postgres, la réplica local de la Encargada NUNCA la recibe (ni tarifa_convenida)", async ({
