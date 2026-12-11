@@ -3,6 +3,7 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { PowerSyncContext } from "@powersync/react";
 import { powersync, connectPowerSync, desconectarYBorrarLocal } from "./lib/powersync";
 import { confirmarCierreSesionConPendientes } from "./features/sync/cierreSesionGuard";
+import { pedirPersistenciaDelAlmacenamiento } from "./lib/persistenciaAlmacenamiento";
 import { supabase } from "./lib/supabase";
 import { Login } from "./screens/Login";
 import { RestablecerClave } from "./screens/RestablecerClave";
@@ -22,6 +23,15 @@ export function App() {
       if (hadSession) connectPowerSync();
     });
   }, []);
+
+  // CP-13: pedir al navegador que no desaloje el almacenamiento local.
+  // Se pide una vez por sesión, tanto cuando la app arranca con una
+  // sesión ya abierta como justo después de iniciar sesión. La función
+  // es idempotente, así que este efecto puede dispararse de nuevo sin
+  // volver a molestar al navegador. No bloquea el arranque.
+  useEffect(() => {
+    if (loggedIn) void pedirPersistenciaDelAlmacenamiento();
+  }, [loggedIn]);
 
   if (loggedIn === null) return null;
 
