@@ -8,16 +8,25 @@
 //    columnas de auth.users y la tabla auth.identities las crea GoTrue
 //    al arrancar, no la imagen de Postgres (ver
 //    db/pgtap/16_seguridad_cuentas.sql).
-//  * HU-35: que la Encargada no pueda crear cuentas invocando el RPC
-//    DIRECTAMENTE con su JWT, saltándose la app por completo. Era un
-//    escalamiento de privilegios real: el chequeo usaba `current_user`,
-//    que dentro de un SECURITY DEFINER es el dueño de la función.
+//  * HU-35: que una cuenta SIN autorización no pueda crear cuentas
+//    invocando el RPC DIRECTAMENTE con su JWT, saltándose la app por
+//    completo. Era un escalamiento de privilegios real: el chequeo
+//    usaba `current_user`, que dentro de un SECURITY DEFINER es el
+//    dueño de la función.
 //  * HU-36: que el directorio de cuentas NO llegue a la réplica local
-//    del dispositivo de la Encargada. PowerSync bypassa la RLS de
+//    de un dispositivo sin autorización. PowerSync bypassa la RLS de
 //    Postgres al replicar, así que esto solo se ve inspeccionando el
 //    SQLite del celular.
-//  * HU-34: que la supresión quede registrada en la bitácora y que la
-//    Encargada reciba una denegación real del servidor.
+//  * HU-34: que la supresión quede registrada en la bitácora y que una
+//    cuenta sin autorización reciba una denegación real del servidor.
+//
+// ACTUALIZADO al rol único `administradora` (migración 0047). Ya no
+// existe el rol `encargada`, así que "una cuenta sin autorización" ya
+// no es una cuenta con otro rol: es una cuenta DESACTIVADA, porque
+// `app.rol()` filtra por `usuario.activa` desde la migración 0037 y
+// `app.es_administradora()` se apoya en ella. Esa es la frontera que
+// queda y la que estas pruebas verifican, junto con el CHECK
+// `usuario_rol_unico`, que impide volver a crear otro rol.
 import { test, expect, type Page, type APIRequestContext } from "@playwright/test";
 import { Client } from "pg";
 import { ANON_KEY, API_BASE, BOTON_INICIO, DB_URL, EMAIL_ADMIN, EMAIL_SEGUNDA_ADMIN, GOTRUE_URL, PASSWORD, esperarSincronizado } from "./entorno";
@@ -89,6 +98,20 @@ async function borrarCuentaDePrueba(correo: string) {
   }
 }
 
+/**
+ * Activa o desactiva una cuenta. Con rol único es la única forma que
+ * queda de quitarle autorización a un celular (migración 0037).
+ */
+async function fijarCuentaActiva(correo: string, activa: boolean) {
+  const db = new Client({ connectionString: DB_URL });
+  await db.connect();
+  try {
+    await db.query("update public.usuario set activa = $2 where email = $1", [correo, activa]);
+  } finally {
+    await db.end();
+  }
+}
+
 test.describe.serial("Sprint 5 — cuentas y protección de datos (stack real)", () => {
   const correoNuevo = `rosa.e2e.${Date.now()}@pension-local.test`;
   const claveNueva = "ClaveLargaSegura2026";
@@ -108,16 +131,29 @@ test.describe.serial("Sprint 5 — cuentas y protección de datos (stack real)",
     await login(page, EMAIL_ADMIN);
 
     const token = await tokenDeLaSesion(page);
+
+    // Rol único (0047): la función solo acepta 'administradora'. Pedir
+    // cualquier otro rol es un error del servidor, no algo que la app
+    // tenga que filtrar.
+    const rolRetirado = await rpcDirecto(request, token, "crear_cuenta_usuario", {
+      p_email: `rechazada.${Date.now()}@pension-local.test`,
+      p_password: claveNueva,
+      p_nombre: "Rol Retirado E2E",
+      p_rol: "encargada"
+    });
+    expect(rolRetirado.status()).toBe(400);
+    expect(await rolRetirado.text()).toMatch(/único rol permitido/i);
+
     const respuesta = await rpcDirecto(request, token, "crear_cuenta_usuario", {
       p_email: correoNuevo,
       p_password: claveNueva,
       p_nombre: "Rosa Alvarado E2E",
-      p_rol: "encargada"
+      p_rol: "administradora"
     });
     expect(respuesta.status(), await respuesta.text()).toBe(200);
     const creada = await respuesta.json();
     expect(creada.ok).toBe(true);
-    expect(creada.rol).toBe("encargada");
+    expect(creada.rol).toBe("administradora");
     // La respuesta no debe devolver la contraseña ni su hash.
     expect(JSON.stringify(creada)).not.toContain(claveNueva);
 
@@ -144,67 +180,89 @@ test.describe.serial("Sprint 5 — cuentas y protección de datos (stack real)",
   });
 
   // =====================================================================
-  // Escenario 2 — la Encargada intenta la misma operación y es denegada
+  // Escenario 2 — una cuenta sin autorización intenta la misma operación
   // =====================================================================
-  test("HU-35 (regresión de escalamiento): la Encargada NO puede crear cuentas ni invocando el RPC directamente", async ({
+  test("HU-35 (regresión de escalamiento): una cuenta DESACTIVADA no puede crear cuentas ni con su token todavía vigente", async ({
     page,
     request
   }) => {
     await omitirTourDeBienvenida(page);
     await login(page, EMAIL_SEGUNDA_ADMIN);
+    // El token se obtiene mientras la cuenta está activa: después se
+    // desactiva sin tocar el token, que sigue siendo válido para GoTrue
+    // durante días. Es el escenario del celular perdido o de la persona
+    // que deja la pensión.
     const token = await tokenDeLaSesion(page);
 
     const correoIntruso = `intrusa.e2e.${Date.now()}@pension-local.test`;
-    const respuesta = await rpcDirecto(request, token, "crear_cuenta_usuario", {
-      p_email: correoIntruso,
-      p_password: claveNueva,
-      p_nombre: "Intrusa",
-      p_rol: "administradora"
-    });
-
-    // PostgREST traduce el 42501 de Postgres a 403 (insufficient_privilege).
-    expect(respuesta.status()).toBe(403);
-    expect(await respuesta.text()).toMatch(/Administradora/i);
-
-    const db = new Client({ connectionString: DB_URL });
-    await db.connect();
+    await fijarCuentaActiva(EMAIL_SEGUNDA_ADMIN, false);
     try {
-      const { rows } = await db.query(
-        "select count(*)::int as n from public.usuario where email = $1",
-        [correoIntruso]
-      );
-      expect(rows[0].n).toBe(0);
-      const { rows: enAuth } = await db.query(
-        "select count(*)::int as n from auth.users where email = $1",
-        [correoIntruso]
-      );
-      expect(enAuth[0].n).toBe(0);
+      const respuesta = await rpcDirecto(request, token, "crear_cuenta_usuario", {
+        p_email: correoIntruso,
+        p_password: claveNueva,
+        p_nombre: "Intrusa",
+        p_rol: "administradora"
+      });
+
+      // PostgREST traduce el 42501 de Postgres a 403 (insufficient_privilege).
+      expect(respuesta.status()).toBe(403);
+      expect(await respuesta.text()).toMatch(/Administradora/i);
+
+      const db = new Client({ connectionString: DB_URL });
+      await db.connect();
+      try {
+        const { rows } = await db.query(
+          "select count(*)::int as n from public.usuario where email = $1",
+          [correoIntruso]
+        );
+        expect(rows[0].n).toBe(0);
+        const { rows: enAuth } = await db.query(
+          "select count(*)::int as n from auth.users where email = $1",
+          [correoIntruso]
+        );
+        expect(enAuth[0].n).toBe(0);
+      } finally {
+        await db.end();
+      }
     } finally {
-      await db.end();
+      await fijarCuentaActiva(EMAIL_SEGUNDA_ADMIN, true);
     }
   });
 
   // =====================================================================
-  // HU-36 — fuga por replicación: el directorio no baja al celular de
-  // la Encargada
+  // HU-36 — fuga por replicación: el directorio no baja a un celular
+  // sin autorización
   // =====================================================================
-  test("HU-36: la réplica local de la Encargada trae SOLO su propia cuenta, no el directorio", async ({
+  test("HU-36: al desactivar la cuenta, el directorio desaparece de la réplica local de ese celular", async ({
     page
   }) => {
     await omitirTourDeBienvenida(page);
     await login(page, EMAIL_SEGUNDA_ADMIN);
 
+    // Punto de partida: cuenta activa, directorio completo en el celular.
     await expect(async () => {
       const filas = await leerReplicaLocal(page, "select auth_uid, rol, nombre, email from usuario");
-      // Antes del Sprint 5 el bucket "operacion" hacía `select * from
-      // usuario` sin filtro: acá llegaban TODAS las cuentas.
-      expect(filas.length).toBe(1);
-      expect(filas[0].rol).toBe("encargada");
-      expect(filas[0].email).toBe(EMAIL_SEGUNDA_ADMIN);
+      expect(filas.length).toBeGreaterThanOrEqual(2);
+      expect(filas.map((f) => f.email)).toContain(EMAIL_ADMIN);
     }).toPass({ timeout: 20_000 });
 
-    const correos = await leerReplicaLocal(page, "select email from usuario");
-    expect(correos.map((f) => f.email)).not.toContain(EMAIL_ADMIN);
+    await fijarCuentaActiva(EMAIL_SEGUNDA_ADMIN, false);
+    try {
+      // El bucket `usuario_directorio_administradora` exige
+      // `activa = true`: al reconectar, el celular deja de recibirlo.
+      // PowerSync bypassa la RLS de Postgres al replicar, así que esto
+      // solo se puede comprobar leyendo el SQLite del dispositivo.
+      await page.evaluate(async () => {
+        await (window as any).__powersyncReconectar();
+      });
+
+      await expect(async () => {
+        const filas = await leerReplicaLocal(page, "select email from usuario");
+        expect(filas.map((f) => f.email)).not.toContain(EMAIL_ADMIN);
+      }).toPass({ timeout: 25_000 });
+    } finally {
+      await fijarCuentaActiva(EMAIL_SEGUNDA_ADMIN, true);
+    }
   });
 
   test("HU-36: la Administradora SÍ recibe el directorio completo, con correo y fecha de registro", async ({
@@ -234,7 +292,7 @@ test.describe.serial("Sprint 5 — cuentas y protección de datos (stack real)",
   // =====================================================================
   // Escenario 4 — un dispositivo cambia de rol: la réplica se ajusta
   // =====================================================================
-  test("HU-36: si la Administradora pasa a rol Encargada, su dispositivo pierde el directorio al reconectar", async ({
+  test("HU-36 (0047): ya no se puede degradar el rol de un dispositivo — el CHECK lo rechaza y el directorio se mantiene", async ({
     page
   }) => {
     await omitirTourDeBienvenida(page);
@@ -248,25 +306,28 @@ test.describe.serial("Sprint 5 — cuentas y protección de datos (stack real)",
     const db = new Client({ connectionString: DB_URL });
     await db.connect();
     try {
-      await db.query(
-        `update public.usuario set rol = 'encargada' where email = '${EMAIL_ADMIN}'`
-      );
-      // Los parámetros de bucket (usuario.rol) se resuelven en el
-      // servicio en CADA conexión nueva, no quedan cacheados en el cliente.
+      // La vía por la que antes se le quitaba el directorio a un celular
+      // (bajarle el rol) ya no existe: el CHECK usuario_rol_unico de la
+      // migración 0047 rechaza cualquier otro valor.
+      await expect(
+        db.query("update public.usuario set rol = 'encargada' where email = $1", [EMAIL_ADMIN])
+      ).rejects.toThrow(/usuario_rol_unico|invalid input value|rol/i);
+
+      const { rows } = await db.query("select rol from public.usuario where email = $1", [
+        EMAIL_ADMIN
+      ]);
+      expect(rows[0].rol).toBe("administradora");
+
+      // Y el celular sigue con el directorio completo tras reconectar.
       await page.evaluate(async () => {
         await (window as any).__powersyncReconectar();
       });
-
       await expect(async () => {
         const filas = await leerReplicaLocal(page, "select email from usuario");
-        expect(filas.length).toBe(1);
-        expect(filas[0].email).toBe(EMAIL_ADMIN);
+        expect(filas.length).toBeGreaterThanOrEqual(2);
+        expect(filas.map((f) => f.email)).toContain(EMAIL_SEGUNDA_ADMIN);
       }).toPass({ timeout: 25_000 });
     } finally {
-      // Fixture compartido por el resto de la suite: se restaura siempre.
-      await db.query(
-        `update public.usuario set rol = 'administradora' where email = '${EMAIL_ADMIN}'`
-      );
       await db.end();
     }
   });
@@ -348,7 +409,7 @@ test.describe.serial("Sprint 5 — cuentas y protección de datos (stack real)",
     }
   });
 
-  test("HU-34: la Encargada recibe una denegación REAL del servidor al intentar suprimir datos", async ({
+  test("HU-34: una cuenta desactivada recibe una denegación REAL del servidor al intentar suprimir datos", async ({
     page,
     request
   }) => {
@@ -371,35 +432,43 @@ test.describe.serial("Sprint 5 — cuentas y protección de datos (stack real)",
 
     await omitirTourDeBienvenida(page);
     await login(page, EMAIL_SEGUNDA_ADMIN);
+    // Token obtenido con la cuenta activa; se desactiva después, sin
+    // tocar el token. `app.es_administradora()` se apoya en `app.rol()`,
+    // que filtra por `activa` desde la migración 0037.
     const token = await tokenDeLaSesion(page);
 
-    const respuesta = await rpcDirecto(request, token, "atender_derecho_supresion", {
-      p_tipo_titular: "trabajador",
-      p_titular_id: trabajadorId,
-      p_motivo: "Intento no autorizado"
-    });
-    expect(respuesta.status()).toBe(403);
-    expect(await respuesta.text()).toMatch(/facultad exclusiva de la Administradora/i);
-
-    const db2 = new Client({ connectionString: DB_URL });
-    await db2.connect();
+    await fijarCuentaActiva(EMAIL_SEGUNDA_ADMIN, false);
     try {
-      const { rows } = await db2.query(
-        "select nombre, rut from public.trabajador where id = $1",
-        [trabajadorId]
-      );
-      expect(rows[0].nombre).toBe("Titular E2E Protegido");
-      expect(rows[0].rut).toBe("14.111.222-3");
+      const respuesta = await rpcDirecto(request, token, "atender_derecho_supresion", {
+        p_tipo_titular: "trabajador",
+        p_titular_id: trabajadorId,
+        p_motivo: "Intento no autorizado"
+      });
+      expect(respuesta.status()).toBe(403);
+      expect(await respuesta.text()).toMatch(/facultad exclusiva de la Administradora/i);
 
-      const { rows: bitacora } = await db2.query(
-        `select count(*)::int as n from public.bitacora_acceso_datos_personales
-          where detalle ->> 'titular_id' = $1`,
-        [trabajadorId]
-      );
-      expect(bitacora[0].n).toBe(0);
+      const db2 = new Client({ connectionString: DB_URL });
+      await db2.connect();
+      try {
+        const { rows } = await db2.query(
+          "select nombre, rut from public.trabajador where id = $1",
+          [trabajadorId]
+        );
+        expect(rows[0].nombre).toBe("Titular E2E Protegido");
+        expect(rows[0].rut).toBe("14.111.222-3");
+
+        const { rows: bitacora } = await db2.query(
+          `select count(*)::int as n from public.bitacora_acceso_datos_personales
+            where detalle ->> 'titular_id' = $1`,
+          [trabajadorId]
+        );
+        expect(bitacora[0].n).toBe(0);
+      } finally {
+        await db2.query("delete from public.trabajador where id = $1", [trabajadorId]).catch(() => {});
+        await db2.end();
+      }
     } finally {
-      await db2.query("delete from public.trabajador where id = $1", [trabajadorId]).catch(() => {});
-      await db2.end();
+      await fijarCuentaActiva(EMAIL_SEGUNDA_ADMIN, true);
     }
   });
 
