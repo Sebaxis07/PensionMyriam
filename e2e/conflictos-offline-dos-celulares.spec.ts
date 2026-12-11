@@ -65,10 +65,14 @@ test.describe("Fase 1 conflictos offline — dos celulares", () => {
     const numero = 701;
 
     try {
+      // La migración 0047 dejó `administradora` como único rol, así que las
+      // dos cuentas ya no se distinguen por rol: se eligen por el correo con
+      // el que cada celular inicia sesión más abajo.
       const { rows: usuarios } = await pg.query(
-        "select id, rol from public.usuario where activa = true"
+        "select id, email from public.usuario where activa = true and email = any($1::text[])",
+        [[EMAIL_ADMIN, EMAIL_SEGUNDA_ADMIN]]
       );
-      const encargadaId = usuarios.find((u) => u.rol === "encargada")?.id;
+      const encargadaId = usuarios.find((u) => u.email === EMAIL_SEGUNDA_ADMIN)?.id;
       expect(encargadaId).toBeTruthy();
 
       await pg.query(
@@ -205,10 +209,13 @@ test.describe("Fase 1 conflictos offline — dos celulares", () => {
     const numero = 702;
 
     try {
+      // Rol único (0047): las cuentas se eligen por correo, no por rol.
       const { rows: usuarios } = await pg.query(
-        "select id, rol from public.usuario where activa = true"
+        "select id, email from public.usuario where activa = true and email = any($1::text[])",
+        [[EMAIL_ADMIN, EMAIL_SEGUNDA_ADMIN]]
       );
-      const encargadaId = usuarios.find((u) => u.rol === "encargada")?.id;
+      const encargadaId = usuarios.find((u) => u.email === EMAIL_SEGUNDA_ADMIN)?.id;
+      expect(encargadaId).toBeTruthy();
 
       await pg.query(
         "insert into public.habitacion (id, numero, capacidad, estado) values ($1, $2, 1, 'disponible')",
@@ -310,11 +317,15 @@ test.describe("Fase 1 conflictos offline — dos celulares", () => {
     const numero = 703;
 
     try {
+      // Rol único (0047): las cuentas se eligen por correo, no por rol.
       const { rows: usuarios } = await pg.query(
-        "select id, rol from public.usuario where activa = true"
+        "select id, email from public.usuario where activa = true and email = any($1::text[])",
+        [[EMAIL_ADMIN, EMAIL_SEGUNDA_ADMIN]]
       );
-      const adminId = usuarios.find((u) => u.rol === "administradora")?.id;
-      const encargadaId = usuarios.find((u) => u.rol === "encargada")?.id;
+      const adminId = usuarios.find((u) => u.email === EMAIL_ADMIN)?.id;
+      const encargadaId = usuarios.find((u) => u.email === EMAIL_SEGUNDA_ADMIN)?.id;
+      expect(adminId).toBeTruthy();
+      expect(encargadaId).toBeTruthy();
 
       await pg.query(
         "insert into public.habitacion (id, numero, capacidad, estado) values ($1, $2, 2, 'disponible')",
