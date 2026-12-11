@@ -48,6 +48,9 @@ export function ModuloEmpresas({
     seleccionInicial?.contratoId ?? null
   );
   const [subTab, setSubTab] = useState<SubTabContrato>("nomina");
+  const [fechaConciliacionInicial, setFechaConciliacionInicial] = useState<string | undefined>(
+    undefined
+  );
   const [ajustando, setAjustando] = useState(false);
   const [mostrarDetalleContrato, setMostrarDetalleContrato] = useState(false);
 
@@ -313,6 +316,7 @@ export function ModuloEmpresas({
               <ConciliacionScreen
                 usuarioId={usuarioId}
                 contratoEmpresaId={contratoActivo.id}
+                fechaInicial={fechaConciliacionInicial}
                 onAbrirCierre={() => setSubTab("cierre")}
               />
             )}
@@ -322,7 +326,10 @@ export function ModuloEmpresas({
                 contratoEmpresaId={contratoActivo.id}
                 razonSocialEmpresa={razonSocialEmpresa || "Empresa Contratista"}
                 onCerrar={() => setSubTab("conciliacion")}
-                onIrAConciliacion={() => setSubTab("conciliacion")}
+                onIrAConciliacion={(fecha) => {
+                  setFechaConciliacionInicial(fecha);
+                  setSubTab("conciliacion");
+                }}
               />
             )}
           </div>

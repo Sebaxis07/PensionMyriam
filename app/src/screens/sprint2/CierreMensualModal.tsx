@@ -47,7 +47,7 @@ interface CierreMensualModalProps {
   razonSocialEmpresa: string;
   rutEmpresa?: string | null;
   onCerrar: () => void;
-  onIrAConciliacion?: () => void;
+  onIrAConciliacion?: (fecha?: string) => void;
 }
 
 export function CierreMensualModal({
@@ -153,19 +153,25 @@ export function CierreMensualModal({
   async function handleConciliarPendientes() {
     setProcesandoPeriodo(true);
     setErrorReporte(null);
+    setAvisoReporte(null);
     try {
       const mesPadded = String(mes).padStart(2, "0");
       const primerDiaMes = `${anio}-${mesPadded}-01`;
       const hoyStr = fechaHoySantiago();
-      const ultimoDiaMes = `${anio}-${mesPadded}-${new Date(anio, mes, 0).getDate()}`;
+      const ultimoDiaNum = String(new Date(anio, mes, 0).getDate()).padStart(2, "0");
+      const ultimoDiaMes = `${anio}-${mesPadded}-${ultimoDiaNum}`;
 
-      const desde =
-        vigenciaContrato?.vigencia_desde && vigenciaContrato.vigencia_desde > primerDiaMes
-          ? vigenciaContrato.vigencia_desde
-          : primerDiaMes;
+      const vigDesde = vigenciaContrato?.vigencia_desde
+        ? vigenciaContrato.vigencia_desde.slice(0, 10)
+        : null;
+      const vigHasta = vigenciaContrato?.vigencia_hasta
+        ? vigenciaContrato.vigencia_hasta.slice(0, 10)
+        : null;
+
+      const desde = vigDesde && vigDesde > primerDiaMes ? vigDesde : primerDiaMes;
       let hasta = hoyStr < ultimoDiaMes ? hoyStr : ultimoDiaMes;
-      if (vigenciaContrato?.vigencia_hasta && vigenciaContrato.vigencia_hasta < hasta) {
-        hasta = vigenciaContrato.vigencia_hasta;
+      if (vigHasta && vigHasta < hasta) {
+        hasta = vigHasta;
       }
 
       if (desde > hasta) {
@@ -174,13 +180,25 @@ export function CierreMensualModal({
       }
 
       const res = await conciliarPeriodo(contratoEmpresaId, desde, hasta);
+      const diasTxt = res?.diasProcesados
+        ? `${res.diasProcesados} ${res.diasProcesados === 1 ? "día" : "días"}`
+        : "los días del mes";
       if (res?.modo === "local") {
         setAvisoReporte(
-          "Se revisó el mes con los datos de este celular. Al volver la señal se juntarán los registros del otro celular y los números pueden cambiar."
+          `¡Listo! Se calcularon ${diasTxt} ahora mismo en este celular (no necesita internet). Ya puedes bajar el PDF/Excel o cerrar el mes.`
         );
+      } else {
+        setAvisoReporte(`¡Listo! Se revisaron ${diasTxt} del mes.`);
       }
-    } catch {
-      setErrorReporte("No se pudieron revisar los días del mes. Revisa tu conexión e intenta de nuevo.");
+    } catch (err) {
+      console.error("Error al calcular días del mes:", err);
+      setErrorReporte(
+        describirErrorUi(
+          err instanceof Error && err.message
+            ? err.message
+            : "No se pudieron calcular los días del mes en este celular."
+        )
+      );
     } finally {
       setProcesandoPeriodo(false);
     }
@@ -339,78 +357,122 @@ export function CierreMensualModal({
               <div className="h-8 w-8 motion-safe:animate-spin rounded-full border-4 border-brand-terracotta border-t-transparent" />
               <p className="text-sm font-semibold text-brand-muted">Calculando cobro de {periodoTexto}…</p>
             </div>
-          ) : !cierre.estaCerrable ? (
-            /* Faltan días por revisar */
-            <div className="rounded-3xl border border-amber-300 bg-amber-50 p-5 space-y-4">
-              <div className="space-y-1">
-                <p className="font-display text-lg font-black text-amber-950">
-                  Faltan {cierre.diasPendientes.length}{" "}
-                  {cierre.diasPendientes.length === 1 ? "día" : "días"} por revisar
-                </p>
-                <p className="text-sm text-amber-900 leading-snug">
-                  Antes de sacar la cuenta del mes, revisa esos días. El valor del contrato no cambia.
-                </p>
-              </div>
-
-              <div className="flex flex-col gap-2.5">
-                <button
-                  type="button"
-                  onClick={handleConciliarPendientes}
-                  disabled={procesandoPeriodo}
-                  className="w-full min-h-14 rounded-2xl bg-brand-terracotta-deep px-4 py-3 text-base font-black text-white shadow-brand active:scale-[0.99] disabled:opacity-50"
-                >
-                  {procesandoPeriodo ? "Revisando días…" : "Revisar todo el mes ahora"}
-                </button>
-
-                {onIrAConciliacion && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      onCerrar();
-                      onIrAConciliacion();
-                    }}
-                    className="w-full min-h-12 rounded-2xl border border-amber-400 bg-white px-4 py-2.5 text-sm font-black text-amber-950 active:scale-95"
-                  >
-                    Ir a explicar diferencias →
-                  </button>
-                )}
-              </div>
-
-              {/* Detalle colapsable de días pendientes */}
-              <div className="border-t border-amber-200 pt-2">
-                <button
-                  type="button"
-                  onClick={() => setMostrarListaPendientes((v) => !v)}
-                  className="flex w-full min-h-10 items-center justify-between text-xs font-black text-amber-950"
-                >
-                  <span>Ver qué días faltan ({cierre.diasPendientes.length})</span>
-                  <span>{mostrarListaPendientes ? "Ocultar ▲" : "Abrir ▼"}</span>
-                </button>
-                {mostrarListaPendientes && (
-                  <div className="mt-2 max-h-40 overflow-y-auto rounded-2xl border border-amber-200 bg-white p-3 space-y-1.5 text-xs">
-                    {cierre.diasPendientes.map((d) => (
-                      <div
-                        key={d.fecha}
-                        className="flex items-center justify-between gap-2 border-b border-amber-100 pb-1 last:border-0"
-                      >
-                        <span className="font-black text-brand-ink">{d.fecha}</span>
-                        <span className="text-amber-800 font-semibold">
-                          {d.tiposPendientes.map((t) => ETIQUETAS_TIPO[t] || t).join(", ")}
-                        </span>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
-            </div>
           ) : (
-            /* Mes listo para cobrar */
             <div className="space-y-4">
+              {!cierre.estaCerrable && (() => {
+                const diasSinCalcular = cierre.diasSinCalcular ?? cierre.diasPendientes;
+                const diasPorExplicar = cierre.diasPorExplicar ?? [];
+                const haySinCalcular = diasSinCalcular.length > 0;
+                const listaMostrar = haySinCalcular ? diasSinCalcular : diasPorExplicar;
+                return (
+                  /* Aviso informativo de días sin calcular o con diferencias — NO bloquea PDF, Excel ni cierre */
+                  <div className="rounded-3xl border border-amber-300 bg-amber-50 p-5 space-y-4">
+                    <div className="space-y-1">
+                      <p className="font-display text-lg font-black text-amber-950">
+                        {haySinCalcular
+                          ? `Faltan ${diasSinCalcular.length} ${
+                              diasSinCalcular.length === 1 ? "día" : "días"
+                            } por calcular`
+                          : `Hay ${diasPorExplicar.length} ${
+                              diasPorExplicar.length === 1 ? "día" : "días"
+                            } con diferencias sin explicar (opcional)`}
+                      </p>
+                      <p className="text-sm text-amber-900 leading-snug">
+                        {haySinCalcular
+                          ? "Toca el botón para contar esos días ahora mismo (funciona sin internet). El monto del contrato no cambia y igual puedes bajar el PDF/Excel o cerrar el mes abajo."
+                          : "Todos los días ya fueron revisados, pero faltaron comidas respecto al contrato. Explicar el motivo es opcional: el monto del contrato se cobra completo igual y ya puedes bajar el PDF/Excel o cerrar el mes abajo."}
+                      </p>
+                    </div>
+
+                    <div className="flex flex-col gap-2.5">
+                      {haySinCalcular && (
+                        <button
+                          type="button"
+                          onClick={handleConciliarPendientes}
+                          disabled={procesandoPeriodo}
+                          className="w-full min-h-14 rounded-2xl bg-brand-terracotta-deep px-4 py-3 text-base font-black text-white shadow-brand active:scale-[0.99] disabled:opacity-50"
+                        >
+                          {procesandoPeriodo
+                            ? "Calculando días…"
+                            : `Calcular ${diasSinCalcular.length} ${
+                                diasSinCalcular.length === 1 ? "día faltante" : "días faltantes"
+                              } ahora`}
+                        </button>
+                      )}
+
+                      {onIrAConciliacion && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const primeraFecha = (diasPorExplicar[0] ?? diasSinCalcular[0])?.fecha;
+                            onCerrar();
+                            onIrAConciliacion(primeraFecha);
+                          }}
+                          className="w-full min-h-12 rounded-2xl border border-amber-400 bg-white px-4 py-2.5 text-sm font-black text-amber-950 active:scale-95"
+                        >
+                          Ir a explicar diferencias →
+                        </button>
+                      )}
+                    </div>
+
+                    {/* Detalle colapsable de días — cada fila es tocable para ir directo a ese día */}
+                    {listaMostrar.length > 0 && (
+                      <div className="border-t border-amber-200 pt-2">
+                        <button
+                          type="button"
+                          onClick={() => setMostrarListaPendientes((v) => !v)}
+                          className="flex w-full min-h-10 items-center justify-between text-xs font-black text-amber-950"
+                        >
+                          <span>
+                            {haySinCalcular
+                              ? `Ver qué días faltan (${listaMostrar.length})`
+                              : `Ver días con diferencias (${listaMostrar.length})`}
+                          </span>
+                          <span>{mostrarListaPendientes ? "Ocultar ▲" : "Abrir ▼"}</span>
+                        </button>
+                        {mostrarListaPendientes && (
+                          <div className="mt-2 max-h-48 overflow-y-auto rounded-2xl border border-amber-200 bg-white p-2 space-y-1 text-xs">
+                            {listaMostrar.map((d) =>
+                              onIrAConciliacion ? (
+                                <button
+                                  key={d.fecha}
+                                  type="button"
+                                  onClick={() => {
+                                    onCerrar();
+                                    onIrAConciliacion(d.fecha);
+                                  }}
+                                  className="flex w-full min-h-10 items-center justify-between gap-2 rounded-xl px-2.5 py-1.5 text-left hover:bg-amber-50 active:bg-amber-100 border-b border-amber-100 last:border-0"
+                                >
+                                  <span className="font-black text-brand-ink">{d.fecha}</span>
+                                  <span className="text-amber-900 font-semibold text-right">
+                                    {d.tiposPendientes.map((t) => ETIQUETAS_TIPO[t] || t).join(", ")} →
+                                  </span>
+                                </button>
+                              ) : (
+                                <div
+                                  key={d.fecha}
+                                  className="flex items-center justify-between gap-2 px-2 py-1 border-b border-amber-100 last:border-0"
+                                >
+                                  <span className="font-black text-brand-ink">{d.fecha}</span>
+                                  <span className="text-amber-800 font-semibold">
+                                    {d.tiposPendientes.map((t) => ETIQUETAS_TIPO[t] || t).join(", ")}
+                                  </span>
+                                </div>
+                              )
+                            )}
+                          </div>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                );
+              })()}
+
               {/* Tarjeta principal con el TOTAL A COBRAR gigante */}
               <div className="rounded-3xl border-2 border-emerald-300 bg-emerald-50/70 p-5 text-center space-y-2">
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-600 px-3 py-1 text-xs font-black text-white">
                   <IconCheck className="h-3.5 w-3.5" />
-                  <span>Listo para cobrar</span>
+                  <span>{cierre.estaCerrable ? "Listo para cobrar" : "Resumen del mes"}</span>
                 </span>
                 <p className="text-xs font-bold uppercase tracking-wider text-emerald-900 pt-1">
                   Total a cobrar ({periodoTexto})

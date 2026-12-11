@@ -254,10 +254,54 @@ describe("conciliacionLocal — cálculo offline de conciliación diaria y por p
     expect(cena10?.cantidad_servida).toBe(0);
   });
 
+  it("genera siempre los 4 tipos si tipo_consumo_config trae booleanos como texto ('t'/'true') o vacíos", async () => {
+    const estado: EstadoMock = {
+      contrato: {
+        id: "cont-1",
+        headcount: 4,
+        vigencia_desde: "2026-12-01T00:00:00.000Z",
+        vigencia_hasta: "2026-12-31T00:00:00.000Z"
+      },
+      consumosPorTipo: [],
+      trabajadoresConCama: 4,
+      conciliaciones: [],
+      justificaciones: [],
+      insertsEnConsumo: 0
+    };
+    const dbBase = crearDbMock(estado);
+    const dbTexto: BaseLocalConciliacion = {
+      ...dbBase,
+      getAll: async <T = Record<string, unknown>>(sql: string, params: unknown[] = []): Promise<T[]> => {
+        if (sql.toLowerCase().includes("from tipo_consumo_config")) {
+          return [
+            { tipo: "cama_noche", factura_por_contrato_completo: "t" },
+            { tipo: "desayuno", factura_por_contrato_completo: "true" },
+            { tipo: "almuerzo", factura_por_contrato_completo: true },
+            { tipo: "cena", factura_por_contrato_completo: "1" },
+            { tipo: "colacion", factura_por_contrato_completo: "f" }
+          ] as unknown as T[];
+        }
+        return dbBase.getAll<T>(sql, params);
+      }
+    };
+
+    await recalcularConciliacionLocal("cont-1", "2026-12-09", dbTexto);
+    expect(estado.conciliaciones.map((c) => c.tipo).sort()).toEqual([
+      "almuerzo",
+      "cama_noche",
+      "cena",
+      "desayuno"
+    ]);
+  });
+
   it("clasifica errores de red vs errores de negocio Postgres para el fallback", () => {
     expect(esErrorDeRed(new TypeError("Failed to fetch"))).toBe(true);
     expect(esErrorDeRed({ status: 503, message: "Service Unavailable" })).toBe(true);
+    expect(esErrorDeRed({ status: 530, message: "Cloudflare Tunnel error" })).toBe(true);
+    expect(esErrorDeRed({ status: 0, message: "" })).toBe(true);
+    expect(esErrorDeRed({ message: "ERR_INTERNET_DISCONNECTED" })).toBe(true);
     expect(esErrorDeRed({ code: "42501", message: "permission denied" })).toBe(false);
+    expect(esErrorDeRed({ code: "23505", message: "duplicate key" })).toBe(false);
     expect(esErrorDeRed({ code: "P0001", message: "No hay contrato vigente" })).toBe(false);
   });
 });

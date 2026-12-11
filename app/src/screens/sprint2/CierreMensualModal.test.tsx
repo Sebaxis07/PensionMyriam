@@ -7,10 +7,13 @@ import { CierreMensualModal } from "./CierreMensualModal";
 const mocks = vi.hoisted(() => ({
   buscarCierrePeriodo: vi.fn(),
   registrarCierreFacturacion: vi.fn(),
+  conciliarPeriodo: vi.fn(),
   cierreMensual: {
     isLoading: false,
     estaCerrable: true,
     diasPendientes: [] as Array<{ fecha: string; tiposPendientes: string[] }>,
+    diasSinCalcular: [] as Array<{ fecha: string; tiposPendientes: string[] }>,
+    diasPorExplicar: [] as Array<{ fecha: string; tiposPendientes: string[] }>,
     headcountContratado: 10,
     totalDiasContrato: 30,
     tarifaPactadaDiaria: 40000,
@@ -44,7 +47,7 @@ vi.mock("../../lib/useUsuarioActual", () => ({
 }));
 
 vi.mock("../../features/conciliacion/useConciliacion", () => ({
-  conciliarPeriodo: vi.fn()
+  conciliarPeriodo: (...args: unknown[]) => mocks.conciliarPeriodo(...args)
 }));
 
 vi.mock("../../features/reportes/generarPreFacturaPdf", () => ({
@@ -123,5 +126,79 @@ describe("CierreMensualModal — diálogo de confirmación del cierre", () => {
     });
 
     expect(await screen.findByText(/¡Cobro de .+ cerrado!/i)).toBeVisible();
+  });
+
+  it("NO bloquea descargar PDF, Excel ni cerrar cobro cuando aún hay días sin calcular", async () => {
+    mocks.cierreMensual.estaCerrable = false;
+    mocks.cierreMensual.diasPendientes = [{ fecha: "2026-12-05", tiposPendientes: ["almuerzo"] }];
+    mocks.cierreMensual.diasSinCalcular = [{ fecha: "2026-12-05", tiposPendientes: ["almuerzo"] }];
+    mocks.cierreMensual.diasPorExplicar = [];
+
+    render(
+      <CierreMensualModal
+        contratoEmpresaId="cont-1"
+        razonSocialEmpresa="Minera Paposo SpA"
+        onCerrar={() => {}}
+      />
+    );
+
+    expect(screen.getByText(/Faltan 1 día por calcular/i)).toBeVisible();
+    expect(screen.getByRole("button", { name: /Calcular 1 día faltante ahora/i })).toBeVisible();
+    expect(screen.getByRole("button", { name: /Descargar Excel para contadora/i })).toBeVisible();
+    expect(screen.getByRole("button", { name: /Cerrar cobro de/i })).toBeVisible();
+
+    mocks.cierreMensual.estaCerrable = true;
+    mocks.cierreMensual.diasPendientes = [];
+    mocks.cierreMensual.diasSinCalcular = [];
+  });
+
+  it("distingue días ya calculados con diferencias sin explicar y permite saltar directo a esa fecha", async () => {
+    const onIrAConciliacion = vi.fn();
+    mocks.cierreMensual.estaCerrable = false;
+    mocks.cierreMensual.diasPendientes = [{ fecha: "2026-12-09", tiposPendientes: ["desayuno", "almuerzo"] }];
+    mocks.cierreMensual.diasSinCalcular = [];
+    mocks.cierreMensual.diasPorExplicar = [{ fecha: "2026-12-09", tiposPendientes: ["desayuno", "almuerzo"] }];
+
+    render(
+      <CierreMensualModal
+        contratoEmpresaId="cont-1"
+        razonSocialEmpresa="Minera Paposo SpA"
+        onCerrar={() => {}}
+        onIrAConciliacion={onIrAConciliacion}
+      />
+    );
+
+    expect(screen.getByText(/Hay 1 día con diferencias sin explicar/i)).toBeVisible();
+    expect(screen.queryByRole("button", { name: /Calcular .* ahora/i })).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: /Ver días con diferencias/i }));
+    fireEvent.click(screen.getByRole("button", { name: /2026-12-09/i }));
+    expect(onIrAConciliacion).toHaveBeenCalledWith("2026-12-09");
+
+    mocks.cierreMensual.estaCerrable = true;
+    mocks.cierreMensual.diasPendientes = [];
+    mocks.cierreMensual.diasPorExplicar = [];
+  });
+
+  it("nunca muestra el falso mensaje de conexión si falla el cálculo local del mes", async () => {
+    mocks.cierreMensual.estaCerrable = false;
+    mocks.cierreMensual.diasSinCalcular = [{ fecha: "2026-12-09", tiposPendientes: ["almuerzo"] }];
+    mocks.conciliarPeriodo.mockRejectedValueOnce(new Error("No se encontró el contrato en este celular."));
+
+    render(
+      <CierreMensualModal
+        contratoEmpresaId="cont-1"
+        razonSocialEmpresa="Minera Paposo SpA"
+        onCerrar={() => {}}
+      />
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: /Calcular 1 día faltante ahora/i }));
+
+    expect(await screen.findByText(/No se encontró el contrato en este celular/i)).toBeVisible();
+    expect(screen.queryByText(/Revisa tu conexión/i)).not.toBeInTheDocument();
+
+    mocks.cierreMensual.estaCerrable = true;
+    mocks.cierreMensual.diasSinCalcular = [];
   });
 });

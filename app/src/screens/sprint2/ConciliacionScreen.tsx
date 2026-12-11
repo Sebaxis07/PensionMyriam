@@ -59,10 +59,12 @@ function formatearFechaCorta(fechaIso: string): string {
 export function ConciliacionScreen({
   usuarioId,
   contratoEmpresaId,
+  fechaInicial,
   onAbrirCierre
 }: {
   usuarioId: string;
   contratoEmpresaId: string;
+  fechaInicial?: string;
   onAbrirCierre?: () => void;
 }) {
   const hoy = fechaHoySantiago();
@@ -80,8 +82,14 @@ export function ConciliacionScreen({
   );
   const contrato = contratosInfo?.[0];
 
-  const [fechaSeleccionada, setFechaSeleccionada] = useState(hoy);
+  const [fechaSeleccionada, setFechaSeleccionada] = useState(fechaInicial || hoy);
   const [mostrarOtrosDias, setMostrarOtrosDias] = useState(false);
+
+  useEffect(() => {
+    if (fechaInicial) {
+      setFechaSeleccionada(fechaInicial);
+    }
+  }, [fechaInicial]);
 
   useEffect(() => {
     if (!contrato) return;
@@ -173,11 +181,16 @@ export function ConciliacionScreen({
       if (estaFueraDeVigencia) {
         throw new Error("Esta fecha está fuera de las fechas del contrato.");
       }
-      await generarCamaNoche(fechaSeleccionada);
+      // Nunca bloquear la revisión del día si cama_noche no puede contactar al servidor.
+      try {
+        await generarCamaNoche(fechaSeleccionada);
+      } catch {
+        // Sin conexión o timeout: recalcularConciliacion usa SQLite local.
+      }
       const res = await recalcularConciliacion(contratoEmpresaId, fechaSeleccionada);
       setMensajeExito(
         res.modo === "local"
-          ? `Se revisó el ${formatearFechaLegible(fechaSeleccionada)} con los datos de este celular. Al volver la señal se juntarán los registros del otro celular y los números pueden cambiar.`
+          ? `¡Listo! Se revisó el ${formatearFechaLegible(fechaSeleccionada)} ahora mismo en este celular (no necesita internet).`
           : `¡Listo! Se revisó el ${formatearFechaLegible(fechaSeleccionada)}.`
       );
     } catch (err) {
@@ -205,7 +218,7 @@ export function ConciliacionScreen({
       const res = await conciliarPeriodo(contratoEmpresaId, desde, hasta);
       setMensajeExito(
         res.modo === "local"
-          ? `Se revisaron ${res.diasProcesados} días con los datos de este celular. Al volver la señal se juntarán los registros del otro celular y los números pueden cambiar.`
+          ? `¡Listo! Se revisaron ${res.diasProcesados} días ahora mismo en este celular (no necesita internet).`
           : `¡Listo! Se revisaron ${res.diasProcesados} días del mes.`
       );
     } catch (err) {

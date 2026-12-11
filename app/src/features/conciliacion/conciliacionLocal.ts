@@ -8,6 +8,19 @@ import {
 
 const TIPOS_CONTRATO_COMPLETO_FALLBACK = ["cama_noche", "desayuno", "almuerzo", "cena"] as const;
 
+function esVerdaderoSql(valor: unknown): boolean {
+  if (valor === true || valor === 1) return true;
+  if (typeof valor === "string") {
+    const v = valor.trim().toLowerCase();
+    return v === "1" || v === "true" || v === "t";
+  }
+  return false;
+}
+
+function normalizarYMD(fecha: string | null | undefined): string {
+  return String(fecha ?? "").trim().slice(0, 10);
+}
+
 export interface ResultadoConciliacionLocal {
   modo: "local";
   diasProcesados: number;
@@ -64,21 +77,22 @@ export async function recalcularConciliacionLocal(
   if (!contrato) {
     throw new Error("No se encontró el contrato en este celular.");
   }
-  if (fecha < contrato.vigencia_desde || (contrato.vigencia_hasta && fecha > contrato.vigencia_hasta)) {
+  const vigDesde = normalizarYMD(contrato.vigencia_desde);
+  const vigHasta = contrato.vigencia_hasta ? normalizarYMD(contrato.vigencia_hasta) : null;
+  if (fecha < vigDesde || (vigHasta && fecha > vigHasta)) {
     throw new Error("Esta fecha está fuera de las fechas del contrato.");
   }
 
   const headcount = Number(contrato.headcount ?? 0);
 
-  const configTipos = await db.getAll<{ tipo: string; factura_por_contrato_completo: number }>(
+  const configTipos = await db.getAll<{ tipo: string; factura_por_contrato_completo: unknown }>(
     `select tipo, factura_por_contrato_completo from tipo_consumo_config`
   );
+  const tiposFiltrados = configTipos
+    .filter((t) => esVerdaderoSql(t.factura_por_contrato_completo))
+    .map((t) => t.tipo);
   const tiposContratoCompleto =
-    configTipos.length > 0
-      ? configTipos
-          .filter((t) => Number(t.factura_por_contrato_completo) === 1)
-          .map((t) => t.tipo)
-      : [...TIPOS_CONTRATO_COMPLETO_FALLBACK];
+    tiposFiltrados.length > 0 ? tiposFiltrados : [...TIPOS_CONTRATO_COMPLETO_FALLBACK];
 
   const inicioIso = inicioDiaSantiagoUTC(fecha).toISOString();
   const finIso = finDiaSantiagoUTC(fecha).toISOString();
@@ -198,9 +212,10 @@ export async function conciliarPeriodoLocal(
     throw new Error("No se encontró el contrato en este celular.");
   }
 
-  const inicio = desde < contrato.vigencia_desde ? contrato.vigencia_desde : desde;
-  const fin =
-    contrato.vigencia_hasta && hasta > contrato.vigencia_hasta ? contrato.vigencia_hasta : hasta;
+  const vigDesde = normalizarYMD(contrato.vigencia_desde);
+  const vigHasta = contrato.vigencia_hasta ? normalizarYMD(contrato.vigencia_hasta) : null;
+  const inicio = desde < vigDesde ? vigDesde : desde;
+  const fin = vigHasta && hasta > vigHasta ? vigHasta : hasta;
 
   if (inicio > fin) {
     return { modo: "local", diasProcesados: 0 };
