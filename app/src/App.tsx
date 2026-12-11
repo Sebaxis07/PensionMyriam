@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { PowerSyncContext } from "@powersync/react";
 import { powersync, connectPowerSync, desconectarYBorrarLocal } from "./lib/powersync";
+import { confirmarCierreSesionConPendientes } from "./features/sync/cierreSesionGuard";
 import { supabase } from "./lib/supabase";
 import { Login } from "./screens/Login";
 import { RestablecerClave } from "./screens/RestablecerClave";
@@ -25,6 +26,17 @@ export function App() {
   if (loggedIn === null) return null;
 
   async function handleLogout() {
+    // Paquete A (A1.2): si hay operaciones pendientes en ps_crud, pedir
+    // confirmación explícita antes de desconectar y borrar la base local.
+    const continuar = await confirmarCierreSesionConPendientes(
+      async () => {
+        const pendientes = await powersync.getAll<{ n: number }>("select count(*) as n from ps_crud");
+        return pendientes?.[0]?.n ?? 0;
+      },
+      (mensaje) => (typeof window !== "undefined" ? window.confirm(mensaje) : true)
+    );
+    if (!continuar) return;
+
     try {
       await desconectarYBorrarLocal();
     } catch {

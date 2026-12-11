@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { powersync } from "../lib/powersync";
 import { IconAlertTriangle, IconRefresh, IconWifiOff } from "./Icons";
 import { useConexionInterfaz } from "./useConexionInterfaz";
+import { useEstadoSesionSync } from "../features/sync/estadoSesionSync";
 
 /**
  * HU-27/28/29: la usuaria nunca debe ver un error de red — solo un
@@ -38,6 +39,7 @@ export function SyncStatusBadge({
   const cantidadRechazos = resumenRechazos?.[0]?.n ?? 0;
   const cantidadAvisos = resumenAvisos?.[0]?.n ?? 0;
   const redDelNavegador = useConexionInterfaz();
+  const sesionBloqueada = useEstadoSesionSync();
   const [connected, setConnected] = useState(powersync.currentStatus?.connected ?? false);
   // Estado de presentación del SDK: no interviene en la cola ni en los reintentos.
   const [enviando, setEnviando] = useState(Boolean(powersync.currentStatus?.dataFlowStatus?.uploading));
@@ -88,6 +90,18 @@ export function SyncStatusBadge({
     }
     if (revisandoRechazos) {
       return <span className="inline-flex items-center gap-1.5 rounded-full border border-brand-border bg-brand-card px-2.5 py-1 text-xs text-brand-ink"><IconRefresh className="h-3.5 w-3.5 motion-safe:animate-spin" />Revisando registros…</span>;
+    }
+    if (sesionBloqueada && pendingCount > 0) {
+      return (
+        <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-500/60 bg-amber-100 px-2.5 py-1 text-xs font-bold text-amber-950">
+          <IconAlertTriangle className="h-3.5 w-3.5 shrink-0 text-amber-800" />
+          <span>
+            {compact
+              ? `${pendingCount} sin enviar · Inicia sesión`
+              : `Hay ${pendingCount} sin enviar · Vuelve a entrar con señal`}
+          </span>
+        </span>
+      );
     }
     if (cantidadRechazos > 0) {
       return <span className="inline-flex items-center gap-1.5 rounded-full border border-red-600/30 bg-red-50 px-2.5 py-1 text-xs font-bold text-red-800"><IconAlertTriangle className="h-3.5 w-3.5 shrink-0" /><span>{compact ? "Necesita atención" : `${cantidadRechazos} registro(s) necesitan revisión${hayEnlace ? "" : " · Sin conexión"}`}</span></span>;

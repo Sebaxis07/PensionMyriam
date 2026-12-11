@@ -1,6 +1,8 @@
 import { useEffect, useRef } from "react";
 import { supabase } from "../../lib/supabase";
-import { desconectarYBorrarLocal } from "../../lib/powersync";
+import { powersync, desconectarYBorrarLocal } from "../../lib/powersync";
+import { notificarSesionBloqueadaSync } from "../sync/estadoSesionSync";
+import { decidirAccionAnteSesionRevocada } from "../sync/cierreSesionGuard";
 import { sesionFueRevocada, type ErrorAuthLike } from "./estadoCuenta";
 
 /**
@@ -30,6 +32,19 @@ export function useCuentaActiva(onSesionRevocada: () => void) {
       try {
         const { error } = await supabase.auth.getUser();
         if (!sesionFueRevocada(error as ErrorAuthLike | null)) return;
+
+        // Paquete A (A1.2): si ps_crud aún tiene operaciones sin subir,
+        // NO borrar la base local automáticamente; pausar y avisar.
+        const accion = await decidirAccionAnteSesionRevocada(async () => {
+          const crud = await powersync.getAll<{ n: number }>("select count(*) as n from ps_crud");
+          return crud?.[0]?.n ?? 0;
+        });
+        if (accion === "pausar_con_pendientes") {
+          notificarSesionBloqueadaSync(true);
+          await powersync.disconnect().catch(() => undefined);
+          return;
+        }
+
         try {
           await desconectarYBorrarLocal();
         } finally {

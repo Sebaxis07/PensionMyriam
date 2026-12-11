@@ -186,7 +186,7 @@ describe("Fase 2 — Platos, recetas versionadas y menú del día", () => {
         };
       }
       if (tabla === "menu_dia") {
-        return { insert: insertMenuMock };
+        return { insert: insertMenuMock, upsert: insertMenuMock };
       }
       return {};
     });

@@ -11,7 +11,8 @@ const { throwOnError, from, updateFn, upsert } = vi.hoisted(() => {
 vi.mock("./supabase", () => ({ supabase: { from } }));
 vi.mock("./env", () => ({ POWERSYNC_URL: "http://test" }));
 
-import { SupabaseConnector } from "./connector";
+import { SupabaseConnector, TABLAS_PUT_IGNORAR_DUPLICADOS } from "./connector";
+import { obtenerSesionBloqueadaSync, notificarSesionBloqueadaSync } from "../features/sync/estadoSesionSync";
 import { UpdateType } from "@powersync/web";
 
 /**
@@ -301,5 +302,135 @@ describe("SupabaseConnector.uploadData — Fase 1 conflictos (B05 y B06)", () =>
     );
     expect(txExecute).toHaveBeenCalledWith("delete from reserva where id = ?", ["reserva-b06"]);
     expect(complete).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("SupabaseConnector.uploadData — Paquete A (A1 sesión + A2 reenvío idempotente)", () => {
+  beforeEach(() => {
+    throwOnError.mockReset();
+    from.mockClear();
+    updateFn.mockClear();
+    upsert.mockClear();
+  });
+
+  function crearDatabaseFake(crud: any[]) {
+    const txExecute = vi.fn().mockResolvedValue(undefined);
+    const execute = vi.fn().mockResolvedValue(undefined);
+    const complete = vi.fn().mockResolvedValue(undefined);
+    const writeTransaction = vi.fn(async (cb: (tx: { execute: typeof txExecute }) => Promise<void>) => {
+      await cb({ execute: txExecute });
+    });
+    return {
+      database: {
+        getNextCrudTransaction: vi.fn().mockResolvedValue({ crud, complete }),
+        execute,
+        writeTransaction
+      },
+      txExecute,
+      execute,
+      complete
+    };
+  }
+
+  it("A2 (punto 2.3): envía PUT con ignoreDuplicates: true en las 13 tablas de TABLAS_PUT_IGNORAR_DUPLICADOS", async () => {
+    throwOnError.mockResolvedValue(undefined);
+    const tablas = Array.from(TABLAS_PUT_IGNORAR_DUPLICADOS);
+    expect(tablas.length).toBe(13);
+
+    const crud = tablas.map((table, i) => ({
+      table,
+      op: UpdateType.PUT,
+      id: `id-${i}`,
+      opData: table === "checkout" ? { checkin_id: `chk-${i}`, uuid_idempotente: `u-${i}` } : { uuid_idempotente: `u-${i}` }
+    }));
+    const { database, complete } = crearDatabaseFake(crud);
+
+    await new SupabaseConnector().uploadData(database as any);
+
+    expect(upsert).toHaveBeenCalledTimes(tablas.length);
+    for (let i = 0; i < tablas.length; i++) {
+      const tabla = tablas[i];
+      const pk = tabla === "checkout" ? "checkin_id" : "id";
+      expect(upsert).toHaveBeenNthCalledWith(
+        i + 1,
+        expect.any(Object),
+        { onConflict: pk, ignoreDuplicates: true }
+      );
+    }
+    expect(complete).toHaveBeenCalledTimes(1);
+  });
+
+  it("A1 (punto 2.4): ante 401 marca sesionBloqueada=true y una subida exitosa posterior la limpia a false", async () => {
+    notificarSesionBloqueadaSync(false);
+    throwOnError.mockRejectedValueOnce({ status: 401, code: "PGRST303", message: "JWT expired" });
+    const crud = [
+      {
+        table: "consumo",
+        op: UpdateType.PUT,
+        id: "cons-1",
+        opData: { uuid_idempotente: "u-cons-1" }
+      }
+    ];
+    const { database, execute, complete } = crearDatabaseFake(crud);
+
+    await expect(new SupabaseConnector().uploadData(database as any)).rejects.toMatchObject({
+      status: 401
+    });
+
+    expect(obtenerSesionBloqueadaSync()).toBe(true);
+    expect(complete).not.toHaveBeenCalled();
+    expect(execute).not.toHaveBeenCalled();
+
+    // Siguiente intento exitoso limpia el aviso de sesión bloqueada
+    throwOnError.mockResolvedValueOnce(undefined);
+    const { database: db2, complete: complete2 } = crearDatabaseFake(crud);
+    await new SupabaseConnector().uploadData(db2 as any);
+
+    expect(complete2).toHaveBeenCalledTimes(1);
+    expect(obtenerSesionBloqueadaSync()).toBe(false);
+  });
+
+  it("A2 (punto 2.1): si el pre-check SELECT en checkin/reserva falla por red, se reintenta como transitorio sin rechazar", async () => {
+    from.mockImplementationOnce(() => ({
+      select: vi.fn(() => ({
+        eq: vi.fn(() => ({
+          maybeSingle: vi.fn().mockResolvedValue({ data: null, error: new TypeError("fetch failed") })
+        }))
+      })),
+      upsert,
+      update: updateFn
+    }) as any);
+
+    const crud = [{ table: "checkin", op: UpdateType.PUT, id: "chk-net", opData: { reserva_id: "r-1" } }];
+    const { database, execute, complete } = crearDatabaseFake(crud);
+
+    await expect(new SupabaseConnector().uploadData(database as any)).rejects.toThrow("fetch failed");
+    expect(complete).not.toHaveBeenCalled();
+    expect(execute).not.toHaveBeenCalled();
+  });
+
+  it("A2 (punto 2.1): si el pre-check SELECT en reserva responde 401, se clasifica como sesion y no descarta la cola", async () => {
+    notificarSesionBloqueadaSync(false);
+    from.mockImplementationOnce(() => ({
+      select: vi.fn(() => ({
+        eq: vi.fn(() => ({
+          maybeSingle: vi.fn().mockResolvedValue({
+            data: null,
+            error: { status: 401, code: "PGRST303", message: "JWT expired" }
+          })
+        }))
+      })),
+      upsert,
+      update: updateFn
+    }) as any);
+
+    const crud = [{ table: "reserva", op: UpdateType.PUT, id: "res-401", opData: { cama_id: "c-1" } }];
+    const { database, execute, complete } = crearDatabaseFake(crud);
+
+    await expect(new SupabaseConnector().uploadData(database as any)).rejects.toMatchObject({ status: 401 });
+    expect(obtenerSesionBloqueadaSync()).toBe(true);
+    expect(complete).not.toHaveBeenCalled();
+    expect(execute).not.toHaveBeenCalled();
+    notificarSesionBloqueadaSync(false);
   });
 });
