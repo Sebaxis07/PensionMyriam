@@ -112,7 +112,8 @@ vi.mock("../../features/costos/usePlatosYRecetas", () => ({
     ayer: "2026-12-02",
     registros: mockRegistrosMenu
   }),
-  seleccionarMenuDia: (...args: unknown[]) => mockSeleccionarMenuDia(...args)
+  seleccionarMenuDia: (...args: unknown[]) => mockSeleccionarMenuDia(...args),
+  crearPlato: vi.fn(async () => "plato-nuevo-1")
 }));
 
 vi.mock("../sprint4/AvisoCoberturaRaciones", () => ({
@@ -234,6 +235,19 @@ describe("ModuloConsumos: flujo guiado de 4 pasos", () => {
 
     expect(screen.getByText(/Paso 4 de 4/)).toBeInTheDocument();
     expect(screen.getByText("Pedro Almonte")).toBeInTheDocument();
+  });
+
+  it("muestra el Paso 3 para Desayuno/Cena aunque todavía no haya platos cargados de ese turno y permite omitir hacia Paso 4", () => {
+    render(<ModuloConsumos usuarioId="usr-1" usuarioRol="administradora" />);
+
+    fireEvent.click(screen.getByRole("button", { name: /Minera Paposo SpA/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Desayuno/ }));
+
+    expect(screen.getByText(/Paso 3 de 4/)).toBeInTheDocument();
+    expect(screen.getByText(/Todavía no tienes platos de desayuno/i)).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: /Omitir por ahora e ir a anotar personas/i }));
+    expect(screen.getByText(/Paso 4 de 4/)).toBeInTheDocument();
   });
 
   it("salta directo del Paso 2 al Paso 4 si recetas está apagado y no es colación", () => {

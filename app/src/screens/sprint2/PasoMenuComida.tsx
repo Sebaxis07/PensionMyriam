@@ -1,5 +1,6 @@
-import { useMemo, useState } from "react";
+import { useMemo, useState, type FormEvent } from "react";
 import {
+  crearPlato,
   seleccionarMenuDia,
   useMenuHoyYAyer,
   usePlatos
@@ -41,6 +42,8 @@ export function PasoMenuComida({
   const platos = usePlatos();
   const { hoy, ayer, registros } = useMenuHoyYAyer();
   const [guardandoId, setGuardandoId] = useState<string | null>(null);
+  const [nuevoPlatoNombre, setNuevoPlatoNombre] = useState("");
+  const [creandoPlato, setCreandoPlato] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const platosDelTipo = useMemo(
@@ -82,6 +85,33 @@ export function PasoMenuComida({
       setError("No se pudo guardar el plato. Puedes intentarlo de nuevo o omitir por ahora.");
     } finally {
       setGuardandoId(null);
+    }
+  }
+
+  async function handleCrearYElegirPlato(e: FormEvent) {
+    e.preventDefault();
+    const limpio = nuevoPlatoNombre.trim();
+    if (!limpio) return;
+    setCreandoPlato(true);
+    setError(null);
+    try {
+      const platoId = await crearPlato({
+        nombre: limpio,
+        tipoComida,
+        creadoPor: usuarioId
+      });
+      await seleccionarMenuDia({
+        tipoComida,
+        platoId,
+        registradoPor: usuarioId,
+        fecha: hoy
+      });
+      setNuevoPlatoNombre("");
+      onContinuar(limpio);
+    } catch {
+      setError("No se pudo crear el plato. Puedes intentarlo de nuevo o omitir por ahora.");
+    } finally {
+      setCreandoPlato(false);
     }
   }
 
@@ -150,56 +180,89 @@ export function PasoMenuComida({
       {/* Lista de platos grandes para esta comida */}
       <div className="rounded-2xl border border-brand-border/80 bg-brand-card p-3.5 shadow-card space-y-2.5">
         <p className="text-xs font-black uppercase tracking-wider text-brand-muted px-1">
-          {efectivoHoy?.origen === "menu_dia"
-            ? `O cambia el plato de ${etiqueta.toLowerCase()}:`
-            : `${info.icon} Elige el plato de ${etiqueta.toLowerCase()}:`}
+          {platosDelTipo.length === 0
+            ? `${info.icon} Todavía no tienes platos de ${etiqueta.toLowerCase()}`
+            : efectivoHoy?.origen === "menu_dia"
+              ? `O cambia el plato de ${etiqueta.toLowerCase()}:`
+              : `${info.icon} Elige el plato de ${etiqueta.toLowerCase()}:`}
         </p>
 
-        <div className="space-y-2">
-          {platosDelTipo.map((plato) => {
-            const esElegidoHoy = registroHoy?.plato_id === plato.id;
-            const esHabitual = esActivo(plato.es_estandar);
-            const guardandoEste = guardandoId === plato.id;
-
-            return (
+        {platosDelTipo.length === 0 ? (
+          <form onSubmit={handleCrearYElegirPlato} className="space-y-2.5 px-1 pt-1">
+            <p className="text-sm text-brand-ink/80 leading-relaxed">
+              Puedes anotar qué se sirve hoy en el {etiqueta.toLowerCase()} (se guarda para la próxima vez) o pasar directo a anotar quién comió.
+            </p>
+            <div className="flex flex-col sm:flex-row gap-2">
+              <input
+                type="text"
+                value={nuevoPlatoNombre}
+                onChange={(e) => setNuevoPlatoNombre(e.target.value)}
+                placeholder={
+                  tipoComida === "desayuno"
+                    ? "Ej: Pan con huevo y té"
+                    : tipoComida === "cena"
+                      ? "Ej: Tallarines con salsa"
+                      : "Ej: Cazuela de vacuno"
+                }
+                aria-label={`Nombre del plato de ${etiqueta.toLowerCase()}`}
+                className="min-h-[48px] flex-1 min-w-0 rounded-xl border border-brand-border bg-white px-3.5 py-2.5 text-base text-brand-ink placeholder:text-stone-400 focus:border-brand-terracotta focus:outline-none focus:ring-2 focus:ring-brand-terracotta/20"
+              />
               <button
-                key={plato.id}
-                type="button"
-                disabled={guardandoId !== null}
-                onClick={() => handleElegirPlato(plato.id, plato.nombre)}
-                className={`w-full flex min-h-16 items-center justify-between gap-3 rounded-2xl border px-4 py-3.5 text-left transition active:scale-[0.98] disabled:opacity-60 ${
-                  esElegidoHoy
-                    ? "bg-brand-terracotta-deep text-white border-brand-terracotta-deep shadow-brand"
-                    : "bg-white text-brand-ink border-brand-border hover:bg-brand-sand/50"
-                }`}
+                type="submit"
+                disabled={creandoPlato || !nuevoPlatoNombre.trim()}
+                className="min-h-[48px] shrink-0 rounded-xl bg-brand-terracotta-deep px-4 py-2.5 text-sm font-bold text-white shadow-brand active:scale-[0.98] disabled:opacity-50"
               >
-                <div className="min-w-0 flex-1">
-                  <span className="block font-display text-base sm:text-lg font-black break-words">
-                    {guardandoEste ? "Guardando…" : plato.nombre}
-                  </span>
-                  {esHabitual && (
-                    <span
-                      className={`mt-0.5 inline-flex items-center gap-1 text-xs font-bold ${
-                        esElegidoHoy ? "text-white/90" : "text-brand-muted"
-                      }`}
-                    >
-                      <IconSparkles className="h-3.5 w-3.5" />
-                      Plato habitual
-                    </span>
-                  )}
-                </div>
-
-                {esElegidoHoy ? (
-                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white/20">
-                    <IconCheck className="h-4 w-4 text-white" />
-                  </div>
-                ) : (
-                  <IconChevronRight className="h-5 w-5 shrink-0 text-brand-ink/50" />
-                )}
+                {creandoPlato ? "Guardando…" : "Guardar y seguir →"}
               </button>
-            );
-          })}
-        </div>
+            </div>
+          </form>
+        ) : (
+          <div className="space-y-2">
+            {platosDelTipo.map((plato) => {
+              const esElegidoHoy = registroHoy?.plato_id === plato.id;
+              const esHabitual = esActivo(plato.es_estandar);
+              const guardandoEste = guardandoId === plato.id;
+
+              return (
+                <button
+                  key={plato.id}
+                  type="button"
+                  disabled={guardandoId !== null}
+                  onClick={() => handleElegirPlato(plato.id, plato.nombre)}
+                  className={`w-full flex min-h-16 items-center justify-between gap-3 rounded-2xl border px-4 py-3.5 text-left transition active:scale-[0.98] disabled:opacity-60 ${
+                    esElegidoHoy
+                      ? "bg-brand-terracotta-deep text-white border-brand-terracotta-deep shadow-brand"
+                      : "bg-white text-brand-ink border-brand-border hover:bg-brand-sand/50"
+                  }`}
+                >
+                  <div className="min-w-0 flex-1">
+                    <span className="block font-display text-base sm:text-lg font-black break-words">
+                      {guardandoEste ? "Guardando…" : plato.nombre}
+                    </span>
+                    {esHabitual && (
+                      <span
+                        className={`mt-0.5 inline-flex items-center gap-1 text-xs font-bold ${
+                          esElegidoHoy ? "text-white/90" : "text-brand-muted"
+                        }`}
+                      >
+                        <IconSparkles className="h-3.5 w-3.5" />
+                        Plato habitual
+                      </span>
+                    )}
+                  </div>
+
+                  {esElegidoHoy ? (
+                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white/20">
+                      <IconCheck className="h-4 w-4 text-white" />
+                    </div>
+                  ) : (
+                    <IconChevronRight className="h-5 w-5 shrink-0 text-brand-ink/50" />
+                  )}
+                </button>
+              );
+            })}
+          </div>
+        )}
       </div>
 
       {/* Salida sin bloqueo */}

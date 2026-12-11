@@ -100,8 +100,7 @@ export function ModuloConsumos({
   function tienePasoMenuPara(tipo: TipoConsumo): boolean {
     if (tipo === "colacion") return true;
     if (tipo === "cama_noche") return false;
-    if (!interruptores.recetasHabilitado) return false;
-    return platosActivos.some((p) => p.tipo_comida === tipo);
+    return interruptores.recetasHabilitado;
   }
 
   function handleElegirEmpresa(contrato: ContratoActivoRow) {
