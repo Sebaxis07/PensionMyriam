@@ -76,14 +76,14 @@ select ok(
 -- 3) crear_cuenta_usuario aplica las dos revisiones, en orden
 -- ---------------------------------------------------------------------
 select throws_ok(
-  $$select public.crear_cuenta_usuario('corta.p08@pension-local.test', 'abc123', 'Prueba', 'encargada')$$,
+  $$select public.crear_cuenta_usuario('corta.p08@pension-local.test', 'abc123', 'Prueba', 'administradora')$$,
   '22023',
   'La contraseña debe tener al menos 12 caracteres.',
   'una contraseña de menos de 12 caracteres se rechaza por largo'
 );
 
 select throws_ok(
-  $$select public.crear_cuenta_usuario('comun.p08@pension-local.test', 'password1234', 'Prueba', 'encargada')$$,
+  $$select public.crear_cuenta_usuario('comun.p08@pension-local.test', 'password1234', 'Prueba', 'administradora')$$,
   '22023',
   'Esa contraseña es demasiado conocida y aparece en listas de contraseñas filtradas. Elige otra, por ejemplo tres palabras que recuerdes seguidas.',
   'una contraseña de 12 caracteres pero muy conocida se rechaza por filtrada (CP-17)'

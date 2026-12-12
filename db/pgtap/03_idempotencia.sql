@@ -9,7 +9,7 @@ select plan(3);
 insert into auth.users (id) values ('00000000-0000-0000-0000-0000000000b1');
 insert into public.usuario (id, auth_uid, rol, nombre) values
   ('10000000-0000-0000-0000-0000000000b1',
-   '00000000-0000-0000-0000-0000000000b1', 'encargada', 'Encargada Test');
+   '00000000-0000-0000-0000-0000000000b1', 'administradora', 'Administradora Test');
 
 insert into public.habitacion (id, numero, capacidad)
   values ('20000000-0000-0000-0000-0000000000b1', 1, 2);

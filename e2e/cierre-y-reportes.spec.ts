@@ -176,7 +176,7 @@ test.describe.serial("HU-18/19/20: cierre mensual y sus reportes (pre-factura y 
     await parser.destroy();
     const texto = resultado.text.replace(/\s+/g, " ");
 
-    expect(texto).toContain("PENSIÓN SEÑORA MIRIAM");
+    expect(texto).toContain("PENSIÓN SEÑORA MYRIAM");
     expect(texto).toContain("PRE-FACTURA MENSUAL");
     expect(texto).toContain(EMPRESA);
     // Dotación y tarifa pactada reales del contrato de demo.

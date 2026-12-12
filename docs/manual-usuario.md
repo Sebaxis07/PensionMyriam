@@ -1,6 +1,6 @@
-# Manual de uso — Sistema de Gestión Pensión Señora Miriam
+# Manual de uso — Sistema de Gestión Pensión Señora Myriam
 
-**Para quién es este manual:** para quienes usan el perfil **Gestión** (antes *Administradora*) y el perfil **Día a día** (antes *Encargada de Registro*). No hace falta saber de computación: todo se explica paso a paso, con el nombre exacto de los botones que verá en la pantalla.
+**Para quién es este manual:** para las dos administradoras de la pensión, María y la señora Myriam. No hace falta saber de computación: todo se explica paso a paso, con el nombre exacto de los botones que verá en la pantalla.
 
 **Verificado contra el sistema el 06/12/2026.** Este manual describe solo lo que el sistema hace hoy. Los dos perfiles visibles en pantalla son **Gestión** (finanzas, empresas, compras y ajustes) y **Día a día** (operación diaria de piezas, reservas de turistas, aseo, comidas y conteo de despensa). Si algo todavía no está decidido con la clienta, se dice con esas palabras en vez de inventar una regla.
 
@@ -45,20 +45,27 @@ Es el reemplazo digital del cuaderno de la pensión. Guarda las reservas, quién
 
 Su razón de ser es **que no haya descuadres con la nómina de las empresas**: todo lo que se sirve queda anotado con fecha, hora y quién lo registró, y al final del mes sale una cuenta que se puede mostrar y defender.
 
-### Los dos roles: quién ve qué
+### Quién usa el sistema
 
-| | **Administradora** | **Encargada de Registro** |
-|---|---|---|
-| Habitaciones, Calendario, Aseo, Consumos, Nueva reserva | Sí | Sí |
-| Empresas, contratos, nómina, conciliación, cierre del mes | Sí | **No aparece** |
-| Compras y Costos | Sí | **No aparece** |
-| Panel de Administración (ganancias) | Sí | **No aparece** |
-| Crear cuentas del personal | Sí | **No aparece** |
-| Administrar habitaciones | Sí | **No aparece** |
-| Datos personales (Ley 21.719) | Sí | **No aparece** |
-| Su propio perfil y contraseña | Sí | Sí |
+En la pensión trabajan dos personas y las dos son administradoras: María y la
+señora Myriam, la dueña del negocio. Tienen el mismo acceso a todas las
+pantallas, entran cada una con su propio correo y su propia contraseña, y cada
+cosa que hacen queda anotada a nombre de su cuenta.
 
-Lo que la Encargada no puede ver **no está escondido tras una advertencia: no aparece la pestaña ni el dato**. Es a propósito: la Encargada no ve costos ni márgenes de la pensión.
+| | **Las dos administradoras** |
+|---|---|
+| Habitaciones, Calendario, Aseo, Consumos, Nueva reserva | Sí |
+| Empresas, contratos, nómina, conciliación, cierre del mes | Sí |
+| Compras y Costos | Sí |
+| Panel de Administración (ganancias) | Sí |
+| Crear cuentas | Sí |
+| Administrar habitaciones | Sí |
+| Datos personales (Ley 21.719) | Sí |
+| Su propio perfil y contraseña | Sí |
+
+Antes del cierre del proyecto había un segundo perfil, llamado Encargada, que no
+veía costos ni márgenes. Nunca existió en la pensión: lo definió el equipo de
+desarrollo y se retiró.
 
 ### Dónde se abre
 
@@ -118,12 +125,12 @@ El menú queda en una columna a la izquierda, con los nombres completos: **Habit
 
 ### Los dos modos de la Administradora
 
-La Administradora tiene un interruptor arriba para cambiar entre:
+Hay un interruptor arriba para cambiar entre:
 
 - **Modo Operativo** — el trabajo del día: piezas, aseo, consumos, reservas.
 - **Modo Administración** — el panel de ganancias, costos y tarifas.
 
-La Encargada siempre está en modo operativo; el interruptor no le aparece.
+Las dos cuentas tienen el interruptor y pueden usar los dos modos.
 
 ### El círculo de la esquina (indicador de red)
 
@@ -570,7 +577,7 @@ Y el botón **Cerrar facturación de \<mes\>**, que pide confirmación mostrando
 
 ## 11. Compras y costos
 
-**Solo Administradora.** La Encargada no ve esta pestaña ni los costos.
+Esta pestaña la ven las dos administradoras.
 
 ### Para qué sirve
 
@@ -669,10 +676,10 @@ Se entra por el ícono de usuario (arriba) o **Mi Perfil y Ajustes** (menú del 
 > **Qué completar:** la contraseña nueva, de **al menos 12 caracteres**.
 > **Cómo saber si funcionó:** aparece un mensaje de confirmación.
 
-### Crear una cuenta para el equipo (Administradora)
+### Crear la cuenta de la otra administradora
 
 > **Dónde entrar:** **Cuentas Personal**.
-> **Qué completar:** nombre, correo, contraseña (mínimo 12 caracteres) y el **rol**: **Encargada** o **Administradora**.
+> **Qué completar:** nombre, correo y contraseña (mínimo 12 caracteres). No hay rol que elegir: la cuenta nueva es administradora, con el mismo acceso que la suya.
 > **Qué botón presionar:** crear la cuenta.
 > **Cómo saber si funcionó:** "✓ Cuenta creada exitosamente para … con rol de …", y aparece en la lista.
 
@@ -941,4 +948,4 @@ Dicho con honestidad, porque son decisiones de negocio, no del sistema:
 
 ---
 
-*Manual de uso del Sistema de Gestión Pensión Señora Miriam — Paposo, Antofagasta. Proyecto de Título TIHI84, Ingeniería en Informática. Verificado contra el sistema el 22/11/2026.*
+*Manual de uso del Sistema de Gestión Pensión Señora Myriam — Paposo, Antofagasta. Proyecto de Título TIHI84, Ingeniería en Informática. Verificado contra el sistema el 22/11/2026.*

@@ -1,4 +1,4 @@
-# Pensión Señora Miriam
+# Pensión Señora Myriam
 
 *Sistema de conciliación y gestión operativa para hospedaje rural.*
 
@@ -59,10 +59,7 @@ Registro de cama-noche, desayuno, almuerzo, cena y colación o plato especial po
 Registro de compras de insumos con costeo por Promedio Móvil Ponderado sobre el histórico de compras, platos y recetas, conteo semanal de despensa, proyección de margen y tarifa mínima sugerida, con alerta visual cuando el margen cae bajo el umbral definido y editable.
 
 ### Reportes y administración
-Cierre mensual con pre-factura en PDF (con firma física) y planilla Excel de dos hojas (consumos y auditoría de descuadres) para la contadora externa, resumen diario para WhatsApp, resumen ejecutivo, panel con doble modo (Modo Día a Día y Modo Gestión, controlado por rol, sin PIN), gestión de cuentas de usuario (crear, desactivar y reactivar) y un recorrido guiado por las pantallas.
-
-### Operación sin conexión y conflictos
-Persistencia local en SQLite (WASM) vía PowerSync, cola de sincronización con reintentos e indicador de operaciones pendientes. Una operación rechazada no bloquea las siguientes. Si una operación hecha sin señal es rechazada o genera un aviso al sincronizar (por ejemplo una reserva que quedó solapada, o un check-in sobre una pieza que entró en mantención), la usuaria lo ve en la pantalla **Revisión**, con el motivo en lenguaje simple y accesos directos para resolverlo. La sesión usa tokens de larga duración y la aplicación sigue siendo utilizable sin conexión aunque el token haya vencido.
+Cierre mensual con pre-factura en PDF (firma física) y planilla Excel de dos hojas (consumos y auditoría de descuadres) para la contadora externa, resumen diario para WhatsApp, panel con doble modo (operativo y administrativo controlado por rol, sin PIN), gestión de las cuentas de las dos administradoras y un recorrido guiado por las pantallas.
 
 > Esta agrupación describe el alcance funcional que el código del repositorio implementa a la fecha de este README. No implica que cada flujo haya sido validado en producción o aceptado formalmente por la Administradora de la pensión.
 

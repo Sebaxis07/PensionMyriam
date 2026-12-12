@@ -51,7 +51,7 @@ export function construirDocDefinicionVoucher(datos: DatosVoucherTurista): TDocu
         ]
       },
       { text: "", margin: [0, 15, 0, 0] },
-      { canvas: [{ type: "line", x1: 0, y1: 0, x2: 532, y2: 0, lineWidth: 1.5, lineColor: "#B45309" }] },
+      { canvas: [{ type: "line", x1: 0, y1: 0, x2: 532, y2: 0, lineWidth: 1.5, lineColor: "#1665B5" }] },
       { text: "", margin: [0, 15, 0, 0] },
 
       // Saludo
@@ -96,7 +96,7 @@ export function construirDocDefinicionVoucher(datos: DatosVoucherTurista): TDocu
           body: [
             [
               {
-                fillColor: "#FEF3C7",
+                fillColor: "#F4EFE2",
                 stack: [
                   { text: "Datos para Transferencia Electrónica (Opcional)", style: "tituloBanco" },
                   {
@@ -163,25 +163,25 @@ export function construirDocDefinicionVoucher(datos: DatosVoucherTurista): TDocu
       }
     ],
     styles: {
-      headerMarca: { fontSize: 15, bold: true, color: "#92400E" },
-      subMarca: { fontSize: 10, color: "#78350F" },
-      metaMarca: { fontSize: 8, color: "#6B7280" },
-      tituloDoc: { fontSize: 14, bold: true, color: "#1F2937" },
-      metaDoc: { fontSize: 9, color: "#4B5563" },
-      saludo: { fontSize: 11, bold: true, margin: [0, 0, 0, 5], color: "#1F2937" },
-      parrafo: { fontSize: 10, margin: [0, 0, 0, 15], color: "#374151" },
-      th: { bold: true, fontSize: 10, color: "#4B5563", margin: [0, 4, 0, 4] },
-      td: { fontSize: 10, color: "#111827", alignment: "right", margin: [0, 4, 0, 4] },
-      thTotal: { bold: true, fontSize: 12, color: "#92400E", margin: [0, 6, 0, 6] },
-      tdTotal: { bold: true, fontSize: 13, color: "#92400E", alignment: "right", margin: [0, 6, 0, 6] },
+      headerMarca: { fontSize: 15, bold: true, color: "#0F4C8A" },
+      subMarca: { fontSize: 10, color: "#1665B5" },
+      metaMarca: { fontSize: 8, color: "#5C564A" },
+      tituloDoc: { fontSize: 14, bold: true, color: "#161616" },
+      metaDoc: { fontSize: 9, color: "#5C564A" },
+      saludo: { fontSize: 11, bold: true, margin: [0, 0, 0, 5], color: "#161616" },
+      parrafo: { fontSize: 10, margin: [0, 0, 0, 15], color: "#161616" },
+      th: { bold: true, fontSize: 10, color: "#5C564A", margin: [0, 4, 0, 4] },
+      td: { fontSize: 10, color: "#161616", alignment: "right", margin: [0, 4, 0, 4] },
+      thTotal: { bold: true, fontSize: 12, color: "#0F4C8A", margin: [0, 6, 0, 6] },
+      tdTotal: { bold: true, fontSize: 13, color: "#0F4C8A", alignment: "right", margin: [0, 6, 0, 6] },
       cajaBanco: { margin: [0, 10, 0, 5] },
-      tituloBanco: { fontSize: 11, bold: true, color: "#92400E", margin: [0, 0, 0, 6] },
-      textoBanco: { fontSize: 9.5, color: "#1F2937", lineHeight: 1.4 },
-      notaBanco: { fontSize: 8.5, italics: true, color: "#4B5563", margin: [0, 6, 0, 0] },
+      tituloBanco: { fontSize: 11, bold: true, color: "#0F4C8A", margin: [0, 0, 0, 6] },
+      textoBanco: { fontSize: 9.5, color: "#161616", lineHeight: 1.4 },
+      notaBanco: { fontSize: 8.5, italics: true, color: "#5C564A", margin: [0, 6, 0, 0] },
       cajaPrivacidad: { margin: [0, 5, 0, 5] },
-      tituloPrivacidad: { fontSize: 10, bold: true, color: "#731D0A", margin: [0, 0, 0, 5] },
-      textoPrivacidad: { fontSize: 9.5, color: "#2a2418", lineHeight: 1.4 },
-      despedida: { fontSize: 10.5, italics: true, color: "#4B5563" }
+      tituloPrivacidad: { fontSize: 10, bold: true, color: "#0F4C8A", margin: [0, 0, 0, 5] },
+      textoPrivacidad: { fontSize: 9.5, color: "#161616", lineHeight: 1.4 },
+      despedida: { fontSize: 10.5, italics: true, color: "#5C564A" }
     }
   };
 }

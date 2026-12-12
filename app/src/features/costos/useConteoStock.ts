@@ -13,6 +13,7 @@ import {
   finDiaSantiagoUTC,
   sqlFechaHoraNormalizada
 } from "../../lib/fechaNegocio";
+import { inferirUnidadBase, resolverFactorConversion } from "./unidadesBase";
 
 const TIPOS_RACION = TIPOS_CONSUMO.filter((t) => t !== "cama_noche");
 const LISTA_SQL_TIPOS_RACION = TIPOS_RACION.map((t) => `'${t}'`).join(", ");
@@ -48,6 +49,10 @@ export interface InsumoAContar {
   /** Último conteo registrado, para mostrar "la vez pasada había X". */
   ultimaFecha: string | null;
   ultimaCantidad: number | null;
+  /** Cantidad comprada (en `unidad`) desde el último conteo, o total si es el primer conteo. Solo disponible para Administradora. */
+  compradoReferencia?: number | null;
+  /** Máximo físico esperable (último conteo + compras posteriores) en `unidad`, para alertar errores de tipeo. */
+  maximoEsperado?: number | null;
   /** Días desde el último conteo. null si nunca se contó. */
   diasDesdeUltimoConteo: number | null;
   /** true cuando toca contar de nuevo (o nunca se contó). */
@@ -57,8 +62,9 @@ export interface InsumoAContar {
 /**
  * Lista corta de insumos a contar esta semana. La usan los DOS roles:
  * no devuelve ni un peso, solo nombre, unidad y lo que se contó la vez
- * pasada. Por eso lee `conteo_insumo_config` (que se replica a ambos
- * celulares) y nunca `insumo`, que es solo de la Administradora.
+ * pasada. En el celular de la Administradora además cruza con
+ * `compra_insumo` (cantidades, nunca precios) para avisar si alguien
+ * escribe un número mayor a lo que realmente se compró.
  */
 export function useConteoSemanal() {
   const { data: filas, isLoading } = useQuery<{
@@ -67,6 +73,9 @@ export function useConteoSemanal() {
     unidad_medida: string;
     ultima_fecha: string | null;
     ultima_cantidad: number | null;
+    unidad_base: string | null;
+    compras_base_desde_ultimo: number | null;
+    cantidad_compras_desde_ultimo: number | null;
   }>(
     `with conteos as (
        select insumo_id, fecha, cantidad,
@@ -79,8 +88,18 @@ export function useConteoSemanal() {
      )
      select cfg.insumo_id, cfg.nombre_visible, cfg.unidad_medida,
             ultimo.fecha as ultima_fecha,
-            ultimo.cantidad as ultima_cantidad
+            ultimo.cantidad as ultima_cantidad,
+            i.unidad_base as unidad_base,
+            (select coalesce(sum(ci.cantidad), 0)
+               from compra_insumo ci
+              where ci.insumo_id = cfg.insumo_id
+                and (ultimo.fecha is null or ci.fecha >= ultimo.fecha)) as compras_base_desde_ultimo,
+            (select count(*)
+               from compra_insumo ci
+              where ci.insumo_id = cfg.insumo_id
+                and (ultimo.fecha is null or ci.fecha >= ultimo.fecha)) as cantidad_compras_desde_ultimo
        from conteo_insumo_config cfg
+       left join insumo i on i.id = cfg.insumo_id
        left join conteos ultimo
               on ultimo.insumo_id = cfg.insumo_id and ultimo.rn = 1
       where cfg.activo = 1
@@ -91,12 +110,37 @@ export function useConteoSemanal() {
     const hoy = fechaHoySantiago();
     const insumos: InsumoAContar[] = (filas ?? []).map((f) => {
       const dias = f.ultima_fecha ? diferenciaDiasYMD(f.ultima_fecha, hoy) : null;
+      const ultimaCantidad = f.ultima_cantidad != null ? Number(f.ultima_cantidad) : null;
+
+      // Convertir las compras en unidad_base (g/ml/unidad) a la unidad de conteo (kg/litro/unidad)
+      const unidadBase =
+        f.unidad_base === "g" || f.unidad_base === "ml" || f.unidad_base === "unidad"
+          ? f.unidad_base
+          : inferirUnidadBase(f.unidad_medida);
+      const factor = resolverFactorConversion(f.unidad_medida, unidadBase) ?? 1;
+      const tieneComprasRegistradas = Number(f.cantidad_compras_desde_ultimo ?? 0) > 0;
+      const compradoReferencia = tieneComprasRegistradas
+        ? Math.round((Number(f.compras_base_desde_ultimo ?? 0) / factor) * 100) / 100
+        : null;
+
+      let maximoEsperado: number | null = null;
+      if (ultimaCantidad !== null && compradoReferencia !== null) {
+        maximoEsperado = Math.round((ultimaCantidad + compradoReferencia) * 100) / 100;
+      } else if (compradoReferencia !== null) {
+        maximoEsperado = compradoReferencia;
+      } else if (ultimaCantidad !== null && f.unidad_base !== null) {
+        // Administradora con conteo previo y 0 compras nuevas desde entonces
+        maximoEsperado = ultimaCantidad;
+      }
+
       return {
         insumoId: f.insumo_id,
         nombre: f.nombre_visible,
         unidad: f.unidad_medida,
         ultimaFecha: f.ultima_fecha,
-        ultimaCantidad: f.ultima_cantidad != null ? Number(f.ultima_cantidad) : null,
+        ultimaCantidad,
+        compradoReferencia,
+        maximoEsperado,
         diasDesdeUltimoConteo: dias,
         toca: dias == null || dias >= DIAS_ENTRE_CONTEOS
       };

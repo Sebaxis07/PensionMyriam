@@ -1,3 +1,16 @@
+> **Documento histórico. No lo use para capacitar.**
+>
+> Describe el rol "Encargada", que el equipo retiró del sistema. En la
+> pensión trabajan dos personas y las dos son administradoras: María y
+> la señora Myriam, la dueña del negocio. Tienen el mismo acceso.
+>
+> El manual vigente para las dos es
+> [04-manual-administradora.md](../04-manual-administradora.md), que ya
+> cubre todas las secciones de este archivo.
+>
+> Se conserva como registro de cómo se diseñó el sistema antes de la
+> decisión de rol único.
+
 # 05 — Manual de uso para la Encargada
 
 Este manual incluye **solo** las funciones que su cuenta puede usar. Si no encuentra un botón mencionado en el manual de la Administradora, es porque a propósito no le aparece a usted — no es un error ni algo que falte arreglar.

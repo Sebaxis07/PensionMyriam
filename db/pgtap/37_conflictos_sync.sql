@@ -10,7 +10,7 @@ insert into auth.users (id) values
 
 insert into public.usuario (id, auth_uid, rol, nombre) values
   ('10000000-0000-0000-0000-0000000000f1', '00000000-0000-0000-0000-0000000000f1', 'administradora', 'María'),
-  ('10000000-0000-0000-0000-0000000000f2', '00000000-0000-0000-0000-0000000000f2', 'encargada', 'Encargada');
+  ('10000000-0000-0000-0000-0000000000f2', '00000000-0000-0000-0000-0000000000f2', 'administradora', 'Myriam');
 
 -- Habitaciones y camas aisladas para las pruebas
 insert into public.habitacion (id, numero, capacidad) values
@@ -165,11 +165,23 @@ select lives_ok(
   'B06: cambio de cama en fechas que no se cruzan debe permitirse'
 );
 
--- Reservas de turistas (trabajador_id is null) siguen sin verse afectadas
+-- Reservas de turistas (trabajador_id is null) siguen sin verse afectadas.
+--
+-- La turista va en una pieza propia desde la migración 0044 (Regla 8):
+-- la pieza 96 quedó asignada a la empresa contratista, y una reserva de
+-- turista que choque ahí se rechaza por prioridad comercial. Eso es otra
+-- regla y esta prueba no es sobre ella: lo que verifica es que el
+-- EXCLUDE `reserva_no_solapa_trabajador` no alcance a las reservas sin
+-- trabajador. Con pieza propia, la intención queda intacta.
+insert into public.habitacion (id, numero, capacidad) values
+  ('30000000-0000-0000-0000-0000000000f4', 196, 1);
+insert into public.cama (id, habitacion_id, numero) values
+  ('40000000-0000-0000-0000-0000000000f5', '30000000-0000-0000-0000-0000000000f4', 1);
+
 select lives_ok(
   $$ insert into public.reserva
        (tipo_cliente, cama_id, huesped_nombre, fecha_inicio, fecha_fin, creado_por, uuid_idempotente)
-     values ('turista', '40000000-0000-0000-0000-0000000000f4', 'Turista Libre',
+     values ('turista', '40000000-0000-0000-0000-0000000000f5', 'Turista Libre',
              '2026-07-01', '2026-07-05', '10000000-0000-0000-0000-0000000000f2', gen_random_uuid()) $$,
   'B06: reservas de turista no deben verse bloqueadas por reserva_no_solapa_trabajador'
 );

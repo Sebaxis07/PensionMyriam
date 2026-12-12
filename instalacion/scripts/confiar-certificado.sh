@@ -36,7 +36,7 @@ source "./comun/comun.sh"
 inicializar_log "confiar-certificado"
 
 echo "========================================================================"
-echo " Pensión Señora Miriam · certificado de confianza para https://localhost"
+echo " Pensión Señora Myriam · certificado de confianza para https://localhost"
 echo "========================================================================"
 echo
 

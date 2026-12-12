@@ -17,7 +17,7 @@ Set-Location -Path $PSScriptRoot
 Inicializar-Log "instalar"
 
 Write-Host "========================================================================"
-Write-Host " Sistema de Gestión - Pensión Señora Miriam - Instalador local"
+Write-Host " Sistema de Gestión - Pensión Señora Myriam - Instalador local"
 Write-Host "========================================================================"
 Log-Info "Registro detallado de esta instalación: $Global:ArchivoLog"
 Write-Host ""

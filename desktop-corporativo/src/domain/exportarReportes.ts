@@ -37,7 +37,7 @@ export async function construirLibroExcelCorporativo(
   const prodPorId = new Map(productosExtra.map((p) => [p.id, p]));
 
   const wb = new ExcelJS.Workbook();
-  wb.creator = "Pensión Señora Miriam — Consola Corporativa";
+  wb.creator = "Pensión Señora Myriam — Consola Corporativa";
   wb.created = new Date();
 
   // ------------------------------------------------------------------
@@ -46,7 +46,7 @@ export async function construirLibroExcelCorporativo(
   const wsResumen = wb.addWorksheet("Resumen Corporativo", {
     views: [{ showGridLines: true }]
   });
-  wsResumen.addRow(["PENSIÓN SEÑORA MIRIAM — RESUMEN CORPORATIVO"]);
+  wsResumen.addRow(["PENSIÓN SEÑORA MYRIAM — RESUMEN CORPORATIVO"]);
   wsResumen.addRow([
     `Empresa: ${empresa.razon_social}${empresa.rut ? ` (RUT ${empresa.rut})` : ""} | Período: ${periodoEtiqueta}`
   ]);
@@ -105,7 +105,7 @@ export async function construirLibroExcelCorporativo(
   const wsConsumos = wb.addWorksheet("Libro de Consumos", {
     views: [{ showGridLines: true }]
   });
-  wsConsumos.addRow(["PENSIÓN SEÑORA MIRIAM — LIBRO INMUTABLE DE CONSUMOS"]);
+  wsConsumos.addRow(["PENSIÓN SEÑORA MYRIAM — LIBRO INMUTABLE DE CONSUMOS"]);
   wsConsumos.addRow([`Empresa: ${empresa.razon_social} | Período: ${periodoEtiqueta}`]);
   wsConsumos.addRow([]);
   wsConsumos.getRow(1).font = { bold: true, size: 14, color: { argb: "FF92400E" } };
@@ -156,7 +156,7 @@ export async function construirLibroExcelCorporativo(
   const wsDescuadres = wb.addWorksheet("Auditoría de Descuadres", {
     views: [{ showGridLines: true }]
   });
-  wsDescuadres.addRow(["PENSIÓN SEÑORA MIRIAM — AUDITORÍA DE DESCUADRES Y JUSTIFICACIONES"]);
+  wsDescuadres.addRow(["PENSIÓN SEÑORA MYRIAM — AUDITORÍA DE DESCUADRES Y JUSTIFICACIONES"]);
   wsDescuadres.addRow([`Empresa: ${empresa.razon_social} | Período: ${periodoEtiqueta}`]);
   wsDescuadres.addRow([]);
   wsDescuadres.getRow(1).font = { bold: true, size: 14, color: { argb: "FF92400E" } };
@@ -279,7 +279,7 @@ export function construirDocPreFacturaCorporativa(
         columns: [
           {
             stack: [
-              { text: "PENSIÓN SEÑORA MIRIAM", style: "headerMarca" },
+              { text: "PENSIÓN SEÑORA MYRIAM", style: "headerMarca" },
               { text: "Servicios Corporativos de Hospedaje y Alimentación", style: "subMarca" },
               { text: "Caleta Paposo · Comuna de Taltal · Región de Antofagasta", style: "metaMarca" }
             ]
@@ -618,7 +618,7 @@ export function construirDocFichaEmpleadoPdf(
         columns: [
           {
             stack: [
-              { text: "PENSIÓN SEÑORA MIRIAM", style: "headerMarca" },
+              { text: "PENSIÓN SEÑORA MYRIAM", style: "headerMarca" },
               { text: "Respaldo Corporativo de Hospedaje y Alimentación", style: "subMarca" },
               { text: "Caleta Paposo · Comuna de Taltal · Región de Antofagasta", style: "metaMarca" }
             ]
@@ -765,7 +765,7 @@ export function construirDocFichaEmpleadoPdf(
           ]
         : []),
       {
-        text: "Ficha emitida desde la Consola Corporativa de Pensión Señora Miriam (Libro Inmutable de Consumos RNF-03).",
+        text: "Ficha emitida desde la Consola Corporativa de Pensión Señora Myriam (Libro Inmutable de Consumos RNF-03).",
         style: "pieNota",
         margin: [0, 14, 0, 0]
       }

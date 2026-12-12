@@ -39,12 +39,12 @@ function textoPlanoDelDoc(nodo: unknown): string {
 }
 
 const CONFIG_NUEVA: ConfigPension = {
-  nombrePension: "Pensión Señora Miriam",
+  nombrePension: "Pensión Señora Myriam",
   whatsappContacto: "+56 9 1111 2222",
-  correoContacto: "miriam.paposo@gmail.com",
+  correoContacto: "correo.de.ejemplo@pension-myriam.local",
   bancoNombre: "Banco de Chile",
   tipoCuenta: "Cuenta Vista",
-  titularNombre: "Miriam Soto Vega",
+  titularNombre: "Nombre De Ejemplo",
   rutTitular: "9.876.543-2",
   tarifaBaseNoche: 22000,
   diasGraciaAnonimizacion: 15
@@ -97,9 +97,9 @@ describe("HU-39 — configuración del negocio y comprobantes", () => {
 
     expect(texto).toContain("Banco de Chile");
     expect(texto).toContain("Cuenta Vista");
-    expect(texto).toContain("Miriam Soto Vega");
+    expect(texto).toContain("Nombre De Ejemplo");
     expect(texto).toContain("9.876.543-2");
-    expect(texto).toContain("miriam.paposo@gmail.com");
+    expect(texto).toContain("correo.de.ejemplo@pension-myriam.local");
 
     // Y ya NO aparecen los datos que antes estaban escritos en el código.
     expect(texto).not.toContain("12.345.678-9");
@@ -151,7 +151,7 @@ describe("HU-39 — configuración del negocio y comprobantes", () => {
       nochesEstimadas: 3
     });
 
-    expect(mensaje).toContain("Titular: Miriam Soto Vega");
+    expect(mensaje).toContain("Titular: Nombre De Ejemplo");
     expect(mensaje).toContain("RUT: 9.876.543-2");
     expect(mensaje).toContain("Banco: Banco de Chile");
     expect(mensaje).toContain("Tipo: Cuenta Vista");
@@ -163,12 +163,12 @@ describe("HU-39 — configuración del negocio y comprobantes", () => {
   it("traduce la fila replicada a la configuración de la app", () => {
     const config = filaAConfig({
       id: "singleton",
-      nombre_pension: "Pensión Señora Miriam",
+      nombre_pension: "Pensión Señora Myriam",
       whatsapp_contacto: "+56 9 1111 2222",
-      correo_contacto_arco: "miriam.paposo@gmail.com",
+      correo_contacto_arco: "correo.de.ejemplo@pension-myriam.local",
       banco_nombre: "Banco de Chile",
       tipo_cuenta: "Cuenta Vista",
-      titular_nombre: "Miriam Soto Vega",
+      titular_nombre: "Nombre De Ejemplo",
       rut_titular: "9.876.543-2",
       tarifa_base_noche: 22000,
       dias_gracia_anonimizacion: 15

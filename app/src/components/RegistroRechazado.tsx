@@ -106,6 +106,44 @@ export function describirRechazoDetallado(
     };
   }
 
+  // B07 (migración 0044): prioridad comercial Empresa vs. Turista sin check-in
+  if (/prioridad comercial|asignada a una empresa contratista/i.test(motivo)) {
+    const huesped =
+      typeof datos.huesped_nombre === "string" && datos.huesped_nombre.trim()
+        ? datos.huesped_nombre.trim().slice(0, 64)
+        : "el turista";
+    const telefono =
+      typeof datos.huesped_telefono === "string" && datos.huesped_telefono.trim()
+        ? ` (Tel: ${datos.huesped_telefono.trim()})`
+        : "";
+    const desde = formatearFechaCorta(datos.fecha_inicio);
+    const hasta = formatearFechaCorta(datos.fecha_fin);
+    const rango = desde && hasta ? ` (${desde} al ${hasta})` : desde ? ` (desde ${desde})` : "";
+    return {
+      quePaso: `La reserva de ${huesped}${telefono}${rango} en ${etiquetaPieza.toLowerCase()} chocó con una asignación de empresa contratista.`,
+      comoQuedo: "Prevaleció la empresa contratista. Reubica al turista en otra pieza o avísale por WhatsApp."
+    };
+  }
+
+  // B08 (migración 0044): inviolabilidad de huésped turista con check-in activo
+  if (/ingreso activo|no puede ser desplazado/i.test(motivo)) {
+    return {
+      quePaso: `${etiquetaPieza} ya tiene un huésped turista con ingreso activo, por eso no se pudo asignar a la empresa.`,
+      comoQuedo: "Se mantuvo la ocupación actual del turista. Asigna otra pieza disponible a la empresa."
+    };
+  }
+
+  // B03 (migración 0044): prohibición de habitaciones compartidas entre desconocidos
+  if (/no se comparten habitaciones/i.test(motivo)) {
+    const desde = formatearFechaCorta(datos.fecha_inicio);
+    const hasta = formatearFechaCorta(datos.fecha_fin);
+    const rango = desde && hasta ? ` (${desde} al ${hasta})` : desde ? ` (desde ${desde})` : "";
+    return {
+      quePaso: `${etiquetaPieza} ya está reservada en esas fechas${rango} (no se comparten habitaciones entre desconocidos).`,
+      comoQuedo: "Quedó la primera reserva confirmada. La tuya no se guardó."
+    };
+  }
+
   // B03: cama reservada por otra persona en fechas que se cruzan
   if (/23P01|overlap|solap|conflicting key|reserva_no_solapa_cama/i.test(motivo)) {
     const desde = formatearFechaCorta(datos.fecha_inicio);
@@ -121,7 +159,7 @@ export function describirRechazoDetallado(
   if (/42501|row.level|permission|permis|autoriz/i.test(motivo)) {
     return {
       quePaso: "No se pudo autorizar este registro con esta cuenta.",
-      comoQuedo: "El cambio no se guardó. Pide a quien lleva Gestión que revise este permiso."
+      comoQuedo: "El cambio no se guardó. Cambia al modo Gestión para revisar este permiso."
     };
   }
 

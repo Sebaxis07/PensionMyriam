@@ -2,8 +2,8 @@ begin;
 select plan(21);
 insert into auth.users(id) values('00000000-0000-0000-0000-00000000cc01'),('00000000-0000-0000-0000-00000000cc02');
 insert into public.usuario(id,auth_uid,rol,nombre) values
- ('10000000-0000-0000-0000-00000000cc01','00000000-0000-0000-0000-00000000cc01','administradora','Administradora de prueba'),
- ('10000000-0000-0000-0000-00000000cc02','00000000-0000-0000-0000-00000000cc02','encargada','Encargada de prueba');
+ ('10000000-0000-0000-0000-00000000cc01','00000000-0000-0000-0000-00000000cc01','administradora','Administradora 1 de prueba'),
+ ('10000000-0000-0000-0000-00000000cc02','00000000-0000-0000-0000-00000000cc02','administradora','Administradora 2 de prueba');
 insert into public.empresa(id,razon_social) values('20000000-0000-0000-0000-00000000cc01','Empresa cupos prueba'),('20000000-0000-0000-0000-00000000cc02','Otra empresa cupos prueba');
 insert into public.contrato_empresa(id,empresa_id,vigencia_desde,vigencia_hasta,headcount,tarifa_convenida,creado_por) values
  ('30000000-0000-0000-0000-00000000cc01','20000000-0000-0000-0000-00000000cc01','2035-01-01','2035-01-30',4,25000,'10000000-0000-0000-0000-00000000cc01'),
@@ -31,7 +31,7 @@ select throws_ok($$select public.identificar_cupo_empresa((select reserva_id fro
 select is((select count(*)::integer from public.trabajador where id='60000000-0000-0000-0000-00000000cc03'),0,'el rechazo no deja una persona huérfana');
 select lives_ok($$insert into public.checkin(reserva_id,realizado_por,uuid_idempotente) values((select reserva_id from camas_prueba where n=1),'10000000-0000-0000-0000-00000000cc01',gen_random_uuid())$$,'la persona identificada puede hacer check-in');
 select set_config('request.jwt.claims','{"sub":"00000000-0000-0000-0000-00000000cc02"}',true);
-select lives_ok($$select public.identificar_cupo_empresa((select reserva_id from camas_prueba where n=2),'60000000-0000-0000-0000-00000000cc02','Persona real segunda','90000000-0000-0000-0000-00000000cc02',now())$$,'la Encargada puede completar la nómina');
+select lives_ok($$select public.identificar_cupo_empresa((select reserva_id from camas_prueba where n=2),'60000000-0000-0000-0000-00000000cc02','Persona real segunda','90000000-0000-0000-0000-00000000cc02',now())$$,'la segunda administradora puede completar la nómina');
 reset role;set local role anon;
 select throws_ok($$select public.reservar_cupos_empresa('[]'::jsonb)$$,'42501',null,'sin sesión no se reservan cupos');
 reset role;

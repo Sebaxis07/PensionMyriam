@@ -19,7 +19,7 @@ describe("construirDocDefinicionVoucher", () => {
     expect(Array.isArray(docDef.content)).toBe(true);
 
     const contentStr = JSON.stringify(docDef.content);
-    expect(contentStr).toContain("PENSIÓN SEÑORA MIRIAM");
+    expect(contentStr).toContain("PENSIÓN SEÑORA MYRIAM");
     expect(contentStr).toContain("Caleta Paposo");
     expect(contentStr).toContain("COMPROBANTE DE RESERVA");
     expect(contentStr).toContain("ABC12345");

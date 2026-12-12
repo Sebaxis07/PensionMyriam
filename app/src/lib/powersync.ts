@@ -27,6 +27,16 @@ export async function connectPowerSync() {
   await powersync.connect(new SupabaseConnector());
 }
 
+/**
+ * Corta la sincronización y borra la base local de este celular
+ * (migración 0037: cuenta desactivada). Deja `connected` en falso para que
+ * un inicio de sesión posterior vuelva a conectar.
+ */
+export async function desconectarYBorrarLocal() {
+  connected = false;
+  await powersync.disconnectAndClear();
+}
+
 // Solo para la auditoría E2E (Caso C: cambio de rol): fuerza una
 // desconexión/reconexión real para que PowerSync vuelva a resolver los
 // parámetros de los buckets (usuario.rol) contra el valor ACTUAL en

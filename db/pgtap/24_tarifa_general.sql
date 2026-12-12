@@ -6,11 +6,11 @@ insert into auth.users (id) values
   ('00000000-0000-0000-0000-0000000000c1'),
   ('00000000-0000-0000-0000-0000000000c2');
 
-insert into public.usuario (id, auth_uid, rol, nombre) values
+insert into public.usuario (id, auth_uid, rol, nombre, activa) values
   ('10000000-0000-0000-0000-0000000000c1',
-   '00000000-0000-0000-0000-0000000000c1', 'administradora', 'María'),
+   '00000000-0000-0000-0000-0000000000c1', 'administradora', 'María', true),
   ('10000000-0000-0000-0000-0000000000c2',
-   '00000000-0000-0000-0000-0000000000c2', 'encargada', 'Encargada');
+   '00000000-0000-0000-0000-0000000000c2', 'administradora', 'Cuenta desactivada', false);
 
 -- --- Como Administradora ---
 set local role authenticated;
@@ -55,21 +55,23 @@ select throws_ok(
 
 reset role;
 
--- --- Como Encargada: puede leer, no puede insertar ---
+-- --- Como cuenta desactivada: RLS bloquea lectura e inserción ---
 set local role authenticated;
 select set_config('request.jwt.claims',
   json_build_object('sub', '00000000-0000-0000-0000-0000000000c2')::text, true);
 
-select ok(
-  (select count(*)::int from public.tarifa_general) >= 2,
-  'Encargada puede leer el catálogo de tarifas (lo necesita para cobrar extras/colaciones)'
+select is(
+  (select count(*)::int from public.tarifa_general),
+  0,
+  'Cuenta desactivada no ve filas en tarifa_general (RLS)'
 );
 
 select throws_ok(
   $$ insert into public.tarifa_general (tipo, monto, vigencia_desde, creado_por)
      values ('almuerzo', 7500, '2026-01-01', '10000000-0000-0000-0000-0000000000c2') $$,
+  '42501',
   null,
-  'Encargada no puede agregar tarifas nuevas (RLS: solo Administradora)'
+  'Cuenta desactivada no puede agregar tarifas nuevas (RLS)'
 );
 
 reset role;

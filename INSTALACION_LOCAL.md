@@ -1,4 +1,4 @@
-# Instalación local — Sistema de Gestión Pensión Señora Miriam
+# Instalación local — Sistema de Gestión Pensión Señora Myriam
 
 Esta guía es para instalar el sistema **en un computador local**, sin acceso al
 servidor del equipo de desarrollo ni a sus cuentas. Al terminar, el sistema
@@ -131,7 +131,14 @@ inicio de sesión del sistema.
 Inicia sesión con el correo y contraseña que creaste en el paso 5. Si cargaste
 los datos de demostración, también puedes entrar como la cuenta de ejemplo:
 
-- **Encargada (demostración)**: `encargada.demo@pension-local.test` / `DemoPension2026!`
+- **Segunda administradora (demostración)**: `encargada.demo@pension-local.test` / `DemoPension2026!`
+
+> El correo todavía dice "encargada" porque así se llamó el perfil durante el
+> diseño. Se renombra junto con el resto del rol, en la migración `0044`.
+
+Las dos cuentas tienen el mismo acceso. La segunda existe para probar los dos
+celulares a la vez y para ver que cada acción queda registrada a nombre de quien
+la hizo.
 
 ---
 

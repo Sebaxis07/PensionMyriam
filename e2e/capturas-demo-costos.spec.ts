@@ -18,7 +18,7 @@
 import { test, expect, type Page } from "@playwright/test";
 import path from "node:path";
 import fs from "node:fs";
-import { EMAIL_ADMIN, EMAIL_ENCARGADA, PASSWORD, esperarSincronizado } from "./entorno";
+import { EMAIL_ADMIN, EMAIL_SEGUNDA_ADMIN, PASSWORD, esperarSincronizado } from "./entorno";
 
 const OUT_DIR = path.resolve(process.cwd(), "docs", "costos-recetas-v2", "capturas");
 test.use({ viewport: { width: 390, height: 844 } });
@@ -40,7 +40,7 @@ test.describe.serial("Capturas móviles demo — Costos, Stock, Recetas y Márge
   });
 
   test("01 — Menú del día (Encargada, sin datos financieros)", async ({ page }) => {
-    await prepararPagina(page, EMAIL_ENCARGADA);
+    await prepararPagina(page, EMAIL_SEGUNDA_ADMIN);
     await page.getByRole("button", { name: /Comidas|Consumos/i }).first().click();
     await expect(page.getByText(/Menú del día/i)).toBeVisible({ timeout: 15_000 });
     await page.screenshot({ path: path.join(OUT_DIR, "01_menu_dia_encargada.png"), fullPage: false });

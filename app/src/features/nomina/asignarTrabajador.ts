@@ -29,8 +29,13 @@ export type CamaLibreRow = { cama_id: string; habitacion_id: string; numero: num
  * para la empresa": una cama queda asignada a un trabajador creando una
  * `reserva` (tipo_cliente='empresa'), igual que a un turista.
  */
-export async function camasLibresParaContrato(fechaInicio: string, fechaFin: string | null): Promise<CamaLibreRow[]> {
+export async function camasLibresParaContrato(
+  fechaInicio: string,
+  fechaFin: string | null,
+  contratoEmpresaId?: string
+): Promise<CamaLibreRow[]> {
   const hastaOInfinito = fechaFin || "9999-12-31";
+  const contratoFiltro = contratoEmpresaId ?? null;
   return powersync.getAll<CamaLibreRow>(
     `select c.id as cama_id, h.id as habitacion_id, h.numero, h.capacidad, c.numero as cama_numero
      from cama c
@@ -43,8 +48,20 @@ export async function camasLibresParaContrato(fechaInicio: string, fechaFin: str
            and date(r.fecha_inicio) <= date(?)
            and (r.fecha_fin is null or date(r.fecha_fin) >= date(?))
        )
+       and not exists (
+         select 1 from reserva r2
+         join cama c2 on c2.id = r2.cama_id
+         where c2.habitacion_id = c.habitacion_id
+           and r2.estado = 'confirmada'
+           and (
+             r2.tipo_cliente = 'turista'
+             or (? is not null and (r2.contrato_empresa_id is null or r2.contrato_empresa_id <> ?))
+           )
+           and date(r2.fecha_inicio) <= date(?)
+           and (r2.fecha_fin is null or date(r2.fecha_fin) >= date(?))
+       )
      order by h.numero`,
-    [hastaOInfinito, fechaInicio]
+    [hastaOInfinito, fechaInicio, contratoFiltro, contratoFiltro, hastaOInfinito, fechaInicio]
   );
 }
 
@@ -89,13 +106,19 @@ export async function asignarTrabajador(usuarioId: string, input: AsignacionInpu
   const datos = AsignacionSchema.parse(input);
   const hastaOInfinito = datos.fechaFin || "9999-12-31";
   const choques = await powersync.getAll<{ id: string }>(
-    `select id from reserva
-     where cama_id = ?
-       and estado = 'confirmada'
-       and (trabajador_id is null or trabajador_id <> ?)
-       and date(fecha_inicio) <= date(?)
-       and (fecha_fin is null or date(fecha_fin) >= date(?))`,
-    [datos.camaId, datos.trabajadorId, hastaOInfinito, datos.fechaInicio]
+    `select r.id from reserva r
+     join cama c on c.id = r.cama_id
+     where r.estado = 'confirmada'
+       and (
+         (r.cama_id = ? and (r.trabajador_id is null or r.trabajador_id <> ?))
+         or (
+           c.habitacion_id = (select habitacion_id from cama where id = ?)
+           and (r.tipo_cliente = 'turista' or r.contrato_empresa_id is null or r.contrato_empresa_id <> ?)
+         )
+       )
+       and date(r.fecha_inicio) <= date(?)
+       and (r.fecha_fin is null or date(r.fecha_fin) >= date(?))`,
+    [datos.camaId, datos.trabajadorId, datos.camaId, datos.contratoEmpresaId, hastaOInfinito, datos.fechaInicio]
   );
   if (choques.length > 0) {
     throw new CamaOcupadaError();

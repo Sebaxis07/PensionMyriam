@@ -7,17 +7,14 @@ import { conciliarPeriodo } from "../../features/conciliacion/useConciliacion";
 import {
   IconAlertTriangle,
   IconBriefcase,
-  IconCalendar,
   IconCheck,
-  IconCheckCircle,
   IconChevronRight,
   IconClipboardCheck,
   IconClose,
   IconPlus,
   IconRefresh,
   IconSearch,
-  IconUser,
-  IconUsers
+  IconUser
 } from "../../components/Icons";
 import { formatearMonedaCLP } from "../../lib/pdf/pdfMakeConfig";
 import { fechaHoySantiago, mesHoySantiago } from "../../lib/fechaNegocio";
@@ -70,7 +67,7 @@ export function EmpresasScreen({ onSeleccionarEmpresa, onNuevoContrato }: Empres
   const [error, setError] = useState<string | null>(null);
   const [guardando, setGuardando] = useState(false);
 
-  // Detección rápida de descuadres por empresa (mes actual)
+  // Detección rápida de diferencias por empresa (mes actual)
   const [detectando, setDetectando] = useState(false);
   const [yaDetecto, setYaDetecto] = useState(false);
   const [avisoDeteccion, setAvisoDeteccion] = useState<string | null>(null);
@@ -93,7 +90,6 @@ export function EmpresasScreen({ onSeleccionarEmpresa, onNuevoContrato }: Empres
     [mesActual]
   );
 
-  // Mapa empresa_id -> { pendientes, contratoId }
   const descuadresPorEmpresa = useMemo(() => {
     const mapa = new Map<string, { pendientes: number; contratoId: string }>();
     for (const r of descuadresRaw ?? []) {
@@ -135,7 +131,10 @@ export function EmpresasScreen({ onSeleccionarEmpresa, onNuevoContrato }: Empres
     let falloConexion = false;
     for (const emp of activas) {
       try {
-        const desde = emp.vigencia_desde && emp.vigencia_desde > primerDiaMes ? emp.vigencia_desde : primerDiaMes;
+        const desde =
+          emp.vigencia_desde && emp.vigencia_desde > primerDiaMes
+            ? emp.vigencia_desde
+            : primerDiaMes;
         const hasta = emp.vigencia_hasta && emp.vigencia_hasta < hoy ? emp.vigencia_hasta : hoy;
         if (desde <= hasta && emp.contrato_id) {
           await conciliarPeriodo(emp.contrato_id, desde, hasta);
@@ -148,11 +147,10 @@ export function EmpresasScreen({ onSeleccionarEmpresa, onNuevoContrato }: Empres
     setYaDetecto(true);
     setDetectando(false);
     if (falloConexion) {
-      setAvisoDeteccion("Sin señal: mostrando los descuadres guardados en este celular.");
+      setAvisoDeteccion("Sin señal: mostrando las diferencias guardadas en este celular.");
     }
   }
 
-  // Métricas agregadas
   const stats = useMemo(() => {
     let contratosActivos = 0;
     let dotacionTotal = 0;
@@ -171,17 +169,19 @@ export function EmpresasScreen({ onSeleccionarEmpresa, onNuevoContrato }: Empres
     return {
       totalEmpresas: empresas.length,
       contratosActivos,
+      sinContrato: empresas.length - contratosActivos,
       dotacionTotal
     };
   }, [empresas, hoy]);
 
-  // Filtrado y búsqueda
   const empresasFiltradas = useMemo(() => {
     return empresas.filter((e) => {
+      const q = busqueda.toLowerCase().trim();
       const coincideBusqueda =
-        e.razon_social.toLowerCase().includes(busqueda.toLowerCase()) ||
-        (e.rut && e.rut.toLowerCase().includes(busqueda.toLowerCase())) ||
-        (e.contacto && e.contacto.toLowerCase().includes(busqueda.toLowerCase()));
+        !q ||
+        e.razon_social.toLowerCase().includes(q) ||
+        (e.rut && e.rut.toLowerCase().includes(q)) ||
+        (e.contacto && e.contacto.toLowerCase().includes(q));
 
       if (!coincideBusqueda) return false;
 
@@ -212,231 +212,213 @@ export function EmpresasScreen({ onSeleccionarEmpresa, onNuevoContrato }: Empres
       setContacto("");
       setMostrarModalAlta(false);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "No se pudo registrar la empresa.");
+      setError(err instanceof Error ? err.message : "No se pudo guardar la empresa.");
     } finally {
       setGuardando(false);
     }
   }
 
+  const mostrarFiltros =
+    empresas.length > 2 &&
+    (stats.sinContrato > 0 || empresasConDescuadres.length > 0 || stats.contratosActivos !== stats.totalEmpresas);
+
   return (
-    <div className="ui-operativa mx-auto flex w-full max-w-5xl flex-col gap-4">
-      {/* 1. Tarjetas de Métricas (solo tablet/desktop para ir directo a la lista en celular) */}
-      <div className="hidden sm:grid sm:grid-cols-3 gap-3 md:gap-4">
-        <div className="flex items-center gap-3.5 rounded-2xl border border-brand-border/80 bg-brand-card p-4 shadow-card">
-          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-brand-sand-deep text-brand-terracotta-deep">
-            <IconBriefcase className="h-5 w-5" />
-          </div>
-          <div>
-            <p className="text-xs font-extrabold uppercase tracking-wider text-brand-muted">
-              Empresas
-            </p>
-            <p className="font-display text-2xl font-black text-brand-ink">
-              {stats.totalEmpresas}
-            </p>
-          </div>
-        </div>
-
-        <div className="flex items-center gap-3.5 rounded-2xl border border-brand-border/80 bg-brand-card p-4 shadow-card">
-          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700">
-            <IconCalendar className="h-5 w-5" />
-          </div>
-          <div>
-            <p className="text-xs font-extrabold uppercase tracking-wider text-brand-muted">
-              Con contrato activo
-            </p>
-            <p className="font-display text-2xl font-black text-emerald-800">
-              {stats.contratosActivos}
-            </p>
-          </div>
-        </div>
-
-        <div className="flex items-center gap-3.5 rounded-2xl border border-brand-border/80 bg-brand-card p-4 shadow-card">
-          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-amber-50 text-amber-700">
-            <IconUsers className="h-5 w-5" />
-          </div>
-          <div>
-            <p className="text-xs font-extrabold uppercase tracking-wider text-brand-muted">
-              Personas contratadas
-            </p>
-            <p className="font-display text-2xl font-black text-brand-ink">
-              {stats.dotacionTotal}
-            </p>
-          </div>
-        </div>
-      </div>
-
-      {/* 1B. Detector rápido de descuadres (evita entrar empresa por empresa) */}
-      <div className="rounded-2xl border border-brand-border/80 bg-brand-card p-3.5 sm:p-4 shadow-card space-y-3">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-          <div className="flex items-center gap-2.5">
-            <div
-              className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${
-                empresasConDescuadres.length > 0
-                  ? "bg-amber-100 text-amber-900"
-                  : "bg-emerald-100 text-emerald-800"
-              }`}
-            >
-              {empresasConDescuadres.length > 0 ? (
-                <IconAlertTriangle className="h-5 w-5" />
-              ) : (
-                <IconClipboardCheck className="h-5 w-5" />
-              )}
-            </div>
-            <div>
-              <p className="font-display text-sm sm:text-base font-black text-brand-ink">
-                {empresasConDescuadres.length > 0
-                  ? `${empresasConDescuadres.length} ${empresasConDescuadres.length === 1 ? "empresa tiene" : "empresas tienen"} descuadres este mes`
-                  : "Cuadratura de empresas al día"}
-              </p>
-              <p className="text-xs text-brand-ink/75">
-                {empresasConDescuadres.length > 0
-                  ? "Toca una empresa abajo para ir directo a justificar."
-                  : "Revisa todas las empresas activas con un toque."}
-              </p>
-            </div>
-          </div>
-
-          <button
-            type="button"
-            disabled={detectando}
-            onClick={handleDetectarDescuadres}
-            className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-brand-terracotta-deep px-4 py-2 text-xs sm:text-sm font-bold text-white shadow-brand transition active:scale-95 disabled:opacity-60"
-          >
-            <IconRefresh className={`h-4 w-4 ${detectando ? "animate-spin" : ""}`} />
-            <span>{detectando ? "Revisando..." : "Detectar descuadres"}</span>
-          </button>
-        </div>
-
-        {avisoDeteccion && (
-          <p className="rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-950">
-            {avisoDeteccion}
+    <div className="ui-operativa mx-auto flex w-full max-w-4xl flex-col gap-3.5">
+      {/* 1. Cabecera limpia: título + resumen en 1 línea + botón principal grande */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl border border-brand-border/80 bg-brand-card p-4 shadow-card">
+        <div>
+          <h2 className="font-display text-xl sm:text-2xl font-black text-brand-ink leading-tight">
+            Empresas
+          </h2>
+          <p className="mt-0.5 text-sm font-semibold text-brand-muted">
+            {stats.contratosActivos}{" "}
+            {stats.contratosActivos === 1 ? "activa" : "activas"} · {stats.dotacionTotal}{" "}
+            {stats.dotacionTotal === 1 ? "persona contratada" : "personas contratadas"}
           </p>
-        )}
-
-        {yaDetecto && empresasConDescuadres.length === 0 && (
-          <div className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-bold text-emerald-900">
-            <IconCheckCircle className="h-4 w-4 shrink-0 text-emerald-700" />
-            <span>Todas las empresas están cuadradas sin diferencias pendientes.</span>
-          </div>
-        )}
-
-        {empresasConDescuadres.length > 0 && (
-          <div className="space-y-2 pt-1">
-            {empresasConDescuadres.map(({ empresa, pendientes, contratoId }) => (
-              <button
-                key={empresa.id}
-                type="button"
-                onClick={() => onSeleccionarEmpresa?.(empresa.id, contratoId, "conciliacion")}
-                className="flex w-full min-h-12 items-center justify-between gap-2 rounded-xl border border-amber-300 bg-amber-50/70 px-3.5 py-2.5 text-left transition hover:bg-amber-100/70 active:scale-[0.99]"
-              >
-                <div className="min-w-0">
-                  <p className="truncate font-display text-sm font-black text-brand-ink">
-                    {empresa.razon_social}
-                  </p>
-                  <p className="text-xs font-semibold text-amber-950">
-                    {pendientes} {pendientes === 1 ? "descuadre por justificar" : "descuadres por justificar"}
-                  </p>
-                </div>
-                <span className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-white border border-amber-300 px-2.5 py-1.5 text-xs font-black text-brand-terracotta-deep">
-                  <span>Ir a cuadrar</span>
-                  <IconChevronRight className="h-3.5 w-3.5" />
-                </span>
-              </button>
-            ))}
-          </div>
-        )}
-      </div>
-
-      {/* 2. Barra de Control: Botón Nueva Empresa + Buscador + Filtros */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 rounded-2xl border border-brand-border/80 bg-brand-card p-3 sm:p-4 shadow-card">
-        <div className="flex flex-1 flex-col sm:flex-row items-stretch sm:items-center gap-2">
-          {/* Campo de Búsqueda */}
-          <div className="relative flex-1 max-w-md">
-            <IconSearch className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-brand-muted" />
-            <input
-              type="text"
-              aria-label="Buscar empresa por nombre, RUT o contacto"
-              placeholder="Buscar empresa…"
-              value={busqueda}
-              onChange={(e) => setBusqueda(e.target.value)}
-              className="w-full rounded-xl border border-brand-border bg-white pl-9 pr-8 py-2 text-sm font-semibold text-brand-ink placeholder:text-stone-400 focus:border-brand-terracotta focus:outline-none focus:ring-2 focus:ring-brand-terracotta/20"
-            />
-            {busqueda && (
-              <button
-                type="button"
-                onClick={() => setBusqueda("")}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-sm text-brand-ink/80 hover:text-brand-ink"
-              >
-                ✕
-              </button>
-            )}
-          </div>
-
-          {/* Filtros de Estado */}
-          <div className="grid grid-cols-2 sm:flex items-center gap-1 text-xs sm:text-sm">
-            <button
-              type="button"
-              onClick={() => setFiltro("todas")}
-              className={`rounded-xl px-2.5 py-2 font-bold transition ${
-                filtro === "todas"
-                  ? "bg-brand-sand-deep text-brand-terracotta-deep shadow-sm"
-                  : "text-brand-ink/80 hover:bg-brand-sand/30"
-              }`}
-            >
-              Todas ({empresas.length})
-            </button>
-            <button
-              type="button"
-              onClick={() => setFiltro("activas")}
-              className={`rounded-xl px-2.5 py-2 font-bold transition ${
-                filtro === "activas"
-                  ? "bg-emerald-100 text-emerald-800 shadow-sm"
-                  : "text-brand-ink/80 hover:bg-brand-sand/30"
-              }`}
-            >
-              Activas ({stats.contratosActivos})
-            </button>
-            <button
-              type="button"
-              onClick={() => setFiltro("descuadres")}
-              className={`rounded-xl px-2.5 py-2 font-bold transition ${
-                filtro === "descuadres"
-                  ? "bg-amber-100 text-amber-900 shadow-sm"
-                  : "text-brand-ink/80 hover:bg-brand-sand/30"
-              }`}
-            >
-              Descuadres ({empresasConDescuadres.length})
-            </button>
-            <button
-              type="button"
-              onClick={() => setFiltro("sin_contrato")}
-              className={`rounded-xl px-2.5 py-2 font-bold transition ${
-                filtro === "sin_contrato"
-                  ? "bg-stone-200 text-stone-800 shadow-sm"
-                  : "text-brand-ink/80 hover:bg-brand-sand/30"
-              }`}
-            >
-              Sin contrato ({stats.totalEmpresas - stats.contratosActivos})
-            </button>
-          </div>
         </div>
 
-        {/* Botón Nueva Empresa */}
         <button
           type="button"
           onClick={() => {
             setError(null);
             setMostrarModalAlta(true);
           }}
-          className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-brand-terracotta-deep px-4 py-2.5 text-sm font-bold text-white shadow-brand transition active:scale-95 shrink-0"
+          className="inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl bg-brand-terracotta-deep px-5 py-3 text-base font-black text-white shadow-brand transition active:scale-95 shrink-0"
         >
-          <IconPlus className="h-4 w-4" />
+          <IconPlus className="h-5 w-5" />
           <span>Nueva empresa</span>
         </button>
       </div>
 
-      {/* 3. Cuadrícula de Tarjetas de Empresas */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+      {/* 2. Alerta de diferencias: destacada solo si hay; discreta si todo está al día */}
+      {empresasConDescuadres.length > 0 ? (
+        <div className="rounded-2xl border-2 border-amber-300 bg-amber-50/90 p-3.5 shadow-sm space-y-2.5">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-200/80 text-amber-950">
+                <IconAlertTriangle className="h-5 w-5" />
+              </div>
+              <div className="min-w-0">
+                <p className="font-display text-sm sm:text-base font-black text-amber-950 leading-tight">
+                  {empresasConDescuadres.length}{" "}
+                  {empresasConDescuadres.length === 1
+                    ? "empresa tiene diferencias"
+                    : "empresas tienen diferencias"}{" "}
+                  este mes
+                </p>
+                <p className="text-xs text-amber-900">Toca una para revisarla.</p>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              disabled={detectando}
+              onClick={handleDetectarDescuadres}
+              title="Volver a revisar"
+              className="inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-xl border border-amber-300 bg-white px-3 py-2 text-xs font-bold text-amber-950 active:scale-95 transition disabled:opacity-60"
+            >
+              <IconRefresh className={`h-3.5 w-3.5 ${detectando ? "animate-spin" : ""}`} />
+              <span>{detectando ? "Revisando…" : "Actualizar"}</span>
+            </button>
+          </div>
+
+          <div className="space-y-2">
+            {empresasConDescuadres.map(({ empresa, pendientes, contratoId }) => (
+              <button
+                key={empresa.id}
+                type="button"
+                onClick={() => onSeleccionarEmpresa?.(empresa.id, contratoId, "conciliacion")}
+                className="flex w-full min-h-12 items-center justify-between gap-2 rounded-xl border border-amber-300 bg-white px-3.5 py-2.5 text-left transition hover:bg-amber-100/50 active:scale-[0.99]"
+              >
+                <div className="min-w-0">
+                  <p className="font-display text-sm font-black text-brand-ink break-words">
+                    {empresa.razon_social}
+                  </p>
+                  <p className="text-xs font-semibold text-amber-900">
+                    {pendientes} {pendientes === 1 ? "diferencia por revisar" : "diferencias por revisar"}
+                  </p>
+                </div>
+                <span className="inline-flex shrink-0 items-center gap-1 rounded-xl bg-brand-terracotta-deep px-3 py-1.5 text-xs font-black text-white">
+                  <span>Revisar</span>
+                  <IconChevronRight className="h-3.5 w-3.5" />
+                </span>
+              </button>
+            ))}
+          </div>
+
+          {avisoDeteccion && (
+            <p className="text-xs font-semibold text-amber-950">{avisoDeteccion}</p>
+          )}
+        </div>
+      ) : (
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-brand-border/70 bg-brand-card px-3.5 py-2.5 shadow-2xs">
+          <div className="flex items-center gap-2 text-xs sm:text-sm font-bold text-emerald-900">
+            <IconClipboardCheck className="h-4 w-4 shrink-0 text-emerald-700" />
+            <span>
+              {yaDetecto
+                ? "Todo al día: no hay diferencias pendientes este mes."
+                : "Cuadratura de empresas al día"}
+            </span>
+          </div>
+          <button
+            type="button"
+            disabled={detectando}
+            onClick={handleDetectarDescuadres}
+            className="inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-brand-border bg-brand-sand/50 px-3 py-1.5 text-xs font-bold text-brand-ink hover:bg-brand-sand active:scale-95 transition disabled:opacity-60"
+          >
+            <IconRefresh className={`h-3.5 w-3.5 text-brand-terracotta-deep ${detectando ? "animate-spin" : ""}`} />
+            <span>{detectando ? "Revisando…" : "Revisar cuadratura"}</span>
+          </button>
+          {avisoDeteccion && (
+            <p className="w-full text-xs font-semibold text-amber-900">{avisoDeteccion}</p>
+          )}
+        </div>
+      )}
+
+      {/* 3. Buscador (solo si hay > 4 empresas) y filtros solo cuando aportan */}
+      {(empresas.length > 4 || mostrarFiltros) && (
+        <div className="space-y-2">
+          {empresas.length > 4 && (
+            <div className="relative">
+              <IconSearch className="absolute left-3.5 top-3.5 h-4 w-4 text-brand-muted" />
+              <input
+                type="text"
+                aria-label="Buscar empresa por nombre, RUT o contacto"
+                placeholder="Buscar empresa por nombre…"
+                value={busqueda}
+                onChange={(e) => setBusqueda(e.target.value)}
+                className="w-full min-h-12 rounded-2xl border border-brand-border bg-white pl-10 pr-10 py-2.5 text-base text-brand-ink placeholder:text-stone-400 focus:border-brand-terracotta focus:outline-none focus:ring-2 focus:ring-brand-terracotta/20"
+              />
+              {busqueda && (
+                <button
+                  type="button"
+                  aria-label="Limpiar búsqueda"
+                  onClick={() => setBusqueda("")}
+                  className="absolute right-1 top-1 min-h-10 min-w-10 text-sm font-bold text-brand-ink/80 hover:text-brand-ink"
+                >
+                  ✕
+                </button>
+              )}
+            </div>
+          )}
+
+          {mostrarFiltros && (
+            <div className="flex flex-wrap items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() => setFiltro("todas")}
+                className={`min-h-10 rounded-xl px-3.5 py-2 text-xs sm:text-sm font-bold transition ${
+                  filtro === "todas"
+                    ? "bg-brand-terracotta-deep text-white shadow-sm"
+                    : "border border-brand-border/80 bg-brand-card text-brand-ink hover:bg-brand-sand/40"
+                }`}
+              >
+                Todas ({empresas.length})
+              </button>
+              <button
+                type="button"
+                onClick={() => setFiltro("activas")}
+                className={`min-h-10 rounded-xl px-3.5 py-2 text-xs sm:text-sm font-bold transition ${
+                  filtro === "activas"
+                    ? "bg-emerald-800 text-white shadow-sm"
+                    : "border border-brand-border/80 bg-brand-card text-brand-ink hover:bg-brand-sand/40"
+                }`}
+              >
+                Activas ({stats.contratosActivos})
+              </button>
+              {empresasConDescuadres.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => setFiltro("descuadres")}
+                  className={`min-h-10 rounded-xl px-3.5 py-2 text-xs sm:text-sm font-bold transition ${
+                    filtro === "descuadres"
+                      ? "bg-amber-800 text-white shadow-sm"
+                      : "border border-brand-border/80 bg-brand-card text-brand-ink hover:bg-brand-sand/40"
+                  }`}
+                >
+                  Con diferencias ({empresasConDescuadres.length})
+                </button>
+              )}
+              {stats.sinContrato > 0 && (
+                <button
+                  type="button"
+                  onClick={() => setFiltro("sin_contrato")}
+                  className={`min-h-10 rounded-xl px-3.5 py-2 text-xs sm:text-sm font-bold transition ${
+                    filtro === "sin_contrato"
+                      ? "bg-stone-700 text-white shadow-sm"
+                      : "border border-brand-border/80 bg-brand-card text-brand-ink hover:bg-brand-sand/40"
+                  }`}
+                >
+                  Sin contrato ({stats.sinContrato})
+                </button>
+              )}
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* 4. Lista de Empresas con tarjetas limpias y botones grandes */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-3.5">
         {empresasFiltradas.map((emp) => {
           const tieneVigente =
             emp.vigencia_desde &&
@@ -445,234 +427,226 @@ export function EmpresasScreen({ onSeleccionarEmpresa, onNuevoContrato }: Empres
 
           const tieneContrato = Boolean(emp.contrato_id);
           const iniciales = obtenerIniciales(emp.razon_social);
+          const descuadres = descuadresPorEmpresa.get(emp.id)?.pendientes ?? 0;
 
           return (
-            <div
+            <article
               key={emp.id}
-              className="group flex flex-col justify-between rounded-3xl border border-brand-border/80 bg-brand-card p-5 shadow-card hover:border-brand-terracotta/40 hover:shadow-card-hover transition-all"
+              className="flex flex-col justify-between rounded-3xl border border-brand-border/80 bg-brand-card p-4 sm:p-5 shadow-card space-y-4"
             >
-              <div>
-                {/* Cabecera de la Tarjeta */}
-                <div className="flex items-start justify-between gap-3">
+              <div className="space-y-3">
+                {/* Nombre completo + estado */}
+                <div className="flex items-start justify-between gap-2.5">
                   <div className="flex items-start gap-3 min-w-0">
-                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-brand-sand-deep border border-brand-border text-brand-terracotta-deep font-display font-black text-sm shadow-sm">
+                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-brand-sand-deep border border-brand-border text-brand-terracotta-deep font-display font-black text-sm">
                       {iniciales}
                     </div>
                     <div className="min-w-0">
-                      <h3 className="font-display text-base md:text-lg font-bold text-brand-ink leading-tight truncate">
+                      <h3 className="font-display text-lg font-black text-brand-ink leading-tight break-words">
                         {emp.razon_social}
                       </h3>
-                      <div className="mt-1 flex flex-wrap items-center gap-2">
-                        {emp.rut ? (
-                          <span className="rounded-md border border-brand-border bg-white px-2 py-0.5 text-xs font-mono font-semibold text-brand-ink">
-                            RUT: {emp.rut}
-                          </span>
-                        ) : (
-                          <span className="text-xs text-brand-ink/80 italic">Sin RUT</span>
-                        )}
-                        {emp.contacto && (
-                          <span className="inline-flex items-center gap-1 text-xs text-brand-ink/80 truncate">
-                            <IconUser className="h-3 w-3 shrink-0 text-brand-terracotta-deep" />
-                            <span className="truncate">{emp.contacto}</span>
-                          </span>
-                        )}
-                      </div>
+                      {emp.contacto && (
+                        <p className="mt-0.5 inline-flex items-center gap-1 text-xs font-semibold text-brand-muted">
+                          <IconUser className="h-3.5 w-3.5 shrink-0 text-brand-terracotta-deep" />
+                          <span className="break-words">{emp.contacto}</span>
+                        </p>
+                      )}
                     </div>
                   </div>
 
-                  {/* Insignia de Estado + alerta de descuadres si aplica */}
                   <div className="flex flex-col items-end gap-1 shrink-0">
                     <span
-                      className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-bold ${
+                      className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-bold ${
                         tieneVigente
-                          ? "bg-emerald-100 text-emerald-800 border border-emerald-300"
+                          ? "bg-emerald-100 text-emerald-900 border border-emerald-300"
                           : tieneContrato
-                          ? "bg-amber-100 text-amber-900 border border-amber-300"
+                          ? "bg-amber-100 text-amber-950 border border-amber-300"
                           : "bg-stone-200 text-stone-700 border border-stone-300"
                       }`}
                     >
                       <span
-                        className={`h-1.5 w-1.5 rounded-full ${
+                        className={`h-2 w-2 rounded-full ${
                           tieneVigente
-                            ? "bg-emerald-600 motion-safe:animate-pulse"
+                            ? "bg-emerald-600"
                             : tieneContrato
                             ? "bg-amber-600"
                             : "bg-stone-500"
                         }`}
                       />
                       <span>
-                        {tieneVigente
-                          ? "Vigente"
-                          : tieneContrato
-                          ? "No vigente"
-                          : "Sin contrato"}
+                        {tieneVigente ? "Activa" : tieneContrato ? "Vencido" : "Sin contrato"}
                       </span>
                     </span>
-                    {(descuadresPorEmpresa.get(emp.id)?.pendientes ?? 0) > 0 && (
-                      <span className="inline-flex items-center gap-1 rounded-full border border-red-300 bg-red-100 px-2 py-0.5 text-[11px] font-black text-red-900">
-                        {descuadresPorEmpresa.get(emp.id)!.pendientes}{" "}
-                        {descuadresPorEmpresa.get(emp.id)!.pendientes === 1 ? "descuadre" : "descuadres"}
+
+                    {descuadres > 0 && (
+                      <span className="inline-flex items-center rounded-full border border-red-300 bg-red-100 px-2.5 py-0.5 text-[11px] font-black text-red-900">
+                        {descuadres} {descuadres === 1 ? "diferencia" : "diferencias"}
                       </span>
                     )}
                   </div>
                 </div>
 
-                {/* Resumen del Contrato */}
+                {/* Resumen simple en 2 bloques grandes */}
                 {tieneContrato ? (
-                  <div className="mt-3 rounded-2xl border border-brand-border/60 bg-white p-3 space-y-2">
-                    <div className="grid grid-cols-3 gap-2 text-center text-sm">
-                      <div className="p-1.5 rounded-xl bg-brand-sand-deep/50">
-                        <span className="text-[11px] font-bold text-brand-muted block">
-                          Personas
-                        </span>
-                        <span className="font-display text-base font-black text-brand-ink">
+                  <div className="rounded-2xl border border-brand-border/60 bg-white p-3 space-y-2">
+                    <div className="grid grid-cols-2 gap-2.5">
+                      <div className="rounded-xl bg-brand-sand/60 p-2.5">
+                        <span className="block text-xs font-bold text-brand-muted">Personas</span>
+                        <span className="font-display text-xl font-black text-brand-ink">
                           {emp.headcount ?? "-"}
                         </span>
-                        <span className="text-[11px] text-brand-muted block">en contrato</span>
+                        <span className="block text-xs font-semibold text-emerald-800">
+                          {emp.total_trabajadores ?? 0} anotadas · {emp.camas_asignadas ?? 0} con pieza
+                        </span>
                       </div>
 
-                      <div className="p-1.5 rounded-xl bg-brand-sand-deep/50">
-                        <span className="text-[11px] font-bold text-brand-muted block">
-                          Precio diario
-                        </span>
-                        <span className="font-display text-base font-black text-brand-terracotta-deep">
+                      <div className="rounded-xl bg-brand-sand/60 p-2.5">
+                        <span className="block text-xs font-bold text-brand-muted">Precio por día</span>
+                        <span className="font-display text-xl font-black text-brand-terracotta-deep">
                           {emp.tarifa_convenida ? formatearMonedaCLP(emp.tarifa_convenida) : "-"}
                         </span>
-                        <span className="text-[11px] text-brand-muted block">por persona</span>
-                      </div>
-
-                      <div className="p-1.5 rounded-xl bg-brand-sand-deep/50">
-                        <span className="text-[11px] font-bold text-brand-muted block">
-                          Anotados
-                        </span>
-                        <span className="font-display text-base font-black text-emerald-800">
-                          {emp.total_trabajadores ?? 0}
-                        </span>
-                        <span className="text-[11px] text-brand-muted block">
-                          {emp.camas_asignadas ?? 0} con cama
+                        <span className="block text-xs font-semibold text-brand-muted">
+                          por persona
                         </span>
                       </div>
                     </div>
 
-                    <div className="flex items-center justify-between text-xs text-brand-muted pt-1 border-t border-brand-border/40 px-1">
-                      <span>Fechas:</span>
-                      <span className="font-semibold text-brand-ink">
-                        {formatearFechaCorta(emp.vigencia_desde)} → {formatearFechaCorta(emp.vigencia_hasta)}
-                      </span>
-                    </div>
+                    <p className="px-1 text-xs font-semibold text-brand-muted">
+                      Fechas: <span className="text-brand-ink">{formatearFechaCorta(emp.vigencia_desde)} al {formatearFechaCorta(emp.vigencia_hasta)}</span>
+                    </p>
                   </div>
                 ) : (
-                  <div className="mt-3 rounded-2xl border border-dashed border-brand-border bg-brand-sand-deep/40 p-3 text-center text-xs sm:text-sm text-brand-ink/80">
-                    Todavía no tiene contrato. Toca "Nuevo contrato" para agregar precio y personas.
+                  <div className="rounded-2xl border border-dashed border-brand-border bg-brand-sand/40 p-3.5 text-sm text-brand-ink/85">
+                    Todavía no tiene contrato. Toca <strong>Crear contrato</strong> para poner la cantidad de personas y el precio diario.
                   </div>
                 )}
               </div>
 
-              {/* Botones de Acción de la Empresa */}
-              <div className="mt-5 flex items-center gap-2 pt-3 border-t border-brand-border/60">
-                <button
-                  type="button"
-                  onClick={() => onNuevoContrato?.(emp.id)}
-                  className="rounded-xl border border-brand-border bg-brand-sand-deep hover:bg-brand-sand px-3 py-2 text-sm font-bold text-brand-ink transition text-center shrink-0"
-                >
-                  + Contrato
-                </button>
+              {/* Botones grandes y claros */}
+              <div className="flex items-center gap-2 pt-2 border-t border-brand-border/50">
+                {tieneContrato ? (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => onSeleccionarEmpresa?.(emp.id, emp.contrato_id ?? undefined)}
+                      className="flex-1 inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl bg-brand-terracotta-deep px-4 py-2.5 text-base font-black text-white shadow-sm active:scale-95 transition"
+                    >
+                      <span>Abrir empresa</span>
+                      <IconChevronRight className="h-4 w-4" />
+                    </button>
 
-                <button
-                  type="button"
-                  onClick={() => onSeleccionarEmpresa?.(emp.id, emp.contrato_id ?? undefined)}
-                  className="flex-1 flex items-center justify-center gap-1.5 rounded-xl bg-brand-terracotta-deep hover:bg-brand-terracotta-deep px-4 py-2 text-sm font-bold text-white transition shadow-sm active:scale-95"
-                >
-                  <span>Ver Nómina y Consumos</span>
-                  <IconChevronRight className="h-3.5 w-3.5" />
-                </button>
+                    <button
+                      type="button"
+                      onClick={() => onNuevoContrato?.(emp.id)}
+                      className="min-h-12 shrink-0 rounded-2xl border border-brand-border bg-brand-sand/60 hover:bg-brand-sand px-3.5 py-2.5 text-sm font-bold text-brand-ink active:scale-95 transition"
+                    >
+                      + Contrato
+                    </button>
+                  </>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => onNuevoContrato?.(emp.id)}
+                    className="w-full inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl bg-brand-terracotta-deep px-4 py-2.5 text-base font-black text-white shadow-sm active:scale-95 transition"
+                  >
+                    <IconPlus className="h-5 w-5" />
+                    <span>Crear contrato</span>
+                  </button>
+                )}
               </div>
-            </div>
+            </article>
           );
         })}
 
         {!empresasFiltradas.length && (
-          <div className="col-span-full rounded-3xl border border-brand-border/70 bg-brand-card p-12 text-center shadow-card">
-            <div className="ui-operativa mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-sand-deep text-brand-ink/80">
+          <div className="col-span-full rounded-3xl border border-brand-border/70 bg-brand-card p-10 text-center shadow-card space-y-2">
+            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-sand-deep text-brand-ink/80">
               <IconBriefcase className="h-7 w-7" />
             </div>
-            <h3 className="mt-4 font-display text-lg font-bold text-brand-ink">
-              No se encontraron empresas contratistas
+            <h3 className="font-display text-lg font-bold text-brand-ink">
+              {busqueda ? "No encontramos esa empresa" : "Todavía no hay empresas"}
             </h3>
-            <p className="mt-1 text-sm text-brand-ink/80 max-w-sm mx-auto">
+            <p className="text-sm text-brand-muted max-w-sm mx-auto">
               {busqueda
-                ? "No hay resultados para el término de búsqueda ingresado."
-                : "Aún no hay empresas registradas con el filtro seleccionado."}
+                ? "Prueba escribiendo otro nombre o limpia la búsqueda."
+                : "Toca «Nueva empresa» arriba para registrar la primera."}
             </p>
           </div>
         )}
       </div>
 
-      {/* 4. Modal para Alta de Empresa */}
+      {/* Modal simple para Nueva Empresa */}
       {mostrarModalAlta && (
-        <Dialogo titulo="Registrar empresa" onCerrar={() => setMostrarModalAlta(false)} className="ui-operativa fixed inset-0 z-50 flex items-center justify-center bg-brand-ink/50 p-4 backdrop-blur-sm animate-fadeIn">
-          <div className="w-full max-w-md rounded-3xl border border-brand-border bg-brand-card p-6 shadow-2xl space-y-4">
+        <Dialogo
+          titulo="Nueva empresa"
+          onCerrar={() => setMostrarModalAlta(false)}
+          className="ui-operativa fixed inset-0 z-50 flex items-center justify-center bg-brand-ink/50 p-4 backdrop-blur-sm animate-fadeIn"
+        >
+          <div className="w-full max-w-md rounded-3xl border border-brand-border bg-brand-card p-5 sm:p-6 shadow-2xl space-y-4">
             <div className="flex items-center justify-between pb-3 border-b border-brand-border/60">
-              <div className="flex items-center gap-2">
-                <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-brand-sand-deep text-brand-terracotta-deep">
-                  <IconBriefcase className="h-4 w-4" />
+              <div className="flex items-center gap-2.5">
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-sand-deep text-brand-terracotta-deep">
+                  <IconBriefcase className="h-5 w-5" />
                 </div>
                 <div>
-                  <h3 className="font-display text-base font-bold text-brand-ink">
-                    Registrar Empresa Contratista
+                  <h3 className="font-display text-lg font-black text-brand-ink">
+                    Nueva empresa
                   </h3>
-                  <p className="text-xs text-brand-ink/80">Datos de contacto de la empresa</p>
+                  <p className="text-xs text-brand-muted">Solo el nombre es obligatorio</p>
                 </div>
               </div>
               <button
                 type="button"
                 onClick={() => setMostrarModalAlta(false)}
                 aria-label="Cerrar registro de empresa"
-                className="rounded-full p-1.5 text-brand-ink/80 hover:bg-brand-sand"
+                className="rounded-xl p-2 text-brand-ink/80 hover:bg-brand-sand"
               >
-                <IconClose className="h-4 w-4" />
+                <IconClose className="h-5 w-5" />
               </button>
             </div>
 
             <form onSubmit={handleGuardar} className="space-y-4">
               <div>
-                <label htmlFor="empresa-razon" className="block text-xs font-bold uppercase tracking-wider text-brand-ink/80 mb-1">
-                  Razón Social <span className="text-brand-terracotta-deep">*</span>
+                <label htmlFor="empresa-razon" className="block text-sm font-bold text-brand-ink mb-1">
+                  Nombre de la empresa <span className="text-brand-terracotta-deep">*</span>
                 </label>
-                <input id="empresa-razon"
+                <input
+                  id="empresa-razon"
                   type="text"
                   required
                   autoFocus
-                  placeholder="Ej: Constructora Minera Norte SpA"
+                  placeholder="Ej: Constructora Minera Norte"
                   value={razonSocial}
                   onChange={(e) => setRazonSocial(e.target.value)}
-                  className="w-full rounded-xl border border-brand-border bg-white px-3.5 py-2.5 text-sm text-brand-ink focus:border-brand-terracotta focus:outline-none focus:ring-2 focus:ring-brand-terracotta/20"
+                  className="w-full min-h-12 rounded-xl border border-brand-border bg-white px-3.5 py-2.5 text-base text-brand-ink focus:border-brand-terracotta focus:outline-none focus:ring-2 focus:ring-brand-terracotta/20"
                 />
               </div>
 
               <div>
-                <label htmlFor="empresa-rut" className="block text-xs font-bold uppercase tracking-wider text-brand-ink/80 mb-1">
-                  RUT de la Empresa (opcional)
+                <label htmlFor="empresa-rut" className="block text-sm font-bold text-brand-ink mb-1">
+                  RUT (opcional)
                 </label>
-                <input id="empresa-rut"
+                <input
+                  id="empresa-rut"
                   type="text"
                   placeholder="Ej: 76.123.456-7"
                   value={rut}
                   onChange={(e) => setRut(e.target.value)}
-                  className="w-full rounded-xl border border-brand-border bg-white px-3.5 py-2.5 text-sm text-brand-ink focus:border-brand-terracotta focus:outline-none focus:ring-2 focus:ring-brand-terracotta/20"
+                  className="w-full min-h-12 rounded-xl border border-brand-border bg-white px-3.5 py-2.5 text-base text-brand-ink focus:border-brand-terracotta focus:outline-none focus:ring-2 focus:ring-brand-terracotta/20"
                 />
               </div>
 
               <div>
-                <label htmlFor="empresa-contacto" className="block text-xs font-bold uppercase tracking-wider text-brand-ink/80 mb-1">
-                  Contacto o Supervisor de Faena (opcional)
+                <label htmlFor="empresa-contacto" className="block text-sm font-bold text-brand-ink mb-1">
+                  Persona de contacto o teléfono (opcional)
                 </label>
-                <input id="empresa-contacto"
+                <input
+                  id="empresa-contacto"
                   type="text"
-                  placeholder="Ej: Don Roberto Gómez (+56 9 1234 5678)"
+                  placeholder="Ej: Don Roberto (+56 9 1234 5678)"
                   value={contacto}
                   onChange={(e) => setContacto(e.target.value)}
-                  className="w-full rounded-xl border border-brand-border bg-white px-3.5 py-2.5 text-sm text-brand-ink focus:border-brand-terracotta focus:outline-none focus:ring-2 focus:ring-brand-terracotta/20"
+                  className="w-full min-h-12 rounded-xl border border-brand-border bg-white px-3.5 py-2.5 text-base text-brand-ink focus:border-brand-terracotta focus:outline-none focus:ring-2 focus:ring-brand-terracotta/20"
                 />
               </div>
 
@@ -682,21 +656,21 @@ export function EmpresasScreen({ onSeleccionarEmpresa, onNuevoContrato }: Empres
                 </div>
               )}
 
-              <div className="flex items-center justify-end gap-2 pt-2 border-t border-brand-border/50">
+              <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2 pt-2 border-t border-brand-border/50">
                 <button
                   type="button"
                   onClick={() => setMostrarModalAlta(false)}
-                  className="rounded-xl px-4 py-2 text-sm font-bold text-brand-ink/80 hover:text-brand-ink"
+                  className="min-h-12 rounded-xl border border-brand-border bg-white px-4 py-2.5 text-sm font-bold text-brand-ink/80 hover:text-brand-ink"
                 >
                   Cancelar
                 </button>
                 <button
                   type="submit"
                   disabled={guardando || !razonSocial.trim()}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-brand-terracotta-deep px-4 py-2 text-sm font-bold text-white shadow-brand hover:bg-brand-terracotta-deep transition disabled:opacity-50"
+                  className="min-h-12 inline-flex items-center justify-center gap-2 rounded-xl bg-brand-terracotta-deep px-5 py-2.5 text-base font-black text-white shadow-brand transition disabled:opacity-50"
                 >
-                  <IconCheck className="h-4 w-4" />
-                  <span>{guardando ? "Registrando…" : "Registrar Empresa"}</span>
+                  <IconCheck className="h-5 w-5" />
+                  <span>{guardando ? "Guardando…" : "Guardar empresa"}</span>
                 </button>
               </div>
             </form>

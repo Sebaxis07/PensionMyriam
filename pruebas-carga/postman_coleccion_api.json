@@ -1,6 +1,6 @@
 {
   "info": {
-    "name": "Pension Senora Miriam API (CP-14 a CP-16 y Seguridad)",
+    "name": "Pension Senora Myriam API (CP-14 a CP-16 y Seguridad)",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
     "description": "Coleccion reproducible para pruebas de API: autenticacion GoTrue, lectura de habitaciones y conciliacion, inmutabilidad de consumo (403) y separacion de roles."
   },

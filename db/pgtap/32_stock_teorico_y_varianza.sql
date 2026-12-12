@@ -24,11 +24,11 @@ insert into auth.users (id) values
   ('00000000-0000-0000-0000-00000000e301'),
   ('00000000-0000-0000-0000-00000000e302');
 
-insert into public.usuario (id, auth_uid, rol, nombre) values
+insert into public.usuario (id, auth_uid, rol, nombre, activa) values
   ('10000000-0000-0000-0000-00000000e301',
-   '00000000-0000-0000-0000-00000000e301', 'administradora', 'María'),
+   '00000000-0000-0000-0000-00000000e301', 'administradora', 'María', true),
   ('10000000-0000-0000-0000-00000000e302',
-   '00000000-0000-0000-0000-00000000e302', 'encargada', 'Rosa');
+   '00000000-0000-0000-0000-00000000e302', 'administradora', 'Cuenta desactivada', false);
 
 insert into public.empresa (id, razon_social)
 values ('20000000-0000-0000-0000-00000000e301', 'Minera Golden SpA');
@@ -174,20 +174,20 @@ select throws_ok(
   'momento solo acepta inicio_de_dia o cierre_de_dia'
 );
 
--- --- RLS: Encargada recibe 0 filas en vistas de consumo teórico y varianza ---
+-- --- RLS: Cuenta desactivada recibe 0 filas en vistas de consumo teórico y varianza ---
 select set_config('request.jwt.claims',
   json_build_object('sub', '00000000-0000-0000-0000-00000000e302')::text, true);
 
 select is(
   (select count(*)::int from app.v_consumo_teorico_diario),
   0,
-  'Encargada no ve filas en app.v_consumo_teorico_diario (RLS via security_invoker)'
+  'Cuenta desactivada no ve filas en app.v_consumo_teorico_diario (RLS via security_invoker)'
 );
 
 select is(
   (select count(*)::int from app.v_varianza_insumo_receta),
   0,
-  'Encargada no ve filas en app.v_varianza_insumo_receta (RLS via security_invoker)'
+  'Cuenta desactivada no ve filas en app.v_varianza_insumo_receta (RLS via security_invoker)'
 );
 
 select * from finish();

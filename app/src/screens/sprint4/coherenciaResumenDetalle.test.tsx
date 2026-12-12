@@ -9,6 +9,24 @@ vi.mock("../../lib/powersync", () => ({
   powersync: { execute: vi.fn(), getAll: vi.fn() }
 }));
 
+vi.mock("../../features/costos/useVigenciaCostos", () => ({
+  useVigenciaCostos: () => ({
+    cargando: false,
+    vigencia: {
+      fechaAlDia: "2026-12-07",
+      etiquetaFechaAlDia: "Costos al día hasta el 7 de diciembre",
+      diasSinRegistrar: 0,
+      esProvisional: false,
+      mostrarRecordatorio: false,
+      mensajeRecordatorio: null,
+      yaDeclaroEstaSemana: false,
+      semanaActualDesde: "2026-12-07",
+      semanaActualHasta: "2026-12-07",
+      textoConfirmacionSinCompras: "Confirmo que no compré nada hoy (7 de diciembre)."
+    }
+  })
+}));
+
 import { DashboardAdmin } from "./DashboardAdmin";
 
 const MARGEN_AVANZADO_MOCK: ResultadoMargenAvanzado = {
@@ -221,7 +239,9 @@ describe("Coherencia Resumen del mes vs Ver detalle de costos (fuente única de 
 
     // Tarifa mínima proyectada de Fase 4 ($10.857) y Despensa sin raciones negativas
     expect(screen.getByText("$10.857")).toBeInTheDocument();
-    expect(screen.getByText("Faltan compras por anotar")).toBeInTheDocument();
+    expect(
+      screen.getByText("Se sirvió más de lo que se registró como comprado")
+    ).toBeInTheDocument();
     expect(screen.queryByText("-96 raciones")).not.toBeInTheDocument();
   });
 

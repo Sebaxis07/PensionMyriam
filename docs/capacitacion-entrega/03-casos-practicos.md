@@ -8,7 +8,7 @@ Cada caso usa **datos ficticios**, nunca huéspedes, trabajadores o empresas rea
 
 **Contexto:** una persona escribe por WhatsApp preguntando por una cama para esta noche.
 **Objetivo:** registrar la reserva completa y entregar el comprobante.
-**Rol necesario:** Administradora o Encargada.
+**Rol necesario:** Cualquiera de las dos administradoras.
 **Estado inicial:** al menos 1 pieza en estado "disponible" (verde).
 **Datos ficticios:** nombre "Laura González", teléfono "+56 9 1111 2222", 1 noche.
 
@@ -35,7 +35,7 @@ Cada caso usa **datos ficticios**, nunca huéspedes, trabajadores o empresas rea
 
 **Contexto:** el huésped avisa que no llegará.
 **Objetivo:** cancelar la reserva sin generar ningún cobro, y confirmar que la cama vuelve a estar disponible para otra persona.
-**Rol necesario:** Administradora o Encargada.
+**Rol necesario:** Cualquiera de las dos administradoras.
 **Estado inicial:** una reserva de turista "confirmada", sin check-in.
 **Validación previa realizada por esta auditoría:** la función existe, está integrada en la rama de trabajo (`docs/cancelacion-reservas.md`) y tiene 16 pruebas automáticas más 4 pruebas de extremo a extremo aprobadas, aprobadas por Sebastián el 27/10/2026. **Se incluye como función entregada.**
 
@@ -75,7 +75,7 @@ Cada caso usa **datos ficticios**, nunca huéspedes, trabajadores o empresas rea
 
 **Errores frecuentes:** dejar la Razón Social vacía; registrar dos contratos de la misma empresa con vigencias que se superponen (restricción de solape vigente).
 
-**Verificación:** la Encargada, en su propio teléfono, no debe ver nunca el botón "Empresas" ni la tarifa convenida — verificar que la pestaña simplemente no existe en su navegación.
+**Verificación:** el botón "Empresas" y la tarifa convenida aparecen en los dos teléfonos. Verificar que el contrato recién creado se ve igual en el otro celular.
 
 **Criterio de aprobación:** la Administradora registra sola la empresa y el contrato, con los 3 datos clave correctos (vigencia, headcount, tarifa).
 
@@ -85,7 +85,7 @@ Cada caso usa **datos ficticios**, nunca huéspedes, trabajadores o empresas rea
 
 **Contexto:** la empresa todavía no entrega los nombres de los trabajadores.
 **Estado real del módulo:** **implementado e integrado**, aprobado como extensión de HU-02/HU-12 (`docs/cupos-empresa-sin-nomina.md`), verificado con 21 pruebas automáticas nuevas más 4 pruebas de extremo a extremo. **Se incluye como función entregada.**
-**Rol necesario:** Administradora o Encargada.
+**Rol necesario:** Cualquiera de las dos administradoras.
 **Estado inicial:** un contrato de empresa vigente con cupos aún sin ocupar (ej.: el contrato del Caso C).
 
 **Pasos esperados:**
@@ -110,7 +110,7 @@ Cada caso usa **datos ficticios**, nunca huéspedes, trabajadores o empresas rea
 
 **Contexto:** la empresa envía la nómina real.
 **Objetivo:** distinguir con claridad tres acciones distintas: registrar el trabajador (darle nombre a un cupo o crearlo desde cero), asignarle cama, y hacer su check-in.
-**Rol necesario:** Administradora o Encargada.
+**Rol necesario:** Cualquiera de las dos administradoras.
 **Estado inicial:** contrato con cupos reservados sin nombre (Caso D) o nómina a cargar manualmente.
 
 **Pasos esperados:**
@@ -132,7 +132,7 @@ Cada caso usa **datos ficticios**, nunca huéspedes, trabajadores o empresas rea
 
 **Contexto:** una empresa tiene 30 personas contratadas, pero solamente 15 consumen almuerzo.
 **Objetivo:** registrar los consumos reales y comprender que la cantidad consumida no modifica lo contratado.
-**Rol necesario:** Administradora o Encargada.
+**Rol necesario:** Cualquiera de las dos administradoras.
 **Estado inicial:** contrato con trabajadores identificados; servicio "Almuerzo" del día aún no registrado para nadie.
 
 **Pasos esperados:**
@@ -156,7 +156,7 @@ Cada caso usa **datos ficticios**, nunca huéspedes, trabajadores o empresas rea
 
 **Contexto:** registrar el check-out de una persona.
 **Objetivo:** comprobar que la habitación pase obligatoriamente por aseo antes de quedar disponible.
-**Rol necesario:** Administradora o Encargada.
+**Rol necesario:** Cualquiera de las dos administradoras.
 **Estado inicial:** una pieza en estado "ocupada" con check-in activo.
 
 **Pasos esperados:**
@@ -180,7 +180,7 @@ Cada caso usa **datos ficticios**, nunca huéspedes, trabajadores o empresas rea
 
 **Contexto:** registrar una compra ficticia de alimentos o insumos.
 **Objetivo:** entender cómo se registra el gasto y quién puede ver la información económica.
-**Rol necesario:** **Solo Administradora** (la Encargada no tiene este módulo ni ningún dato de costos en su teléfono).
+**Rol necesario:** cualquiera de las dos administradoras.
 **Estado inicial:** cualquiera.
 **Datos ficticios:** categoría "Carnes y Pollo", insumo "Pollo entero", monto $45.000, cantidad 10 (kg), rendimiento estimado 20 raciones.
 
@@ -232,7 +232,7 @@ Cada caso usa **datos ficticios**, nunca huéspedes, trabajadores o empresas rea
 
 **Contexto:** simular una pérdida de conectividad, **en un entorno de pruebas**, nunca en el teléfono de producción con datos reales de huéspedes.
 **Objetivo:** reconocer qué sigue funcionando, qué queda pendiente, y qué ocurre al reconectar.
-**Rol necesario:** Administradora o Encargada.
+**Rol necesario:** Cualquiera de las dos administradoras.
 **Estado inicial:** sesión iniciada, conectado.
 
 **Pasos esperados:**
@@ -258,11 +258,11 @@ Cada caso usa **datos ficticios**, nunca huéspedes, trabajadores o empresas rea
 
 **Contexto:** entender qué puede hacer cada perfil y cómo proteger la cuenta.
 **Objetivo:** reconocer los límites de cada rol y las reglas de protección de datos personales.
-**Rol necesario:** principalmente Administradora; la Encargada participa en la parte que le corresponde.
+**Rol necesario:** las dos administradoras.
 
 **Qué puede hacer cada perfil (verificado contra el código, no supuesto):**
 - La Administradora ve y puede todo: habitaciones, reservas, cancelaciones, empresas, contratos, nómina, cupos, consumos, conciliación, compras, costos, cierre, panel ejecutivo, cuentas, privacidad y configuración del negocio.
-- La Encargada ve y puede: habitaciones, reservas, cancelaciones, nómina, cupos, consumos, catálogo de extras, y su propio perfil (en modo lectura para los datos del negocio). **No tiene** el botón de Empresas, Costos, panel ejecutivo, Cuentas ni Privacidad — ni la pestaña ni el dato existen en su réplica.
+- Las dos administradoras ven y pueden todo: habitaciones, reservas, cancelaciones, nómina, cupos, consumos, catálogo de extras, Empresas, Costos, panel ejecutivo, cuentas, privacidad y su propio perfil. Antes existía un segundo perfil sin el botón de Empresas, Costos, panel ejecutivo, Cuentas ni Privacidad — ni la pestaña ni el dato existen en su réplica.
 
 **Cómo proteger la cuenta:**
 - No compartir la contraseña propia con nadie, ni siquiera con la otra persona del equipo (cada una tiene su propia cuenta).

@@ -82,7 +82,7 @@ describe("useHistorialAseo", () => {
         pendiente: 1,
         fecha_hora: "2026-10-30T10:00:00Z",
         responsable_declarado: null,
-        responsable_nombre: "Encargada",
+        responsable_nombre: "Myriam",
         aseo_corregido_id: null,
         justificacion_correccion: null
       }

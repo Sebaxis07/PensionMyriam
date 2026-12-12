@@ -3,17 +3,52 @@ import { UpdateType } from "@powersync/web";
 import { supabase } from "./supabase";
 import { subirCuposEmpresa } from "../features/nomina/subirCuposEmpresa";
 import { clasificarMetaConflicto } from "../features/sync/clasificarConflicto";
+import { notificarSesionBloqueadaSync } from "../features/sync/estadoSesionSync";
+import { fechaSantiago } from "./fechaNegocio";
 import { POWERSYNC_URL } from "./env";
 
 // Tablas de solo inserción que no otorgan GRANT UPDATE en Postgres:
-// se descartan PATCH/DELETE y se envían con INSERT plano (un reintento
-// choca con uuid_idempotente -> duplicado_idempotente, RNF-06).
-const TABLAS_APPEND_ONLY_INSERT_PLANO = new Set([
+// se descartan PATCH/DELETE accidentales sobre ellas.
+const TABLAS_SIN_MUTACION = new Set([
   "movimiento_stock",
   "receta_version",
   "receta_item",
-  "menu_dia"
+  "menu_dia",
+  "declaracion_sin_compras"
 ]);
+
+// Paquete A (A2): tablas cuyas altas (UpdateType.PUT) se envían con
+// `upsert(..., { onConflict: pk, ignoreDuplicates: true })`
+// (`Prefer: resolution=ignore-duplicates` -> `ON CONFLICT (pk) DO NOTHING`).
+// Evita falsos rechazos en reenvíos exactos tras un corte de red (403 por RLS
+// en consumo/aseo, 409 _pkey en movimiento_stock/declaracion_sin_compras,
+// 23514 en reserva ya cancelada) sin requerir GRANT UPDATE ni disparar
+// doble cálculo de PMP en compra_insumo.
+export const TABLAS_PUT_IGNORAR_DUPLICADOS = new Set([
+  "consumo",
+  "aseo",
+  "checkin",
+  "checkout",
+  "movimiento_stock",
+  "declaracion_sin_compras",
+  "compra_insumo",
+  "cierre_facturacion",
+  "receta_version",
+  "receta_item",
+  "menu_dia",
+  "contrato_empresa",
+  "reserva"
+]);
+
+// Tablas cuyos triggers BEFORE INSERT validan estado actual de otra fila o
+// pueden generar efectos secundarios antes de llegar a ON CONFLICT DO NOTHING
+// (ej. `validar_reserva_antes_checkin` da 23514 si se reenvía un checkin tras
+// checkout; `aplicar_reglas_ocupacion_y_prioridad` en reserva). Si el id ya
+// existe en Postgres, el reenvío se absorbe antes de ejecutar el PUT.
+// TODO (deuda técnica post-defensa): hacer idempotentes estos triggers
+// BEFORE INSERT en una migración futura (retornando NULL cuando ya existe
+// una fila con el mismo id) para eliminar este pre-check del cliente.
+export const TABLAS_PUT_PRECHECK_ID = new Set(["checkin", "reserva"]);
 
 // Tablas cuya PK real en Postgres no se llama "id" (ver comentario en
 // uploadData). Se agrega una entrada acá si un sprint futuro suma otra
@@ -24,23 +59,29 @@ const PK_POR_TABLA: Record<string, string> = {
 
 export type ClasificacionError =
   | "transitorio"
+  | "sesion"
   | "duplicado_idempotente"
   | "rechazo_permanente";
 
 /**
- * HU-28/HU-42: no todo error permanente (4xx/23xxx/42xxx/PGRST) significa
- * lo mismo. Un reintento de la MISMA operación (corte a mitad de envío)
- * choca contra el unique de `uuid_idempotente` con código 23505 — eso es
- * éxito disfrazado de error, no hay que avisar ni reintentar. Cualquier
- * OTRO error permanente (otra 23505 de negocio, 23P01 de solape, 23503,
- * 23514, 42xxx, PGRST, 4xx) es un rechazo real que la usuaria debe poder
- * ver después, no algo para descartar en silencio.
- * Función pura (sin I/O) para poder probarla sin mockear PowerSync.
+ * HU-28/HU-42 + Paquete A (A1): no todo error 4xx/23xxx/42xxx/PGRST
+ * significa lo mismo.
+ * - Sesión vencida / JWT inválido (401, PGRST301, PGRST303): NUNCA se
+ *   descarta ni se marca como rechazo permanente; queda en la cola para
+ *   reintentarse al recuperar sesión.
+ * - Reintento idempotente sobre `uuid_idempotente` (23505): éxito
+ *   disfrazado de error, no se avisa ni se reintenta.
+ * - Cualquier otro 4xx (incluido 403 de permisos reales), 23xxx, 42xxx
+ *   o PGRST: rechazo permanente visible en `operacion_rechazada`.
  */
 export function clasificarErrorSync(opError: any): ClasificacionError {
   const status = Number(opError?.status ?? opError?.statusCode);
   const code = String(opError?.code ?? "");
   const mensaje = String(opError?.message ?? "");
+
+  if (status === 401 || code === "PGRST301" || code === "PGRST303") {
+    return "sesion";
+  }
 
   const esErrorPermanente =
     (status >= 400 && status < 500) ||
@@ -52,8 +93,8 @@ export function clasificarErrorSync(opError: any): ClasificacionError {
 
   // Postgres nombra el constraint autogenerado "<tabla>_uuid_idempotente_key"
   // (ver db/migrations/0001_init.sql) y SIEMPRE lo incluye en el mensaje
-  // de duplicate key — es la forma confiable de distinguir "ya se aplicó,
-  // esto es un reintento" de cualquier otro unique/exclusion de negocio.
+  // de duplicate key — barrera secundaria cuando id es distinto pero
+  // uuid_idempotente coincide.
   if (code === "23505" && mensaje.includes("uuid_idempotente")) {
     return "duplicado_idempotente";
   }
@@ -129,6 +170,25 @@ export class SupabaseConnector implements PowerSyncBackendConnector {
     const transaction = await database.getNextCrudTransaction();
     if (!transaction) return;
 
+    // Paquete A (A1): verificar sesión activa antes de despachar la cola.
+    // Evita que supabase-js caiga a la clave anon cuando el token vence
+    // o el refresco falla por microcorte, provocando 401.
+    if (typeof supabase.auth?.getSession === "function") {
+      const resultadoSesion = await supabase.auth.getSession();
+      if (resultadoSesion && typeof resultadoSesion === "object") {
+        const { data: sesionData, error: sesionError } = resultadoSesion;
+        if (sesionError || !sesionData?.session?.access_token) {
+          notificarSesionBloqueadaSync(true);
+          const err = new Error(
+            "Sesión no disponible para sincronizar. Tus datos siguen guardados en el celular."
+          ) as Error & { status?: number };
+          err.status = 401;
+          throw err;
+        }
+        notificarSesionBloqueadaSync(false);
+      }
+    }
+
     // HU-22: insumo.costo_promedio/cantidad_total SOLO debe recalcularlos
     // el trigger app.recalcular_costo_promedio() al insertar en
     // compra_insumo (0001_init.sql) — esa es la ÚNICA fuente de verdad
@@ -157,9 +217,40 @@ export class SupabaseConnector implements PowerSyncBackendConnector {
     const haySuCompraEnEstaTransaccion = transaction.crud.some((o) => o.table === "compra_insumo");
     let ingresoRechazado = false;
     const trabajadoresConReservaRechazada = new Set<string>();
+    const conciliacionesRecalculadas = new Set<string>();
+    const consumosSubidos: Array<{ trabajadorId: string; fecha: string }> = [];
+
+    async function recalcularEnServidor(contratoId: string, fecha: string): Promise<void> {
+      const clave = `${contratoId}|${fecha}`;
+      if (conciliacionesRecalculadas.has(clave)) return;
+      if (typeof supabase.rpc !== "function") return;
+
+      const { error: errCama } = await supabase.rpc("generar_cama_noche", { p_fecha: fecha });
+      if (errCama && clasificarErrorSync(errCama) === "transitorio") throw errCama;
+
+      const { error: errRecalc } = await supabase.rpc("recalcular_conciliacion", {
+        p_contrato_empresa_id: contratoId,
+        p_fecha: fecha
+      });
+      if (errRecalc) {
+        if (clasificarErrorSync(errRecalc) === "transitorio") throw errRecalc;
+        throw errRecalc;
+      }
+      conciliacionesRecalculadas.add(clave);
+    }
 
     try {
-      if (await subirCuposEmpresa(database, transaction.crud, error => clasificarErrorSync(error) === "transitorio")) { await transaction.complete(); return; }
+      if (
+        await subirCuposEmpresa(database, transaction.crud, (error) => {
+          const clase = clasificarErrorSync(error);
+          if (clase === "sesion") notificarSesionBloqueadaSync(true);
+          return clase === "transitorio" || clase === "sesion";
+        })
+      ) {
+        await transaction.complete();
+        notificarSesionBloqueadaSync(false);
+        return;
+      }
       for (const op of transaction.crud) {
         if (ingresoRechazado && op.table === "habitacion" && op.op === UpdateType.PATCH) continue;
         // B06/B03: si el alta de reserva de este trabajador fue rechazada
@@ -167,6 +258,61 @@ export class SupabaseConnector implements PowerSyncBackendConnector {
         // acompañante que sobrescribiría trabajador.cama_id en Postgres.
         if (op.table === "trabajador" && op.op === UpdateType.PATCH && trabajadoresConReservaRechazada.has(op.id)) {
           continue;
+        }
+
+        // Conciliación diaria offline-first: nunca sobrescribir Postgres con la
+        // foto parcial de un solo celular ni chocar contra UNIQUE(contrato, fecha, tipo).
+        // En su lugar se dispara el recálculo oficial en Postgres, que suma ambos celulares.
+        if (op.table === "conciliacion_diaria") {
+          if (op.op === UpdateType.DELETE) continue;
+          let contratoId = op.opData?.contrato_empresa_id ? String(op.opData.contrato_empresa_id) : "";
+          let fecha = op.opData?.fecha ? String(op.opData.fecha) : "";
+          if ((!contratoId || !fecha) && typeof database.getAll === "function") {
+            const filas = await database.getAll<{ contrato_empresa_id: string; fecha: string }>(
+              "select contrato_empresa_id, fecha from conciliacion_diaria where id = ? limit 1",
+              [op.id]
+            );
+            contratoId = filas[0]?.contrato_empresa_id ?? contratoId;
+            fecha = filas[0]?.fecha ?? fecha;
+          }
+          if (contratoId && fecha) {
+            await recalcularEnServidor(contratoId, fecha);
+          }
+          continue;
+        }
+
+        // Justificación de descuadre creada offline: si la fila local de
+        // conciliacion_diaria tenía un UUID temporal distinto al oficial de Postgres,
+        // se asegura el recálculo en servidor y se remapea conciliacion_diaria_id.
+        if (op.table === "justificacion_descuadre" && op.op === UpdateType.PUT && op.opData?.conciliacion_diaria_id) {
+          const concLocalId = String(op.opData.conciliacion_diaria_id);
+          if (typeof database.getAll === "function") {
+            const filas = await database.getAll<{
+              contrato_empresa_id: string;
+              fecha: string;
+              tipo: string;
+            }>(
+              "select contrato_empresa_id, fecha, tipo from conciliacion_diaria where id = ? limit 1",
+              [concLocalId]
+            );
+            const meta = filas[0];
+            if (meta?.contrato_empresa_id && meta?.fecha && meta?.tipo) {
+              await recalcularEnServidor(meta.contrato_empresa_id, meta.fecha);
+              const tablaConc: any = supabase.from("conciliacion_diaria");
+              if (typeof tablaConc?.select === "function") {
+                const { data: concRemota, error: errRemota } = await tablaConc
+                  .select("id")
+                  .eq("contrato_empresa_id", meta.contrato_empresa_id)
+                  .eq("fecha", meta.fecha)
+                  .eq("tipo", meta.tipo)
+                  .maybeSingle();
+                if (errRemota) throw errRemota;
+                if (concRemota?.id) {
+                  op.opData = { ...op.opData, conciliacion_diaria_id: concRemota.id };
+                }
+              }
+            }
+          }
         }
         // (a) insumo EXISTENTE: el PATCH con el PMP ya recalculado nunca
         // es una escritura legítima para sincronizar — el trigger es la
@@ -186,7 +332,7 @@ export class SupabaseConnector implements PowerSyncBackendConnector {
 
         // Migraciones 0030/0032: libros de solo inserción sin GRANT UPDATE.
         // Un PATCH o DELETE sobre estas tablas nunca es válido y se descarta.
-        if (TABLAS_APPEND_ONLY_INSERT_PLANO.has(op.table) && op.op !== UpdateType.PUT) {
+        if (TABLAS_SIN_MUTACION.has(op.table) && op.op !== UpdateType.PUT) {
           continue;
         }
 
@@ -207,30 +353,41 @@ export class SupabaseConnector implements PowerSyncBackendConnector {
         const pk = PK_POR_TABLA[op.table] ?? "id";
         try {
           switch (op.op) {
-            case UpdateType.PUT:
-              // `movimiento_stock` se manda como INSERT plano, no como
-              // upsert. El upsert genera `ON CONFLICT (id) DO UPDATE`,
-              // que exige privilegio de UPDATE sobre la tabla y además
-              // entra por un camino que la RLS de esta tabla no tiene
-              // policy para resolver. Con un INSERT plano, el reintento
-              // de un envío cortado choca contra el unique de
-              // `uuid_idempotente`, que es la señal que
-              // `clasificarErrorSync` ya reconoce como "esto ya se
-              // aplicó" y descarta en silencio (RNF-06).
-              if (TABLAS_APPEND_ONLY_INSERT_PLANO.has(op.table)) {
-                await table.insert({ ...(op.opData ?? {}), id: op.id }).throwOnError();
-                break;
+            case UpdateType.PUT: {
+              // Paquete A (A2): pre-check por id en tablas con triggers BEFORE INSERT
+              // sensibles al estado posterior (checkin tras checkout, reserva tras
+              // cancelación). Si la fila ya existe en Postgres, este PUT es un
+              // reenvío exacto y se absorbe sin activar BEFORE INSERT.
+              if (TABLAS_PUT_PRECHECK_ID.has(op.table) && typeof (table as any)?.select === "function") {
+                const eqQuery = (table as any).select(pk)?.eq?.(pk, op.id);
+                if (typeof eqQuery?.maybeSingle === "function") {
+                  const { data: yaExiste, error: errPrecheck } = await eqQuery.maybeSingle();
+                  if (errPrecheck) throw errPrecheck;
+                  if (yaExiste) {
+                    break;
+                  }
+                }
               }
+
+              const usarIgnoreDuplicates = TABLAS_PUT_IGNORAR_DUPLICADOS.has(op.table);
               await table
                 .upsert(pk === "id" ? { ...(op.opData ?? {}), id: op.id } : { ...(op.opData ?? {}) }, {
                   onConflict: pk,
-                  // Los contratos se versionan: reenviar un alta no debe
-                  // sobrescribir headcount/tarifa. DO NOTHING evita además
-                  // exigir SELECT de tarifa_convenida en la tabla base.
-                  ...(op.table === "contrato_empresa" ? { ignoreDuplicates: true } : {})
+                  ...(usarIgnoreDuplicates ? { ignoreDuplicates: true } : {})
                 })
                 .throwOnError();
+              if (op.table === "consumo" && op.opData?.trabajador_id && op.opData?.fecha_hora) {
+                try {
+                  consumosSubidos.push({
+                    trabajadorId: String(op.opData.trabajador_id),
+                    fecha: fechaSantiago(String(op.opData.fecha_hora))
+                  });
+                } catch {
+                  // fecha_hora inválida: omitir recálculo auxiliar
+                }
+              }
               break;
+            }
             case UpdateType.PATCH: {
               // P-06: `count: "exact"` agrega el encabezado Prefer:
               // count=exact, con el que PostgREST informa cuántas filas
@@ -254,6 +411,14 @@ export class SupabaseConnector implements PowerSyncBackendConnector {
           }
         } catch (opError: any) {
           const clasificacion = clasificarErrorSync(opError);
+
+          if (clasificacion === "sesion") {
+            // Paquete A (A1): sesión vencida o JWT inválido. Nunca se
+            // descarta ni se registra como rechazo permanente; se avisa
+            // a la UI y se relanza para reintentar al recuperar sesión.
+            notificarSesionBloqueadaSync(true);
+            throw opError;
+          }
 
           if (clasificacion === "transitorio") {
             // Error de red o 5xx del servidor: re-lanzar para que PowerSync
@@ -514,7 +679,50 @@ export class SupabaseConnector implements PowerSyncBackendConnector {
           );
         }
       }
+
+      // Dos celulares reconectando casi a la vez: si el otro celular ya había
+      // conciliado este día en Postgres y este celular solo subió consumos sin
+      // abrir Revisión, se dispara recalcular_conciliacion para converger al
+      // total combinado de ambos celulares (sin crear conciliaciones en días
+      // que todavía nadie ha revisado).
+      if (consumosSubidos.length > 0 && typeof database.getAll === "function") {
+        const contratoPorTrabajador = new Map<string, string | null>();
+        const paresRevisados = new Set<string>();
+        for (const item of consumosSubidos) {
+          let contratoId = contratoPorTrabajador.get(item.trabajadorId);
+          if (contratoId === undefined) {
+            const filasTrab = await database.getAll<{ contrato_empresa_id: string | null }>(
+              "select contrato_empresa_id from trabajador where id = ? limit 1",
+              [item.trabajadorId]
+            );
+            contratoId = filasTrab[0]?.contrato_empresa_id ?? null;
+            contratoPorTrabajador.set(item.trabajadorId, contratoId);
+          }
+          if (!contratoId) continue;
+          const clave = `${contratoId}|${item.fecha}`;
+          if (conciliacionesRecalculadas.has(clave) || paresRevisados.has(clave)) continue;
+          paresRevisados.add(clave);
+
+          const tablaConc: any = supabase.from("conciliacion_diaria");
+          if (typeof tablaConc?.select === "function") {
+            const consulta = tablaConc
+              .select("id")
+              .eq("contrato_empresa_id", contratoId)
+              .eq("fecha", item.fecha);
+            if (typeof consulta?.limit === "function") {
+              const { data: existentes, error: errExist } = await consulta.limit(1);
+              if (errExist) {
+                if (clasificarErrorSync(errExist) === "transitorio") throw errExist;
+              } else if (Array.isArray(existentes) && existentes.length > 0) {
+                await recalcularEnServidor(contratoId, item.fecha);
+              }
+            }
+          }
+        }
+      }
+
       await transaction.complete();
+      notificarSesionBloqueadaSync(false);
     } catch (err) {
       console.error("[PowerSync] Error subiendo transacción (se reintentará):", err);
       throw err;

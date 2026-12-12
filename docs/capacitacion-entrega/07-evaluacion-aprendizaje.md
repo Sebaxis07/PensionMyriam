@@ -34,7 +34,7 @@ El instructor presenta una situación (igual que en la jornada simulada de la Se
 | 11 | Identificar sin ayuda los 4 estados del indicador de sincronización durante un corte de red simulado | Nombra correctamente cada estado al verlo | | |
 | 12 | Evitar una acción peligrosa: reconocer cuándo el sistema bloquea algo (ej. cerrar un mes con días pendientes) y explicar por qué está bien que lo bloquee | No intenta forzar ni pide "saltarse" el bloqueo | | |
 
-## Tareas de evaluación — Encargada
+## Tareas de evaluación — segunda administradora (la dueña del negocio)
 
 | # | Tarea | Qué se observa | Nivel logrado | Notas |
 |---|---|---|---|---|
@@ -50,7 +50,7 @@ El instructor presenta una situación (igual que en la jornada simulada de la Se
 
 ## Criterios de aprobación
 
-- **Aprobación para iniciar marcha blanca:** al menos el 80 % de las tareas en nivel "Lo realiza sola" o "Lo realiza con una pista", y ninguna tarea en "Todavía no lo consigue" entre las marcadas como críticas (tareas 1, 2, 3, 9 y 11 para Administradora; 1, 2, 3 y 8 para Encargada).
+- **Aprobación para iniciar marcha blanca:** al menos el 80 % de las tareas en nivel "Lo realiza sola" o "Lo realiza con una pista", y ninguna tarea en "Todavía no lo consigue" entre las marcadas como críticas (tareas 1, 2, 3, 9 y 11 en la primera lista: 1, 2, 3 y 8 en la segunda).
 - **Plan de refuerzo:** cualquier tarea en "Necesita acompañamiento" o "Todavía no lo consigue" se agenda como una sesión corta de refuerzo (20-30 min) antes de que esa persona opere sola esa función durante la marcha blanca. No se le exige dominar todo de una vez: se puede iniciar la marcha blanca con acompañamiento reforzado solo en las tareas pendientes, mientras opera con normalidad en las ya aprobadas.
 - **No aprobación parcial silenciosa:** cualquier tarea no evaluada por falta de tiempo se marca explícitamente como "no evaluada", nunca se asume aprobada.
 

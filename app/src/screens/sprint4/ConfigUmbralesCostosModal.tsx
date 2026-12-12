@@ -98,7 +98,7 @@ export function ConfigUmbralesCostosModal({ onCerrar }: ConfigUmbralesCostosModa
                 Metas de ganancia y avisos
               </h3>
               <p className="text-xs sm:text-sm text-brand-ink/80">
-                Solo se ve en Gestión. El perfil Día a día no ve estos números.
+                Son las metas con las que el sistema pinta el semáforo del mes.
               </p>
             </div>
           </div>
@@ -249,15 +249,6 @@ export function ConfigUmbralesCostosModal({ onCerrar }: ConfigUmbralesCostosModa
             activo={interruptores.recetasHabilitado}
             cargando={cambiandoFlag === "recetas_habilitado"}
             onToggle={() => handleToggle("recetas_habilitado", interruptores.recetasHabilitado)}
-          />
-          <FilaInterruptor
-            titulo="Permitir anotar compras en perfil Día a día"
-            descripcion="Reservado para una etapa futura. Por ahora solo se anotan compras desde Gestión."
-            activo={interruptores.comprasEncargadaHabilitado}
-            cargando={cambiandoFlag === "compras_encargada_habilitado"}
-            onToggle={() =>
-              handleToggle("compras_encargada_habilitado", interruptores.comprasEncargadaHabilitado)
-            }
           />
         </div>
       </div>

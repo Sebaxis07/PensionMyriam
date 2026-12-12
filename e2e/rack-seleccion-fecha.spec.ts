@@ -4,7 +4,7 @@
 // verificó antes solo por lectura de código. Requiere el mismo stack
 // levantado que e2e/offline-write-syncs.spec.ts (ver ese archivo).
 import { test, expect } from "@playwright/test";
-import { BOTON_INICIO, EMAIL_ENCARGADA, PASSWORD, esperarSincronizado } from "./entorno";
+import { BOTON_INICIO, EMAIL_SEGUNDA_ADMIN, PASSWORD, esperarSincronizado } from "./entorno";
 
 test("HU-04: clic en una celda libre del rack abre Reservar con la pieza y fecha prellenadas", async ({
   page
@@ -14,7 +14,7 @@ test("HU-04: clic en una celda libre del rack abre Reservar con la pieza y fecha
   });
 
   await page.goto("/");
-  await page.locator('input[type="email"]').fill(EMAIL_ENCARGADA);
+  await page.locator('input[type="email"]').fill(EMAIL_SEGUNDA_ADMIN);
   await page.locator('input[type="password"]').fill(PASSWORD);
   await page.getByRole("button", { name: "Ingresar" }).click();
   await expect(page.getByRole("button", { name: BOTON_INICIO }).first()).toBeVisible({ timeout: 15_000 });

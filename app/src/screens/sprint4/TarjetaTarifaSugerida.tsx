@@ -8,9 +8,19 @@ interface TarjetaTarifaSugeridaProps {
   margenAvanzado?: ResultadoMargenAvanzado;
   /** Compatibilidad para tests/llamadores antiguos; si viene margenAvanzado, manda este. */
   metricas?: MetricasMargen;
+  /** Si los costos están desactualizados (>14 días), se oculta la tarifa para evitar decisiones con datos viejos. */
+  esProvisional?: boolean;
+  etiquetaFechaAlDia?: string;
+  onAnotarCompra?: () => void;
 }
 
-export function TarjetaTarifaSugerida({ margenAvanzado, metricas }: TarjetaTarifaSugeridaProps) {
+export function TarjetaTarifaSugerida({
+  margenAvanzado,
+  metricas,
+  esProvisional = false,
+  etiquetaFechaAlDia,
+  onAnotarCompra
+}: TarjetaTarifaSugeridaProps) {
   const tarifaMinimaSugerida =
     margenAvanzado?.tarifaMinimaSugerida ?? metricas?.tarifaMinimaSugerida ?? 0;
   const costoDiarioTrabajador =
@@ -41,6 +51,45 @@ export function TarjetaTarifaSugerida({ margenAvanzado, metricas }: TarjetaTarif
         : (metricas?.recomendacion ?? "");
 
   const porcentajeMeta = Math.round(MARGEN_META_TARIFA * 100);
+
+  if (esProvisional) {
+    return (
+      <div
+        id="tour-card-tarifa-minima"
+        className="rounded-3xl border border-stone-300 bg-stone-100/90 p-5 md:p-6 shadow-card space-y-3"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <span className="text-xs font-bold uppercase tracking-wider text-stone-700">
+            Tarifa mínima sugerida
+          </span>
+          <span className="rounded-full border border-stone-400 bg-stone-200 px-3 py-0.5 text-xs font-black text-stone-800">
+            No confiable · Provisional
+          </span>
+        </div>
+
+        <h3 className="font-display text-lg font-black text-stone-900">
+          Oculta mientras falten compras recientes
+        </h3>
+        <p className="text-sm text-stone-700 leading-relaxed">
+          {etiquetaFechaAlDia
+            ? `${etiquetaFechaAlDia}. `
+            : "Los costos de compras están desactualizados. "}
+          Para evitar negociar precios con datos viejos, esta cifra se muestra solo cuando las
+          compras están al día.
+        </p>
+
+        {onAnotarCompra && (
+          <button
+            type="button"
+            onClick={onAnotarCompra}
+            className="inline-flex min-h-11 items-center justify-center rounded-xl bg-brand-terracotta-deep px-4 py-2 text-sm font-black text-white shadow-brand active:scale-95"
+          >
+            Anotar compra
+          </button>
+        )}
+      </div>
+    );
+  }
 
   return (
     <div

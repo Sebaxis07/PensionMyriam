@@ -56,6 +56,9 @@ const reserva = new Table({
   tipo_cliente: column.text,
   cama_id: column.text,
   huesped_nombre: column.text,
+  // Migración 0044: contacto opcional del turista para avisarle por WhatsApp
+  // si su reserva es desplazada por prioridad comercial de empresa contratista.
+  huesped_telefono: column.text,
   trabajador_id: column.text,
   contrato_empresa_id: column.text,
   fecha_inicio: column.text,
@@ -309,9 +312,10 @@ const config_negocio = new Table({
   // (Fase 2). SQLite: boolean como 0/1. Apagado oculta la pantalla sin
   // borrar ningún conteo ya registrado.
   conteo_stock_habilitado: column.integer,
-  // Migración 0031 (Fase 1 v2): interruptores de recetas y compras por
-  // Encargada (apagados por defecto).
+  // Migración 0031 (Fase 1 v2): interruptor de recetas (apagado por defecto).
   recetas_habilitado: column.integer,
+  // Columna conservada por compatibilidad con el esquema de 0031: el rol
+  // único retiró el interruptor de la interfaz, pero la columna sigue en Postgres.
   compras_encargada_habilitado: column.integer,
   actualizado_por: column.text,
   updated_at: column.text
@@ -451,8 +455,20 @@ const aviso_conflicto = new Table({
   habitacion_id: column.text,
   habitacion_numero: column.integer,
   fecha_hora: column.text,
+  // Migración 0044: detalle JSON con datos de contacto del turista desplazado.
+  detalle_json: column.text,
   resuelto: column.integer,
   resuelto_en: column.text
+});
+
+// Migración 0043: confirmación explícita e inmutable de que no hubo
+// compras en una semana. Exclusiva de Gestión (bucket costos_insumos).
+const declaracion_sin_compras = new Table({
+  fecha_desde: column.text,
+  fecha_hasta: column.text,
+  registrado_por: column.text,
+  uuid_idempotente: column.text,
+  created_at: column.text
 });
 
 export const AppSchema = new Schema({
@@ -475,6 +491,7 @@ export const AppSchema = new Schema({
   insumo,
   insumo_unidad_conversion,
   compra_insumo,
+  declaracion_sin_compras,
   movimiento_stock,
   conteo_insumo_config,
   plato,
