@@ -4,6 +4,7 @@ import { powersync } from "../lib/powersync";
 import { registrarAseoRapido } from "../features/aseo/registrarAseo";
 import { SyncStatusBadge } from "../components/SyncStatusBadge";
 import { AvisoSinConexionCelular } from "../components/AvisoSinConexionCelular";
+import { AvisoPendientesSinEnviar } from "../components/AvisoPendientesSinEnviar";
 import { AvisoAlmacenamientoNoPersistente } from "../components/AvisoAlmacenamientoNoPersistente";
 import { RoomCard } from "../components/RoomCard";
 import { RoomSheet } from "../components/RoomSheet";
@@ -319,6 +320,7 @@ export function Piezas({ onLogout }: { onLogout?: () => void }) {
         />
 
         <AvisoSinConexionCelular />
+        <AvisoPendientesSinEnviar />
         {/* CP-13: va apilado debajo del aviso de un solo celular, sin taparlo. */}
         <AvisoAlmacenamientoNoPersistente />
 

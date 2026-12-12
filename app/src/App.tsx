@@ -3,6 +3,7 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { PowerSyncContext } from "@powersync/react";
 import { powersync, connectPowerSync, desconectarYBorrarLocal } from "./lib/powersync";
 import { confirmarCierreSesionConPendientes } from "./features/sync/cierreSesionGuard";
+import { iniciarSeguimientoPendientes } from "./features/sync/seguimientoPendientes";
 import { pedirPersistenciaDelAlmacenamiento } from "./lib/persistenciaAlmacenamiento";
 import { supabase } from "./lib/supabase";
 import { Login } from "./screens/Login";
@@ -31,6 +32,14 @@ export function App() {
   // volver a molestar al navegador. No bloquea el arranque.
   useEffect(() => {
     if (loggedIn) void pedirPersistenciaDelAlmacenamiento();
+  }, [loggedIn]);
+
+  // Mitigación limitación 3 (3.1): seguir el ciclo 0 -> >0 -> 0 de ps_crud
+  // mientras haya sesión abierta, sin importar en qué pantalla esté la usuaria,
+  // para limpiar la marca de inicio apenas la cola se vacíe.
+  useEffect(() => {
+    if (!loggedIn) return;
+    return iniciarSeguimientoPendientes();
   }, [loggedIn]);
 
   if (loggedIn === null) return null;
