@@ -1,0 +1,61 @@
+﻿ENTORNO: Docker local, NO es un Droplet de DigitalOcean
+Comando: k6 run --summary-export pruebas-carga/resultados/2026-12-12_local/escritura/cp14w-escritura-summary.json -e BASE_URL=http://localhost:8080 pruebas-carga/cp14w-escritura-30-vus.js
+=== SALIDA K6 CP-14w (ESCRITURA 90 FILAS) ===
+
+         /\      Grafana   /â€¾â€¾/  
+    /\  /  \     |\  __   /  /   
+   /  \/    \    | |/ /  /   â€¾â€¾\ 
+  /          \   |   (  |  (â€¾)  |
+ / __________ \  |_|\_\  \_____/ 
+
+
+     execution: local
+        script: pruebas-carga/cp14w-escritura-30-vus.js
+        output: -
+
+     scenarios: (100.00%) 1 scenario, 30 max VUs, 1m30s max duration (incl. graceful stop):
+              * escritura_90: 3 iterations for each of 30 VUs (maxDuration: 1m0s, gracefulStop: 30s)
+
+time="2026-12-12T00:56:31-03:00" level=info msg="CP14W_VERIFICACION: fecha=2026-01-09 contrato=b071df5b-c532-4312-8e4b-184c5b0dc3b3 filas_en_bd=90 esperadas=90" source=console
+
+
+  â–ˆ THRESHOLDS 
+
+    http_req_duration
+    âœ“ 'p(95)<2000' p(95)=161.86ms
+
+    http_req_failed
+    âœ“ 'rate<0.01' rate=0.00%
+
+
+  â–ˆ TOTAL RESULTS 
+
+    checks_total.......: 93      217.435218/s
+    checks_succeeded...: 100.00% 93 out of 93
+    checks_failed......: 0.00%   0 out of 93
+
+    âœ“ login correcto en setup
+    âœ“ setup usuario demo 200
+    âœ“ insercion consumo 201
+    âœ“ verificacion BD 90 filas insertadas
+
+    HTTP
+    http_req_duration..............: avg=71.08ms min=8.61ms med=60.43ms max=200.18ms p(90)=126.93ms p(95)=161.86ms
+      { expected_response:true }...: avg=71.08ms min=8.61ms med=60.43ms max=200.18ms p(90)=126.93ms p(95)=161.86ms
+    http_req_failed................: 0.00%  0 out of 97
+    http_reqs......................: 97     226.787271/s
+
+    EXECUTION
+    iteration_duration.............: avg=77ms    min=8.61ms med=63.64ms max=203.91ms p(90)=136.44ms p(95)=165.9ms 
+    iterations.....................: 90     210.421179/s
+
+    NETWORK
+    data_received..................: 67 kB  157 kB/s
+    data_sent......................: 106 kB 248 kB/s
+
+
+
+
+running (0m00.4s), 00/30 VUs, 90 complete and 0 interrupted iterations
+escritura_90 âœ“ [ 100% ] 30 VUs  0m00.3s/1m0s  90/90 iters, 3 per VU
+

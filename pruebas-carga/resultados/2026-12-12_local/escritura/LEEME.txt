@@ -1,0 +1,24 @@
+ENTORNO: Docker local, NO es un Droplet de DigitalOcean
+
+Registro de ejecucion de pruebas de carga de escritura (CP-14w, CP-15w y CP-16 con pg_dump)
+Fecha: 2026-12-12
+Commit base: cbf60be
+Cuenta usada: admin.demo@pension-local.test (cuenta demo existente)
+URL base: http://localhost:8080
+
+Estrategia de aislamiento (respetando el ledger inmutable):
+Para no ensuciar datos operativos ni ejecutar UPDATE o DELETE sobre la tabla consumo, los scripts crean o reutilizan una empresa aislada ("Empresa Carga Prueba k6", RUT 99.999.991-K), un contrato dedicado (headcount 30, tarifa 0) y 30 trabajadores dedicados. Cada corrida busca automaticamente la siguiente fecha libre para esos trabajadores de prueba, garantizando que no haya colisiones con consumo_unico_por_tipo_dia y manteniendo intactos los registros de otras empresas.
+
+Comandos exactos usados:
+1) CP-14w (90 inserciones reales con 30 usuarios virtuales y 3 iteraciones por usuario):
+   k6 run --summary-export pruebas-carga/resultados/2026-12-12_local/escritura/cp14w-escritura-summary.json -e BASE_URL=http://localhost:8080 pruebas-carga/cp14w-escritura-30-vus.js
+2) CP-15w (270 inserciones en 9 lotes de 30 sin pausa mas reenvio identico de los 9 lotes para validar idempotencia):
+   k6 run --summary-export pruebas-carga/resultados/2026-12-12_local/escritura/cp15w-escritura-summary.json -e BASE_URL=http://localhost:8080 pruebas-carga/cp15w-rafaga-270-escrituras.js
+3) CP-16 (segunda medicion durante escrituras):
+   bash pruebas-carga/cp16-memoria-bajo-carga.sh 15
+4) Disparo de pg_dump en contenedor respaldo durante la carga:
+   docker compose -f infra/docker-compose.yml exec -T respaldo bash -c 'export PGPASSWORD="$POSTGRES_PASSWORD"; pg_dump -h postgres -U supabase_admin -d postgres -Fc > /tmp/cp16-prueba-carga.dump && pg_restore --list /tmp/cp16-prueba-carga.dump > /dev/null && stat -c "%s" /tmp/cp16-prueba-carga.dump && rm -f /tmp/cp16-prueba-carga.dump'
+5) Captura de recursos:
+   docker stats cada 2 segundos en docker-stats-escritura.log
+   free -m antes y despues mas vmstat 2 en recursos-escritura-free-vmstat.log
+   Conteo en PostgreSQL antes y despues en verificacion-bd-escritura.txt

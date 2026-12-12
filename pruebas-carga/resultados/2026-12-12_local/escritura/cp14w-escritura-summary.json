@@ -1,0 +1,200 @@
+{
+    "root_group": {
+        "groups": {
+            "setup": {
+                "checks": {
+                    "login correcto en setup": {
+                        "name": "login correcto en setup",
+                        "path": "::setup::login correcto en setup",
+                        "id": "64c3c8b16fd8dc102a473c61af437a8f",
+                        "passes": 1,
+                        "fails": 0
+                    },
+                    "setup usuario demo 200": {
+                        "name": "setup usuario demo 200",
+                        "path": "::setup::setup usuario demo 200",
+                        "id": "4dedf998a89e1370c327cd6c96b2f141",
+                        "passes": 1,
+                        "fails": 0
+                    }
+                },
+                "name": "setup",
+                "path": "::setup",
+                "id": "5c0f8025f7e0b6654089e5b00e950f1a",
+                "groups": {}
+            },
+            "teardown": {
+                "checks": {
+                    "verificacion BD 90 filas insertadas": {
+                        "name": "verificacion BD 90 filas insertadas",
+                        "path": "::teardown::verificacion BD 90 filas insertadas",
+                        "id": "f2a1922887f82b6c34fcbcce21b1df5e",
+                        "passes": 1,
+                        "fails": 0
+                    }
+                },
+                "name": "teardown",
+                "path": "::teardown",
+                "id": "a8a9942382e8ffe2e56ef29e664b8229",
+                "groups": {}
+            }
+        },
+        "checks": {
+            "insercion consumo 201": {
+                "path": "::insercion consumo 201",
+                "id": "5ba517bc1c1730cd89538c351b9c10db",
+                "passes": 90,
+                "fails": 0,
+                "name": "insercion consumo 201"
+            }
+        },
+        "name": "",
+        "path": "",
+        "id": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "metrics": {
+        "http_req_duration": {
+            "min": 8.6102,
+            "med": 60.4372,
+            "max": 200.1883,
+            "p(90)": 126.93280000000001,
+            "p(95)": 161.86835999999994,
+            "avg": 71.08372989690723,
+            "thresholds": {
+                "p(95)<2000": false
+            }
+        },
+        "http_req_tls_handshaking": {
+            "p(95)": 0,
+            "avg": 0,
+            "min": 0,
+            "med": 0,
+            "max": 0,
+            "p(90)": 0
+        },
+        "http_req_failed": {
+            "passes": 0,
+            "fails": 97,
+            "thresholds": {
+                "rate<0.01": false
+            },
+            "value": 0
+        },
+        "http_req_blocked": {
+            "p(95)": 6.542139999999998,
+            "avg": 1.0985463917525775,
+            "min": 0,
+            "med": 0,
+            "max": 11.2587,
+            "p(90)": 3.2042
+        },
+        "checks": {
+            "passes": 93,
+            "fails": 0,
+            "value": 1
+        },
+        "http_req_waiting": {
+            "avg": 70.42034742268042,
+            "min": 8.6102,
+            "med": 59.3877,
+            "max": 199.142,
+            "p(90)": 126.47698000000001,
+            "p(95)": 159.98909999999995
+        },
+        "data_received": {
+            "count": 67224,
+            "rate": 157170.59265826477
+        },
+        "iterations": {
+            "count": 90,
+            "rate": 210.42117903195035
+        },
+        "http_req_receiving": {
+            "avg": 0.22918659793814433,
+            "min": 0,
+            "med": 0,
+            "max": 4.7881,
+            "p(90)": 0.5308,
+            "p(95)": 0.6487599999999942
+        },
+        "http_req_connecting": {
+            "avg": 0.6461587628865979,
+            "min": 0,
+            "med": 0,
+            "max": 10.7144,
+            "p(90)": 2.1499,
+            "p(95)": 3.20036
+        },
+        "http_req_sending": {
+            "max": 8.0691,
+            "p(90)": 1.0495,
+            "p(95)": 2.6387,
+            "avg": 0.43419587628865985,
+            "min": 0,
+            "med": 0
+        },
+        "iteration_duration": {
+            "med": 63.6475,
+            "max": 203.9194,
+            "p(90)": 136.44738000000004,
+            "p(95)": 165.90121999999997,
+            "avg": 77.00758666666665,
+            "min": 8.6102
+        },
+        "data_sent": {
+            "count": 105963,
+            "rate": 247742.88215291727
+        },
+        "http_req_duration{expected_response:true}": {
+            "p(90)": 126.93280000000001,
+            "p(95)": 161.86835999999994,
+            "avg": 71.08372989690723,
+            "min": 8.6102,
+            "med": 60.4372,
+            "max": 200.1883
+        },
+        "http_reqs": {
+            "count": 97,
+            "rate": 226.78727073443537
+        }
+    },
+    "setup_data": {
+        "contratoId": "b071df5b-c532-4312-8e4b-184c5b0dc3b3",
+        "empresaId": "c26597b7-65e3-4223-8451-86a07bfd3085",
+        "fechaBase": "2026-01-09",
+        "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJlOTg3MzZlMy0yYzM1LTQxYTgtYTNlZi03NDE2MDliNTUyOTUiLCJhdWQiOiJhdXRoZW50aWNhdGVkIiwiZXhwIjoxNzk3NjUyNTkxLCJpYXQiOjE3OTcwNDc3OTEsImVtYWlsIjoiYWRtaW4uZGVtb0BwZW5zaW9uLWxvY2FsLnRlc3QiLCJwaG9uZSI6IiIsImFwcF9tZXRhZGF0YSI6eyJwcm92aWRlciI6ImVtYWlsIiwicHJvdmlkZXJzIjpbImVtYWlsIl19LCJ1c2VyX21ldGFkYXRhIjp7Im5vbWJyZSI6IkFkbWluaXN0cmFkb3JhIChjdWVudGEgZGUgZGVtb3N0cmFjaW9uKSJ9LCJyb2xlIjoiYXV0aGVudGljYXRlZCIsImFhbCI6ImFhbDEiLCJhbXIiOlt7Im1ldGhvZCI6InBhc3N3b3JkIiwidGltZXN0YW1wIjoxNzk3MDQ3NzkxfV0sInNlc3Npb25faWQiOiJhYjgyMjA3ZC0yOGUwLTQzZTctODAzOC0wODYxODgyNjdhYzIiLCJpc19hbm9ueW1vdXMiOmZhbHNlfQ.rp8PZhKOtgMliLlrrOAFf3fOpvSbQ1VgNlZhKTzrt2w",
+        "trabajadorIds": [
+            "89387bc3-4ab5-4dc3-a5e6-b877496cde1a",
+            "c09a9ecc-c0e6-4c81-a848-7ac341c0054e",
+            "3b9d321e-cf78-4f58-a6d2-09213a66ac49",
+            "a40fbed6-130b-443a-859b-7442cdeb4239",
+            "2ce812ba-bb8a-45e0-a645-d6310fd3bb89",
+            "45815603-23e0-433e-acd7-4281b9369f8e",
+            "8d00f674-19ba-4a40-9abd-324b92ba7c09",
+            "40c1c755-b324-469e-a890-e81c17cf3735",
+            "06afd108-cd2f-40fa-bf8d-cd5d9e1bf708",
+            "df54c5a2-c20e-4db6-bb16-bd1c3684d91e",
+            "cdbd6d01-f33f-43ed-90f9-0f9e409b5e1e",
+            "c48984f9-2a27-4208-a8b9-dc9095c8a1c6",
+            "ec810248-c565-45b3-a5f3-2d13383dcd51",
+            "c6ac85f3-8a56-449e-ae90-4c00a0d2a61e",
+            "957816cc-af52-4c5a-b2e6-5f79714c5436",
+            "4cfc1c41-f4fd-48c5-acff-4118c5cc36c4",
+            "50a2b4b1-c3fe-4fe5-9bbe-b6976b7d71f3",
+            "361004d3-9ab1-436c-a379-b5fd4384440b",
+            "a35a1925-47f4-40fa-b9c8-9a22e300a64b",
+            "8ba986c7-2db4-4ba1-9ac4-5b6026313941",
+            "eb20fbbf-10f7-4113-8de4-5759ca143331",
+            "54af9695-1e35-4745-be18-4ab44afca5e2",
+            "6671e9d2-885b-4703-807a-8abd1a85d246",
+            "3abb80aa-1182-4dab-b567-5214cd5ca554",
+            "c7c5d77c-c5a6-42e7-b913-e30ef8db536d",
+            "6b739769-3443-4311-9c28-337313ba6f0f",
+            "4add7c03-a25e-4df9-89c5-411d0e2b0326",
+            "17d776c3-c72d-4490-9aa2-5582d1f8afb0",
+            "6dc00267-169d-4f2d-aaa9-d06d24a68f74",
+            "642b08b2-7887-4281-b65b-bd6a53dfd26b"
+        ],
+        "usuarioId": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38"
+    }
+}

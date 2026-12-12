@@ -1,0 +1,2118 @@
+{
+    "metrics": {
+        "http_req_waiting": {
+            "max": 26.9942,
+            "p(90)": 11.000179999999999,
+            "p(95)": 15.803819999999984,
+            "avg": 8.720264,
+            "min": 3.0013,
+            "med": 7.0023
+        },
+        "iterations": {
+            "rate": 3.6231621509989056,
+            "count": 1
+        },
+        "iteration_duration": {
+            "avg": 162.0015,
+            "min": 162.0015,
+            "med": 162.0015,
+            "max": 162.0015,
+            "p(90)": 162.0015,
+            "p(95)": 162.0015
+        },
+        "http_req_duration{expected_response:true}": {
+            "p(95)": 16.600619999999978,
+            "avg": 8.880075999999999,
+            "min": 3.9992,
+            "med": 7.0023,
+            "max": 26.9942,
+            "p(90)": 11.000499999999999
+        },
+        "http_req_blocked": {
+            "med": 0,
+            "max": 7.0001,
+            "p(90)": 0,
+            "p(95)": 0.7995999999999972,
+            "avg": 0.319984,
+            "min": 0
+        },
+        "data_received": {
+            "count": 34840,
+            "rate": 126230.96934080186
+        },
+        "http_req_duration": {
+            "avg": 8.880075999999999,
+            "min": 3.9992,
+            "med": 7.0023,
+            "max": 26.9942,
+            "p(90)": 11.000499999999999,
+            "p(95)": 16.600619999999978,
+            "thresholds": {
+                "p(95)<2000": false
+            }
+        },
+        "http_req_sending": {
+            "p(95)": 0.7999199999999972,
+            "avg": 0.08005600000000002,
+            "min": 0,
+            "med": 0,
+            "max": 1.0015,
+            "p(90)": 0
+        },
+        "http_reqs": {
+            "count": 25,
+            "rate": 90.57905377497264
+        },
+        "checks": {
+            "passes": 21,
+            "fails": 0,
+            "value": 1
+        },
+        "http_req_tls_handshaking": {
+            "p(90)": 0,
+            "p(95)": 0,
+            "avg": 0,
+            "min": 0,
+            "med": 0,
+            "max": 0
+        },
+        "http_req_receiving": {
+            "avg": 0.079756,
+            "min": 0,
+            "med": 0,
+            "max": 0.9979,
+            "p(90)": 0,
+            "p(95)": 0.7967999999999972
+        },
+        "http_req_connecting": {
+            "med": 0,
+            "max": 0,
+            "p(90)": 0,
+            "p(95)": 0,
+            "avg": 0,
+            "min": 0
+        },
+        "data_sent": {
+            "count": 151137,
+            "rate": 547593.8580155215
+        },
+        "http_req_failed": {
+            "passes": 0,
+            "fails": 25,
+            "thresholds": {
+                "rate<0.01": false
+            },
+            "value": 0
+        }
+    },
+    "setup_data": {
+        "usuarioId": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+        "contratoId": "b071df5b-c532-4312-8e4b-184c5b0dc3b3",
+        "empresaId": "c26597b7-65e3-4223-8451-86a07bfd3085",
+        "fechaFinExclusiva": "2026-01-13",
+        "fechaInicio": "2026-01-10",
+        "lotes": [
+            [
+                {
+                    "fecha_hora": "2026-01-10T08:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "desayuno",
+                    "trabajador_id": "89387bc3-4ab5-4dc3-a5e6-b877496cde1a",
+                    "uuid_idempotente": "ce895757-8843-4cdf-bc60-2e8d6830305c"
+                },
+                {
+                    "fecha_hora": "2026-01-10T08:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "desayuno",
+                    "trabajador_id": "c09a9ecc-c0e6-4c81-a848-7ac341c0054e",
+                    "uuid_idempotente": "0c1850c4-cc72-4d50-90fa-c0e50672bfcf"
+                },
+                {
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "desayuno",
+                    "trabajador_id": "3b9d321e-cf78-4f58-a6d2-09213a66ac49",
+                    "uuid_idempotente": "86d065ad-d7a4-47cc-b433-9d5a5b1a044d",
+                    "fecha_hora": "2026-01-10T08:00:00-03:00"
+                },
+                {
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "desayuno",
+                    "trabajador_id": "a40fbed6-130b-443a-859b-7442cdeb4239",
+                    "uuid_idempotente": "449997df-9c8a-4e4c-af4c-df57111a4a8b",
+                    "fecha_hora": "2026-01-10T08:00:00-03:00"
+                },
+                {
+                    "fecha_hora": "2026-01-10T08:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "desayuno",
+                    "trabajador_id": "2ce812ba-bb8a-45e0-a645-d6310fd3bb89",
+                    "uuid_idempotente": "20dc1abb-3a54-4f7b-b773-d73a685bf41b"
+                },
+                {
+                    "fecha_hora": "2026-01-10T08:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "desayuno",
+                    "trabajador_id": "45815603-23e0-433e-acd7-4281b9369f8e",
+                    "uuid_idempotente": "52ae409a-900f-4109-a299-8764b47910ea"
+                },
+                {
+                    "fecha_hora": "2026-01-10T08:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "desayuno",
+                    "trabajador_id": "8d00f674-19ba-4a40-9abd-324b92ba7c09",
+                    "uuid_idempotente": "6c94bad3-df88-4310-8a8a-6c602f8f97e4"
+                },
+                {
+                    "tipo_consumo": "desayuno",
+                    "trabajador_id": "40c1c755-b324-469e-a890-e81c17cf3735",
+                    "uuid_idempotente": "187d1925-a8cf-4717-993e-dc15bd178bf0",
+                    "fecha_hora": "2026-01-10T08:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38"
+                },
+                {
+                    "uuid_idempotente": "aecabc9e-7354-4c12-9c3a-52cbb3dcaac8",
+                    "fecha_hora": "2026-01-10T08:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "desayuno",
+                    "trabajador_id": "06afd108-cd2f-40fa-bf8d-cd5d9e1bf708"
+                },
+                {
+                    "fecha_hora": "2026-01-10T08:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "desayuno",
+                    "trabajador_id": "df54c5a2-c20e-4db6-bb16-bd1c3684d91e",
+                    "uuid_idempotente": "c5657e54-b9f2-4d60-847b-059a679dc373"
+                },
+                {
+                    "trabajador_id": "cdbd6d01-f33f-43ed-90f9-0f9e409b5e1e",
+                    "uuid_idempotente": "77a7433b-77fc-4de3-92c3-d1eed86a60a0",
+                    "fecha_hora": "2026-01-10T08:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "desayuno"
+                },
+                {
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "desayuno",
+                    "trabajador_id": "c48984f9-2a27-4208-a8b9-dc9095c8a1c6",
+                    "uuid_idempotente": "808f72c2-3459-4604-b654-ae385be35452",
+                    "fecha_hora": "2026-01-10T08:00:00-03:00"
+                },
+                {
+                    "uuid_idempotente": "97d7f9af-d609-4e6f-a61b-d5f203cb3d7a",
+                    "fecha_hora": "2026-01-10T08:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "desayuno",
+                    "trabajador_id": "ec810248-c565-45b3-a5f3-2d13383dcd51"
+                },
+                {
+                    "tipo_consumo": "desayuno",
+                    "trabajador_id": "c6ac85f3-8a56-449e-ae90-4c00a0d2a61e",
+                    "uuid_idempotente": "01a86660-d386-4d7d-a9a7-fa2d2196b475",
+                    "fecha_hora": "2026-01-10T08:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38"
+                },
+                {
+                    "uuid_idempotente": "bc3418ac-f831-4efa-bab2-18202e2b5a61",
+                    "fecha_hora": "2026-01-10T08:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "desayuno",
+                    "trabajador_id": "957816cc-af52-4c5a-b2e6-5f79714c5436"
+                },
+                {
+                    "fecha_hora": "2026-01-10T08:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "desayuno",
+                    "trabajador_id": "4cfc1c41-f4fd-48c5-acff-4118c5cc36c4",
+                    "uuid_idempotente": "0ce9914c-16ff-4700-b496-62c067651aa9"
+                },
+                {
+                    "tipo_consumo": "desayuno",
+                    "trabajador_id": "50a2b4b1-c3fe-4fe5-9bbe-b6976b7d71f3",
+                    "uuid_idempotente": "1972147d-ff2f-4588-8d3c-65e2324d173b",
+                    "fecha_hora": "2026-01-10T08:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38"
+                },
+                {
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "desayuno",
+                    "trabajador_id": "361004d3-9ab1-436c-a379-b5fd4384440b",
+                    "uuid_idempotente": "25a3d4fc-348b-4f7a-96c0-d58a8bccd979",
+                    "fecha_hora": "2026-01-10T08:00:00-03:00"
+                },
+                {
+                    "trabajador_id": "a35a1925-47f4-40fa-b9c8-9a22e300a64b",
+                    "uuid_idempotente": "f38dca66-8f3b-4467-8558-d441c76e83c3",
+                    "fecha_hora": "2026-01-10T08:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "desayuno"
+                },
+                {
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "desayuno",
+                    "trabajador_id": "8ba986c7-2db4-4ba1-9ac4-5b6026313941",
+                    "uuid_idempotente": "12af6084-978b-415e-82e5-520625f903bf",
+                    "fecha_hora": "2026-01-10T08:00:00-03:00"
+                },
+                {
+                    "tipo_consumo": "desayuno",
+                    "trabajador_id": "eb20fbbf-10f7-4113-8de4-5759ca143331",
+                    "uuid_idempotente": "a1e0c98f-c8cd-48a2-bd1c-a4e96fd39f16",
+                    "fecha_hora": "2026-01-10T08:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38"
+                },
+                {
+                    "uuid_idempotente": "0fe604b6-e877-42f1-affb-2843d5df13bd",
+                    "fecha_hora": "2026-01-10T08:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "desayuno",
+                    "trabajador_id": "54af9695-1e35-4745-be18-4ab44afca5e2"
+                },
+                {
+                    "fecha_hora": "2026-01-10T08:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "desayuno",
+                    "trabajador_id": "6671e9d2-885b-4703-807a-8abd1a85d246",
+                    "uuid_idempotente": "3d07c974-3ce5-499a-a106-d05df3a60cc7"
+                },
+                {
+                    "fecha_hora": "2026-01-10T08:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "desayuno",
+                    "trabajador_id": "3abb80aa-1182-4dab-b567-5214cd5ca554",
+                    "uuid_idempotente": "f9a77dcf-ffbc-44cd-98e1-392c1dc09fe0"
+                },
+                {
+                    "fecha_hora": "2026-01-10T08:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "desayuno",
+                    "trabajador_id": "c7c5d77c-c5a6-42e7-b913-e30ef8db536d",
+                    "uuid_idempotente": "b71d7347-45a1-4b12-911c-8f0fb3c37316"
+                },
+                {
+                    "tipo_consumo": "desayuno",
+                    "trabajador_id": "6b739769-3443-4311-9c28-337313ba6f0f",
+                    "uuid_idempotente": "86e1c8e0-ed87-44f7-b1d9-0663d8639c67",
+                    "fecha_hora": "2026-01-10T08:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38"
+                },
+                {
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "desayuno",
+                    "trabajador_id": "4add7c03-a25e-4df9-89c5-411d0e2b0326",
+                    "uuid_idempotente": "1d3f1663-1e8b-48df-88dd-53ba0b4d1ac2",
+                    "fecha_hora": "2026-01-10T08:00:00-03:00"
+                },
+                {
+                    "uuid_idempotente": "7d986a22-9d03-494c-b1c2-4b3f8d09d4ad",
+                    "fecha_hora": "2026-01-10T08:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "desayuno",
+                    "trabajador_id": "17d776c3-c72d-4490-9aa2-5582d1f8afb0"
+                },
+                {
+                    "fecha_hora": "2026-01-10T08:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "desayuno",
+                    "trabajador_id": "6dc00267-169d-4f2d-aaa9-d06d24a68f74",
+                    "uuid_idempotente": "9733b577-a4d1-421d-b2a2-4f5ba5fd7ff6"
+                },
+                {
+                    "fecha_hora": "2026-01-10T08:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "desayuno",
+                    "trabajador_id": "642b08b2-7887-4281-b65b-bd6a53dfd26b",
+                    "uuid_idempotente": "ffcc3980-bd49-4681-9096-5e134ab665c1"
+                }
+            ],
+            [
+                {
+                    "fecha_hora": "2026-01-10T13:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "almuerzo",
+                    "trabajador_id": "89387bc3-4ab5-4dc3-a5e6-b877496cde1a",
+                    "uuid_idempotente": "9afb3b00-fdc7-42df-9edd-e71bea604c5f"
+                },
+                {
+                    "uuid_idempotente": "79e24937-df6b-4416-931d-138c52e6080c",
+                    "fecha_hora": "2026-01-10T13:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "almuerzo",
+                    "trabajador_id": "c09a9ecc-c0e6-4c81-a848-7ac341c0054e"
+                },
+                {
+                    "fecha_hora": "2026-01-10T13:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "almuerzo",
+                    "trabajador_id": "3b9d321e-cf78-4f58-a6d2-09213a66ac49",
+                    "uuid_idempotente": "2f15d812-c091-4dec-b3bd-ea2557b446d0"
+                },
+                {
+                    "fecha_hora": "2026-01-10T13:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "almuerzo",
+                    "trabajador_id": "a40fbed6-130b-443a-859b-7442cdeb4239",
+                    "uuid_idempotente": "c56f49bb-5e43-46fb-861e-87b4904664e7"
+                },
+                {
+                    "tipo_consumo": "almuerzo",
+                    "trabajador_id": "2ce812ba-bb8a-45e0-a645-d6310fd3bb89",
+                    "uuid_idempotente": "da684a68-a04c-4ccc-89f9-31368bdeaf1d",
+                    "fecha_hora": "2026-01-10T13:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38"
+                },
+                {
+                    "fecha_hora": "2026-01-10T13:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "almuerzo",
+                    "trabajador_id": "45815603-23e0-433e-acd7-4281b9369f8e",
+                    "uuid_idempotente": "64c221e0-b1f4-44a5-a5ad-e54b1a5d9b50"
+                },
+                {
+                    "fecha_hora": "2026-01-10T13:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "almuerzo",
+                    "trabajador_id": "8d00f674-19ba-4a40-9abd-324b92ba7c09",
+                    "uuid_idempotente": "ab2a3f0a-b24f-462c-b230-6412ec6a7c64"
+                },
+                {
+                    "trabajador_id": "40c1c755-b324-469e-a890-e81c17cf3735",
+                    "uuid_idempotente": "e28ba107-65b6-4f0d-b234-255c9d57c0fe",
+                    "fecha_hora": "2026-01-10T13:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "almuerzo"
+                },
+                {
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "almuerzo",
+                    "trabajador_id": "06afd108-cd2f-40fa-bf8d-cd5d9e1bf708",
+                    "uuid_idempotente": "f742a13d-63d1-4d46-908c-d15cd9e363ed",
+                    "fecha_hora": "2026-01-10T13:00:00-03:00"
+                },
+                {
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "almuerzo",
+                    "trabajador_id": "df54c5a2-c20e-4db6-bb16-bd1c3684d91e",
+                    "uuid_idempotente": "6e8fbc7f-0b03-4d78-97d4-7e58e8756f11",
+                    "fecha_hora": "2026-01-10T13:00:00-03:00"
+                },
+                {
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "almuerzo",
+                    "trabajador_id": "cdbd6d01-f33f-43ed-90f9-0f9e409b5e1e",
+                    "uuid_idempotente": "ea0d88f6-4391-4a4d-bdc2-d568479dad5b",
+                    "fecha_hora": "2026-01-10T13:00:00-03:00"
+                },
+                {
+                    "uuid_idempotente": "03bf8d07-1311-4bdc-a02a-85b278082ea2",
+                    "fecha_hora": "2026-01-10T13:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "almuerzo",
+                    "trabajador_id": "c48984f9-2a27-4208-a8b9-dc9095c8a1c6"
+                },
+                {
+                    "tipo_consumo": "almuerzo",
+                    "trabajador_id": "ec810248-c565-45b3-a5f3-2d13383dcd51",
+                    "uuid_idempotente": "46cf4930-0264-49e7-801f-d0dbc3d9541e",
+                    "fecha_hora": "2026-01-10T13:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38"
+                },
+                {
+                    "tipo_consumo": "almuerzo",
+                    "trabajador_id": "c6ac85f3-8a56-449e-ae90-4c00a0d2a61e",
+                    "uuid_idempotente": "25792ef5-ecac-453b-a587-4f8641e82d3d",
+                    "fecha_hora": "2026-01-10T13:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38"
+                },
+                {
+                    "fecha_hora": "2026-01-10T13:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "almuerzo",
+                    "trabajador_id": "957816cc-af52-4c5a-b2e6-5f79714c5436",
+                    "uuid_idempotente": "03c301da-550e-492c-bc72-bca7eebaf2b4"
+                },
+                {
+                    "tipo_consumo": "almuerzo",
+                    "trabajador_id": "4cfc1c41-f4fd-48c5-acff-4118c5cc36c4",
+                    "uuid_idempotente": "f2b32878-2e0b-469e-996d-3e7dca137369",
+                    "fecha_hora": "2026-01-10T13:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38"
+                },
+                {
+                    "fecha_hora": "2026-01-10T13:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "almuerzo",
+                    "trabajador_id": "50a2b4b1-c3fe-4fe5-9bbe-b6976b7d71f3",
+                    "uuid_idempotente": "e77d9444-8a3f-4906-b8c5-2147a01113db"
+                },
+                {
+                    "trabajador_id": "361004d3-9ab1-436c-a379-b5fd4384440b",
+                    "uuid_idempotente": "8a54a31f-a586-4c7e-a6a3-56af44e9ddcf",
+                    "fecha_hora": "2026-01-10T13:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "almuerzo"
+                },
+                {
+                    "trabajador_id": "a35a1925-47f4-40fa-b9c8-9a22e300a64b",
+                    "uuid_idempotente": "9cbeb527-d012-4456-8758-6233bae5e21e",
+                    "fecha_hora": "2026-01-10T13:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "almuerzo"
+                },
+                {
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "almuerzo",
+                    "trabajador_id": "8ba986c7-2db4-4ba1-9ac4-5b6026313941",
+                    "uuid_idempotente": "77643802-fb27-4d4c-8561-3d500b138cf0",
+                    "fecha_hora": "2026-01-10T13:00:00-03:00"
+                },
+                {
+                    "uuid_idempotente": "d761fe95-d1ed-408a-877f-974246c4b5fd",
+                    "fecha_hora": "2026-01-10T13:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "almuerzo",
+                    "trabajador_id": "eb20fbbf-10f7-4113-8de4-5759ca143331"
+                },
+                {
+                    "fecha_hora": "2026-01-10T13:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "almuerzo",
+                    "trabajador_id": "54af9695-1e35-4745-be18-4ab44afca5e2",
+                    "uuid_idempotente": "56a681a2-0563-4e40-9c85-cbb19042724b"
+                },
+                {
+                    "fecha_hora": "2026-01-10T13:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "almuerzo",
+                    "trabajador_id": "6671e9d2-885b-4703-807a-8abd1a85d246",
+                    "uuid_idempotente": "e2d06a3e-d8a0-4394-a45d-3e12c8b8a738"
+                },
+                {
+                    "tipo_consumo": "almuerzo",
+                    "trabajador_id": "3abb80aa-1182-4dab-b567-5214cd5ca554",
+                    "uuid_idempotente": "d6ac2d29-8c68-4712-b55c-60775a7cc7f4",
+                    "fecha_hora": "2026-01-10T13:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38"
+                },
+                {
+                    "fecha_hora": "2026-01-10T13:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "almuerzo",
+                    "trabajador_id": "c7c5d77c-c5a6-42e7-b913-e30ef8db536d",
+                    "uuid_idempotente": "3538f59b-1412-4a28-afa1-609578e28de9"
+                },
+                {
+                    "tipo_consumo": "almuerzo",
+                    "trabajador_id": "6b739769-3443-4311-9c28-337313ba6f0f",
+                    "uuid_idempotente": "f9e0ec85-bb96-4a0a-bdab-d3c6db367999",
+                    "fecha_hora": "2026-01-10T13:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38"
+                },
+                {
+                    "fecha_hora": "2026-01-10T13:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "almuerzo",
+                    "trabajador_id": "4add7c03-a25e-4df9-89c5-411d0e2b0326",
+                    "uuid_idempotente": "4c57b63c-0d57-490e-a582-0188e0131a15"
+                },
+                {
+                    "tipo_consumo": "almuerzo",
+                    "trabajador_id": "17d776c3-c72d-4490-9aa2-5582d1f8afb0",
+                    "uuid_idempotente": "34d3576b-b112-4dee-8299-690c315e9145",
+                    "fecha_hora": "2026-01-10T13:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38"
+                },
+                {
+                    "fecha_hora": "2026-01-10T13:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "almuerzo",
+                    "trabajador_id": "6dc00267-169d-4f2d-aaa9-d06d24a68f74",
+                    "uuid_idempotente": "494cb4b5-282f-4074-8fd1-0c77b8c7122c"
+                },
+                {
+                    "fecha_hora": "2026-01-10T13:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "almuerzo",
+                    "trabajador_id": "642b08b2-7887-4281-b65b-bd6a53dfd26b",
+                    "uuid_idempotente": "1d39c287-f150-46fd-8454-649e8dbbd09c"
+                }
+            ],
+            [
+                {
+                    "tipo_consumo": "cena",
+                    "trabajador_id": "89387bc3-4ab5-4dc3-a5e6-b877496cde1a",
+                    "uuid_idempotente": "ef8335ca-6e1f-4e95-8640-7e6a2b530186",
+                    "fecha_hora": "2026-01-10T20:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38"
+                },
+                {
+                    "tipo_consumo": "cena",
+                    "trabajador_id": "c09a9ecc-c0e6-4c81-a848-7ac341c0054e",
+                    "uuid_idempotente": "1a39dbcf-f0bd-4ec0-8cfc-24abdcd7d266",
+                    "fecha_hora": "2026-01-10T20:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38"
+                },
+                {
+                    "fecha_hora": "2026-01-10T20:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "cena",
+                    "trabajador_id": "3b9d321e-cf78-4f58-a6d2-09213a66ac49",
+                    "uuid_idempotente": "000c7842-0b19-4906-b84c-d459d39302ca"
+                },
+                {
+                    "fecha_hora": "2026-01-10T20:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "cena",
+                    "trabajador_id": "a40fbed6-130b-443a-859b-7442cdeb4239",
+                    "uuid_idempotente": "d649aaf2-0d4b-4fe2-b948-1fbe079e41c6"
+                },
+                {
+                    "trabajador_id": "2ce812ba-bb8a-45e0-a645-d6310fd3bb89",
+                    "uuid_idempotente": "a127196c-57b8-4672-b21b-51bb10df377d",
+                    "fecha_hora": "2026-01-10T20:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "cena"
+                },
+                {
+                    "fecha_hora": "2026-01-10T20:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "cena",
+                    "trabajador_id": "45815603-23e0-433e-acd7-4281b9369f8e",
+                    "uuid_idempotente": "cad6b4de-6423-4449-8e8e-8af3697d8651"
+                },
+                {
+                    "fecha_hora": "2026-01-10T20:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "cena",
+                    "trabajador_id": "8d00f674-19ba-4a40-9abd-324b92ba7c09",
+                    "uuid_idempotente": "62aae700-3bc9-4b7b-89ea-f3eb7743a411"
+                },
+                {
+                    "trabajador_id": "40c1c755-b324-469e-a890-e81c17cf3735",
+                    "uuid_idempotente": "34ced36e-e732-4099-93b2-930d8e8b3bf6",
+                    "fecha_hora": "2026-01-10T20:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "cena"
+                },
+                {
+                    "fecha_hora": "2026-01-10T20:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "cena",
+                    "trabajador_id": "06afd108-cd2f-40fa-bf8d-cd5d9e1bf708",
+                    "uuid_idempotente": "ee48a8d2-17f0-43c3-bf65-31241c1e45a2"
+                },
+                {
+                    "tipo_consumo": "cena",
+                    "trabajador_id": "df54c5a2-c20e-4db6-bb16-bd1c3684d91e",
+                    "uuid_idempotente": "16237126-a970-42b6-aa28-d9206f6858ac",
+                    "fecha_hora": "2026-01-10T20:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38"
+                },
+                {
+                    "trabajador_id": "cdbd6d01-f33f-43ed-90f9-0f9e409b5e1e",
+                    "uuid_idempotente": "4a872d83-5205-496f-8bb1-413a702153a6",
+                    "fecha_hora": "2026-01-10T20:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "cena"
+                },
+                {
+                    "fecha_hora": "2026-01-10T20:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "cena",
+                    "trabajador_id": "c48984f9-2a27-4208-a8b9-dc9095c8a1c6",
+                    "uuid_idempotente": "9267af5c-1d14-410b-be82-b0096eb3c3ad"
+                },
+                {
+                    "fecha_hora": "2026-01-10T20:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "cena",
+                    "trabajador_id": "ec810248-c565-45b3-a5f3-2d13383dcd51",
+                    "uuid_idempotente": "96f1993d-496c-44aa-b284-0903a839ee90"
+                },
+                {
+                    "fecha_hora": "2026-01-10T20:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "cena",
+                    "trabajador_id": "c6ac85f3-8a56-449e-ae90-4c00a0d2a61e",
+                    "uuid_idempotente": "8f4d14d8-a68b-432d-ab64-22b7c77c17ef"
+                },
+                {
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "cena",
+                    "trabajador_id": "957816cc-af52-4c5a-b2e6-5f79714c5436",
+                    "uuid_idempotente": "f7c4d4b5-3150-4db2-81f8-0b8419cd5352",
+                    "fecha_hora": "2026-01-10T20:00:00-03:00"
+                },
+                {
+                    "fecha_hora": "2026-01-10T20:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "cena",
+                    "trabajador_id": "4cfc1c41-f4fd-48c5-acff-4118c5cc36c4",
+                    "uuid_idempotente": "0b38658b-7b6a-4d5b-b51b-081f74f4a34c"
+                },
+                {
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "cena",
+                    "trabajador_id": "50a2b4b1-c3fe-4fe5-9bbe-b6976b7d71f3",
+                    "uuid_idempotente": "6d5dc50b-1d2b-43c4-afd1-d9617d995ac5",
+                    "fecha_hora": "2026-01-10T20:00:00-03:00"
+                },
+                {
+                    "fecha_hora": "2026-01-10T20:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "cena",
+                    "trabajador_id": "361004d3-9ab1-436c-a379-b5fd4384440b",
+                    "uuid_idempotente": "c0598aa6-4827-4a1b-b861-b300ee79a671"
+                },
+                {
+                    "trabajador_id": "a35a1925-47f4-40fa-b9c8-9a22e300a64b",
+                    "uuid_idempotente": "9a385227-e96a-455b-9331-4be4d4ca9d24",
+                    "fecha_hora": "2026-01-10T20:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "cena"
+                },
+                {
+                    "uuid_idempotente": "81976a0b-9e38-4cff-843f-2996f34859ae",
+                    "fecha_hora": "2026-01-10T20:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "cena",
+                    "trabajador_id": "8ba986c7-2db4-4ba1-9ac4-5b6026313941"
+                },
+                {
+                    "trabajador_id": "eb20fbbf-10f7-4113-8de4-5759ca143331",
+                    "uuid_idempotente": "f1a4659e-2204-48f1-a1cf-67615986fc78",
+                    "fecha_hora": "2026-01-10T20:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "cena"
+                },
+                {
+                    "fecha_hora": "2026-01-10T20:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "cena",
+                    "trabajador_id": "54af9695-1e35-4745-be18-4ab44afca5e2",
+                    "uuid_idempotente": "fd45596e-4ef4-4276-b909-4ab515afffbe"
+                },
+                {
+                    "fecha_hora": "2026-01-10T20:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "cena",
+                    "trabajador_id": "6671e9d2-885b-4703-807a-8abd1a85d246",
+                    "uuid_idempotente": "de6ec806-3c8a-4d52-a374-e1b18e18a883"
+                },
+                {
+                    "trabajador_id": "3abb80aa-1182-4dab-b567-5214cd5ca554",
+                    "uuid_idempotente": "97aba8fb-ea16-42e0-9184-dfd5e8c0a4fb",
+                    "fecha_hora": "2026-01-10T20:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "cena"
+                },
+                {
+                    "fecha_hora": "2026-01-10T20:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "cena",
+                    "trabajador_id": "c7c5d77c-c5a6-42e7-b913-e30ef8db536d",
+                    "uuid_idempotente": "0e7d7637-6372-48fc-9740-920f895390fa"
+                },
+                {
+                    "fecha_hora": "2026-01-10T20:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "cena",
+                    "trabajador_id": "6b739769-3443-4311-9c28-337313ba6f0f",
+                    "uuid_idempotente": "54dbaac7-3d57-48a1-9683-b4f846c40626"
+                },
+                {
+                    "fecha_hora": "2026-01-10T20:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "cena",
+                    "trabajador_id": "4add7c03-a25e-4df9-89c5-411d0e2b0326",
+                    "uuid_idempotente": "11811194-9f0d-46ed-81f1-b693a779ac72"
+                },
+                {
+                    "tipo_consumo": "cena",
+                    "trabajador_id": "17d776c3-c72d-4490-9aa2-5582d1f8afb0",
+                    "uuid_idempotente": "c03d1df8-c2b1-490f-a432-ae27a1a2167d",
+                    "fecha_hora": "2026-01-10T20:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38"
+                },
+                {
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "cena",
+                    "trabajador_id": "6dc00267-169d-4f2d-aaa9-d06d24a68f74",
+                    "uuid_idempotente": "de4e9df1-1850-411d-a024-bb80b06c3b67",
+                    "fecha_hora": "2026-01-10T20:00:00-03:00"
+                },
+                {
+                    "fecha_hora": "2026-01-10T20:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "cena",
+                    "trabajador_id": "642b08b2-7887-4281-b65b-bd6a53dfd26b",
+                    "uuid_idempotente": "444c3d59-428c-46ec-ac1e-3e7f413376b3"
+                }
+            ],
+            [
+                {
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "desayuno",
+                    "trabajador_id": "89387bc3-4ab5-4dc3-a5e6-b877496cde1a",
+                    "uuid_idempotente": "ce5aa579-ad11-4b50-a08f-c679a3903009",
+                    "fecha_hora": "2026-01-11T08:00:00-03:00"
+                },
+                {
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "desayuno",
+                    "trabajador_id": "c09a9ecc-c0e6-4c81-a848-7ac341c0054e",
+                    "uuid_idempotente": "11ba1c96-2895-401e-bb67-77b2277b327c",
+                    "fecha_hora": "2026-01-11T08:00:00-03:00"
+                },
+                {
+                    "fecha_hora": "2026-01-11T08:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "desayuno",
+                    "trabajador_id": "3b9d321e-cf78-4f58-a6d2-09213a66ac49",
+                    "uuid_idempotente": "951c9b38-0db0-487e-8ff0-b5754888d539"
+                },
+                {
+                    "uuid_idempotente": "559ed6a2-804b-4864-be88-d0dd35a7f1b7",
+                    "fecha_hora": "2026-01-11T08:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "desayuno",
+                    "trabajador_id": "a40fbed6-130b-443a-859b-7442cdeb4239"
+                },
+                {
+                    "fecha_hora": "2026-01-11T08:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "desayuno",
+                    "trabajador_id": "2ce812ba-bb8a-45e0-a645-d6310fd3bb89",
+                    "uuid_idempotente": "8aff4096-9172-408a-bd66-779d7ec938cf"
+                },
+                {
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "desayuno",
+                    "trabajador_id": "45815603-23e0-433e-acd7-4281b9369f8e",
+                    "uuid_idempotente": "f0151967-f493-4000-977e-5e78d28210d0",
+                    "fecha_hora": "2026-01-11T08:00:00-03:00"
+                },
+                {
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "desayuno",
+                    "trabajador_id": "8d00f674-19ba-4a40-9abd-324b92ba7c09",
+                    "uuid_idempotente": "cd619369-5bb0-4c44-840d-b8af1733c018",
+                    "fecha_hora": "2026-01-11T08:00:00-03:00"
+                },
+                {
+                    "fecha_hora": "2026-01-11T08:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "desayuno",
+                    "trabajador_id": "40c1c755-b324-469e-a890-e81c17cf3735",
+                    "uuid_idempotente": "0c51c2c4-dff1-4b45-a8da-00c18ab2e2e2"
+                },
+                {
+                    "fecha_hora": "2026-01-11T08:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "desayuno",
+                    "trabajador_id": "06afd108-cd2f-40fa-bf8d-cd5d9e1bf708",
+                    "uuid_idempotente": "a496bdaa-b396-4bd7-8199-4ded53873e21"
+                },
+                {
+                    "fecha_hora": "2026-01-11T08:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "desayuno",
+                    "trabajador_id": "df54c5a2-c20e-4db6-bb16-bd1c3684d91e",
+                    "uuid_idempotente": "78e140ee-950b-435b-8483-bb8752f3db54"
+                },
+                {
+                    "fecha_hora": "2026-01-11T08:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "desayuno",
+                    "trabajador_id": "cdbd6d01-f33f-43ed-90f9-0f9e409b5e1e",
+                    "uuid_idempotente": "87496569-401f-40d7-89a7-4097137a0bee"
+                },
+                {
+                    "fecha_hora": "2026-01-11T08:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "desayuno",
+                    "trabajador_id": "c48984f9-2a27-4208-a8b9-dc9095c8a1c6",
+                    "uuid_idempotente": "ae36c9c1-9214-4bb5-b026-7fc1bab85683"
+                },
+                {
+                    "fecha_hora": "2026-01-11T08:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "desayuno",
+                    "trabajador_id": "ec810248-c565-45b3-a5f3-2d13383dcd51",
+                    "uuid_idempotente": "0464b067-f967-4a5a-957f-12bb3638a0b2"
+                },
+                {
+                    "fecha_hora": "2026-01-11T08:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "desayuno",
+                    "trabajador_id": "c6ac85f3-8a56-449e-ae90-4c00a0d2a61e",
+                    "uuid_idempotente": "863307e8-89cf-4381-9c3f-b10f22775c31"
+                },
+                {
+                    "trabajador_id": "957816cc-af52-4c5a-b2e6-5f79714c5436",
+                    "uuid_idempotente": "649bd4a2-0c01-4487-8778-d0da7d31470c",
+                    "fecha_hora": "2026-01-11T08:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "desayuno"
+                },
+                {
+                    "uuid_idempotente": "1a214478-4596-4af9-9279-5be2325641a8",
+                    "fecha_hora": "2026-01-11T08:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "desayuno",
+                    "trabajador_id": "4cfc1c41-f4fd-48c5-acff-4118c5cc36c4"
+                },
+                {
+                    "uuid_idempotente": "b211f26a-e124-429a-89b7-c6c4b130c1d7",
+                    "fecha_hora": "2026-01-11T08:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "desayuno",
+                    "trabajador_id": "50a2b4b1-c3fe-4fe5-9bbe-b6976b7d71f3"
+                },
+                {
+                    "fecha_hora": "2026-01-11T08:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "desayuno",
+                    "trabajador_id": "361004d3-9ab1-436c-a379-b5fd4384440b",
+                    "uuid_idempotente": "a957d85b-9ccb-447e-9530-7c1801897751"
+                },
+                {
+                    "fecha_hora": "2026-01-11T08:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "desayuno",
+                    "trabajador_id": "a35a1925-47f4-40fa-b9c8-9a22e300a64b",
+                    "uuid_idempotente": "fb862fe0-41f9-498e-8dd7-38af291c722b"
+                },
+                {
+                    "fecha_hora": "2026-01-11T08:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "desayuno",
+                    "trabajador_id": "8ba986c7-2db4-4ba1-9ac4-5b6026313941",
+                    "uuid_idempotente": "552c2e3c-f7eb-4a88-b340-5fb5353817d5"
+                },
+                {
+                    "fecha_hora": "2026-01-11T08:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "desayuno",
+                    "trabajador_id": "eb20fbbf-10f7-4113-8de4-5759ca143331",
+                    "uuid_idempotente": "22829472-c0b5-4f73-924b-d3084d67fd10"
+                },
+                {
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "desayuno",
+                    "trabajador_id": "54af9695-1e35-4745-be18-4ab44afca5e2",
+                    "uuid_idempotente": "85e5cf1d-588e-46d5-9300-8a6a76070f1f",
+                    "fecha_hora": "2026-01-11T08:00:00-03:00"
+                },
+                {
+                    "tipo_consumo": "desayuno",
+                    "trabajador_id": "6671e9d2-885b-4703-807a-8abd1a85d246",
+                    "uuid_idempotente": "5648b0fd-930c-473f-a2c7-c04aac8caf9c",
+                    "fecha_hora": "2026-01-11T08:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38"
+                },
+                {
+                    "uuid_idempotente": "078a9a19-55bc-4250-a5e5-d13c05744964",
+                    "fecha_hora": "2026-01-11T08:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "desayuno",
+                    "trabajador_id": "3abb80aa-1182-4dab-b567-5214cd5ca554"
+                },
+                {
+                    "fecha_hora": "2026-01-11T08:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "desayuno",
+                    "trabajador_id": "c7c5d77c-c5a6-42e7-b913-e30ef8db536d",
+                    "uuid_idempotente": "f282fd17-2f96-46ff-ae21-68933e215a33"
+                },
+                {
+                    "fecha_hora": "2026-01-11T08:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "desayuno",
+                    "trabajador_id": "6b739769-3443-4311-9c28-337313ba6f0f",
+                    "uuid_idempotente": "7bb9a378-216e-40f8-81be-17eb0e4f02d4"
+                },
+                {
+                    "tipo_consumo": "desayuno",
+                    "trabajador_id": "4add7c03-a25e-4df9-89c5-411d0e2b0326",
+                    "uuid_idempotente": "9060c9f0-946a-44a9-aa82-5e847e49754b",
+                    "fecha_hora": "2026-01-11T08:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38"
+                },
+                {
+                    "fecha_hora": "2026-01-11T08:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "desayuno",
+                    "trabajador_id": "17d776c3-c72d-4490-9aa2-5582d1f8afb0",
+                    "uuid_idempotente": "2529d398-b567-4267-9d54-66de06f15689"
+                },
+                {
+                    "fecha_hora": "2026-01-11T08:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "desayuno",
+                    "trabajador_id": "6dc00267-169d-4f2d-aaa9-d06d24a68f74",
+                    "uuid_idempotente": "043975f5-6d88-48d2-985c-c73ce41be257"
+                },
+                {
+                    "uuid_idempotente": "ded448a2-b487-4a11-8d95-ec947619f6cf",
+                    "fecha_hora": "2026-01-11T08:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "desayuno",
+                    "trabajador_id": "642b08b2-7887-4281-b65b-bd6a53dfd26b"
+                }
+            ],
+            [
+                {
+                    "uuid_idempotente": "f5e135be-e543-472b-9850-ea7bbc70690b",
+                    "fecha_hora": "2026-01-11T13:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "almuerzo",
+                    "trabajador_id": "89387bc3-4ab5-4dc3-a5e6-b877496cde1a"
+                },
+                {
+                    "uuid_idempotente": "b20432e2-b8d6-4356-b2ed-d3eb93862104",
+                    "fecha_hora": "2026-01-11T13:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "almuerzo",
+                    "trabajador_id": "c09a9ecc-c0e6-4c81-a848-7ac341c0054e"
+                },
+                {
+                    "fecha_hora": "2026-01-11T13:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "almuerzo",
+                    "trabajador_id": "3b9d321e-cf78-4f58-a6d2-09213a66ac49",
+                    "uuid_idempotente": "73bb2c47-ba95-486b-873e-e879d27b1fe0"
+                },
+                {
+                    "fecha_hora": "2026-01-11T13:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "almuerzo",
+                    "trabajador_id": "a40fbed6-130b-443a-859b-7442cdeb4239",
+                    "uuid_idempotente": "980bd610-f615-49de-a755-7b187dac8ab7"
+                },
+                {
+                    "uuid_idempotente": "0fa9d6ef-5789-412b-9cdf-e1162c25b933",
+                    "fecha_hora": "2026-01-11T13:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "almuerzo",
+                    "trabajador_id": "2ce812ba-bb8a-45e0-a645-d6310fd3bb89"
+                },
+                {
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "almuerzo",
+                    "trabajador_id": "45815603-23e0-433e-acd7-4281b9369f8e",
+                    "uuid_idempotente": "f9a7e496-74da-48c3-aff9-6a8462d44c26",
+                    "fecha_hora": "2026-01-11T13:00:00-03:00"
+                },
+                {
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "almuerzo",
+                    "trabajador_id": "8d00f674-19ba-4a40-9abd-324b92ba7c09",
+                    "uuid_idempotente": "334e1ffd-3187-4872-bb71-96c31fcdf529",
+                    "fecha_hora": "2026-01-11T13:00:00-03:00"
+                },
+                {
+                    "fecha_hora": "2026-01-11T13:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "almuerzo",
+                    "trabajador_id": "40c1c755-b324-469e-a890-e81c17cf3735",
+                    "uuid_idempotente": "73b2b909-4286-455e-b2f3-d34555d2e4d2"
+                },
+                {
+                    "fecha_hora": "2026-01-11T13:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "almuerzo",
+                    "trabajador_id": "06afd108-cd2f-40fa-bf8d-cd5d9e1bf708",
+                    "uuid_idempotente": "21f25eea-bb03-47a4-b73b-7cb8a3b450f0"
+                },
+                {
+                    "fecha_hora": "2026-01-11T13:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "almuerzo",
+                    "trabajador_id": "df54c5a2-c20e-4db6-bb16-bd1c3684d91e",
+                    "uuid_idempotente": "36e884d1-67cb-447c-b81e-999343df1f82"
+                },
+                {
+                    "fecha_hora": "2026-01-11T13:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "almuerzo",
+                    "trabajador_id": "cdbd6d01-f33f-43ed-90f9-0f9e409b5e1e",
+                    "uuid_idempotente": "669b2109-737b-4352-8d9b-d57ef5593302"
+                },
+                {
+                    "fecha_hora": "2026-01-11T13:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "almuerzo",
+                    "trabajador_id": "c48984f9-2a27-4208-a8b9-dc9095c8a1c6",
+                    "uuid_idempotente": "2d9da611-1ef9-4e59-bad8-efaaff723cad"
+                },
+                {
+                    "uuid_idempotente": "5f69dc5e-2012-4e35-914e-1533589404a9",
+                    "fecha_hora": "2026-01-11T13:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "almuerzo",
+                    "trabajador_id": "ec810248-c565-45b3-a5f3-2d13383dcd51"
+                },
+                {
+                    "fecha_hora": "2026-01-11T13:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "almuerzo",
+                    "trabajador_id": "c6ac85f3-8a56-449e-ae90-4c00a0d2a61e",
+                    "uuid_idempotente": "303d7ef3-e2c2-4736-bd7c-5de9056c915a"
+                },
+                {
+                    "fecha_hora": "2026-01-11T13:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "almuerzo",
+                    "trabajador_id": "957816cc-af52-4c5a-b2e6-5f79714c5436",
+                    "uuid_idempotente": "95e30ce4-dd3e-4c80-b8a9-90e65db5550f"
+                },
+                {
+                    "trabajador_id": "4cfc1c41-f4fd-48c5-acff-4118c5cc36c4",
+                    "uuid_idempotente": "e503459e-1ac6-4687-b069-d402c97c096d",
+                    "fecha_hora": "2026-01-11T13:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "almuerzo"
+                },
+                {
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "almuerzo",
+                    "trabajador_id": "50a2b4b1-c3fe-4fe5-9bbe-b6976b7d71f3",
+                    "uuid_idempotente": "a26c19a4-6f9e-476b-9908-35711cbc58d1",
+                    "fecha_hora": "2026-01-11T13:00:00-03:00"
+                },
+                {
+                    "fecha_hora": "2026-01-11T13:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "almuerzo",
+                    "trabajador_id": "361004d3-9ab1-436c-a379-b5fd4384440b",
+                    "uuid_idempotente": "518857d0-297a-4b81-9143-f8f74f8dc11c"
+                },
+                {
+                    "trabajador_id": "a35a1925-47f4-40fa-b9c8-9a22e300a64b",
+                    "uuid_idempotente": "a400180e-fc65-4f57-b8b0-bc631d91d39c",
+                    "fecha_hora": "2026-01-11T13:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "almuerzo"
+                },
+                {
+                    "trabajador_id": "8ba986c7-2db4-4ba1-9ac4-5b6026313941",
+                    "uuid_idempotente": "2a400112-b040-4d64-9ae5-b7466e1ce1dd",
+                    "fecha_hora": "2026-01-11T13:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "almuerzo"
+                },
+                {
+                    "fecha_hora": "2026-01-11T13:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "almuerzo",
+                    "trabajador_id": "eb20fbbf-10f7-4113-8de4-5759ca143331",
+                    "uuid_idempotente": "4c374ad0-0259-4fe6-baab-a370cc8bf730"
+                },
+                {
+                    "tipo_consumo": "almuerzo",
+                    "trabajador_id": "54af9695-1e35-4745-be18-4ab44afca5e2",
+                    "uuid_idempotente": "b5d30fc7-4cb7-4687-9390-c0b76dbcd6d7",
+                    "fecha_hora": "2026-01-11T13:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38"
+                },
+                {
+                    "fecha_hora": "2026-01-11T13:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "almuerzo",
+                    "trabajador_id": "6671e9d2-885b-4703-807a-8abd1a85d246",
+                    "uuid_idempotente": "6f2a015b-e4a9-430f-980f-fc5ebc954455"
+                },
+                {
+                    "fecha_hora": "2026-01-11T13:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "almuerzo",
+                    "trabajador_id": "3abb80aa-1182-4dab-b567-5214cd5ca554",
+                    "uuid_idempotente": "c2358433-1bf8-4359-91cd-b0f26dea7cd6"
+                },
+                {
+                    "uuid_idempotente": "b977954a-9532-4b20-a5f8-1778b709b9c1",
+                    "fecha_hora": "2026-01-11T13:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "almuerzo",
+                    "trabajador_id": "c7c5d77c-c5a6-42e7-b913-e30ef8db536d"
+                },
+                {
+                    "fecha_hora": "2026-01-11T13:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "almuerzo",
+                    "trabajador_id": "6b739769-3443-4311-9c28-337313ba6f0f",
+                    "uuid_idempotente": "671f97e0-4e02-467a-847f-e04ac025a1cf"
+                },
+                {
+                    "uuid_idempotente": "5315fb4f-e433-40d8-8ae6-c8edad48298d",
+                    "fecha_hora": "2026-01-11T13:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "almuerzo",
+                    "trabajador_id": "4add7c03-a25e-4df9-89c5-411d0e2b0326"
+                },
+                {
+                    "trabajador_id": "17d776c3-c72d-4490-9aa2-5582d1f8afb0",
+                    "uuid_idempotente": "6dbe68c8-b1d1-4dea-b140-b1f87ac60048",
+                    "fecha_hora": "2026-01-11T13:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "almuerzo"
+                },
+                {
+                    "fecha_hora": "2026-01-11T13:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "almuerzo",
+                    "trabajador_id": "6dc00267-169d-4f2d-aaa9-d06d24a68f74",
+                    "uuid_idempotente": "c6787c42-0652-410d-8661-7b6a2b53b30f"
+                },
+                {
+                    "uuid_idempotente": "4c0b6797-f6ed-4894-b8f3-e4a9404d0ab3",
+                    "fecha_hora": "2026-01-11T13:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "almuerzo",
+                    "trabajador_id": "642b08b2-7887-4281-b65b-bd6a53dfd26b"
+                }
+            ],
+            [
+                {
+                    "tipo_consumo": "cena",
+                    "trabajador_id": "89387bc3-4ab5-4dc3-a5e6-b877496cde1a",
+                    "uuid_idempotente": "290a523e-e33f-4563-b790-95a0388019af",
+                    "fecha_hora": "2026-01-11T20:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38"
+                },
+                {
+                    "fecha_hora": "2026-01-11T20:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "cena",
+                    "trabajador_id": "c09a9ecc-c0e6-4c81-a848-7ac341c0054e",
+                    "uuid_idempotente": "a45f8220-9870-461f-a891-9bd12bb447b2"
+                },
+                {
+                    "tipo_consumo": "cena",
+                    "trabajador_id": "3b9d321e-cf78-4f58-a6d2-09213a66ac49",
+                    "uuid_idempotente": "692d364a-dc65-4700-bdf1-fd44c6f893cc",
+                    "fecha_hora": "2026-01-11T20:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38"
+                },
+                {
+                    "trabajador_id": "a40fbed6-130b-443a-859b-7442cdeb4239",
+                    "uuid_idempotente": "7043ae1f-e354-4fe1-8e60-57ea8fb4e273",
+                    "fecha_hora": "2026-01-11T20:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "cena"
+                },
+                {
+                    "fecha_hora": "2026-01-11T20:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "cena",
+                    "trabajador_id": "2ce812ba-bb8a-45e0-a645-d6310fd3bb89",
+                    "uuid_idempotente": "6176acf8-9a94-4b46-9abf-85d51845c151"
+                },
+                {
+                    "trabajador_id": "45815603-23e0-433e-acd7-4281b9369f8e",
+                    "uuid_idempotente": "d7d59cd2-9767-4e99-8487-6fea18a3b740",
+                    "fecha_hora": "2026-01-11T20:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "cena"
+                },
+                {
+                    "fecha_hora": "2026-01-11T20:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "cena",
+                    "trabajador_id": "8d00f674-19ba-4a40-9abd-324b92ba7c09",
+                    "uuid_idempotente": "345bea04-2d20-4b77-858f-df96b6d91018"
+                },
+                {
+                    "trabajador_id": "40c1c755-b324-469e-a890-e81c17cf3735",
+                    "uuid_idempotente": "d4189508-cca6-4a47-8bf5-a3b58f3cc1c7",
+                    "fecha_hora": "2026-01-11T20:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "cena"
+                },
+                {
+                    "fecha_hora": "2026-01-11T20:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "cena",
+                    "trabajador_id": "06afd108-cd2f-40fa-bf8d-cd5d9e1bf708",
+                    "uuid_idempotente": "eebfae46-aaac-4cf2-9213-f20bd5451e50"
+                },
+                {
+                    "fecha_hora": "2026-01-11T20:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "cena",
+                    "trabajador_id": "df54c5a2-c20e-4db6-bb16-bd1c3684d91e",
+                    "uuid_idempotente": "a2ce140e-85e7-4153-8e1d-549e4cb47411"
+                },
+                {
+                    "fecha_hora": "2026-01-11T20:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "cena",
+                    "trabajador_id": "cdbd6d01-f33f-43ed-90f9-0f9e409b5e1e",
+                    "uuid_idempotente": "06d22b15-7256-4a4a-9427-0187bedef8bd"
+                },
+                {
+                    "trabajador_id": "c48984f9-2a27-4208-a8b9-dc9095c8a1c6",
+                    "uuid_idempotente": "d2200540-ca4d-4dbb-b23d-eb34d12e9d42",
+                    "fecha_hora": "2026-01-11T20:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "cena"
+                },
+                {
+                    "tipo_consumo": "cena",
+                    "trabajador_id": "ec810248-c565-45b3-a5f3-2d13383dcd51",
+                    "uuid_idempotente": "2ecc63ea-67a2-4abc-afec-e84bb6a2363f",
+                    "fecha_hora": "2026-01-11T20:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38"
+                },
+                {
+                    "uuid_idempotente": "512c5274-5c19-4d2d-9384-ec3ab67138c8",
+                    "fecha_hora": "2026-01-11T20:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "cena",
+                    "trabajador_id": "c6ac85f3-8a56-449e-ae90-4c00a0d2a61e"
+                },
+                {
+                    "trabajador_id": "957816cc-af52-4c5a-b2e6-5f79714c5436",
+                    "uuid_idempotente": "023c6000-11f0-480a-862f-25a1ce483b11",
+                    "fecha_hora": "2026-01-11T20:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "cena"
+                },
+                {
+                    "fecha_hora": "2026-01-11T20:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "cena",
+                    "trabajador_id": "4cfc1c41-f4fd-48c5-acff-4118c5cc36c4",
+                    "uuid_idempotente": "8f719098-b329-4239-a2bc-1a60ddd26bc6"
+                },
+                {
+                    "fecha_hora": "2026-01-11T20:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "cena",
+                    "trabajador_id": "50a2b4b1-c3fe-4fe5-9bbe-b6976b7d71f3",
+                    "uuid_idempotente": "e1179d6d-656c-4936-8d66-08a85479cdbb"
+                },
+                {
+                    "fecha_hora": "2026-01-11T20:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "cena",
+                    "trabajador_id": "361004d3-9ab1-436c-a379-b5fd4384440b",
+                    "uuid_idempotente": "315bec71-25ab-4f62-9f51-bca625d33335"
+                },
+                {
+                    "tipo_consumo": "cena",
+                    "trabajador_id": "a35a1925-47f4-40fa-b9c8-9a22e300a64b",
+                    "uuid_idempotente": "0bdc4880-a60c-428f-9e41-842b9b8541f4",
+                    "fecha_hora": "2026-01-11T20:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38"
+                },
+                {
+                    "fecha_hora": "2026-01-11T20:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "cena",
+                    "trabajador_id": "8ba986c7-2db4-4ba1-9ac4-5b6026313941",
+                    "uuid_idempotente": "b9eb4989-4e93-4be2-b3e0-7f9ed1b063fa"
+                },
+                {
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "cena",
+                    "trabajador_id": "eb20fbbf-10f7-4113-8de4-5759ca143331",
+                    "uuid_idempotente": "a4b2dd60-5c5c-45fd-8ecc-63856528447a",
+                    "fecha_hora": "2026-01-11T20:00:00-03:00"
+                },
+                {
+                    "trabajador_id": "54af9695-1e35-4745-be18-4ab44afca5e2",
+                    "uuid_idempotente": "0a903446-a419-473d-b6ed-450aa4fff3a9",
+                    "fecha_hora": "2026-01-11T20:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "cena"
+                },
+                {
+                    "fecha_hora": "2026-01-11T20:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "cena",
+                    "trabajador_id": "6671e9d2-885b-4703-807a-8abd1a85d246",
+                    "uuid_idempotente": "759a0ac0-1dff-4365-b77e-7562b9f072a0"
+                },
+                {
+                    "fecha_hora": "2026-01-11T20:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "cena",
+                    "trabajador_id": "3abb80aa-1182-4dab-b567-5214cd5ca554",
+                    "uuid_idempotente": "e1af60e8-92f2-4a74-8905-5fa6d1081aeb"
+                },
+                {
+                    "fecha_hora": "2026-01-11T20:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "cena",
+                    "trabajador_id": "c7c5d77c-c5a6-42e7-b913-e30ef8db536d",
+                    "uuid_idempotente": "de5ee8a8-6044-4067-b5fa-50c5941a8d1b"
+                },
+                {
+                    "fecha_hora": "2026-01-11T20:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "cena",
+                    "trabajador_id": "6b739769-3443-4311-9c28-337313ba6f0f",
+                    "uuid_idempotente": "f7e9e302-5efe-4143-ad57-be7b6c742ef7"
+                },
+                {
+                    "tipo_consumo": "cena",
+                    "trabajador_id": "4add7c03-a25e-4df9-89c5-411d0e2b0326",
+                    "uuid_idempotente": "f8bb3bd5-b8bc-4f4d-a8a3-25cd969897b3",
+                    "fecha_hora": "2026-01-11T20:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38"
+                },
+                {
+                    "fecha_hora": "2026-01-11T20:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "cena",
+                    "trabajador_id": "17d776c3-c72d-4490-9aa2-5582d1f8afb0",
+                    "uuid_idempotente": "d82202dc-a263-4441-8709-603bd8149605"
+                },
+                {
+                    "uuid_idempotente": "8b21a6b0-3e03-45c0-83ec-ed454b8c105e",
+                    "fecha_hora": "2026-01-11T20:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "cena",
+                    "trabajador_id": "6dc00267-169d-4f2d-aaa9-d06d24a68f74"
+                },
+                {
+                    "fecha_hora": "2026-01-11T20:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "cena",
+                    "trabajador_id": "642b08b2-7887-4281-b65b-bd6a53dfd26b",
+                    "uuid_idempotente": "c41b79a4-6a39-47bb-9785-85763b52c59e"
+                }
+            ],
+            [
+                {
+                    "trabajador_id": "89387bc3-4ab5-4dc3-a5e6-b877496cde1a",
+                    "uuid_idempotente": "81f94085-521d-4b24-9572-11030e814ee8",
+                    "fecha_hora": "2026-01-12T08:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "desayuno"
+                },
+                {
+                    "trabajador_id": "c09a9ecc-c0e6-4c81-a848-7ac341c0054e",
+                    "uuid_idempotente": "7bdf3c22-8b49-415e-86eb-ed39ee88198b",
+                    "fecha_hora": "2026-01-12T08:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "desayuno"
+                },
+                {
+                    "fecha_hora": "2026-01-12T08:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "desayuno",
+                    "trabajador_id": "3b9d321e-cf78-4f58-a6d2-09213a66ac49",
+                    "uuid_idempotente": "94c2de90-8757-4072-99d6-2bd013231f75"
+                },
+                {
+                    "fecha_hora": "2026-01-12T08:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "desayuno",
+                    "trabajador_id": "a40fbed6-130b-443a-859b-7442cdeb4239",
+                    "uuid_idempotente": "d503d9e2-a216-4164-9214-3d542b08f9ec"
+                },
+                {
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "desayuno",
+                    "trabajador_id": "2ce812ba-bb8a-45e0-a645-d6310fd3bb89",
+                    "uuid_idempotente": "0dd52d39-d394-4b42-bd75-6b37f173edce",
+                    "fecha_hora": "2026-01-12T08:00:00-03:00"
+                },
+                {
+                    "fecha_hora": "2026-01-12T08:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "desayuno",
+                    "trabajador_id": "45815603-23e0-433e-acd7-4281b9369f8e",
+                    "uuid_idempotente": "0e5a780f-4a67-405b-8905-aa108aae88cc"
+                },
+                {
+                    "fecha_hora": "2026-01-12T08:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "desayuno",
+                    "trabajador_id": "8d00f674-19ba-4a40-9abd-324b92ba7c09",
+                    "uuid_idempotente": "03f0ca4c-bdd5-410d-979c-2a55dd9e8c65"
+                },
+                {
+                    "trabajador_id": "40c1c755-b324-469e-a890-e81c17cf3735",
+                    "uuid_idempotente": "124e5519-bf63-4a11-899b-49d5d7ce8c4c",
+                    "fecha_hora": "2026-01-12T08:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "desayuno"
+                },
+                {
+                    "trabajador_id": "06afd108-cd2f-40fa-bf8d-cd5d9e1bf708",
+                    "uuid_idempotente": "23497a00-e803-4de9-9576-f07a3726d37c",
+                    "fecha_hora": "2026-01-12T08:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "desayuno"
+                },
+                {
+                    "tipo_consumo": "desayuno",
+                    "trabajador_id": "df54c5a2-c20e-4db6-bb16-bd1c3684d91e",
+                    "uuid_idempotente": "6785fe31-e739-4d28-b3a8-dc6bbe819501",
+                    "fecha_hora": "2026-01-12T08:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38"
+                },
+                {
+                    "fecha_hora": "2026-01-12T08:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "desayuno",
+                    "trabajador_id": "cdbd6d01-f33f-43ed-90f9-0f9e409b5e1e",
+                    "uuid_idempotente": "2f5a0689-6ad3-4d62-b08f-312ddf0e0366"
+                },
+                {
+                    "fecha_hora": "2026-01-12T08:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "desayuno",
+                    "trabajador_id": "c48984f9-2a27-4208-a8b9-dc9095c8a1c6",
+                    "uuid_idempotente": "cd3e344d-3b31-451a-8abb-7cb022d7e3cd"
+                },
+                {
+                    "uuid_idempotente": "4819849c-a7ea-4444-8e29-12fffa97f448",
+                    "fecha_hora": "2026-01-12T08:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "desayuno",
+                    "trabajador_id": "ec810248-c565-45b3-a5f3-2d13383dcd51"
+                },
+                {
+                    "fecha_hora": "2026-01-12T08:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "desayuno",
+                    "trabajador_id": "c6ac85f3-8a56-449e-ae90-4c00a0d2a61e",
+                    "uuid_idempotente": "bdacaa03-daa8-45fc-a6bf-59db48856fb8"
+                },
+                {
+                    "tipo_consumo": "desayuno",
+                    "trabajador_id": "957816cc-af52-4c5a-b2e6-5f79714c5436",
+                    "uuid_idempotente": "76b05265-8d35-4652-b149-1d270d38dfbb",
+                    "fecha_hora": "2026-01-12T08:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38"
+                },
+                {
+                    "fecha_hora": "2026-01-12T08:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "desayuno",
+                    "trabajador_id": "4cfc1c41-f4fd-48c5-acff-4118c5cc36c4",
+                    "uuid_idempotente": "80da2cdf-5dd6-436d-b45c-193f227dda24"
+                },
+                {
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "desayuno",
+                    "trabajador_id": "50a2b4b1-c3fe-4fe5-9bbe-b6976b7d71f3",
+                    "uuid_idempotente": "575706c6-d530-45c3-8114-51ac6afe6fbf",
+                    "fecha_hora": "2026-01-12T08:00:00-03:00"
+                },
+                {
+                    "fecha_hora": "2026-01-12T08:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "desayuno",
+                    "trabajador_id": "361004d3-9ab1-436c-a379-b5fd4384440b",
+                    "uuid_idempotente": "41301d4f-c430-4849-aa9f-e9fed87a6533"
+                },
+                {
+                    "tipo_consumo": "desayuno",
+                    "trabajador_id": "a35a1925-47f4-40fa-b9c8-9a22e300a64b",
+                    "uuid_idempotente": "026b15b0-d975-419d-b0aa-c34dab660dae",
+                    "fecha_hora": "2026-01-12T08:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38"
+                },
+                {
+                    "trabajador_id": "8ba986c7-2db4-4ba1-9ac4-5b6026313941",
+                    "uuid_idempotente": "3441596b-9d34-455d-b7c8-2d977e126000",
+                    "fecha_hora": "2026-01-12T08:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "desayuno"
+                },
+                {
+                    "fecha_hora": "2026-01-12T08:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "desayuno",
+                    "trabajador_id": "eb20fbbf-10f7-4113-8de4-5759ca143331",
+                    "uuid_idempotente": "61c0b373-a4b9-4490-afaa-94e78f70dd25"
+                },
+                {
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "desayuno",
+                    "trabajador_id": "54af9695-1e35-4745-be18-4ab44afca5e2",
+                    "uuid_idempotente": "fafed631-81d0-42a4-98b3-d32232b5221a",
+                    "fecha_hora": "2026-01-12T08:00:00-03:00"
+                },
+                {
+                    "trabajador_id": "6671e9d2-885b-4703-807a-8abd1a85d246",
+                    "uuid_idempotente": "86f37e8a-ae7e-419a-83a5-e6ac5790e1b3",
+                    "fecha_hora": "2026-01-12T08:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "desayuno"
+                },
+                {
+                    "fecha_hora": "2026-01-12T08:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "desayuno",
+                    "trabajador_id": "3abb80aa-1182-4dab-b567-5214cd5ca554",
+                    "uuid_idempotente": "c9d049a2-8330-4aad-b6cd-05329e2e1478"
+                },
+                {
+                    "fecha_hora": "2026-01-12T08:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "desayuno",
+                    "trabajador_id": "c7c5d77c-c5a6-42e7-b913-e30ef8db536d",
+                    "uuid_idempotente": "128a5ba2-1b36-4457-9b03-6371a55b0d87"
+                },
+                {
+                    "fecha_hora": "2026-01-12T08:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "desayuno",
+                    "trabajador_id": "6b739769-3443-4311-9c28-337313ba6f0f",
+                    "uuid_idempotente": "125f3506-449b-4f3a-a83a-2d7c541d0d6e"
+                },
+                {
+                    "uuid_idempotente": "5cecdcae-e376-48c1-b43a-af5b849d514f",
+                    "fecha_hora": "2026-01-12T08:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "desayuno",
+                    "trabajador_id": "4add7c03-a25e-4df9-89c5-411d0e2b0326"
+                },
+                {
+                    "fecha_hora": "2026-01-12T08:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "desayuno",
+                    "trabajador_id": "17d776c3-c72d-4490-9aa2-5582d1f8afb0",
+                    "uuid_idempotente": "c1620153-ade2-47bb-817e-9a945e43c287"
+                },
+                {
+                    "uuid_idempotente": "5523bb45-51a3-4a9b-8f35-8ab0e37f3341",
+                    "fecha_hora": "2026-01-12T08:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "desayuno",
+                    "trabajador_id": "6dc00267-169d-4f2d-aaa9-d06d24a68f74"
+                },
+                {
+                    "tipo_consumo": "desayuno",
+                    "trabajador_id": "642b08b2-7887-4281-b65b-bd6a53dfd26b",
+                    "uuid_idempotente": "ace75116-76a9-43ae-88a1-667e9d819c14",
+                    "fecha_hora": "2026-01-12T08:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38"
+                }
+            ],
+            [
+                {
+                    "trabajador_id": "89387bc3-4ab5-4dc3-a5e6-b877496cde1a",
+                    "uuid_idempotente": "9301606b-676a-44c3-a99e-88156e59a794",
+                    "fecha_hora": "2026-01-12T13:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "almuerzo"
+                },
+                {
+                    "fecha_hora": "2026-01-12T13:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "almuerzo",
+                    "trabajador_id": "c09a9ecc-c0e6-4c81-a848-7ac341c0054e",
+                    "uuid_idempotente": "a4b92996-6d5c-4354-a92b-128a0d945ffe"
+                },
+                {
+                    "fecha_hora": "2026-01-12T13:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "almuerzo",
+                    "trabajador_id": "3b9d321e-cf78-4f58-a6d2-09213a66ac49",
+                    "uuid_idempotente": "e70159bd-db66-4685-8619-f8ee195025d1"
+                },
+                {
+                    "uuid_idempotente": "9ef1e59e-5c08-4bb9-bd3c-b603ad7a328c",
+                    "fecha_hora": "2026-01-12T13:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "almuerzo",
+                    "trabajador_id": "a40fbed6-130b-443a-859b-7442cdeb4239"
+                },
+                {
+                    "uuid_idempotente": "5936d511-ca80-4dab-b70d-2bb03b41ba3f",
+                    "fecha_hora": "2026-01-12T13:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "almuerzo",
+                    "trabajador_id": "2ce812ba-bb8a-45e0-a645-d6310fd3bb89"
+                },
+                {
+                    "trabajador_id": "45815603-23e0-433e-acd7-4281b9369f8e",
+                    "uuid_idempotente": "1b28c3a5-4a65-417c-beca-03d2bb3fc517",
+                    "fecha_hora": "2026-01-12T13:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "almuerzo"
+                },
+                {
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "almuerzo",
+                    "trabajador_id": "8d00f674-19ba-4a40-9abd-324b92ba7c09",
+                    "uuid_idempotente": "27fe06cd-5d81-4e71-9043-56d36c4277b3",
+                    "fecha_hora": "2026-01-12T13:00:00-03:00"
+                },
+                {
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "almuerzo",
+                    "trabajador_id": "40c1c755-b324-469e-a890-e81c17cf3735",
+                    "uuid_idempotente": "9f3c4282-aacc-4c21-9323-a6f5aca97eb2",
+                    "fecha_hora": "2026-01-12T13:00:00-03:00"
+                },
+                {
+                    "fecha_hora": "2026-01-12T13:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "almuerzo",
+                    "trabajador_id": "06afd108-cd2f-40fa-bf8d-cd5d9e1bf708",
+                    "uuid_idempotente": "b3f7530d-3136-47c7-9971-d5b1ab5dd5a5"
+                },
+                {
+                    "fecha_hora": "2026-01-12T13:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "almuerzo",
+                    "trabajador_id": "df54c5a2-c20e-4db6-bb16-bd1c3684d91e",
+                    "uuid_idempotente": "b9ee226a-ce07-4fae-9665-76b3dbdff4bd"
+                },
+                {
+                    "tipo_consumo": "almuerzo",
+                    "trabajador_id": "cdbd6d01-f33f-43ed-90f9-0f9e409b5e1e",
+                    "uuid_idempotente": "271c07ca-3521-4320-ad6c-334c51002f6c",
+                    "fecha_hora": "2026-01-12T13:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38"
+                },
+                {
+                    "trabajador_id": "c48984f9-2a27-4208-a8b9-dc9095c8a1c6",
+                    "uuid_idempotente": "51631a4b-7a93-444b-80b2-bf6cc939d8c7",
+                    "fecha_hora": "2026-01-12T13:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "almuerzo"
+                },
+                {
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "almuerzo",
+                    "trabajador_id": "ec810248-c565-45b3-a5f3-2d13383dcd51",
+                    "uuid_idempotente": "391faea1-342a-46c5-afea-174726827adf",
+                    "fecha_hora": "2026-01-12T13:00:00-03:00"
+                },
+                {
+                    "trabajador_id": "c6ac85f3-8a56-449e-ae90-4c00a0d2a61e",
+                    "uuid_idempotente": "be705ee0-e90f-4f0c-88cd-7a5ffa3cdb38",
+                    "fecha_hora": "2026-01-12T13:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "almuerzo"
+                },
+                {
+                    "fecha_hora": "2026-01-12T13:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "almuerzo",
+                    "trabajador_id": "957816cc-af52-4c5a-b2e6-5f79714c5436",
+                    "uuid_idempotente": "0d56797b-4092-4fb3-aa3d-54b9679c38b6"
+                },
+                {
+                    "fecha_hora": "2026-01-12T13:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "almuerzo",
+                    "trabajador_id": "4cfc1c41-f4fd-48c5-acff-4118c5cc36c4",
+                    "uuid_idempotente": "0785cc15-8659-4527-b941-10457d7e74bb"
+                },
+                {
+                    "fecha_hora": "2026-01-12T13:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "almuerzo",
+                    "trabajador_id": "50a2b4b1-c3fe-4fe5-9bbe-b6976b7d71f3",
+                    "uuid_idempotente": "536ff662-6db7-4d7c-8a99-c0afd8eec67b"
+                },
+                {
+                    "fecha_hora": "2026-01-12T13:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "almuerzo",
+                    "trabajador_id": "361004d3-9ab1-436c-a379-b5fd4384440b",
+                    "uuid_idempotente": "b942a517-0af6-4502-9a20-a0105a1f096d"
+                },
+                {
+                    "fecha_hora": "2026-01-12T13:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "almuerzo",
+                    "trabajador_id": "a35a1925-47f4-40fa-b9c8-9a22e300a64b",
+                    "uuid_idempotente": "f58d4d85-a15a-4d7a-b7f5-ad6ace8e779a"
+                },
+                {
+                    "trabajador_id": "8ba986c7-2db4-4ba1-9ac4-5b6026313941",
+                    "uuid_idempotente": "697ed399-7564-455d-8daa-40457318d9be",
+                    "fecha_hora": "2026-01-12T13:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "almuerzo"
+                },
+                {
+                    "fecha_hora": "2026-01-12T13:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "almuerzo",
+                    "trabajador_id": "eb20fbbf-10f7-4113-8de4-5759ca143331",
+                    "uuid_idempotente": "0ed332dd-c66a-485a-a603-746a6090f571"
+                },
+                {
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "almuerzo",
+                    "trabajador_id": "54af9695-1e35-4745-be18-4ab44afca5e2",
+                    "uuid_idempotente": "062d468e-ecfb-435c-b604-03907b9b26b5",
+                    "fecha_hora": "2026-01-12T13:00:00-03:00"
+                },
+                {
+                    "uuid_idempotente": "667029e8-bf95-427d-ad03-2cea92f22705",
+                    "fecha_hora": "2026-01-12T13:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "almuerzo",
+                    "trabajador_id": "6671e9d2-885b-4703-807a-8abd1a85d246"
+                },
+                {
+                    "fecha_hora": "2026-01-12T13:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "almuerzo",
+                    "trabajador_id": "3abb80aa-1182-4dab-b567-5214cd5ca554",
+                    "uuid_idempotente": "35bdcfb2-4e51-44f8-a22c-20a618132eca"
+                },
+                {
+                    "trabajador_id": "c7c5d77c-c5a6-42e7-b913-e30ef8db536d",
+                    "uuid_idempotente": "c00d667d-2cc0-463b-a97f-30f1e5a71658",
+                    "fecha_hora": "2026-01-12T13:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "almuerzo"
+                },
+                {
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "almuerzo",
+                    "trabajador_id": "6b739769-3443-4311-9c28-337313ba6f0f",
+                    "uuid_idempotente": "ee6b81da-a355-4cbc-804a-6db6e79e1ac4",
+                    "fecha_hora": "2026-01-12T13:00:00-03:00"
+                },
+                {
+                    "uuid_idempotente": "98aa39b7-000e-44c8-9c83-13cd86103909",
+                    "fecha_hora": "2026-01-12T13:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "almuerzo",
+                    "trabajador_id": "4add7c03-a25e-4df9-89c5-411d0e2b0326"
+                },
+                {
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "almuerzo",
+                    "trabajador_id": "17d776c3-c72d-4490-9aa2-5582d1f8afb0",
+                    "uuid_idempotente": "b6c47e7d-941c-4045-96fa-ceedda4c813b",
+                    "fecha_hora": "2026-01-12T13:00:00-03:00"
+                },
+                {
+                    "uuid_idempotente": "60cee52b-9185-401e-9fde-b7cce5bab4b1",
+                    "fecha_hora": "2026-01-12T13:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "almuerzo",
+                    "trabajador_id": "6dc00267-169d-4f2d-aaa9-d06d24a68f74"
+                },
+                {
+                    "trabajador_id": "642b08b2-7887-4281-b65b-bd6a53dfd26b",
+                    "uuid_idempotente": "7cdccffb-514c-4174-b543-01c5eeb98069",
+                    "fecha_hora": "2026-01-12T13:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "almuerzo"
+                }
+            ],
+            [
+                {
+                    "fecha_hora": "2026-01-12T20:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "cena",
+                    "trabajador_id": "89387bc3-4ab5-4dc3-a5e6-b877496cde1a",
+                    "uuid_idempotente": "be4a6879-00c1-4405-8741-a2676a1e2a6e"
+                },
+                {
+                    "tipo_consumo": "cena",
+                    "trabajador_id": "c09a9ecc-c0e6-4c81-a848-7ac341c0054e",
+                    "uuid_idempotente": "33bf57e7-37a9-46c9-a705-8422ef590076",
+                    "fecha_hora": "2026-01-12T20:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38"
+                },
+                {
+                    "fecha_hora": "2026-01-12T20:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "cena",
+                    "trabajador_id": "3b9d321e-cf78-4f58-a6d2-09213a66ac49",
+                    "uuid_idempotente": "786d3b57-c549-4557-8303-0b23b9cf9e65"
+                },
+                {
+                    "uuid_idempotente": "7a248ded-1e82-43fd-b476-8d7de0a264a1",
+                    "fecha_hora": "2026-01-12T20:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "cena",
+                    "trabajador_id": "a40fbed6-130b-443a-859b-7442cdeb4239"
+                },
+                {
+                    "fecha_hora": "2026-01-12T20:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "cena",
+                    "trabajador_id": "2ce812ba-bb8a-45e0-a645-d6310fd3bb89",
+                    "uuid_idempotente": "9e4d9210-797c-4331-b258-177795e100df"
+                },
+                {
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "cena",
+                    "trabajador_id": "45815603-23e0-433e-acd7-4281b9369f8e",
+                    "uuid_idempotente": "eeca406c-ce46-4bfa-884b-462870dd90fb",
+                    "fecha_hora": "2026-01-12T20:00:00-03:00"
+                },
+                {
+                    "uuid_idempotente": "ea9fb5c4-f437-49bb-8586-d0bc9cd17d5a",
+                    "fecha_hora": "2026-01-12T20:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "cena",
+                    "trabajador_id": "8d00f674-19ba-4a40-9abd-324b92ba7c09"
+                },
+                {
+                    "fecha_hora": "2026-01-12T20:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "cena",
+                    "trabajador_id": "40c1c755-b324-469e-a890-e81c17cf3735",
+                    "uuid_idempotente": "3d6cb5b2-0a58-40b7-92c5-03888ac7f17d"
+                },
+                {
+                    "fecha_hora": "2026-01-12T20:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "cena",
+                    "trabajador_id": "06afd108-cd2f-40fa-bf8d-cd5d9e1bf708",
+                    "uuid_idempotente": "654932c4-b523-4bf9-bf94-406d935690ad"
+                },
+                {
+                    "trabajador_id": "df54c5a2-c20e-4db6-bb16-bd1c3684d91e",
+                    "uuid_idempotente": "d70e6c80-9de7-433f-b35b-0b5d8b0f2500",
+                    "fecha_hora": "2026-01-12T20:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "cena"
+                },
+                {
+                    "tipo_consumo": "cena",
+                    "trabajador_id": "cdbd6d01-f33f-43ed-90f9-0f9e409b5e1e",
+                    "uuid_idempotente": "312ebde1-01e0-4f93-b900-bbd4ef563dff",
+                    "fecha_hora": "2026-01-12T20:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38"
+                },
+                {
+                    "fecha_hora": "2026-01-12T20:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "cena",
+                    "trabajador_id": "c48984f9-2a27-4208-a8b9-dc9095c8a1c6",
+                    "uuid_idempotente": "b30c5d58-04bc-4cce-9f10-26a0f3f51eef"
+                },
+                {
+                    "fecha_hora": "2026-01-12T20:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "cena",
+                    "trabajador_id": "ec810248-c565-45b3-a5f3-2d13383dcd51",
+                    "uuid_idempotente": "6abc856b-c6d9-45af-bd33-fe40acb332a7"
+                },
+                {
+                    "fecha_hora": "2026-01-12T20:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "cena",
+                    "trabajador_id": "c6ac85f3-8a56-449e-ae90-4c00a0d2a61e",
+                    "uuid_idempotente": "186ca963-c93d-4959-9331-e1d636b09756"
+                },
+                {
+                    "fecha_hora": "2026-01-12T20:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "cena",
+                    "trabajador_id": "957816cc-af52-4c5a-b2e6-5f79714c5436",
+                    "uuid_idempotente": "98b7c6e0-a27a-46c8-8efe-b3481994d502"
+                },
+                {
+                    "trabajador_id": "4cfc1c41-f4fd-48c5-acff-4118c5cc36c4",
+                    "uuid_idempotente": "800581f9-6b30-4fc1-a9d5-5b11f6ae7caa",
+                    "fecha_hora": "2026-01-12T20:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "cena"
+                },
+                {
+                    "fecha_hora": "2026-01-12T20:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "cena",
+                    "trabajador_id": "50a2b4b1-c3fe-4fe5-9bbe-b6976b7d71f3",
+                    "uuid_idempotente": "7a96ec1e-33b3-4617-a915-3339544e9af3"
+                },
+                {
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "cena",
+                    "trabajador_id": "361004d3-9ab1-436c-a379-b5fd4384440b",
+                    "uuid_idempotente": "090b2d8d-81c3-4909-8059-538ff08026bd",
+                    "fecha_hora": "2026-01-12T20:00:00-03:00"
+                },
+                {
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "cena",
+                    "trabajador_id": "a35a1925-47f4-40fa-b9c8-9a22e300a64b",
+                    "uuid_idempotente": "af3db6ea-bc2b-46b7-a8a3-dde20ff6337f",
+                    "fecha_hora": "2026-01-12T20:00:00-03:00"
+                },
+                {
+                    "fecha_hora": "2026-01-12T20:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "cena",
+                    "trabajador_id": "8ba986c7-2db4-4ba1-9ac4-5b6026313941",
+                    "uuid_idempotente": "55c724fb-0d8e-4b53-ab7a-4ad377540872"
+                },
+                {
+                    "fecha_hora": "2026-01-12T20:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "cena",
+                    "trabajador_id": "eb20fbbf-10f7-4113-8de4-5759ca143331",
+                    "uuid_idempotente": "5e8cfe7e-416b-4208-87d6-31146ede362b"
+                },
+                {
+                    "fecha_hora": "2026-01-12T20:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "cena",
+                    "trabajador_id": "54af9695-1e35-4745-be18-4ab44afca5e2",
+                    "uuid_idempotente": "253deeef-21b2-488e-9803-4a066d85c03e"
+                },
+                {
+                    "trabajador_id": "6671e9d2-885b-4703-807a-8abd1a85d246",
+                    "uuid_idempotente": "bb0d41a0-c9fc-4edb-8d8d-63df25699fe9",
+                    "fecha_hora": "2026-01-12T20:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "cena"
+                },
+                {
+                    "fecha_hora": "2026-01-12T20:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "cena",
+                    "trabajador_id": "3abb80aa-1182-4dab-b567-5214cd5ca554",
+                    "uuid_idempotente": "ed66e0e9-f5cf-48ea-8323-89ae3388ac45"
+                },
+                {
+                    "fecha_hora": "2026-01-12T20:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "cena",
+                    "trabajador_id": "c7c5d77c-c5a6-42e7-b913-e30ef8db536d",
+                    "uuid_idempotente": "3aad9804-8d22-436c-aee4-8b11a0477a47"
+                },
+                {
+                    "uuid_idempotente": "194cfeb8-9b01-420c-8813-f8855f495fa6",
+                    "fecha_hora": "2026-01-12T20:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "cena",
+                    "trabajador_id": "6b739769-3443-4311-9c28-337313ba6f0f"
+                },
+                {
+                    "trabajador_id": "4add7c03-a25e-4df9-89c5-411d0e2b0326",
+                    "uuid_idempotente": "39d65971-4591-477a-a4a4-66e218cfd336",
+                    "fecha_hora": "2026-01-12T20:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "cena"
+                },
+                {
+                    "fecha_hora": "2026-01-12T20:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "cena",
+                    "trabajador_id": "17d776c3-c72d-4490-9aa2-5582d1f8afb0",
+                    "uuid_idempotente": "921ef07f-0204-404c-89d6-4bc6ab911a5f"
+                },
+                {
+                    "tipo_consumo": "cena",
+                    "trabajador_id": "6dc00267-169d-4f2d-aaa9-d06d24a68f74",
+                    "uuid_idempotente": "f43c23f6-ab5b-4fb4-ad54-c5ef3b686a71",
+                    "fecha_hora": "2026-01-12T20:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38"
+                },
+                {
+                    "fecha_hora": "2026-01-12T20:00:00-03:00",
+                    "registrado_por": "71a9817a-99e7-4e7b-8a1c-b35d2fda0f38",
+                    "tipo_consumo": "cena",
+                    "trabajador_id": "642b08b2-7887-4281-b65b-bd6a53dfd26b",
+                    "uuid_idempotente": "be44b72c-e1f9-4733-a461-e0210a364bfd"
+                }
+            ]
+        ],
+        "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJlOTg3MzZlMy0yYzM1LTQxYTgtYTNlZi03NDE2MDliNTUyOTUiLCJhdWQiOiJhdXRoZW50aWNhdGVkIiwiZXhwIjoxNzk3NjUyNTkxLCJpYXQiOjE3OTcwNDc3OTEsImVtYWlsIjoiYWRtaW4uZGVtb0BwZW5zaW9uLWxvY2FsLnRlc3QiLCJwaG9uZSI6IiIsImFwcF9tZXRhZGF0YSI6eyJwcm92aWRlciI6ImVtYWlsIiwicHJvdmlkZXJzIjpbImVtYWlsIl19LCJ1c2VyX21ldGFkYXRhIjp7Im5vbWJyZSI6IkFkbWluaXN0cmFkb3JhIChjdWVudGEgZGUgZGVtb3N0cmFjaW9uKSJ9LCJyb2xlIjoiYXV0aGVudGljYXRlZCIsImFhbCI6ImFhbDEiLCJhbXIiOlt7Im1ldGhvZCI6InBhc3N3b3JkIiwidGltZXN0YW1wIjoxNzk3MDQ3NzkxfV0sInNlc3Npb25faWQiOiIxMTEyODVmZC05NDNlLTRkNTMtOWQ2Yy1mMjZjOGE3MzMxZmYiLCJpc19hbm9ueW1vdXMiOmZhbHNlfQ.v94ZI2v5y7Pgipq4p9WsGcmcWxex8i-kcEm-xLcksOI",
+        "trabajadorIds": [
+            "89387bc3-4ab5-4dc3-a5e6-b877496cde1a",
+            "c09a9ecc-c0e6-4c81-a848-7ac341c0054e",
+            "3b9d321e-cf78-4f58-a6d2-09213a66ac49",
+            "a40fbed6-130b-443a-859b-7442cdeb4239",
+            "2ce812ba-bb8a-45e0-a645-d6310fd3bb89",
+            "45815603-23e0-433e-acd7-4281b9369f8e",
+            "8d00f674-19ba-4a40-9abd-324b92ba7c09",
+            "40c1c755-b324-469e-a890-e81c17cf3735",
+            "06afd108-cd2f-40fa-bf8d-cd5d9e1bf708",
+            "df54c5a2-c20e-4db6-bb16-bd1c3684d91e",
+            "cdbd6d01-f33f-43ed-90f9-0f9e409b5e1e",
+            "c48984f9-2a27-4208-a8b9-dc9095c8a1c6",
+            "ec810248-c565-45b3-a5f3-2d13383dcd51",
+            "c6ac85f3-8a56-449e-ae90-4c00a0d2a61e",
+            "957816cc-af52-4c5a-b2e6-5f79714c5436",
+            "4cfc1c41-f4fd-48c5-acff-4118c5cc36c4",
+            "50a2b4b1-c3fe-4fe5-9bbe-b6976b7d71f3",
+            "361004d3-9ab1-436c-a379-b5fd4384440b",
+            "a35a1925-47f4-40fa-b9c8-9a22e300a64b",
+            "8ba986c7-2db4-4ba1-9ac4-5b6026313941",
+            "eb20fbbf-10f7-4113-8de4-5759ca143331",
+            "54af9695-1e35-4745-be18-4ab44afca5e2",
+            "6671e9d2-885b-4703-807a-8abd1a85d246",
+            "3abb80aa-1182-4dab-b567-5214cd5ca554",
+            "c7c5d77c-c5a6-42e7-b913-e30ef8db536d",
+            "6b739769-3443-4311-9c28-337313ba6f0f",
+            "4add7c03-a25e-4df9-89c5-411d0e2b0326",
+            "17d776c3-c72d-4490-9aa2-5582d1f8afb0",
+            "6dc00267-169d-4f2d-aaa9-d06d24a68f74",
+            "642b08b2-7887-4281-b65b-bd6a53dfd26b"
+        ]
+    },
+    "root_group": {
+        "name": "",
+        "path": "",
+        "id": "d41d8cd98f00b204e9800998ecf8427e",
+        "groups": {
+            "setup": {
+                "checks": {
+                    "login correcto en setup": {
+                        "passes": 1,
+                        "fails": 0,
+                        "name": "login correcto en setup",
+                        "path": "::setup::login correcto en setup",
+                        "id": "64c3c8b16fd8dc102a473c61af437a8f"
+                    },
+                    "setup usuario demo 200": {
+                        "id": "4dedf998a89e1370c327cd6c96b2f141",
+                        "passes": 1,
+                        "fails": 0,
+                        "name": "setup usuario demo 200",
+                        "path": "::setup::setup usuario demo 200"
+                    }
+                },
+                "name": "setup",
+                "path": "::setup",
+                "id": "5c0f8025f7e0b6654089e5b00e950f1a",
+                "groups": {}
+            },
+            "teardown": {
+                "name": "teardown",
+                "path": "::teardown",
+                "id": "a8a9942382e8ffe2e56ef29e664b8229",
+                "groups": {},
+                "checks": {
+                    "verificacion BD 270 filas exactas sin duplicados": {
+                        "name": "verificacion BD 270 filas exactas sin duplicados",
+                        "path": "::teardown::verificacion BD 270 filas exactas sin duplicados",
+                        "id": "5b422912935109719e80999c52eed425",
+                        "passes": 1,
+                        "fails": 0
+                    }
+                }
+            }
+        },
+        "checks": {
+            "fase 1 lote 30 filas ok (200/201)": {
+                "name": "fase 1 lote 30 filas ok (200/201)",
+                "path": "::fase 1 lote 30 filas ok (200/201)",
+                "id": "d2ecfa95e732f5521c362775b0a1839d",
+                "passes": 9,
+                "fails": 0
+            },
+            "fase 2 reenvio idempotente ok (200/201)": {
+                "path": "::fase 2 reenvio idempotente ok (200/201)",
+                "id": "e9f309c63f752f5b36f718275abdc70c",
+                "passes": 9,
+                "fails": 0,
+                "name": "fase 2 reenvio idempotente ok (200/201)"
+            }
+        }
+    }
+}
