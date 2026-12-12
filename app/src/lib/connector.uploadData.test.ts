@@ -433,4 +433,42 @@ describe("SupabaseConnector.uploadData — Paquete A (A1 sesión + A2 reenvío i
     expect(execute).not.toHaveBeenCalled();
     notificarSesionBloqueadaSync(false);
   });
+
+  it("TRANSITORIO (0050): descarta referencia_cliente al subir un PUT encolado de venta_particular", async () => {
+    throwOnError.mockResolvedValueOnce(undefined);
+
+    const crud = [
+      {
+        table: "venta_particular",
+        op: UpdateType.PUT,
+        id: "vp-legacy-1",
+        opData: {
+          tipo_comida: "almuerzo",
+          cantidad: 2,
+          monto_unitario: 7000,
+          producto_extra_id: null,
+          referencia_cliente: "Pieza 3",
+          registrado_por: "admin-1",
+          uuid_idempotente: "u-vp-1"
+        }
+      }
+    ];
+    const { database, complete } = crearDatabaseFake(crud);
+
+    await new SupabaseConnector().uploadData(database as any);
+
+    expect(from).toHaveBeenCalledWith("venta_particular");
+    expect(upsert).toHaveBeenCalledTimes(1);
+    const [payload] = upsert.mock.calls[0] as unknown as [Record<string, unknown>];
+    expect(payload).not.toHaveProperty("referencia_cliente");
+    expect(payload).toMatchObject({
+      id: "vp-legacy-1",
+      tipo_comida: "almuerzo",
+      cantidad: 2,
+      monto_unitario: 7000,
+      registrado_por: "admin-1",
+      uuid_idempotente: "u-vp-1"
+    });
+    expect(complete).toHaveBeenCalledTimes(1);
+  });
 });

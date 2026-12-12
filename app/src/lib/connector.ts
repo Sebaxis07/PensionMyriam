@@ -371,9 +371,17 @@ export class SupabaseConnector implements PowerSyncBackendConnector {
                 }
               }
 
+              // TRANSITORIO (migración 0050): descartar `referencia_cliente` si quedó
+              // en una operación previamente encolada en SQLite local (ej. tests de
+              // persistencia) para evitar PGRST204 tras eliminar la columna en Postgres.
+              const datosPut =
+                op.table === "venta_particular" && op.opData && "referencia_cliente" in op.opData
+                  ? (({ referencia_cliente: _descartada, ...resto }) => resto)(op.opData)
+                  : (op.opData ?? {});
+
               const usarIgnoreDuplicates = TABLAS_PUT_IGNORAR_DUPLICADOS.has(op.table);
               await table
-                .upsert(pk === "id" ? { ...(op.opData ?? {}), id: op.id } : { ...(op.opData ?? {}) }, {
+                .upsert(pk === "id" ? { ...datosPut, id: op.id } : { ...datosPut }, {
                   onConflict: pk,
                   ...(usarIgnoreDuplicates ? { ignoreDuplicates: true } : {})
                 })

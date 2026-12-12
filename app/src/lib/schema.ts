@@ -476,14 +476,13 @@ const declaracion_sin_compras = new Table({
   created_at: column.text
 });
 
-// Migración 0048: registro inmutable (append-only) de comidas vendidas al
-// paso a público general / turistas. Sin datos personales.
+// Migración 0048 y 0050: registro inmutable (append-only) de comidas vendidas al
+// paso a público general / turistas. No guarda datos del cliente.
 const venta_particular = new Table({
   tipo_comida: column.text, // desayuno | almuerzo | cena | colacion
   cantidad: column.integer,
   monto_unitario: column.real,
   producto_extra_id: column.text,
-  referencia_cliente: column.text,
   fecha_hora: column.text,
   registrado_por: column.text,
   uuid_idempotente: column.text,

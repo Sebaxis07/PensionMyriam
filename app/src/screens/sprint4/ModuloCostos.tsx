@@ -169,9 +169,8 @@ export function ModuloCostos({ usuarioId, onIrAConteo }: ModuloCostosProps) {
     if (!q) return ventasTuristas;
     return ventasTuristas.filter((v) => {
       const nombreComida = (SERVICIOS_INFO[v.tipo_comida]?.nombreCorto ?? v.tipo_comida).toLowerCase();
-      const ref = (v.referencia_cliente || "turista al paso").toLowerCase();
       const prod = (v.producto_nombre || "").toLowerCase();
-      return nombreComida.includes(q) || ref.includes(q) || prod.includes(q);
+      return nombreComida.includes(q) || prod.includes(q);
     });
   }, [ventasTuristas, busqueda]);
 
@@ -552,7 +551,7 @@ export function ModuloCostos({ usuarioId, onIrAConteo }: ModuloCostosProps) {
                   subVistaHistorial === "compras"
                     ? "Buscar compra por producto…"
                     : subVistaHistorial === "turistas"
-                      ? "Buscar por turista, pieza o comida…"
+                      ? "Buscar por comida o producto extra…"
                       : "Buscar producto…"
                 }
                 className="w-full min-h-12 rounded-2xl border border-brand-border bg-white pl-10 pr-10 py-2.5 text-base text-brand-ink placeholder:text-stone-400 focus:border-brand-terracotta focus:outline-none focus:ring-2 focus:ring-brand-terracotta/20"
@@ -794,12 +793,11 @@ export function ModuloCostos({ usuarioId, onIrAConteo }: ModuloCostosProps) {
                                 estaAnulada ? "line-through" : ""
                               }`}
                             >
-                              {v.referencia_cliente || "Turista al paso"}
+                              {v.cantidad} × {nombreComida}
+                              {v.producto_nombre ? ` (${v.producto_nombre})` : ""}
                             </p>
                             <p className="text-xs font-semibold text-brand-ink/85">
-                              {v.cantidad} × {nombreComida}
-                              {v.producto_nombre ? ` (${v.producto_nombre})` : ""} · $
-                              {Math.round(v.monto_unitario).toLocaleString("es-CL")} c/u
+                              ${Math.round(v.monto_unitario).toLocaleString("es-CL")} c/u
                             </p>
                             <p className="text-xs text-brand-muted">
                               {formatearFechaHoraSantiago(v.fecha_hora)}
