@@ -1,0 +1,58 @@
+﻿ENTORNO: Docker local, NO es un Droplet de DigitalOcean
+Comando: k6 run --summary-export pruebas-carga/resultados/2026-12-12_local/cp15-lectura-summary.json -e BASE_URL=http://localhost:8080 pruebas-carga/cp15-rafaga-270-filas.js
+=== SALIDA K6 CP-15 (LECTURA) ===
+
+
+         /\      Grafana   /‾‾/  
+    /\  /  \     |\  __   /  /   
+   /  \/    \    | |/ /  /   ‾‾\ 
+  /          \   |   (  |  (‾)  |
+ / __________ \  |_|\_\  \_____/ 
+
+
+     execution: local
+        script: pruebas-carga/cp15-rafaga-270-filas.js
+        output: -
+
+     scenarios: (100.00%) 1 scenario, 10 max VUs, 1m30s max duration (incl. graceful stop):
+              * rafaga_270: 270 iterations shared among 10 VUs (maxDuration: 1m0s, gracefulStop: 30s)
+
+
+
+  █ THRESHOLDS 
+
+    http_req_duration
+    ✓ 'p(95)<1000' p(95)=28.96ms
+
+    http_req_failed
+    ✓ 'rate==0' rate=0.00%
+
+
+  █ TOTAL RESULTS 
+
+    checks_total.......: 271     411.365216/s
+    checks_succeeded...: 100.00% 271 out of 271
+    checks_failed......: 0.00%   0 out of 271
+
+    ✓ login correcto en setup
+    ✓ consulta 270 filas 200
+
+    HTTP
+    http_req_duration..............: avg=22.71ms min=14.3ms  med=22.15ms max=43.77ms p(90)=27.33ms p(95)=28.96ms
+      { expected_response:true }...: avg=22.71ms min=14.3ms  med=22.15ms max=43.77ms p(90)=27.33ms p(95)=28.96ms
+    http_req_failed................: 0.00%  0 out of 271
+    http_reqs......................: 271    411.365216/s
+
+    EXECUTION
+    iteration_duration.............: avg=22.9ms  min=14.84ms med=22.46ms max=43.84ms p(90)=27.58ms p(95)=29.21ms
+    iterations.....................: 270    409.847264/s
+
+    NETWORK
+    data_received..................: 11 MB  17 MB/s
+    data_sent......................: 232 kB 352 kB/s
+
+
+
+
+running (0m00.7s), 00/10 VUs, 270 complete and 0 interrupted iterations
+rafaga_270 ✓ [ 100% ] 10 VUs  0m00.6s/1m0s  270/270 shared iters
