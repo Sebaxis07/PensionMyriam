@@ -8,7 +8,12 @@ vi.mock("../../lib/powersync", () => ({
   }
 }));
 
-import { registrarVentaParticular, anularVentaParticular } from "./ventaParticular";
+import {
+  registrarVentaParticular,
+  anularVentaParticular,
+  calcularDesdePeriodoVP,
+  resumirHistorialVentasParticulares
+} from "./ventaParticular";
 
 const USER_ID = "11111111-1111-4111-8111-111111111111";
 const PROD_ID = "22222222-2222-4222-8222-222222222222";
@@ -91,5 +96,57 @@ describe("ventaParticular", () => {
     expect(sql).toContain("venta_corregida_id");
     expect(params[8]).toBe(VENTA_ID);
     expect(params[9]).toBe("Toque accidental");
+  });
+
+  it("calcula correctamente los rangos del historial y resume platos y montos excluyendo anuladas", () => {
+    expect(calcularDesdePeriodoVP("todo", "2026-12-12")).toBeNull();
+    expect(calcularDesdePeriodoVP("hoy", "2026-12-12")).toBe("2026-12-12T03:00:00.000Z");
+    expect(calcularDesdePeriodoVP("7dias", "2026-12-12")).toBe("2026-12-06T03:00:00.000Z");
+    expect(calcularDesdePeriodoVP("mes", "2026-12-12")).toBe("2026-12-01T03:00:00.000Z");
+
+    const resumen = resumirHistorialVentasParticulares([
+      {
+        id: "1",
+        tipo_comida: "desayuno",
+        cantidad: 2,
+        monto_unitario: 4500,
+        producto_extra_id: null,
+        fecha_hora: "2026-12-12T12:00:00.000Z",
+        registrado_por: USER_ID,
+        anulada: 0,
+        motivo_anulacion: null,
+        anulada_en: null
+      },
+      {
+        id: "2",
+        tipo_comida: "cena",
+        cantidad: 1,
+        monto_unitario: 15000,
+        producto_extra_id: null,
+        fecha_hora: "2026-12-12T23:00:00.000Z",
+        registrado_por: USER_ID,
+        anulada: 0,
+        motivo_anulacion: null,
+        anulada_en: null
+      },
+      {
+        id: "3",
+        tipo_comida: "almuerzo",
+        cantidad: 3,
+        monto_unitario: 7000,
+        producto_extra_id: null,
+        fecha_hora: "2026-12-12T16:00:00.000Z",
+        registrado_por: USER_ID,
+        anulada: 1,
+        motivo_anulacion: "Error de toque",
+        anulada_en: "2026-12-12T16:05:00.000Z"
+      }
+    ]);
+
+    expect(resumen).toEqual({
+      totalPlatosVigentes: 3,
+      totalMontoVigentes: 24000,
+      totalAnuladas: 1
+    });
   });
 });

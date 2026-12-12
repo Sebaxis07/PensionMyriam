@@ -2,7 +2,13 @@ import { useMemo } from "react";
 import { z } from "zod";
 import { useQuery } from "@powersync/react";
 import { powersync } from "../../lib/powersync";
-import { rangoHoySantiagoUTC, sqlFechaHoraNormalizada } from "../../lib/fechaNegocio";
+import {
+  fechaHoySantiago,
+  inicioDiaSantiagoUTC,
+  rangoHoySantiagoUTC,
+  sqlFechaHoraNormalizada,
+  sumarDiasYMD
+} from "../../lib/fechaNegocio";
 
 export const TIPOS_VENTA_PARTICULAR = ["desayuno", "almuerzo", "cena", "colacion"] as const;
 export type TipoVentaParticular = (typeof TIPOS_VENTA_PARTICULAR)[number];
@@ -153,4 +159,88 @@ export function useVentasParticularesHoy() {
   );
 
   return { ventas, totalPlatos, totalMonto };
+}
+
+export type FiltroPeriodoHistorialVP = "hoy" | "7dias" | "mes" | "todo";
+
+export interface VentaParticularHistorialRow extends VentaParticularRow {
+  anulada: number; // 0 | 1 en SQLite
+  motivo_anulacion: string | null;
+  anulada_en: string | null;
+}
+
+export function calcularDesdePeriodoVP(filtro: FiltroPeriodoHistorialVP, hoyYMD?: string): string | null {
+  const hoy = hoyYMD ?? fechaHoySantiago();
+  if (filtro === "todo") return null;
+  if (filtro === "hoy") return inicioDiaSantiagoUTC(hoy).toISOString();
+  if (filtro === "7dias") return inicioDiaSantiagoUTC(sumarDiasYMD(hoy, -6)).toISOString();
+  // "mes": desde el día 1 del mes actual en America/Santiago
+  const primerDiaMes = `${hoy.slice(0, 7)}-01`;
+  return inicioDiaSantiagoUTC(primerDiaMes).toISOString();
+}
+
+export function resumirHistorialVentasParticulares(filas: ReadonlyArray<VentaParticularHistorialRow>) {
+  let totalPlatosVigentes = 0;
+  let totalMontoVigentes = 0;
+  let totalAnuladas = 0;
+
+  for (const v of filas) {
+    if (Number(v.anulada) === 1) {
+      totalAnuladas += 1;
+    } else {
+      const cant = Number(v.cantidad || 0);
+      const precio = Number(v.monto_unitario || 0);
+      totalPlatosVigentes += cant;
+      totalMontoVigentes += cant * precio;
+    }
+  }
+
+  return { totalPlatosVigentes, totalMontoVigentes, totalAnuladas };
+}
+
+/**
+ * Historial completo de ventas particulares / al paso (turistas y público general),
+ * con fecha, hora, tipo de comida, cantidad, precio unitario, total y estado
+ * (vigente o anulada con su motivo). Funciona 100% offline desde SQLite local.
+ */
+export function useHistorialVentasParticulares(filtro: FiltroPeriodoHistorialVP) {
+  const desdeIso = useMemo(() => calcularDesdePeriodoVP(filtro), [filtro]);
+
+  const sql = desdeIso
+    ? `select vp.id, vp.tipo_comida, vp.cantidad, vp.monto_unitario,
+              vp.producto_extra_id, pe.nombre as producto_nombre,
+              vp.fecha_hora, vp.registrado_por,
+              case when an.id is not null then 1 else 0 end as anulada,
+              an.justificacion_correccion as motivo_anulacion,
+              an.fecha_hora as anulada_en
+         from venta_particular vp
+         left join producto_extra pe on pe.id = vp.producto_extra_id
+         left join venta_particular an on an.venta_corregida_id = vp.id
+        where vp.venta_corregida_id is null
+          and ${sqlFechaHoraNormalizada("vp.fecha_hora")} >= ${sqlFechaHoraNormalizada("?")}
+        order by vp.fecha_hora desc
+        limit 200`
+    : `select vp.id, vp.tipo_comida, vp.cantidad, vp.monto_unitario,
+              vp.producto_extra_id, pe.nombre as producto_nombre,
+              vp.fecha_hora, vp.registrado_por,
+              case when an.id is not null then 1 else 0 end as anulada,
+              an.justificacion_correccion as motivo_anulacion,
+              an.fecha_hora as anulada_en
+         from venta_particular vp
+         left join producto_extra pe on pe.id = vp.producto_extra_id
+         left join venta_particular an on an.venta_corregida_id = vp.id
+        where vp.venta_corregida_id is null
+        order by vp.fecha_hora desc
+        limit 200`;
+
+  const params = useMemo(() => (desdeIso ? [desdeIso] : []), [desdeIso]);
+  const { data: filas } = useQuery<VentaParticularHistorialRow>(sql, params);
+
+  const ventas = filas ?? [];
+  const resumen = useMemo(() => resumirHistorialVentasParticulares(ventas), [ventas]);
+
+  return {
+    ventas,
+    ...resumen
+  };
 }

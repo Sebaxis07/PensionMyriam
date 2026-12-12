@@ -4,7 +4,9 @@ import { AvisoInterfaz, describirErrorUi } from "../../components/MensajeInterfa
 import {
   anularVentaParticular,
   registrarVentaParticular,
+  useHistorialVentasParticulares,
   useVentasParticularesHoy,
+  type FiltroPeriodoHistorialVP,
   type TipoVentaParticular,
   type VentaParticularRow
 } from "../../features/consumo/ventaParticular";
@@ -20,13 +22,20 @@ function formatearPesos(monto: number): string {
   return `$${Math.round(monto).toLocaleString("es-CL")}`;
 }
 
-function formatearHora(iso: string): string {
+function formatearFechaHora(iso: string): string {
   try {
-    return new Date(iso).toLocaleTimeString("es-CL", {
+    const fecha = new Date(iso);
+    const dia = fecha.toLocaleDateString("es-CL", {
+      day: "2-digit",
+      month: "2-digit",
+      timeZone: "America/Santiago"
+    });
+    const hora = fecha.toLocaleTimeString("es-CL", {
       hour: "2-digit",
       minute: "2-digit",
       timeZone: "America/Santiago"
     });
+    return `${dia} · ${hora}`;
   } catch {
     return "";
   }
@@ -37,7 +46,14 @@ type OpcionModal = "desayuno" | "almuerzo" | "cena" | "cena_especial" | "colacio
 export function TarjetaVentaParticular({ usuarioId }: { usuarioId: string }) {
   const { config } = useConfigPension();
   const productosExtra = useProductosExtra();
-  const { ventas, totalPlatos, totalMonto } = useVentasParticularesHoy();
+  const { totalPlatos, totalMonto } = useVentasParticularesHoy();
+  const [filtroHistorial, setFiltroHistorial] = useState<FiltroPeriodoHistorialVP>("hoy");
+  const {
+    ventas: ventasHistorial,
+    totalPlatosVigentes,
+    totalMontoVigentes,
+    totalAnuladas
+  } = useHistorialVentasParticulares(filtroHistorial);
 
   const precios = useMemo(
     () => ({
@@ -182,15 +198,15 @@ export function TarjetaVentaParticular({ usuarioId }: { usuarioId: string }) {
             </p>
           </div>
         </div>
-        {totalPlatos > 0 && (
-          <button
-            type="button"
-            onClick={() => setHistorialAbierto(true)}
-            className="shrink-0 rounded-full border border-brand-border bg-white px-3 py-1.5 text-xs font-bold text-brand-ink hover:border-brand-terracotta"
-          >
-            Hoy: {totalPlatos} · {formatearPesos(totalMonto)}
-          </button>
-        )}
+        <button
+          type="button"
+          onClick={() => setHistorialAbierto(true)}
+          className="shrink-0 rounded-full border border-brand-border bg-white px-3 py-1.5 text-xs font-bold text-brand-ink hover:border-brand-terracotta"
+        >
+          {totalPlatos > 0
+            ? `Hoy: ${totalPlatos} · ${formatearPesos(totalMonto)}`
+            : "Ver historial"}
+        </button>
       </div>
 
       <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
@@ -374,47 +390,129 @@ export function TarjetaVentaParticular({ usuarioId }: { usuarioId: string }) {
       </Dialogo>
       )}
 
-      {/* Modal de historial del día y anulación inmutable */}
+      {/* Modal de historial (Hoy / 7 días / Este mes / Todo) y anulación inmutable */}
       {historialAbierto && (
       <Dialogo
         onCerrar={() => {
           setHistorialAbierto(false);
           setVentaAAnular(null);
         }}
-        titulo={`Ventas al paso de hoy (${totalPlatos})`}
+        titulo="Historial de comidas al paso"
         className="w-full max-w-md rounded-3xl bg-brand-card p-5 shadow-xl"
       >
-        <div className="space-y-2.5">
-          {ventas.length === 0 ? (
-            <p className="text-sm text-brand-muted">No hay ventas particulares vigentes hoy.</p>
-          ) : (
-            ventas.map((v) => (
-              <div
-                key={v.id}
-                className="flex items-center justify-between gap-2 rounded-2xl border border-brand-border bg-white p-3"
-              >
-                <div className="min-w-0">
-                  <p className="text-sm font-bold text-brand-ink">
-                    {v.cantidad} × {SERVICIOS_INFO[v.tipo_comida]?.nombreCorto ?? v.tipo_comida}
-                    {v.producto_nombre ? ` (${v.producto_nombre})` : ""}
-                  </p>
-                  <p className="text-xs text-brand-muted">
-                    {formatearHora(v.fecha_hora)} · {formatearPesos(v.cantidad * v.monto_unitario)}
-                  </p>
-                </div>
+        <div className="space-y-3">
+          <div className="grid grid-cols-4 gap-1.5">
+            {(
+              [
+                { id: "hoy", label: "Hoy" },
+                { id: "7dias", label: "7 días" },
+                { id: "mes", label: "Mes" },
+                { id: "todo", label: "Todo" }
+              ] as const
+            ).map((f) => {
+              const activo = filtroHistorial === f.id;
+              return (
                 <button
+                  key={f.id}
                   type="button"
                   onClick={() => {
-                    setVentaAAnular(v);
-                    setMotivoAnulacion("Error de toque");
+                    setFiltroHistorial(f.id);
+                    setVentaAAnular(null);
                   }}
-                  className="shrink-0 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-bold text-rose-700 hover:bg-rose-100"
+                  className={`min-h-10 rounded-xl border text-xs font-extrabold transition ${
+                    activo
+                      ? "border-brand-terracotta bg-brand-terracotta text-white"
+                      : "border-brand-border bg-white text-brand-ink hover:border-brand-terracotta/60"
+                  }`}
                 >
-                  Anular
+                  {f.label}
                 </button>
-              </div>
-            ))
-          )}
+              );
+            })}
+          </div>
+
+          <div className="flex items-center justify-between rounded-2xl border border-brand-border/80 bg-brand-sand/40 px-3.5 py-2.5">
+            <div>
+              <p className="text-[11px] font-bold uppercase tracking-wide text-brand-muted">
+                Platos servidos
+              </p>
+              <p className="font-display text-lg font-black text-brand-ink">
+                {totalPlatosVigentes}
+                {totalAnuladas > 0 ? (
+                  <span className="ml-1.5 text-xs font-semibold text-brand-muted">
+                    ({totalAnuladas} {totalAnuladas === 1 ? "anulada" : "anuladas"})
+                  </span>
+                ) : null}
+              </p>
+            </div>
+            <div className="text-right">
+              <p className="text-[11px] font-bold uppercase tracking-wide text-brand-muted">
+                Total cobrado
+              </p>
+              <p className="font-display text-lg font-black text-brand-terracotta-deep">
+                {formatearPesos(totalMontoVigentes)}
+              </p>
+            </div>
+          </div>
+
+          <div className="max-h-72 space-y-2 overflow-y-auto pr-0.5">
+            {ventasHistorial.length === 0 ? (
+              <p className="rounded-2xl border border-dashed border-brand-border bg-white p-4 text-center text-sm text-brand-muted">
+                No hay comidas al paso registradas en este período.
+              </p>
+            ) : (
+              ventasHistorial.map((v) => {
+                const estaAnulada = Number(v.anulada) === 1;
+                const subtotal = Number(v.cantidad || 0) * Number(v.monto_unitario || 0);
+                return (
+                  <div
+                    key={v.id}
+                    className={`flex items-center justify-between gap-2 rounded-2xl border p-3 ${
+                      estaAnulada
+                        ? "border-stone-200 bg-stone-50/80 opacity-75"
+                        : "border-brand-border bg-white"
+                    }`}
+                  >
+                    <div className="min-w-0">
+                      <p
+                        className={`text-sm font-bold text-brand-ink ${
+                          estaAnulada ? "line-through" : ""
+                        }`}
+                      >
+                        {v.cantidad} × {SERVICIOS_INFO[v.tipo_comida]?.nombreCorto ?? v.tipo_comida}
+                        {v.producto_nombre ? ` (${v.producto_nombre})` : ""}
+                      </p>
+                      <p className="text-xs text-brand-muted">
+                        {formatearFechaHora(v.fecha_hora)} · {formatearPesos(v.monto_unitario)} c/u ·{" "}
+                        <strong className="text-brand-ink">{formatearPesos(subtotal)}</strong>
+                      </p>
+                      {estaAnulada && (
+                        <p className="mt-0.5 text-[11px] font-semibold text-rose-700">
+                          Anulada{v.motivo_anulacion ? `: ${v.motivo_anulacion}` : ""}
+                        </p>
+                      )}
+                    </div>
+                    {estaAnulada ? (
+                      <span className="shrink-0 rounded-full bg-stone-200 px-2.5 py-1 text-[11px] font-bold text-stone-700">
+                        Anulada
+                      </span>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setVentaAAnular(v);
+                          setMotivoAnulacion("Error de toque");
+                        }}
+                        className="shrink-0 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-bold text-rose-700 hover:bg-rose-100"
+                      >
+                        Anular
+                      </button>
+                    )}
+                  </div>
+                );
+              })
+            )}
+          </div>
 
           {ventaAAnular && (
             <div className="mt-3 rounded-2xl border border-rose-200 bg-rose-50/70 p-3 space-y-2">
