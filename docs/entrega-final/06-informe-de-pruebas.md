@@ -30,7 +30,7 @@
 | **Pruebas cliente (Vitest)** | `cd app && npx vitest run` | **69 archivos / 481 pruebas** | **Aprobada** | 481 aprobadas, 0 fallidas. Incluye `aislamientoFinanciero.test.ts` y `CierreMensualModal.test.tsx`. |
 | **Base de datos (pgTAP)** | `bash db/dev-run.sh` (47 migraciones x2 + 46 suites) | **46 archivos / 438 aserciones** | **Aprobada** | 46 verdes, 0 con rojas, 0 abortados (`EXIT=0`). `dev-run.sh` detecta `not ok` y errores de plan TAP. |
 | **E2E y Offline (Playwright)** | `npm run test:e2e` | 15 archivos `e2e/*.spec.ts` | **No ejecutada** *(en esta sesión)* | Requiere stack Docker Compose levantado sobre BD limpia. |
-| **Carga y memoria (k6 / bash)** | `pruebas-carga/cp14..cp16` | 3 scripts + colección Postman | **No ejecutada** | `k6` no instalado en esta sesión. |
+| **Carga y memoria (k6 / bash)** | `pruebas-carga/cp14..cp16` y `cp14w..cp15w` | 5 scripts + colección Postman | **Ejecutada en entorno local el 2026-12-12, no es un Droplet** | Lectura y escritura aprobadas en Docker local con evidencia en [`pruebas-carga/resultados/2026-12-12_local/`](../../pruebas-carga/resultados/2026-12-12_local/RESUMEN.txt). Prueba en Droplet real de 1 GiB sigue pendiente. |
 | **Integración Continua (GitHub Actions)** | [`.github/workflows/verificacion.yml`](../../.github/workflows/verificacion.yml) | 3 jobs (`cliente`, `base-de-datos`, `extremo-a-extremo`) | **Pendiente** | Archivo versionado; pendiente de corrida en GitHub al subir la rama final. |
 
 ### 1.2 Resultados históricos conservados (Auditoría 30/11/2026 — previos al cierre de `0037`)
@@ -92,12 +92,14 @@ El repositorio entrega los artefactos reproducibles en [`pruebas-carga/`](../../
 
 | Prueba | Script | Objetivo / Umbral | Estado actual |
 |---|---|---|---|
-| **CP-14** | `cp14-carga-30-vus.js` | 30 usuarios virtuales concurrentes durante 30 s (`p(95) < 500 ms`, 0% errores) | **No ejecutada** |
-| **CP-15** | `cp15-rafaga-270-filas.js` | Ráfaga de 270 lecturas sobre `v_consumo_vigente` (`p(95) < 1000 ms`, 0% errores) | **No ejecutada** |
-| **CP-16** | `cp16-memoria-bajo-carga.sh` | Captura `docker stats` segundo a segundo y verifica `OOMKilled=false` | **No ejecutada** |
+| **CP-14 (lectura)** | `cp14-carga-30-vus.js` | 30 usuarios virtuales concurrentes durante 30 s (`p(95) < 500 ms`, 0% errores en script: `p(95) < 2.000 ms`, `< 1%` en informe) | **Ejecutada en entorno local el 2026-12-12, no es un Droplet** (`p95 = 10,00 ms`, `0,00%` errores en [`2026-12-12_local/`](../../pruebas-carga/resultados/2026-12-12_local/RESUMEN.txt)) |
+| **CP-14w (escritura)** | `cp14w-escritura-30-vus.js` | 30 usuarios virtuales x 3 iteraciones: 90 inserciones reales en `consumo` (`p(95) < 2.000 ms`, `< 1%` errores) | **Ejecutada en entorno local el 2026-12-12, no es un Droplet** (`p95 = 161,87 ms`, `0,00%` errores, 90 filas en [`2026-12-12_local/escritura/`](../../pruebas-carga/resultados/2026-12-12_local/escritura/verificacion-bd-escritura.txt)) |
+| **CP-15 (lectura)** | `cp15-rafaga-270-filas.js` | Ráfaga de 270 lecturas sobre `v_consumo_vigente` (`p(95) < 1.000 ms`, 0% errores en script: `p(95) < 2.000 ms`, `< 1%` en informe) | **Ejecutada en entorno local el 2026-12-12, no es un Droplet** (`p95 = 28,97 ms`, `0,00%` errores en [`2026-12-12_local/`](../../pruebas-carga/resultados/2026-12-12_local/RESUMEN.txt)) |
+| **CP-15w (escritura)** | `cp15w-rafaga-270-escrituras.js` | 270 inserciones en 9 lotes de 30 sin pausa más reenvío idempotente (`p(95) < 2.000 ms`, `< 1%` errores, 0 duplicados) | **Ejecutada en entorno local el 2026-12-12, no es un Droplet** (`p95 = 16,60 ms`, `0,00%` errores, 270 filas exactas sin duplicados en [`2026-12-12_local/escritura/`](../../pruebas-carga/resultados/2026-12-12_local/escritura/verificacion-bd-escritura.txt)) |
+| **CP-16 (memoria)** | `cp16-memoria-bajo-carga.sh` | Captura `docker stats`, `free`, `vmstat 2` y `OOMKilled=false` durante lectura y durante escritura con `pg_dump` en `respaldo` | **Ejecutada en entorno local el 2026-12-12, no es un Droplet** (pico simultáneo 415,48 MiB en lectura y 412,76 MiB en escritura con `respaldo` en 5,39 MiB, 0 OOMKilled en [`2026-12-12_local/`](../../pruebas-carga/resultados/2026-12-12_local/RESUMEN.txt)) |
 | **API** | `postman_coleccion_api.json` | Colección importable en Postman/Bruno (auth, inmutabilidad, aislamiento por rol) | **Lista para ejecutar** |
 
-**Motivo real de no ejecución:** `k6` no se encontraba instalado y el demonio Docker estaba detenido tanto en la auditoría del 30/11/2026 ([`pruebas-carga/resultados/estado-ejecucion.txt`](../../pruebas-carga/resultados/estado-ejecucion.txt)) como en la sesión de cierre del 02/12/2026.
+**Nota de entorno y pendiente en producción:** todas las corridas del 2026-12-12 se ejecutaron en Docker local (VM Linux WSL2 de 7.905 MiB de RAM y 2.048 MiB de swap) y no constituyen evidencia de un Droplet de DigitalOcean de 1 GiB. La prueba en Droplet real de 1 vCPU y 1 GiB de RAM con los siete servicios (suma de límites en Compose: 1.114 MiB) sigue pendiente y puede repetirse con `pruebas-carga/ejecutar-todo.sh` usando `ENTORNO=droplet`. Se conserva el registro histórico de no ejecución del 30/11/2026 en [`pruebas-carga/resultados/estado-ejecucion.txt`](../../pruebas-carga/resultados/estado-ejecucion.txt).
 
 **Rendimiento cliente (Lighthouse móvil histórico):** puntaje de rendimiento `51` explicado principalmente por el tamaño del bundle único (`4,17 MB` sin comprimir, `1,45 MB` gzip) debido a `wa-sqlite` WASM, `pdfmake` y `ExcelJS` necesarios para operar 100% offline sin depender del servidor.
 
