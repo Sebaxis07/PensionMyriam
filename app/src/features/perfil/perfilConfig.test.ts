@@ -173,7 +173,13 @@ describe("HU-39 — configuración del negocio y comprobantes", () => {
       tarifa_base_noche: 22000,
       dias_gracia_anonimizacion: 15
     });
-    expect(config).toEqual(CONFIG_NUEVA);
+    expect(config).toEqual({
+      ...CONFIG_NUEVA,
+      precioDesayunoParticular: 4500,
+      precioAlmuerzoParticular: 7000,
+      precioCenaParticular: 7000,
+      precioCenaEspecialParticular: 15000
+    });
   });
 
   it("si una columna aún no bajó por la réplica, ese campo cae al valor de fábrica y no queda en blanco", () => {

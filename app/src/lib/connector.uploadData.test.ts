@@ -332,10 +332,10 @@ describe("SupabaseConnector.uploadData — Paquete A (A1 sesión + A2 reenvío i
     };
   }
 
-  it("A2 (punto 2.3): envía PUT con ignoreDuplicates: true en las 13 tablas de TABLAS_PUT_IGNORAR_DUPLICADOS", async () => {
+  it("A2 (punto 2.3): envía PUT con ignoreDuplicates: true en las 14 tablas de TABLAS_PUT_IGNORAR_DUPLICADOS", async () => {
     throwOnError.mockResolvedValue(undefined);
     const tablas = Array.from(TABLAS_PUT_IGNORAR_DUPLICADOS);
-    expect(tablas.length).toBe(13);
+    expect(tablas.length).toBe(14);
 
     const crud = tablas.map((table, i) => ({
       table,

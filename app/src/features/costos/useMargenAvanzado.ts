@@ -18,6 +18,7 @@ import {
   ConsumoContratoDiaTipo,
   ContratoEconomico,
   ResultadoMargenAvanzado,
+  VentaParticularDiaTipo,
   calcularMargenAvanzado
 } from "./margenContratos";
 
@@ -118,6 +119,58 @@ export function useMargenAvanzado(): ResultadoMargenAvanzadoHook {
     return Array.from(mapa.values());
   }, [consumosRaw, rango.primerDia, rango.hoyEnMes]);
 
+  // 2b. Ventas particulares / al paso del mes agrupadas por (hora_utc, tipo_comida)
+  const { data: ventasParticularesRaw } = useQuery<{
+    hora_utc: string;
+    tipo_comida: string;
+    raciones: number;
+    monto_total: number;
+  }>(
+    `select substr(replace(vp.fecha_hora, 'T', ' '), 1, 13) as hora_utc,
+            vp.tipo_comida,
+            coalesce(sum(vp.cantidad), 0) as raciones,
+            coalesce(sum(vp.cantidad * vp.monto_unitario), 0) as monto_total
+       from venta_particular vp
+      where vp.venta_corregida_id is null
+        and substr(replace(vp.fecha_hora, 'T', ' '), 1, 10) >= ?
+        and vp.id not in (
+          select venta_corregida_id
+            from venta_particular
+           where venta_corregida_id is not null
+        )
+      group by substr(replace(vp.fecha_hora, 'T', ' '), 1, 13), vp.tipo_comida`,
+    [sumarDiasYMD(rango.primerDia, -1)]
+  );
+
+  const ventasParticulares: VentaParticularDiaTipo[] = useMemo(() => {
+    const mapa = new Map<string, VentaParticularDiaTipo>();
+    for (const r of ventasParticularesRaw ?? []) {
+      const iso = `${r.hora_utc.replace(" ", "T")}:00:00.000Z`;
+      let fechaLocal: string;
+      try {
+        fechaLocal = fechaSantiago(iso);
+      } catch {
+        fechaLocal = r.hora_utc.slice(0, 10);
+      }
+      if (fechaLocal < rango.primerDia || fechaLocal > rango.hoyEnMes) continue;
+      const tipo = r.tipo_comida as TipoComida;
+      const clave = `${fechaLocal}|${tipo}`;
+      const actual = mapa.get(clave);
+      if (actual) {
+        actual.raciones += Number(r.raciones || 0);
+        actual.monto_total += Number(r.monto_total || 0);
+      } else {
+        mapa.set(clave, {
+          fecha: fechaLocal,
+          tipo_comida: tipo,
+          raciones: Number(r.raciones || 0),
+          monto_total: Number(r.monto_total || 0)
+        });
+      }
+    }
+    return Array.from(mapa.values());
+  }, [ventasParticularesRaw, rango.primerDia, rango.hoyEnMes]);
+
   // 3. Costos indirectos del mes (gas_combustible, aseo, otro)
   const { data: indirectosRow } = useQuery<{ monto: number }>(
     `select coalesce(sum(monto_total), 0) as monto
@@ -194,6 +247,7 @@ export function useMargenAvanzado(): ResultadoMargenAvanzadoHook {
         nochesTuristasHastaHoy: Number(turistasRow?.[0]?.noches_hasta_hoy || 0),
         tarifaBaseNoche: config.tarifaBaseNoche,
         consumosPorContrato,
+        ventasParticulares,
         costoPorRacionCapaA: metricasBase.costoPorRacion,
         costosIndirectosMes: Number(indirectosRow?.[0]?.monto || 0),
         recetasHabilitado: interruptores.recetasHabilitado,
@@ -212,6 +266,7 @@ export function useMargenAvanzado(): ResultadoMargenAvanzadoHook {
       turistasRow,
       config.tarifaBaseNoche,
       consumosPorContrato,
+      ventasParticulares,
       metricasBase.costoPorRacion,
       indirectosRow,
       interruptores.recetasHabilitado,

@@ -73,6 +73,8 @@ sync_rules:
           - select * from empresa where bucket.activa = 1
           - select * from trabajador where bucket.activa = 1
           - select * from consumo where bucket.activa = 1
+          # Migración 0048: ventas particulares / al paso en comedor (sin datos personales).
+          - select * from venta_particular where bucket.activa = 1
           - select * from conciliacion_diaria where bucket.activa = 1
           - select * from producto_extra where bucket.activa = 1
           - select * from tipo_consumo_config where bucket.activa = 1

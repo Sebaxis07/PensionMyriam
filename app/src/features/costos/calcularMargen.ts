@@ -67,6 +67,11 @@ export interface EntradaMargen {
     raciones: number;
     camasNoche: number;
   };
+  /** Migración 0048: ventas particulares / al paso del mes (raciones y monto cobrado). */
+  ventasParticulares?: {
+    raciones: number;
+    montoTotal: number;
+  };
   /** Fase 1 v2: umbrales editables desde `config_costos`. Si se omiten, usan defaults. */
   umbrales?: Partial<UmbralesCostos>;
 }
@@ -80,6 +85,7 @@ export function calcularMetricasMargen(entrada: EntradaMargen): MetricasMargen {
     tarifaBaseNoche,
     compras,
     consumos,
+    ventasParticulares,
     umbrales
   } = entrada;
   const { primerDia, ultimoDia, hoyEnMes, totalDiasMes, diasTranscurridos } = rango;
@@ -118,8 +124,13 @@ export function calcularMetricasMargen(entrada: EntradaMargen): MetricasMargen {
     personasDiaHastaHoy += diasHastaHoy * headcount;
   });
 
-  const ingresosTotales = ingresosEmpresas + nochesTuristasMes * tarifaBaseNoche;
-  const ingresosDevengados = ingresosEmpresasDevengados + nochesTuristasHastaHoy * tarifaBaseNoche;
+  const ingresoVentasParticulares = Number(ventasParticulares?.montoTotal || 0);
+  const racionesVentasParticulares = Number(ventasParticulares?.raciones || 0);
+
+  const ingresosTotales =
+    ingresosEmpresas + nochesTuristasMes * tarifaBaseNoche + ingresoVentasParticulares;
+  const ingresosDevengados =
+    ingresosEmpresasDevengados + nochesTuristasHastaHoy * tarifaBaseNoche + ingresoVentasParticulares;
 
   personasDiaMes += nochesTuristasMes;
   personasDiaHastaHoy += nochesTuristasHastaHoy;
@@ -148,7 +159,7 @@ export function calcularMetricasMargen(entrada: EntradaMargen): MetricasMargen {
   // ===================================================================
   // C. CAPA A — raciones, stock estimado y costo de lo servido
   // ===================================================================
-  const racionesServidas = Number(consumos.raciones || 0);
+  const racionesServidas = Number(consumos.raciones || 0) + racionesVentasParticulares;
   const raciones = calcularMetricasRaciones({
     montoComprasConRendimiento: Number(compras.montoConRendimiento || 0),
     racionesCompradas: Number(compras.racionesCompradas || 0),

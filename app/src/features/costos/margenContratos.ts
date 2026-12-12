@@ -102,6 +102,20 @@ export interface MargenTuristasResumen {
   nota: string;
 }
 
+export interface VentaParticularDiaTipo {
+  fecha: string; // YYYY-MM-DD (America/Santiago)
+  tipo_comida: TipoComida;
+  raciones: number;
+  monto_total: number;
+}
+
+export interface MargenVentasParticularesResumen {
+  raciones: number;
+  ingresoTotal: number;
+  costoEstimado: number;
+  margenMonto: number;
+}
+
 export interface ResultadoMargenAvanzado {
   desgloseMetodos: DesgloseMetodosRacion;
   confiabilidad: NivelConfiabilidadMargen;
@@ -124,6 +138,7 @@ export interface ResultadoMargenAvanzado {
   tarifaMinimaSugerida: number;
   contratos: MargenContratoB2B[];
   turistas: MargenTuristasResumen;
+  ventasParticulares?: MargenVentasParticularesResumen;
   totalIngresoPorNoConsumidos: number;
 }
 
@@ -142,6 +157,8 @@ export function calcularMargenAvanzado(params: {
   nochesTuristasHastaHoy: number;
   tarifaBaseNoche: number;
   consumosPorContrato: ReadonlyArray<ConsumoContratoDiaTipo>;
+  /** Migración 0048: ventas particulares / al paso del mes agrupadas por día y tipo. */
+  ventasParticulares?: ReadonlyArray<VentaParticularDiaTipo>;
   /** Costo por ración de Capa A (rendimiento declarado); 0 si no hay compras con rendimiento. */
   costoPorRacionCapaA: number;
   /** Gasto acumulado del mes en categorías indirectas (gas_combustible, aseo, otro). */
@@ -166,6 +183,7 @@ export function calcularMargenAvanzado(params: {
     nochesTuristasHastaHoy,
     tarifaBaseNoche,
     consumosPorContrato,
+    ventasParticulares = [],
     costoPorRacionCapaA,
     costosIndirectosMes,
     recetasHabilitado,
@@ -208,24 +226,14 @@ export function calcularMargenAvanzado(params: {
   const costoServidoPorContrato = new Map<string, number>();
   const racionesServidasPorContrato = new Map<string, number>();
 
-  for (const c of consumosPorContrato) {
-    if (c.fecha < rango.primerDia || c.fecha > rango.hoyEnMes) continue;
-    const cant = Number(c.raciones || 0);
-    if (cant <= 0) continue;
-
-    racionesTotales += cant;
-    racionesServidasPorContrato.set(
-      c.contrato_empresa_id,
-      (racionesServidasPorContrato.get(c.contrato_empresa_id) ?? 0) + cant
-    );
-
+  const valorizarRaciones = (fecha: string, tipoComida: TipoComida, cant: number): number => {
     let costoUnitario = 0;
     let metodo: "receta" | "rendimiento" | "supuesto" = "supuesto";
 
     if (recetasHabilitado) {
-      const platoEff = resolverPlatoEfectivo(menus, platos, c.fecha, c.tipo_comida);
+      const platoEff = resolverPlatoEfectivo(menus, platos, fecha, tipoComida);
       if (platoEff) {
-        const version = resolverRecetaVigente(versiones, platoEff.plato.id, c.fecha);
+        const version = resolverRecetaVigente(versiones, platoEff.plato.id, fecha);
         const itemsVer = version ? itemsPorVersion.get(version.id) ?? [] : [];
         if (version && itemsVer.length > 0) {
           const calc = calcularCostoReceta(itemsVer, insumosPorId);
@@ -252,12 +260,45 @@ export function calcularMargenAvanzado(params: {
     else if (metodo === "rendimiento") racionesPorRendimiento += cant;
     else racionesPorSupuesto += cant;
 
-    const costoFila = Math.round(cant * costoUnitario);
+    return Math.round(cant * costoUnitario);
+  };
+
+  let costoServidoEmpresas = 0;
+  for (const c of consumosPorContrato) {
+    if (c.fecha < rango.primerDia || c.fecha > rango.hoyEnMes) continue;
+    const cant = Number(c.raciones || 0);
+    if (cant <= 0) continue;
+
+    racionesTotales += cant;
+    racionesServidasPorContrato.set(
+      c.contrato_empresa_id,
+      (racionesServidasPorContrato.get(c.contrato_empresa_id) ?? 0) + cant
+    );
+
+    const costoFila = valorizarRaciones(c.fecha, c.tipo_comida, cant);
     costoServidoTotal += costoFila;
+    costoServidoEmpresas += costoFila;
     costoServidoPorContrato.set(
       c.contrato_empresa_id,
       (costoServidoPorContrato.get(c.contrato_empresa_id) ?? 0) + costoFila
     );
+  }
+
+  let racionesParticulares = 0;
+  let ingresoVentasParticulares = 0;
+  let costoServidoParticulares = 0;
+  for (const vp of ventasParticulares) {
+    if (vp.fecha < rango.primerDia || vp.fecha > rango.hoyEnMes) continue;
+    const cant = Number(vp.raciones || 0);
+    if (cant <= 0) continue;
+
+    racionesTotales += cant;
+    racionesParticulares += cant;
+    ingresoVentasParticulares += Number(vp.monto_total || 0);
+
+    const costoFila = valorizarRaciones(vp.fecha, vp.tipo_comida, cant);
+    costoServidoTotal += costoFila;
+    costoServidoParticulares += costoFila;
   }
 
   const pctPorReceta = racionesTotales > 0 ? Math.round((racionesPorReceta / racionesTotales) * 100) : 0;
@@ -343,7 +384,8 @@ export function calcularMargenAvanzado(params: {
       ? Math.round((costosIndirectosReal / personasDiaTotalHastaHoy) * personasDiaTotalMes)
       : costosIndirectosReal;
 
-  const ingresosDevengadosTotal = ingresosEmpresasDevengados + ingresoTuristasDevengado;
+  const ingresosDevengadosTotal =
+    ingresosEmpresasDevengados + ingresoTuristasDevengado + ingresoVentasParticulares;
   const costoRealTotal = costoServidoTotal + costosIndirectosReal;
   const margenRealMonto = ingresosDevengadosTotal - costoRealTotal;
   const margenRealPct =
@@ -351,10 +393,10 @@ export function calcularMargenAvanzado(params: {
 
   // Tarifa mínima sugerida usa el costo PROYECTADO por persona-día (comida servida por
   // persona-día contratada + indirectos prorrateados sobre las personas-día del mes completo),
-  // para no inflarla cuando se compra gas al inicio del mes.
+  // para no inflarla cuando se compra gas al inicio del mes ni distorsionarla con ventas al paso.
   const costoComidaPorPersonaDiaContratada =
-    personasDiaEmpresasHastaHoy > 0 && costoServidoTotal > 0
-      ? costoServidoTotal / personasDiaEmpresasHastaHoy
+    personasDiaEmpresasHastaHoy > 0 && costoServidoEmpresas > 0
+      ? costoServidoEmpresas / personasDiaEmpresasHastaHoy
       : supuestoDiario;
   const indirectosPorPersonaDiaMes =
     personasDiaTotalMes > 0 ? costosIndirectosReal / personasDiaTotalMes : 0;
@@ -364,11 +406,13 @@ export function calcularMargenAvanzado(params: {
 
   const costoComidaProyectado =
     personasDiaEmpresasHastaHoy > 0
-      ? Math.round((costoServidoTotal / personasDiaEmpresasHastaHoy) * personasDiaEmpresasMes)
+      ? Math.round((costoServidoEmpresas / personasDiaEmpresasHastaHoy) * personasDiaEmpresasMes)
       : Math.round(supuestoDiario * personasDiaEmpresasMes);
-  const costoProyectadoMes = costoComidaProyectado + costosIndirectosProyectados;
+  const costoProyectadoMes =
+    costoComidaProyectado + costoServidoParticulares + costosIndirectosProyectados;
 
-  const ingresosProyectadosMes = ingresosEmpresasMes + ingresoTuristasMes;
+  const ingresosProyectadosMes =
+    ingresosEmpresasMes + ingresoTuristasMes + ingresoVentasParticulares;
   const margenProyectadoMonto = ingresosProyectadosMes - costoProyectadoMes;
   const margenProyectadoPct =
     ingresosProyectadosMes > 0
@@ -452,7 +496,13 @@ export function calcularMargenAvanzado(params: {
       ingresoDevengado: ingresoTuristasDevengado,
       ingresoMes: ingresoTuristasMes,
       estado: "parcial",
-      nota: "El costo de comidas de turistas no está incluido; este margen es parcial."
+      nota: "Hospedaje de turistas. Las comidas vendidas al paso se contabilizan aparte en Ventas particulares."
+    },
+    ventasParticulares: {
+      raciones: racionesParticulares,
+      ingresoTotal: ingresoVentasParticulares,
+      costoEstimado: costoServidoParticulares,
+      margenMonto: ingresoVentasParticulares - costoServidoParticulares
     },
     totalIngresoPorNoConsumidos
   };

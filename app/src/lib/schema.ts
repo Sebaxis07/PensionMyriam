@@ -307,6 +307,11 @@ const config_negocio = new Table({
   titular_nombre: column.text,
   rut_titular: column.text,
   tarifa_base_noche: column.real,
+  // Migración 0048: precios rápidos para venta particular / al paso en comedor.
+  precio_desayuno_particular: column.real,
+  precio_almuerzo_particular: column.real,
+  precio_cena_particular: column.real,
+  precio_cena_especial_particular: column.real,
   dias_gracia_anonimizacion: column.integer,
   // Migración 0030: interruptor de la pantalla de conteo semanal
   // (Fase 2). SQLite: boolean como 0/1. Apagado oculta la pantalla sin
@@ -471,6 +476,21 @@ const declaracion_sin_compras = new Table({
   created_at: column.text
 });
 
+// Migración 0048: registro inmutable (append-only) de comidas vendidas al
+// paso a público general / turistas. Sin datos personales.
+const venta_particular = new Table({
+  tipo_comida: column.text, // desayuno | almuerzo | cena | colacion
+  cantidad: column.integer,
+  monto_unitario: column.real,
+  producto_extra_id: column.text,
+  fecha_hora: column.text,
+  registrado_por: column.text,
+  uuid_idempotente: column.text,
+  venta_corregida_id: column.text,
+  justificacion_correccion: column.text,
+  created_at: column.text
+});
+
 export const AppSchema = new Schema({
   usuario,
   habitacion,
@@ -484,6 +504,7 @@ export const AppSchema = new Schema({
   contrato_empresa_ajuste,
   trabajador,
   consumo,
+  venta_particular,
   producto_extra,
   tipo_consumo_config,
   conciliacion_diaria,

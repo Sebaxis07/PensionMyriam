@@ -1,6 +1,7 @@
 import { useState, useMemo } from "react";
 import { useQuery } from "@powersync/react";
 import { ConsumoScreen } from "./ConsumoScreen";
+import { TarjetaVentaParticular } from "./TarjetaVentaParticular";
 import { ComidasStepperHeader, type PasoComidas } from "./ComidasStepperHeader";
 import { PasoMenuComida } from "./PasoMenuComida";
 import { AvisoCoberturaRaciones } from "../sprint4/AvisoCoberturaRaciones";
@@ -168,16 +169,19 @@ export function ModuloConsumos({
 
   if (!contratos?.length) {
     return (
-      <div className="ui-operativa mx-auto max-w-xl rounded-3xl border border-brand-border/70 bg-brand-card p-8 text-center shadow-card">
-        <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-brand-sand/60 text-brand-ink/80">
-          <IconUtensils className="h-7 w-7" />
+      <div className="ui-operativa mx-auto flex w-full max-w-2xl flex-col gap-3">
+        <TarjetaVentaParticular usuarioId={usuarioId} />
+        <div className="rounded-3xl border border-brand-border/70 bg-brand-card p-8 text-center shadow-card">
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-brand-sand/60 text-brand-ink/80">
+            <IconUtensils className="h-7 w-7" />
+          </div>
+          <h3 className="mt-4 font-display text-xl font-bold text-brand-ink">
+            Sin empresas activas
+          </h3>
+          <p className="mt-1 text-sm text-brand-ink/80">
+            Primero crea una empresa con contrato y sus trabajadores para poder anotar comidas de nómina.
+          </p>
         </div>
-        <h3 className="mt-4 font-display text-xl font-bold text-brand-ink">
-          Sin empresas activas
-        </h3>
-        <p className="mt-1 text-sm text-brand-ink/80">
-          Primero crea una empresa con contrato y sus trabajadores para poder anotar comidas.
-        </p>
       </div>
     );
   }
@@ -228,10 +232,11 @@ export function ModuloConsumos({
       />
 
       {/* ========================================================= */}
-      {/* PASO 1: ELEGIR EMPRESA                                    */}
+      {/* PASO 1: VENTA PARTICULAR + ELEGIR EMPRESA                 */}
       {/* ========================================================= */}
       {paso === 1 && (
         <div className="space-y-3">
+          <TarjetaVentaParticular usuarioId={usuarioId} />
           {contratos.length > 4 && (
             <div className="relative">
               <IconSearch className="absolute left-3.5 top-3.5 h-4 w-4 text-brand-muted" />

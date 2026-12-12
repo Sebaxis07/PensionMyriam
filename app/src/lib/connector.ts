@@ -14,7 +14,8 @@ const TABLAS_SIN_MUTACION = new Set([
   "receta_version",
   "receta_item",
   "menu_dia",
-  "declaracion_sin_compras"
+  "declaracion_sin_compras",
+  "venta_particular"
 ]);
 
 // Paquete A (A2): tablas cuyas altas (UpdateType.PUT) se envían con
@@ -26,6 +27,7 @@ const TABLAS_SIN_MUTACION = new Set([
 // doble cálculo de PMP en compra_insumo.
 export const TABLAS_PUT_IGNORAR_DUPLICADOS = new Set([
   "consumo",
+  "venta_particular",
   "aseo",
   "checkin",
   "checkout",
