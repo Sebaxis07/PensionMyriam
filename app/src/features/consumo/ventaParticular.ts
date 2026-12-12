@@ -25,7 +25,12 @@ export const VentaParticularSchema = z
       .number({ invalid_type_error: "El precio debe ser un número" })
       .nonnegative("El precio no puede ser negativo")
       .max(500_000, "El precio unitario no puede superar $500.000"),
-    productoExtraId: z.string().uuid().optional()
+    productoExtraId: z.string().uuid().optional(),
+    referenciaCliente: z
+      .string()
+      .trim()
+      .max(80, "La referencia no puede superar 80 caracteres")
+      .optional()
   })
   .refine((d) => d.tipoComida !== "colacion" || !!d.productoExtraId, {
     message: "Elige el producto de la colación o extra",
@@ -45,13 +50,15 @@ export interface VentaParticularRow {
   monto_unitario: number;
   producto_extra_id: string | null;
   producto_nombre?: string | null;
+  referencia_cliente?: string | null;
   fecha_hora: string;
   registrado_por: string;
+  registrado_por_nombre?: string | null;
 }
 
 /**
  * Registra una venta particular / al paso en la réplica local PowerSync
- * (offline-first, inmutable, sin datos personales).
+ * (offline-first, inmutable, sin datos personales obligatorios).
  */
 export async function registrarVentaParticular(
   usuarioId: string,
@@ -60,18 +67,20 @@ export async function registrarVentaParticular(
   const datos = VentaParticularSchema.parse(input);
   const id = crypto.randomUUID();
   const ahora = new Date().toISOString();
+  const refLimpia = datos.referenciaCliente?.trim() ? datos.referenciaCliente.trim() : null;
 
   await powersync.execute(
     `insert into venta_particular (
        id, tipo_comida, cantidad, monto_unitario, producto_extra_id,
-       fecha_hora, registrado_por, uuid_idempotente, created_at
-     ) values (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+       referencia_cliente, fecha_hora, registrado_por, uuid_idempotente, created_at
+     ) values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     [
       id,
       datos.tipoComida,
       datos.cantidad,
       datos.montoUnitario,
       datos.productoExtraId ?? null,
+      refLimpia,
       ahora,
       usuarioId,
       crypto.randomUUID(),
@@ -89,7 +98,10 @@ export async function registrarVentaParticular(
  */
 export async function anularVentaParticular(
   usuarioId: string,
-  venta: Pick<VentaParticularRow, "id" | "tipo_comida" | "cantidad" | "monto_unitario" | "producto_extra_id">,
+  venta: Pick<
+    VentaParticularRow,
+    "id" | "tipo_comida" | "cantidad" | "monto_unitario" | "producto_extra_id" | "referencia_cliente"
+  >,
   justificacion: string
 ): Promise<string> {
   const motivoLimpio = justificacion.trim();
@@ -103,15 +115,16 @@ export async function anularVentaParticular(
   await powersync.execute(
     `insert into venta_particular (
        id, tipo_comida, cantidad, monto_unitario, producto_extra_id,
-       fecha_hora, registrado_por, uuid_idempotente,
+       referencia_cliente, fecha_hora, registrado_por, uuid_idempotente,
        venta_corregida_id, justificacion_correccion, created_at
-     ) values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+     ) values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     [
       id,
       venta.tipo_comida,
       venta.cantidad,
       venta.monto_unitario,
       venta.producto_extra_id ?? null,
+      venta.referencia_cliente ?? null,
       ahora,
       usuarioId,
       crypto.randomUUID(),
@@ -209,12 +222,14 @@ export function useHistorialVentasParticulares(filtro: FiltroPeriodoHistorialVP)
   const sql = desdeIso
     ? `select vp.id, vp.tipo_comida, vp.cantidad, vp.monto_unitario,
               vp.producto_extra_id, pe.nombre as producto_nombre,
-              vp.fecha_hora, vp.registrado_por,
+              vp.referencia_cliente,
+              vp.fecha_hora, vp.registrado_por, u.nombre as registrado_por_nombre,
               case when an.id is not null then 1 else 0 end as anulada,
               an.justificacion_correccion as motivo_anulacion,
               an.fecha_hora as anulada_en
          from venta_particular vp
          left join producto_extra pe on pe.id = vp.producto_extra_id
+         left join usuario u on u.id = vp.registrado_por
          left join venta_particular an on an.venta_corregida_id = vp.id
         where vp.venta_corregida_id is null
           and ${sqlFechaHoraNormalizada("vp.fecha_hora")} >= ${sqlFechaHoraNormalizada("?")}
@@ -222,12 +237,14 @@ export function useHistorialVentasParticulares(filtro: FiltroPeriodoHistorialVP)
         limit 200`
     : `select vp.id, vp.tipo_comida, vp.cantidad, vp.monto_unitario,
               vp.producto_extra_id, pe.nombre as producto_nombre,
-              vp.fecha_hora, vp.registrado_por,
+              vp.referencia_cliente,
+              vp.fecha_hora, vp.registrado_por, u.nombre as registrado_por_nombre,
               case when an.id is not null then 1 else 0 end as anulada,
               an.justificacion_correccion as motivo_anulacion,
               an.fecha_hora as anulada_en
          from venta_particular vp
          left join producto_extra pe on pe.id = vp.producto_extra_id
+         left join usuario u on u.id = vp.registrado_por
          left join venta_particular an on an.venta_corregida_id = vp.id
         where vp.venta_corregida_id is null
         order by vp.fecha_hora desc

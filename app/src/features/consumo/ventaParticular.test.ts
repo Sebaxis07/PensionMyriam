@@ -25,11 +25,12 @@ describe("ventaParticular", () => {
     executeMock.mockResolvedValue({ rowsAffected: 1 });
   });
 
-  it("registra un almuerzo particular con uuid_idempotente sin pedir datos personales", async () => {
+  it("registra un almuerzo particular con referencia opcional y uuid_idempotente", async () => {
     const id = await registrarVentaParticular(USER_ID, {
       tipoComida: "almuerzo",
       cantidad: 2,
-      montoUnitario: 7000
+      montoUnitario: 7000,
+      referenciaCliente: "Pieza 3"
     });
 
     expect(id).toMatch(/^[0-9a-f-]{36}$/i);
@@ -40,8 +41,9 @@ describe("ventaParticular", () => {
     expect(params[2]).toBe(2);
     expect(params[3]).toBe(7000);
     expect(params[4]).toBeNull();
-    expect(params[6]).toBe(USER_ID);
-    expect(params[7]).toMatch(/^[0-9a-f-]{36}$/i);
+    expect(params[5]).toBe("Pieza 3");
+    expect(params[7]).toBe(USER_ID);
+    expect(params[8]).toMatch(/^[0-9a-f-]{36}$/i);
   });
 
   it("exige productoExtraId cuando tipoComida es colacion", async () => {
@@ -94,8 +96,8 @@ describe("ventaParticular", () => {
     const [sql, params] = executeMock.mock.calls[0];
     expect(sql).toContain("insert into venta_particular");
     expect(sql).toContain("venta_corregida_id");
-    expect(params[8]).toBe(VENTA_ID);
-    expect(params[9]).toBe("Toque accidental");
+    expect(params[9]).toBe(VENTA_ID);
+    expect(params[10]).toBe("Toque accidental");
   });
 
   it("calcula correctamente los rangos del historial y resume platos y montos excluyendo anuladas", () => {

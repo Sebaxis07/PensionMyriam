@@ -1,6 +1,11 @@
 import { AvisoInterfaz } from "../../components/MensajeInterfaz";
 import { useState, useMemo } from "react";
 import { useInsumos, useComprasRecientes } from "../../features/costos/useInsumos";
+import {
+  useHistorialVentasParticulares,
+  type FiltroPeriodoHistorialVP
+} from "../../features/consumo/ventaParticular";
+import { SERVICIOS_INFO } from "../../features/consumo/serviciosInfo";
 import { useConteoSemanal, useConteoStockHabilitado } from "../../features/costos/useConteoStock";
 import { useInterruptoresCostos } from "../../features/costos/useUmbralesCostos";
 import { useVigenciaCostos } from "../../features/costos/useVigenciaCostos";
@@ -39,7 +44,7 @@ interface ModuloCostosProps {
 }
 
 type VistaModuloCostos = "menu" | "historial" | "stock" | "contar" | "recetas";
-type SubVistaHistorial = "compras" | "precios";
+type SubVistaHistorial = "compras" | "precios" | "turistas";
 
 const CATEGORIAS_INFO: Record<
   string,
@@ -108,6 +113,26 @@ function formatearFechaBonita(fechaIso: string): string {
   return `${partes[2]}/${partes[1]}/${partes[0]}`;
 }
 
+function formatearFechaHoraSantiago(iso: string): string {
+  try {
+    const fecha = new Date(iso);
+    const dia = fecha.toLocaleDateString("es-CL", {
+      day: "2-digit",
+      month: "2-digit",
+      year: "numeric",
+      timeZone: "America/Santiago"
+    });
+    const hora = fecha.toLocaleTimeString("es-CL", {
+      hour: "2-digit",
+      minute: "2-digit",
+      timeZone: "America/Santiago"
+    });
+    return `${dia} · ${hora}`;
+  } catch {
+    return iso;
+  }
+}
+
 export function ModuloCostos({ usuarioId, onIrAConteo }: ModuloCostosProps) {
   const [vista, setVista] = useState<VistaModuloCostos>("menu");
   const [subVistaHistorial, setSubVistaHistorial] = useState<SubVistaHistorial>("compras");
@@ -128,9 +153,27 @@ export function ModuloCostos({ usuarioId, onIrAConteo }: ModuloCostosProps) {
   const [mostrarModalUmbrales, setMostrarModalUmbrales] = useState(false);
   const [filtroCategoria, setFiltroCategoria] = useState<string>("todas");
   const [busqueda, setBusqueda] = useState<string>("");
+  const [filtroTuristas, setFiltroTuristas] = useState<FiltroPeriodoHistorialVP>("mes");
 
   const compras = useComprasRecientes(100);
   const insumos = useInsumos();
+  const {
+    ventas: ventasTuristas,
+    totalPlatosVigentes: totalPlatosTuristas,
+    totalMontoVigentes: totalMontoTuristas,
+    totalAnuladas: totalAnuladasTuristas
+  } = useHistorialVentasParticulares(filtroTuristas);
+
+  const ventasTuristasFiltradas = useMemo(() => {
+    const q = busqueda.trim().toLowerCase();
+    if (!q) return ventasTuristas;
+    return ventasTuristas.filter((v) => {
+      const nombreComida = (SERVICIOS_INFO[v.tipo_comida]?.nombreCorto ?? v.tipo_comida).toLowerCase();
+      const ref = (v.referencia_cliente || "turista al paso").toLowerCase();
+      const prod = (v.producto_nombre || "").toLowerCase();
+      return nombreComida.includes(q) || ref.includes(q) || prod.includes(q);
+    });
+  }, [ventasTuristas, busqueda]);
 
   function abrirModalCompra(nombreProducto?: string) {
     setProductoPrellenadoCompra(nombreProducto);
@@ -460,11 +503,11 @@ export function ModuloCostos({ usuarioId, onIrAConteo }: ModuloCostosProps) {
       {/* ========================================================= */}
       {vista === "historial" && (
         <div className="space-y-3.5">
-          <div className="grid grid-cols-2 gap-1.5 rounded-2xl border border-brand-border/80 bg-brand-sand/50 p-1.5">
+          <div className="grid grid-cols-3 gap-1.5 rounded-2xl border border-brand-border/80 bg-brand-sand/50 p-1.5">
             <button
               type="button"
               onClick={() => setSubVistaHistorial("compras")}
-              className={`min-h-12 rounded-xl px-3 py-2 text-sm font-black transition ${
+              className={`min-h-12 rounded-xl px-2 py-2 text-xs sm:text-sm font-black transition ${
                 subVistaHistorial === "compras"
                   ? "bg-brand-terracotta-deep text-white shadow-sm"
                   : "text-brand-ink/80 hover:bg-white/60"
@@ -475,17 +518,28 @@ export function ModuloCostos({ usuarioId, onIrAConteo }: ModuloCostosProps) {
             <button
               type="button"
               onClick={() => setSubVistaHistorial("precios")}
-              className={`min-h-12 rounded-xl px-3 py-2 text-sm font-black transition ${
+              className={`min-h-12 rounded-xl px-2 py-2 text-xs sm:text-sm font-black transition ${
                 subVistaHistorial === "precios"
                   ? "bg-brand-terracotta-deep text-white shadow-sm"
                   : "text-brand-ink/80 hover:bg-white/60"
               }`}
             >
-              Precios promedio
+              Precios
+            </button>
+            <button
+              type="button"
+              onClick={() => setSubVistaHistorial("turistas")}
+              className={`min-h-12 rounded-xl px-2 py-2 text-xs sm:text-sm font-black transition ${
+                subVistaHistorial === "turistas"
+                  ? "bg-brand-terracotta-deep text-white shadow-sm"
+                  : "text-brand-ink/80 hover:bg-white/60"
+              }`}
+            >
+              Turistas ({totalPlatosTuristas})
             </button>
           </div>
 
-          {/* Buscador + filtro categoría */}
+          {/* Buscador + filtro categoría (o período si es Turistas) */}
           <div className="space-y-2">
             <div className="relative">
               <IconSearch className="absolute left-3.5 top-3.5 h-4 w-4 text-brand-muted" />
@@ -493,11 +547,13 @@ export function ModuloCostos({ usuarioId, onIrAConteo }: ModuloCostosProps) {
                 type="text"
                 value={busqueda}
                 onChange={(e) => setBusqueda(e.target.value)}
-                aria-label="Buscar compras o productos"
+                aria-label="Buscar compras, productos o turistas"
                 placeholder={
                   subVistaHistorial === "compras"
                     ? "Buscar compra por producto…"
-                    : "Buscar producto…"
+                    : subVistaHistorial === "turistas"
+                      ? "Buscar por turista, pieza o comida…"
+                      : "Buscar producto…"
                 }
                 className="w-full min-h-12 rounded-2xl border border-brand-border bg-white pl-10 pr-10 py-2.5 text-base text-brand-ink placeholder:text-stone-400 focus:border-brand-terracotta focus:outline-none focus:ring-2 focus:ring-brand-terracotta/20"
               />
@@ -513,6 +569,31 @@ export function ModuloCostos({ usuarioId, onIrAConteo }: ModuloCostosProps) {
               )}
             </div>
 
+            {subVistaHistorial === "turistas" ? (
+              <div className="grid grid-cols-4 gap-1.5">
+                {(
+                  [
+                    { id: "hoy", label: "Hoy" },
+                    { id: "7dias", label: "7 días" },
+                    { id: "mes", label: "Mes" },
+                    { id: "todo", label: "Todo" }
+                  ] as const
+                ).map((f) => (
+                  <button
+                    key={f.id}
+                    type="button"
+                    onClick={() => setFiltroTuristas(f.id)}
+                    className={`min-h-10 rounded-xl text-xs sm:text-sm font-bold transition ${
+                      filtroTuristas === f.id
+                        ? "bg-brand-ink text-white shadow-sm"
+                        : "border border-brand-border/80 bg-brand-card text-brand-ink/85"
+                    }`}
+                  >
+                    {f.label}
+                  </button>
+                ))}
+              </div>
+            ) : (
             <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
               <button
                 type="button"
@@ -541,6 +622,7 @@ export function ModuloCostos({ usuarioId, onIrAConteo }: ModuloCostosProps) {
                 </button>
               ))}
             </div>
+            )}
           </div>
 
           {subVistaHistorial === "compras" ? (
@@ -604,7 +686,7 @@ export function ModuloCostos({ usuarioId, onIrAConteo }: ModuloCostosProps) {
                 })}
               </div>
             )
-          ) : (
+          ) : subVistaHistorial === "precios" ? (
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               {insumosFiltrados.map((ins) => {
                 const cat = CATEGORIAS_INFO[ins.categoria] || CATEGORIAS_INFO.otro;
@@ -646,6 +728,109 @@ export function ModuloCostos({ usuarioId, onIrAConteo }: ModuloCostosProps) {
                   </article>
                 );
               })}
+            </div>
+          ) : null}
+
+          {subVistaHistorial === "turistas" && (
+            <div className="space-y-3">
+              <div className="flex items-center justify-between rounded-2xl border border-brand-border/80 bg-brand-sand/40 px-4 py-3">
+                <div>
+                  <p className="text-[11px] font-bold uppercase tracking-wide text-brand-muted">
+                    Platos servidos a turistas
+                  </p>
+                  <p className="font-display text-lg font-black text-brand-ink">
+                    {totalPlatosTuristas}
+                    {totalAnuladasTuristas > 0 ? (
+                      <span className="ml-1.5 text-xs font-semibold text-brand-muted">
+                        ({totalAnuladasTuristas}{" "}
+                        {totalAnuladasTuristas === 1 ? "anulada" : "anuladas"})
+                      </span>
+                    ) : null}
+                  </p>
+                </div>
+                <div className="text-right">
+                  <p className="text-[11px] font-bold uppercase tracking-wide text-brand-muted">
+                    Total cobrado
+                  </p>
+                  <p className="font-display text-lg font-black text-brand-terracotta-deep">
+                    ${Math.round(totalMontoTuristas).toLocaleString("es-CL")}
+                  </p>
+                </div>
+              </div>
+
+              {ventasTuristasFiltradas.length === 0 ? (
+                <div className="rounded-3xl border border-dashed border-brand-border/90 bg-brand-card p-10 text-center space-y-2">
+                  <p className="font-display text-base font-bold text-brand-ink">
+                    No hay comidas a turistas en este período
+                  </p>
+                  <p className="text-xs text-brand-muted">
+                    Las ventas registradas en Comedor con «Venta particular / al paso» aparecen
+                    automáticamente aquí.
+                  </p>
+                </div>
+              ) : (
+                <div className="space-y-2">
+                  {ventasTuristasFiltradas.map((v) => {
+                    const estaAnulada = Number(v.anulada) === 1;
+                    const subtotal = Number(v.cantidad || 0) * Number(v.monto_unitario || 0);
+                    const nombreComida =
+                      SERVICIOS_INFO[v.tipo_comida]?.nombreCorto ?? v.tipo_comida;
+                    return (
+                      <article
+                        key={v.id}
+                        className={`flex items-center justify-between gap-3 rounded-2xl border p-3.5 shadow-sm ${
+                          estaAnulada
+                            ? "border-stone-200 bg-stone-50/80 opacity-75"
+                            : "border-brand-border/80 bg-brand-card"
+                        }`}
+                      >
+                        <div className="flex items-center gap-3 min-w-0">
+                          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-terracotta/15 text-brand-terracotta-deep">
+                            <IconUtensils className="h-5 w-5" />
+                          </div>
+                          <div className="min-w-0">
+                            <p
+                              className={`font-display text-sm font-black text-brand-ink truncate ${
+                                estaAnulada ? "line-through" : ""
+                              }`}
+                            >
+                              {v.referencia_cliente || "Turista al paso"}
+                            </p>
+                            <p className="text-xs font-semibold text-brand-ink/85">
+                              {v.cantidad} × {nombreComida}
+                              {v.producto_nombre ? ` (${v.producto_nombre})` : ""} · $
+                              {Math.round(v.monto_unitario).toLocaleString("es-CL")} c/u
+                            </p>
+                            <p className="text-xs text-brand-muted">
+                              {formatearFechaHoraSantiago(v.fecha_hora)}
+                              {v.registrado_por_nombre ? ` · Anotó: ${v.registrado_por_nombre}` : ""}
+                            </p>
+                            {estaAnulada && (
+                              <p className="mt-0.5 text-[11px] font-semibold text-rose-700">
+                                Anulada{v.motivo_anulacion ? `: ${v.motivo_anulacion}` : ""}
+                              </p>
+                            )}
+                          </div>
+                        </div>
+                        <div className="text-right shrink-0">
+                          <p
+                            className={`font-display text-base font-black ${
+                              estaAnulada
+                                ? "text-stone-400 line-through"
+                                : "text-brand-terracotta-deep"
+                            }`}
+                          >
+                            ${Math.round(subtotal).toLocaleString("es-CL")}
+                          </p>
+                          <p className="text-[11px] font-bold text-brand-muted">
+                            {estaAnulada ? "Anulada" : "Vigente"}
+                          </p>
+                        </div>
+                      </article>
+                    );
+                  })}
+                </div>
+              )}
             </div>
           )}
         </div>

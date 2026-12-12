@@ -483,6 +483,7 @@ const venta_particular = new Table({
   cantidad: column.integer,
   monto_unitario: column.real,
   producto_extra_id: column.text,
+  referencia_cliente: column.text,
   fecha_hora: column.text,
   registrado_por: column.text,
   uuid_idempotente: column.text,

@@ -83,6 +83,7 @@ export function TarjetaVentaParticular({ usuarioId }: { usuarioId: string }) {
   const [cantidad, setCantidad] = useState(1);
   const [montoUnitario, setMontoUnitario] = useState<number>(precioRapido);
   const [productoExtraId, setProductoExtraId] = useState<string>("");
+  const [referenciaCliente, setReferenciaCliente] = useState<string>("");
   const [guardandoModal, setGuardandoModal] = useState(false);
   const [errorModal, setErrorModal] = useState<string | null>(null);
 
@@ -118,6 +119,7 @@ export function TarjetaVentaParticular({ usuarioId }: { usuarioId: string }) {
     setCantidad(1);
     setMontoUnitario(precioRapido);
     setProductoExtraId(productosExtra[0]?.id ?? "");
+    setReferenciaCliente("");
     setErrorModal(null);
     setModalAbierto(true);
   }
@@ -144,7 +146,8 @@ export function TarjetaVentaParticular({ usuarioId }: { usuarioId: string }) {
         tipoComida,
         cantidad,
         montoUnitario,
-        productoExtraId: tipoComida === "colacion" ? productoExtraId || undefined : undefined
+        productoExtraId: tipoComida === "colacion" ? productoExtraId || undefined : undefined,
+        referenciaCliente: referenciaCliente.trim() || undefined
       });
       const etiqueta =
         opcion === "cena_especial"
@@ -367,6 +370,24 @@ export function TarjetaVentaParticular({ usuarioId }: { usuarioId: string }) {
             </div>
           </div>
 
+          <div>
+            <label
+              htmlFor="vp-referencia-cliente"
+              className="block text-xs font-bold text-brand-ink mb-1"
+            >
+              ¿Quién es el turista? <span className="font-normal text-brand-muted">(opcional)</span>
+            </label>
+            <input
+              id="vp-referencia-cliente"
+              type="text"
+              maxLength={80}
+              value={referenciaCliente}
+              onChange={(e) => setReferenciaCliente(e.target.value)}
+              placeholder="Ej. Pieza 3, Familia González, al paso…"
+              className="w-full min-h-12 rounded-xl border border-brand-border bg-white px-3 text-sm font-semibold text-brand-ink placeholder:text-stone-400"
+            />
+          </div>
+
           {opcion === "cena_especial" && (
             <p className="rounded-xl bg-brand-sand/50 px-3 py-2 text-xs font-medium text-brand-ink/80">
               Cena en fecha importante: valor base {formatearPesos(precios.cena_especial)} (+ IVA
@@ -481,6 +502,9 @@ export function TarjetaVentaParticular({ usuarioId }: { usuarioId: string }) {
                       >
                         {v.cantidad} × {SERVICIOS_INFO[v.tipo_comida]?.nombreCorto ?? v.tipo_comida}
                         {v.producto_nombre ? ` (${v.producto_nombre})` : ""}
+                      </p>
+                      <p className="text-xs font-semibold text-brand-terracotta-deep">
+                        {v.referencia_cliente || "Turista al paso"}
                       </p>
                       <p className="text-xs text-brand-muted">
                         {formatearFechaHora(v.fecha_hora)} · {formatearPesos(v.monto_unitario)} c/u ·{" "}
