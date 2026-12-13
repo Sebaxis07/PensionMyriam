@@ -1,6 +1,6 @@
 # 01 — Manual de Usuario
 
-**Sistema de Gestión — Pensión Señora Miriam (Paposo)**  
+**Sistema de Gestión — Pensión Señora Myriam (Paposo)**  
 **Versión:** `v1.0.0`  
 **Dirigido a:** Equipo de la pensión — perfil **Gestión** (finanzas, empresas, compras y ajustes) y perfil **Día a día** (operación diaria de piezas, reservas de turistas, aseo, comidas y conteo).
 **Requisitos previos:** Ninguno. No hace falta saber de computación; todo se explica paso a paso con el nombre exacto de cada botón.
@@ -38,23 +38,34 @@ Este sistema reemplaza el cuaderno físico de la pensión. Guarda las reservas, 
 
 Su objetivo principal es **evitar descuadres con las empresas contratistas**: cada comida y cada noche quedan anotadas con fecha, hora y responsable, y a fin de mes se genera el respaldo en PDF y Excel listo para cobrar.
 
-### Diferencia entre los dos roles
+### Quién usa el sistema
 
-| Pantalla o función | Administradora | Encargada de Registro |
-|---|---|---|
-| **Piezas** (ver colores, check-in, check-out, aseo) | Sí | Sí |
-| **Calendario** (disponibilidad por fecha) | Sí | Sí |
-| **Nueva reserva** (turistas y empresas) | Sí | Sí |
-| **Aseo de hoy** (marcar y corregir aseo diario) | Sí | Sí |
-| **Consumos** (anotar desayunos, almuerzos, cenas, colaciones y menú del día) | Sí | Sí |
-| **Conteo semanal de despensa** (solo cantidades, sin precios) | Sí | Sí |
-| **Empresas** (contratos, tarifas, nómina, conciliación, cierre, PDF/Excel) | Sí | **No aparece** |
-| **Compras y Costos** (precios, compras, recetas, márgenes) | Sí | **No aparece** |
-| **Administración** (resumen de ganancias y semáforo) | Sí | **No aparece** |
-| **Cuentas del personal, gestión de piezas y Ley 21.719** | Sí | **No aparece** |
-| **Su propio perfil y contraseña** | Sí | Sí |
+En la pensión trabajan dos personas y las dos son administradoras: María y la
+señora Myriam, la dueña del negocio. Tienen el mismo acceso a todas las
+pantallas: habitaciones, comidas, contratos con las mineras, compras, margen del
+mes y cierre del cobro.
 
-> Lo que la Encargada no puede ver simplemente **no aparece en su pantalla** ni se descarga a su celular.
+Cada una entra con su propio correo y su propia contraseña, y cada cosa que
+hacen queda anotada a nombre de su cuenta. Así, si después hay una duda sobre un
+registro, se sabe quién lo hizo.
+
+| Pantalla o función | Las dos administradoras |
+|---|---|
+| **Piezas** (ver colores, check-in, check-out, aseo) | Sí |
+| **Calendario** (disponibilidad por fecha) | Sí |
+| **Nueva reserva** (turistas y empresas) | Sí |
+| **Aseo de hoy** (marcar y corregir aseo diario) | Sí |
+| **Consumos** (anotar desayunos, almuerzos, cenas, colaciones y menú del día) | Sí |
+| **Conteo semanal de despensa** | Sí |
+| **Empresas** (contratos, tarifas, nómina, conciliación, cierre, PDF/Excel) | Sí |
+| **Compras y Costos** (precios, compras, recetas, márgenes) | Sí |
+| **Administración** (resumen de ganancias y semáforo) | Sí |
+| **Cuentas del personal, gestión de piezas y Ley 21.719** | Sí |
+| **Su propio perfil y contraseña** | Sí |
+
+> Antes del cierre del proyecto el sistema tenía un segundo perfil, llamado
+> Encargada, que no veía costos ni márgenes. Nunca existió en la pensión: lo
+> definió el equipo de desarrollo y se retiró.
 
 ---
 
@@ -99,7 +110,7 @@ Así lo abre con un solo toque y funciona mejor sin señal:
 
 ### En el celular
 - **Barra superior:** logo de la pensión, fecha de hoy, indicador de conexión (verde **Al día**, amarillo **Pendientes**, rojo **Sin red**), botón **¿Cómo funciona?** (recorrido guiado interactivo paso a paso) y su perfil.
-- **Barra inferior:** botones grandes para moverse con un toque entre **Piezas**, **Calendario**, **Aseo**, **Consumos**, **Empresas** (solo Administradora), **Costos** (solo Administradora) y **Reservar**.
+- **Barra inferior:** botones grandes para moverse con un toque entre **Piezas**, **Calendario**, **Aseo**, **Consumos**, **Empresas**, **Costos** y **Reservar**.
 
 ### En el computador (si se usa una pantalla grande)
 El menú queda fijo a la izquierda con los nombres completos. En la parte superior, la **Administradora** puede alternar entre:
@@ -140,7 +151,7 @@ La pensión cuenta con sus habitaciones configuradas (12 habitaciones por defect
 2. **Qué botón toco:** **Registrar Check-out** y confirme.
 3. **Cómo sé que resultó:** la pieza cambia automáticamente a **Rojo (En aseo)** y aparece en la lista de **Aseo de hoy**.
 
-### Poner o sacar una pieza de Mantención (solo Administradora)
+### Poner o sacar una pieza de Mantención
 1. Toque la pieza en **Piezas** → **Poner en mantención**.
 2. Escriba el motivo (ejemplo: *"Cambio de llave de ducha"*) y confirme. Quedará en **Gris** bloqueada para reservas o check-in.
 3. Cuando esté reparada, tóquela nuevamente y presione **Finalizar mantención**.
@@ -213,7 +224,7 @@ Esta es la pantalla más usada durante el día. Reemplaza el cuaderno de comidas
 - Si anotó una comida a la persona equivocada, toque el botón **Corregir** junto al consumo, escriba brevemente el motivo y confirme. El sistema crea un registro de corrección que anula el efecto del error dejando rastro limpio para auditoría.
 
 ### Elegir el Menú del día
-- En la parte superior de **Consumos** puede seleccionar en 2 toques qué plato se sirve hoy en almuerzo/cena (la Encargada elige el plato sin ver precios ni recetas).
+- En la parte superior de **Consumos** puede seleccionar en 2 toques qué plato se sirve hoy en almuerzo/cena (se elige el plato en la misma pantalla de Consumos).
 
 ---
 
@@ -254,14 +265,14 @@ Esta es la pantalla más usada durante el día. Reemplaza el cuaderno de comidas
 
 ## 11. Compras, costos, stock y menú del día
 
-*(Compras, precios, recetas y márgenes son visibles **solo para la Administradora**. La Encargada solo ve el **Conteo semanal** sin cifras de dinero).*
+*(Compras, precios, recetas y márgenes los ven las dos administradoras).*
 
 ### Registrar una compra de insumos (Administradora)
 1. Entre a **Costos** → **Registrar compra**.
 2. Elija el insumo (o créelo), su categoría, la **cantidad comprada**, el **monto total pagado** y cuántas raciones/camas-noche rinde.
 3. Toque **Guardar compra**. El sistema recalcula automáticamente el **costo promedio ponderado** del insumo sin sobrescribir el historial.
 
-### Conteo semanal de despensa (Administradora o Encargada)
+### Conteo semanal de despensa
 - Entre a **Conteo semanal** y anote cuánto queda físicamente de cada insumo configurado.
 - La Administradora puede comparar este conteo con el consumo teórico de las recetas para detectar mermas o fugas.
 
@@ -288,12 +299,12 @@ Aquí verá de un vistazo:
 
 Toque su nombre/ícono de perfil arriba a la derecha para abrir **Mi Perfil y Ajustes**:
 
-1. **Datos del negocio (solo Administradora):** edite el nombre de la pensión, teléfono de contacto, tarifa base de turistas (por defecto \$15.000) y datos de transferencia bancaria (CuentaRUT). Se actualizan automáticamente en los próximos vouchers PDF y WhatsApp, incluso en el celular de la Encargada.
-2. **Habitaciones (solo Administradora):** cree nuevas piezas, edite nombres o capacidades (individual/doble) o desactive una pieza fuera de uso.
-3. **Cuentas del personal (solo Administradora):**
-   - **Crear cuenta:** escriba nombre, correo, rol (**Encargada** o **Administradora**) y una contraseña segura de al menos **12 caracteres** (el sistema rechaza contraseñas comunes como `password1234`). Su sesión no se cierra al crearla.
+1. **Datos del negocio:** edite el nombre de la pensión, teléfono de contacto, tarifa base de turistas (por defecto \$15.000) y datos de transferencia bancaria (CuentaRUT). Se actualizan automáticamente en los próximos vouchers PDF y WhatsApp, también en el otro celular.
+2. **Habitaciones:** cree nuevas piezas, edite nombres o capacidades (individual/doble) o desactive una pieza fuera de uso.
+3. **Cuentas del personal:**
+   - **Crear cuenta:** escriba nombre, correo y una contraseña segura de al menos **12 caracteres** (el sistema rechaza contraseñas comunes como `password1234`). Su sesión no se cierra al crearla.
    - **Desactivar / Reactivar cuenta:** permite cortar de inmediato el acceso de una cuenta (ver sección 15).
-4. **Protección de datos personales — Ley N.º 21.719 (solo Administradora):**
+4. **Protección de datos personales — Ley N.º 21.719:**
    - **Anonimización automática:** transcurrido el plazo de gracia configurado (por defecto 7 días) después de cerrar la facturación mensual de una empresa, el sistema borra automáticamente el nombre y RUT de los trabajadores y supervisores, manteniendo intactas las cantidades y montos contables. *(Conserve siempre la nómina física firmada como respaldo legal).*
    - **Eliminación a solicitud (Derecho ARCO):** si una persona solicita borrar sus datos personales, use el botón **Atender solicitud de supresión** indicando el motivo. Queda constancia auditable en la bitácora.
 

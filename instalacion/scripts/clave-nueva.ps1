@@ -21,7 +21,7 @@ Set-Location -Path $PSScriptRoot
 Inicializar-Log "clave-nueva"
 
 Write-Host "========================================================================"
-Write-Host " Pension Senora Miriam - contrasena nueva para una cuenta"
+Write-Host " Pension Senora Myriam - contrasena nueva para una cuenta"
 Write-Host "========================================================================"
 Write-Host ""
 

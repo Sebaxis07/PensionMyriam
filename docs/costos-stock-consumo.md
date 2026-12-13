@@ -235,16 +235,15 @@ ignora las tablas que su esquema local no describe.
 
 ### 3.6 Pruebas
 
-- **pgTAP (`db/pgtap/29_movimiento_stock.sql`): 14/14.** Cubre los
-  cuatro mínimos de 4.8(a) — ambos roles insertan, UPDATE y DELETE
-  rechazados, la Encargada no accede a costos (ni la tabla ni la vista),
+- **pgTAP (`db/pgtap/29_movimiento_stock.sql`).** Cubre los
+  cuatro mínimos de 4.8(a) — inserción por cuenta activa, UPDATE y DELETE
+  rechazados, bloqueo a cuentas desactivadas sobre tablas de costos y vistas,
   `uuid_idempotente` repetido no duplica — más el cálculo de la vista
   contra cálculo manual y los CHECK de coherencia.
 - **Unitarias (`consumoRealInsumo.test.ts`): 19/19.** Consumo real,
   costo medido, rendimiento real, varianza, conteo parcial, un solo
-  conteo, conteo inconsistente, ventanas desalineadas y el caso del
-  celular de la Encargada (sin PMP: costos en cero pero cantidades
-  correctas).
+  conteo, conteo inconsistente, ventanas desalineadas y el caso sin PMP
+  cargado (costos en cero pero cantidades correctas).
 - **Migraciones:** corren limpias dos veces desde cero (`db/dev-run.sh`).
 
 ### 3.7 Lo que queda pendiente, y es parte de 4.10

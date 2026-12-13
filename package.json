@@ -1,7 +1,7 @@
 {
   "name": "pension-myriam-e2e",
   "private": true,
-  "version": "0.1.0",
+  "version": "1.0.0",
   "description": "Raíz del repositorio. Solo existe para que las pruebas Playwright de e2e/ puedan resolver sus dependencias: e2e/ vive fuera de app/ y Node resolvía @playwright/test subiendo por el árbol sin encontrarlo nunca (hallazgo B-01 de la auditoría). La aplicación sigue viviendo en app/ con su propio package.json.",
   "scripts": {
     "test:e2e": "playwright test -c playwright.config.ts",

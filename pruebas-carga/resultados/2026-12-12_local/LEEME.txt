@@ -1,0 +1,32 @@
+ENTORNO: Docker local, NO es un Droplet de DigitalOcean
+
+Registro de ejecucion de pruebas de carga de lectura (CP-14, CP-15 y CP-16)
+Fecha: 2026-12-12
+Commit base: 2ba9552979d292f4264f78d354f50e6ef30bf2ff
+Cuenta usada: admin.demo@pension-local.test (cuenta demo existente)
+URL base: http://localhost:8080
+
+Nota importante sobre lo que miden estos scripts:
+cp14-carga-30-vus.js y cp15-rafaga-270-filas.js ejecutan solo LECTURAS (solicitudes HTTP GET a PostgREST). No realizan inserciones en la tabla consumo.
+
+Comandos exactos usados:
+1) CP-14 (lectura):
+   k6 run --summary-export pruebas-carga/resultados/2026-12-12_local/cp14-lectura-summary.json -e BASE_URL=http://localhost:8080 pruebas-carga/cp14-carga-30-vus.js
+2) CP-15 (lectura):
+   k6 run --summary-export pruebas-carga/resultados/2026-12-12_local/cp15-lectura-summary.json -e BASE_URL=http://localhost:8080 pruebas-carga/cp15-rafaga-270-filas.js
+3) CP-16 (memoria bajo carga durante CP-14 y CP-15):
+   bash pruebas-carga/cp16-memoria-bajo-carga.sh 40
+4) Captura de recursos del entorno Docker:
+   docker stats --no-stream cada 2 segundos en docker-stats-lectura.log
+   free -m antes y despues junto con vmstat 2 dentro del kernel Linux de Docker en recursos-lectura-free-vmstat.log
+   df -h, uname -a, version de Docker, imagenes con digest y docker compose ps en entorno-lectura.txt
+
+Archivos generados en esta carpeta:
+cp14-lectura-k6.txt: salida completa de k6 para CP-14 (lectura)
+cp14-lectura-summary.json: resumen JSON exportado por k6 para CP-14 (lectura)
+cp15-lectura-k6.txt: salida completa de k6 para CP-15 (lectura)
+cp15-lectura-summary.json: resumen JSON exportado por k6 para CP-15 (lectura)
+cp16-memoria-lectura.log: salida de cp16-memoria-bajo-carga.sh con OOMKilled
+docker-stats-lectura.log: muestreo de docker stats cada 2 segundos de los siete contenedores
+recursos-lectura-free-vmstat.log: free -m antes y despues mas vmstat 2 durante la carga
+entorno-lectura.txt: detalle del entorno, imagenes con digest, horas de inicio y fin y commit

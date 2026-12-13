@@ -217,7 +217,7 @@ export function PantallaConexion({ onConectado }: Props) {
             </div>
             <div>
               <div className="text-sm font-bold tracking-tight text-slate-100">
-                Pensión Señora Miriam
+                Pensión Señora Myriam
               </div>
               <div className="text-[10px] font-semibold uppercase tracking-[0.2em] text-blue-400">
                 Corporate Suite · Paposo

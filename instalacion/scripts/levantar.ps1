@@ -23,9 +23,9 @@ Inicializar-Log "levantar"
 
 Write-Host "========================================================================"
 if ($Dev) {
-  Write-Host " Pension Senora Miriam - levantar en MODO DESARROLLO"
+  Write-Host " Pension Senora Myriam - levantar en MODO DESARROLLO"
 } else {
-  Write-Host " Pension Senora Miriam - levantar el sistema"
+  Write-Host " Pension Senora Myriam - levantar el sistema"
 }
 Write-Host "========================================================================"
 Log-Info "Registro detallado de esta ejecucion: $Global:ArchivoLog"

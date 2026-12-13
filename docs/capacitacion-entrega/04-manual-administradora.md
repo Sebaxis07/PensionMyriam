@@ -156,7 +156,7 @@ Si aparece "No se pudo ingresar. Revisa tu usuario y contraseña", vuelva a escr
 **Qué botón presionar:** guardar la compra.
 **Cómo saber si funcionó:** la compra aparece en el historial y el "costo promedio" de ese insumo, en el catálogo, se actualiza solo.
 
-**Importante:** este módulo solo lo ve usted. La Encargada no tiene acceso a costos ni márgenes, por decisión del diseño del sistema.
+**Importante:** este módulo lo ven las dos administradoras. Cada compra que registre queda anotada a nombre de su cuenta.
 
 ---
 
@@ -210,6 +210,30 @@ Ninguno de estos mensajes significa que se perdió información.
 - Nunca anote datos de salud, creencias ni información sensible de nadie, en ninguna pantalla.
 
 ---
+
+## El segundo celular y lo que se ve en pantalla
+
+En la pensión hay dos cuentas y las dos son de administradora: la suya y la de
+la señora Myriam. Las dos ven lo mismo.
+
+Según el acta del 21 de septiembre, el segundo celular lo usa además, según el
+día, quien hace el aseo. **Esas personas no tienen cuenta propia.** Si ocupan el
+celular, lo hacen con la sesión que ya está abierta.
+
+La aplicación siempre parte en **modo Día a día**, que no muestra costos ni
+márgenes en la pantalla. Eso ayuda, pero conviene que lo sepa con claridad:
+
+> **El modo Día a día esconde los números, no los protege.** El interruptor para
+> pasar a modo Gestión es un botón y no pide clave. Cualquiera que tenga el
+> celular desbloqueado en la mano puede tocarlo y ver las ganancias del mes.
+
+Lo que de verdad protege esa información es el bloqueo del propio teléfono y no
+dejarlo desbloqueado en manos de otra persona. Si alguna vez quiere una clave
+extra dentro de la aplicación, pídaselo al equipo: hoy no existe.
+
+Si pierde un celular o se lo quitan, entre a **Cuentas del personal** desde el
+otro teléfono y desactive esa cuenta. Deja de entrar y de recibir datos al
+instante, aunque siga con la sesión abierta.
 
 ## 17. A quién contactar si ocurre un problema
 

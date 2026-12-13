@@ -10,12 +10,12 @@
 import { test, expect, type Page, type BrowserContext } from "@playwright/test";
 import { Client } from "pg";
 import { execFileSync } from "node:child_process";
-import { API_BASE, BOTON_INICIO, DB_URL, EMAIL_ADMIN, EMAIL_ENCARGADA, PASSWORD, esperarSincronizado } from "./entorno";
+import { API_BASE, BOTON_INICIO, DB_URL, EMAIL_ADMIN, EMAIL_SEGUNDA_ADMIN, PASSWORD, esperarSincronizado } from "./entorno";
 
 const VALORES_DE_FABRICA = {
   banco_nombre: "BancoEstado",
   tipo_cuenta: "CuentaRUT",
-  titular_nombre: "María (Pensión Señora Miriam)",
+  titular_nombre: "María (Pensión Señora Myriam)",
   rut_titular: "12.345.678-9",
   correo_contacto_arco: "pension.paposo@gmail.com",
   whatsapp_contacto: "+56 9 8765 4321",
@@ -159,7 +159,7 @@ test.describe.serial("Sprint 5 — configuración del negocio (stack real)", () 
       await omitirTourDeBienvenida(paginaAdmin);
       await omitirTourDeBienvenida(paginaEncargada);
       await login(paginaAdmin, EMAIL_ADMIN);
-      await login(paginaEncargada, EMAIL_ENCARGADA);
+      await login(paginaEncargada, EMAIL_SEGUNDA_ADMIN);
 
       const nuevoRut = `9.876.${String(Date.now()).slice(-3)}-2`;
 
@@ -169,7 +169,7 @@ test.describe.serial("Sprint 5 — configuración del negocio (stack real)", () 
         paginaAdmin,
         `update config_negocio
             set banco_nombre = 'Banco de Chile', tipo_cuenta = 'Cuenta Vista',
-                titular_nombre = 'Miriam Soto Vega', rut_titular = '${nuevoRut}',
+                titular_nombre = 'Nombre De Ejemplo', rut_titular = '${nuevoRut}',
                 tarifa_base_noche = 22000
           where id = 'singleton'`
       );
@@ -201,7 +201,7 @@ test.describe.serial("Sprint 5 — configuración del negocio (stack real)", () 
         expect(filas[0].rut_titular).toBe(nuevoRut);
         expect(filas[0].banco_nombre).toBe("Banco de Chile");
         expect(filas[0].tipo_cuenta).toBe("Cuenta Vista");
-        expect(filas[0].titular_nombre).toBe("Miriam Soto Vega");
+        expect(filas[0].titular_nombre).toBe("Nombre De Ejemplo");
         expect(Number(filas[0].tarifa_base_noche)).toBe(22000);
       }).toPass({ timeout: 25_000 });
     } finally {
@@ -247,7 +247,7 @@ test.describe.serial("Sprint 5 — configuración del negocio (stack real)", () 
   }) => {
     await restaurarConfigDeFabrica();
     await omitirTourDeBienvenida(page);
-    await login(page, EMAIL_ENCARGADA);
+    await login(page, EMAIL_SEGUNDA_ADMIN);
 
     await expect(async () => {
       const filas = await leerReplicaLocal(page, "select tarifa_base_noche from config_negocio");
@@ -287,7 +287,7 @@ test.describe.serial("Sprint 5 — configuración del negocio (stack real)", () 
   }) => {
     await restaurarConfigDeFabrica();
     await omitirTourDeBienvenida(page);
-    await login(page, EMAIL_ENCARGADA);
+    await login(page, EMAIL_SEGUNDA_ADMIN);
 
     await expect(async () => {
       const filas = await leerReplicaLocal(page, "select tarifa_base_noche from config_negocio");
@@ -343,7 +343,7 @@ test.describe.serial("Sprint 5 — configuración del negocio (stack real)", () 
 
     await restaurarConfigDeFabrica();
     await omitirTourDeBienvenida(page);
-    await login(page, EMAIL_ENCARGADA);
+    await login(page, EMAIL_SEGUNDA_ADMIN);
 
     await expect(async () => {
       const filas = await leerReplicaLocal(page, "select tarifa_base_noche from config_negocio");
@@ -387,7 +387,7 @@ test.describe.serial("Sprint 5 — configuración del negocio (stack real)", () 
     page
   }) => {
     await omitirTourDeBienvenida(page);
-    await login(page, EMAIL_ENCARGADA);
+    await login(page, EMAIL_SEGUNDA_ADMIN);
 
     const nombreProducto = `Bebida lata E2E ${Date.now()}`;
     await escribirEnReplicaLocal(
@@ -450,7 +450,7 @@ test.describe.serial("Sprint 5 — configuración del negocio (stack real)", () 
     }
 
     await omitirTourDeBienvenida(page);
-    await login(page, EMAIL_ENCARGADA);
+    await login(page, EMAIL_SEGUNDA_ADMIN);
     const token = await tokenDeLaSesion(page);
     const apiBase = API_BASE;
 

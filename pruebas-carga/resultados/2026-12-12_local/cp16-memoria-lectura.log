@@ -1,0 +1,331 @@
+﻿ENTORNO: Docker local, NO es un Droplet de DigitalOcean
+=== CP-16 Medicion de memoria durante 40s ===
+--- Segundo 1 ---
+pension-myriam-postgrest-1	74.75MiB / 100MiB	74.75%
+pension-myriam-postgres-1	139.1MiB / 420MiB	33.13%
+pension-myriam-powersync-1	117.2MiB / 300MiB	39.07%
+pension-myriam-gotrue-1	11.43MiB / 100MiB	11.43%
+pension-myriam-caddy-1	25.86MiB / 50MiB	51.71%
+pension-myriam-mailer-1	23.79MiB / 64MiB	37.18%
+pension-myriam-respaldo-1	1.105MiB / 80MiB	1.38%
+--- Segundo 2 ---
+pension-myriam-postgrest-1	76.14MiB / 100MiB	76.14%
+pension-myriam-postgres-1	141MiB / 420MiB	33.58%
+pension-myriam-powersync-1	118.2MiB / 300MiB	39.40%
+pension-myriam-gotrue-1	11.02MiB / 100MiB	11.02%
+pension-myriam-caddy-1	31.51MiB / 50MiB	63.02%
+pension-myriam-mailer-1	23.79MiB / 64MiB	37.18%
+pension-myriam-respaldo-1	1.105MiB / 80MiB	1.38%
+--- Segundo 3 ---
+pension-myriam-postgrest-1	76.05MiB / 100MiB	76.05%
+pension-myriam-postgres-1	141.3MiB / 420MiB	33.65%
+pension-myriam-powersync-1	118.2MiB / 300MiB	39.40%
+pension-myriam-gotrue-1	10.82MiB / 100MiB	10.82%
+pension-myriam-caddy-1	36.08MiB / 50MiB	72.16%
+pension-myriam-mailer-1	23.79MiB / 64MiB	37.18%
+pension-myriam-respaldo-1	1.105MiB / 80MiB	1.38%
+--- Segundo 4 ---
+pension-myriam-postgrest-1	77.32MiB / 100MiB	77.32%
+pension-myriam-postgres-1	141.4MiB / 420MiB	33.66%
+pension-myriam-powersync-1	118.2MiB / 300MiB	39.40%
+pension-myriam-gotrue-1	10.82MiB / 100MiB	10.82%
+pension-myriam-caddy-1	36.04MiB / 50MiB	72.09%
+pension-myriam-mailer-1	23.79MiB / 64MiB	37.18%
+pension-myriam-respaldo-1	1.105MiB / 80MiB	1.38%
+--- Segundo 5 ---
+pension-myriam-postgrest-1	77.39MiB / 100MiB	77.39%
+pension-myriam-postgres-1	141.2MiB / 420MiB	33.62%
+pension-myriam-powersync-1	117.9MiB / 300MiB	39.31%
+pension-myriam-gotrue-1	10.82MiB / 100MiB	10.82%
+pension-myriam-caddy-1	36.68MiB / 50MiB	73.36%
+pension-myriam-mailer-1	23.79MiB / 64MiB	37.18%
+pension-myriam-respaldo-1	1.105MiB / 80MiB	1.38%
+--- Segundo 6 ---
+pension-myriam-postgrest-1	75.86MiB / 100MiB	75.86%
+pension-myriam-postgres-1	141MiB / 420MiB	33.56%
+pension-myriam-powersync-1	117.9MiB / 300MiB	39.31%
+pension-myriam-gotrue-1	10.57MiB / 100MiB	10.57%
+pension-myriam-caddy-1	36.58MiB / 50MiB	73.16%
+pension-myriam-mailer-1	23.79MiB / 64MiB	37.18%
+pension-myriam-respaldo-1	1.105MiB / 80MiB	1.38%
+--- Segundo 7 ---
+pension-myriam-postgrest-1	76.68MiB / 100MiB	76.68%
+pension-myriam-postgres-1	141.4MiB / 420MiB	33.68%
+pension-myriam-powersync-1	117.9MiB / 300MiB	39.30%
+pension-myriam-gotrue-1	10.57MiB / 100MiB	10.57%
+pension-myriam-caddy-1	36.41MiB / 50MiB	72.83%
+pension-myriam-mailer-1	23.79MiB / 64MiB	37.18%
+pension-myriam-respaldo-1	1.105MiB / 80MiB	1.38%
+--- Segundo 8 ---
+pension-myriam-postgrest-1	75.7MiB / 100MiB	75.70%
+pension-myriam-postgres-1	139.8MiB / 420MiB	33.29%
+pension-myriam-powersync-1	117.9MiB / 300MiB	39.30%
+pension-myriam-gotrue-1	10.57MiB / 100MiB	10.57%
+pension-myriam-caddy-1	36.72MiB / 50MiB	73.44%
+pension-myriam-mailer-1	23.79MiB / 64MiB	37.18%
+pension-myriam-respaldo-1	1.105MiB / 80MiB	1.38%
+--- Segundo 9 ---
+pension-myriam-postgrest-1	76.14MiB / 100MiB	76.14%
+pension-myriam-postgres-1	139.8MiB / 420MiB	33.27%
+pension-myriam-powersync-1	117.9MiB / 300MiB	39.29%
+pension-myriam-gotrue-1	10.57MiB / 100MiB	10.57%
+pension-myriam-caddy-1	36.34MiB / 50MiB	72.69%
+pension-myriam-mailer-1	23.79MiB / 64MiB	37.18%
+pension-myriam-respaldo-1	1.105MiB / 80MiB	1.38%
+--- Segundo 10 ---
+pension-myriam-postgrest-1	76.72MiB / 100MiB	76.72%
+pension-myriam-postgres-1	139.4MiB / 420MiB	33.19%
+pension-myriam-powersync-1	117.9MiB / 300MiB	39.29%
+pension-myriam-gotrue-1	10.57MiB / 100MiB	10.57%
+pension-myriam-caddy-1	36.18MiB / 50MiB	72.37%
+pension-myriam-mailer-1	23.79MiB / 64MiB	37.18%
+pension-myriam-respaldo-1	1.105MiB / 80MiB	1.38%
+--- Segundo 11 ---
+pension-myriam-postgrest-1	81.36MiB / 100MiB	81.36%
+pension-myriam-postgres-1	142.6MiB / 420MiB	33.96%
+pension-myriam-powersync-1	117.7MiB / 300MiB	39.23%
+pension-myriam-gotrue-1	11.3MiB / 100MiB	11.30%
+pension-myriam-caddy-1	35.84MiB / 50MiB	71.67%
+pension-myriam-mailer-1	23.79MiB / 64MiB	37.18%
+pension-myriam-respaldo-1	1.105MiB / 80MiB	1.38%
+--- Segundo 12 ---
+pension-myriam-postgrest-1	81.14MiB / 100MiB	81.14%
+pension-myriam-postgres-1	142.8MiB / 420MiB	33.99%
+pension-myriam-powersync-1	117.7MiB / 300MiB	39.23%
+pension-myriam-gotrue-1	11.3MiB / 100MiB	11.30%
+pension-myriam-caddy-1	35.84MiB / 50MiB	71.67%
+pension-myriam-mailer-1	23.79MiB / 64MiB	37.18%
+pension-myriam-respaldo-1	1.105MiB / 80MiB	1.38%
+--- Segundo 13 ---
+pension-myriam-postgrest-1	81.05MiB / 100MiB	81.05%
+pension-myriam-postgres-1	143.6MiB / 420MiB	34.19%
+pension-myriam-powersync-1	117.7MiB / 300MiB	39.23%
+pension-myriam-gotrue-1	11.3MiB / 100MiB	11.30%
+pension-myriam-caddy-1	35.58MiB / 50MiB	71.16%
+pension-myriam-mailer-1	23.79MiB / 64MiB	37.18%
+pension-myriam-respaldo-1	1.105MiB / 80MiB	1.38%
+--- Segundo 14 ---
+pension-myriam-postgrest-1	81.02MiB / 100MiB	81.02%
+pension-myriam-postgres-1	143.3MiB / 420MiB	34.11%
+pension-myriam-powersync-1	117.7MiB / 300MiB	39.23%
+pension-myriam-gotrue-1	11.3MiB / 100MiB	11.30%
+pension-myriam-caddy-1	35.58MiB / 50MiB	71.16%
+pension-myriam-mailer-1	23.79MiB / 64MiB	37.18%
+pension-myriam-respaldo-1	1.105MiB / 80MiB	1.38%
+--- Segundo 15 ---
+pension-myriam-postgrest-1	81MiB / 100MiB	81.00%
+pension-myriam-postgres-1	142.4MiB / 420MiB	33.90%
+pension-myriam-powersync-1	117.7MiB / 300MiB	39.22%
+pension-myriam-gotrue-1	11.3MiB / 100MiB	11.30%
+pension-myriam-caddy-1	35.58MiB / 50MiB	71.16%
+pension-myriam-mailer-1	23.79MiB / 64MiB	37.18%
+pension-myriam-respaldo-1	1.105MiB / 80MiB	1.38%
+--- Segundo 16 ---
+pension-myriam-postgrest-1	81MiB / 100MiB	81.00%
+pension-myriam-postgres-1	142.6MiB / 420MiB	33.94%
+pension-myriam-powersync-1	117.5MiB / 300MiB	39.17%
+pension-myriam-gotrue-1	11.3MiB / 100MiB	11.30%
+pension-myriam-caddy-1	35.58MiB / 50MiB	71.16%
+pension-myriam-mailer-1	23.79MiB / 64MiB	37.18%
+pension-myriam-respaldo-1	1.105MiB / 80MiB	1.38%
+--- Segundo 17 ---
+pension-myriam-postgrest-1	81MiB / 100MiB	81.00%
+pension-myriam-postgres-1	143.7MiB / 420MiB	34.22%
+pension-myriam-powersync-1	117.7MiB / 300MiB	39.24%
+pension-myriam-gotrue-1	11.3MiB / 100MiB	11.30%
+pension-myriam-caddy-1	35.29MiB / 50MiB	70.58%
+pension-myriam-mailer-1	23.79MiB / 64MiB	37.18%
+pension-myriam-respaldo-1	1.105MiB / 80MiB	1.38%
+--- Segundo 18 ---
+pension-myriam-postgrest-1	81MiB / 100MiB	81.00%
+pension-myriam-postgres-1	143.8MiB / 420MiB	34.23%
+pension-myriam-powersync-1	117.7MiB / 300MiB	39.24%
+pension-myriam-gotrue-1	11.3MiB / 100MiB	11.30%
+pension-myriam-caddy-1	35.29MiB / 50MiB	70.58%
+pension-myriam-mailer-1	23.79MiB / 64MiB	37.18%
+pension-myriam-respaldo-1	1.105MiB / 80MiB	1.38%
+--- Segundo 19 ---
+pension-myriam-postgrest-1	81MiB / 100MiB	81.00%
+pension-myriam-postgres-1	143.8MiB / 420MiB	34.23%
+pension-myriam-powersync-1	117.9MiB / 300MiB	39.32%
+pension-myriam-gotrue-1	11.3MiB / 100MiB	11.30%
+pension-myriam-caddy-1	35.29MiB / 50MiB	70.58%
+pension-myriam-mailer-1	23.79MiB / 64MiB	37.18%
+pension-myriam-respaldo-1	1.105MiB / 80MiB	1.38%
+--- Segundo 20 ---
+pension-myriam-postgrest-1	80.89MiB / 100MiB	80.89%
+pension-myriam-postgres-1	144.2MiB / 420MiB	34.34%
+pension-myriam-powersync-1	118.2MiB / 300MiB	39.40%
+pension-myriam-gotrue-1	11.3MiB / 100MiB	11.30%
+pension-myriam-caddy-1	35.29MiB / 50MiB	70.58%
+pension-myriam-mailer-1	23.79MiB / 64MiB	37.18%
+pension-myriam-respaldo-1	1.105MiB / 80MiB	1.38%
+--- Segundo 21 ---
+pension-myriam-postgrest-1	80.89MiB / 100MiB	80.89%
+pension-myriam-postgres-1	144.8MiB / 420MiB	34.47%
+pension-myriam-powersync-1	118.2MiB / 300MiB	39.39%
+pension-myriam-gotrue-1	11.3MiB / 100MiB	11.30%
+pension-myriam-caddy-1	35.29MiB / 50MiB	70.57%
+pension-myriam-mailer-1	23.79MiB / 64MiB	37.18%
+pension-myriam-respaldo-1	1.105MiB / 80MiB	1.38%
+--- Segundo 22 ---
+pension-myriam-postgrest-1	80.88MiB / 100MiB	80.88%
+pension-myriam-postgres-1	144.5MiB / 420MiB	34.41%
+pension-myriam-powersync-1	118.2MiB / 300MiB	39.39%
+pension-myriam-gotrue-1	11.06MiB / 100MiB	11.06%
+pension-myriam-caddy-1	35.28MiB / 50MiB	70.56%
+pension-myriam-mailer-1	23.79MiB / 64MiB	37.18%
+pension-myriam-respaldo-1	1.105MiB / 80MiB	1.38%
+--- Segundo 23 ---
+pension-myriam-postgrest-1	80.84MiB / 100MiB	80.84%
+pension-myriam-postgres-1	144MiB / 420MiB	34.30%
+pension-myriam-powersync-1	118.2MiB / 300MiB	39.39%
+pension-myriam-gotrue-1	11.06MiB / 100MiB	11.06%
+pension-myriam-caddy-1	35.28MiB / 50MiB	70.56%
+pension-myriam-mailer-1	23.79MiB / 64MiB	37.18%
+pension-myriam-respaldo-1	1.105MiB / 80MiB	1.38%
+--- Segundo 24 ---
+pension-myriam-postgrest-1	80.84MiB / 100MiB	80.84%
+pension-myriam-postgres-1	144.1MiB / 420MiB	34.30%
+pension-myriam-powersync-1	118.1MiB / 300MiB	39.38%
+pension-myriam-gotrue-1	11.06MiB / 100MiB	11.06%
+pension-myriam-caddy-1	35.28MiB / 50MiB	70.56%
+pension-myriam-mailer-1	23.79MiB / 64MiB	37.18%
+pension-myriam-respaldo-1	1.105MiB / 80MiB	1.38%
+--- Segundo 25 ---
+pension-myriam-postgrest-1	79.61MiB / 100MiB	79.61%
+pension-myriam-postgres-1	144MiB / 420MiB	34.29%
+pension-myriam-powersync-1	118.1MiB / 300MiB	39.38%
+pension-myriam-gotrue-1	11.06MiB / 100MiB	11.06%
+pension-myriam-caddy-1	35.28MiB / 50MiB	70.56%
+pension-myriam-mailer-1	23.79MiB / 64MiB	37.18%
+pension-myriam-respaldo-1	1.105MiB / 80MiB	1.38%
+--- Segundo 26 ---
+pension-myriam-postgrest-1	79.6MiB / 100MiB	79.60%
+pension-myriam-postgres-1	142.5MiB / 420MiB	33.94%
+pension-myriam-powersync-1	118.1MiB / 300MiB	39.38%
+pension-myriam-gotrue-1	11.06MiB / 100MiB	11.06%
+pension-myriam-caddy-1	35.28MiB / 50MiB	70.56%
+pension-myriam-mailer-1	23.79MiB / 64MiB	37.18%
+pension-myriam-respaldo-1	1.105MiB / 80MiB	1.38%
+--- Segundo 27 ---
+pension-myriam-postgrest-1	79.6MiB / 100MiB	79.60%
+pension-myriam-postgres-1	142.6MiB / 420MiB	33.95%
+pension-myriam-powersync-1	118.1MiB / 300MiB	39.38%
+pension-myriam-gotrue-1	11.06MiB / 100MiB	11.06%
+pension-myriam-caddy-1	35.28MiB / 50MiB	70.56%
+pension-myriam-mailer-1	23.79MiB / 64MiB	37.18%
+pension-myriam-respaldo-1	1.105MiB / 80MiB	1.38%
+--- Segundo 28 ---
+pension-myriam-postgrest-1	79.6MiB / 100MiB	79.60%
+pension-myriam-postgres-1	142.5MiB / 420MiB	33.92%
+pension-myriam-powersync-1	118.1MiB / 300MiB	39.37%
+pension-myriam-gotrue-1	11.06MiB / 100MiB	11.06%
+pension-myriam-caddy-1	35.28MiB / 50MiB	70.56%
+pension-myriam-mailer-1	23.79MiB / 64MiB	37.18%
+pension-myriam-respaldo-1	1.105MiB / 80MiB	1.38%
+--- Segundo 29 ---
+pension-myriam-postgrest-1	79.6MiB / 100MiB	79.60%
+pension-myriam-postgres-1	142.5MiB / 420MiB	33.93%
+pension-myriam-powersync-1	118.1MiB / 300MiB	39.37%
+pension-myriam-gotrue-1	11.06MiB / 100MiB	11.06%
+pension-myriam-caddy-1	35.28MiB / 50MiB	70.56%
+pension-myriam-mailer-1	23.79MiB / 64MiB	37.18%
+pension-myriam-respaldo-1	1.105MiB / 80MiB	1.38%
+--- Segundo 30 ---
+pension-myriam-postgrest-1	79.6MiB / 100MiB	79.60%
+pension-myriam-postgres-1	142.7MiB / 420MiB	33.98%
+pension-myriam-powersync-1	118.1MiB / 300MiB	39.37%
+pension-myriam-gotrue-1	11.31MiB / 100MiB	11.31%
+pension-myriam-caddy-1	35.28MiB / 50MiB	70.56%
+pension-myriam-mailer-1	23.79MiB / 64MiB	37.18%
+pension-myriam-respaldo-1	1.105MiB / 80MiB	1.38%
+--- Segundo 31 ---
+pension-myriam-postgrest-1	79.6MiB / 100MiB	79.60%
+pension-myriam-postgres-1	142.6MiB / 420MiB	33.96%
+pension-myriam-powersync-1	118.1MiB / 300MiB	39.36%
+pension-myriam-gotrue-1	11.31MiB / 100MiB	11.31%
+pension-myriam-caddy-1	35.28MiB / 50MiB	70.56%
+pension-myriam-mailer-1	23.79MiB / 64MiB	37.18%
+pension-myriam-respaldo-1	1.105MiB / 80MiB	1.38%
+--- Segundo 32 ---
+pension-myriam-postgrest-1	79.6MiB / 100MiB	79.60%
+pension-myriam-postgres-1	142.7MiB / 420MiB	33.97%
+pension-myriam-powersync-1	118.1MiB / 300MiB	39.36%
+pension-myriam-gotrue-1	11.31MiB / 100MiB	11.31%
+pension-myriam-caddy-1	35.28MiB / 50MiB	70.56%
+pension-myriam-mailer-1	23.79MiB / 64MiB	37.18%
+pension-myriam-respaldo-1	1.105MiB / 80MiB	1.38%
+--- Segundo 33 ---
+pension-myriam-postgrest-1	79.6MiB / 100MiB	79.60%
+pension-myriam-postgres-1	142.6MiB / 420MiB	33.94%
+pension-myriam-powersync-1	118.1MiB / 300MiB	39.36%
+pension-myriam-gotrue-1	11.31MiB / 100MiB	11.31%
+pension-myriam-caddy-1	35.28MiB / 50MiB	70.56%
+pension-myriam-mailer-1	23.79MiB / 64MiB	37.18%
+pension-myriam-respaldo-1	1.105MiB / 80MiB	1.38%
+--- Segundo 34 ---
+pension-myriam-postgrest-1	79.6MiB / 100MiB	79.60%
+pension-myriam-postgres-1	142.8MiB / 420MiB	33.99%
+pension-myriam-powersync-1	118.1MiB / 300MiB	39.36%
+pension-myriam-gotrue-1	11.07MiB / 100MiB	11.07%
+pension-myriam-caddy-1	35.28MiB / 50MiB	70.56%
+pension-myriam-mailer-1	23.79MiB / 64MiB	37.18%
+pension-myriam-respaldo-1	1.105MiB / 80MiB	1.38%
+--- Segundo 35 ---
+pension-myriam-postgrest-1	79.6MiB / 100MiB	79.60%
+pension-myriam-postgres-1	144MiB / 420MiB	34.28%
+pension-myriam-powersync-1	118.6MiB / 300MiB	39.52%
+pension-myriam-gotrue-1	11.07MiB / 100MiB	11.07%
+pension-myriam-caddy-1	35.28MiB / 50MiB	70.56%
+pension-myriam-mailer-1	23.79MiB / 64MiB	37.18%
+pension-myriam-respaldo-1	1.105MiB / 80MiB	1.38%
+--- Segundo 36 ---
+pension-myriam-postgrest-1	79.6MiB / 100MiB	79.60%
+pension-myriam-postgres-1	143.9MiB / 420MiB	34.27%
+pension-myriam-powersync-1	118.5MiB / 300MiB	39.52%
+pension-myriam-gotrue-1	11.07MiB / 100MiB	11.07%
+pension-myriam-caddy-1	35.28MiB / 50MiB	70.56%
+pension-myriam-mailer-1	23.79MiB / 64MiB	37.18%
+pension-myriam-respaldo-1	1.105MiB / 80MiB	1.38%
+--- Segundo 37 ---
+pension-myriam-postgrest-1	79.6MiB / 100MiB	79.60%
+pension-myriam-postgres-1	144.1MiB / 420MiB	34.31%
+pension-myriam-powersync-1	118.5MiB / 300MiB	39.51%
+pension-myriam-gotrue-1	11.07MiB / 100MiB	11.07%
+pension-myriam-caddy-1	35.28MiB / 50MiB	70.56%
+pension-myriam-mailer-1	23.79MiB / 64MiB	37.18%
+pension-myriam-respaldo-1	1.105MiB / 80MiB	1.38%
+--- Segundo 38 ---
+pension-myriam-postgrest-1	79.6MiB / 100MiB	79.60%
+pension-myriam-postgres-1	144.1MiB / 420MiB	34.31%
+pension-myriam-powersync-1	118.5MiB / 300MiB	39.51%
+pension-myriam-gotrue-1	11.07MiB / 100MiB	11.07%
+pension-myriam-caddy-1	35.28MiB / 50MiB	70.56%
+pension-myriam-mailer-1	23.79MiB / 64MiB	37.18%
+pension-myriam-respaldo-1	1.105MiB / 80MiB	1.38%
+--- Segundo 39 ---
+pension-myriam-postgrest-1	79.6MiB / 100MiB	79.60%
+pension-myriam-postgres-1	144.1MiB / 420MiB	34.30%
+pension-myriam-powersync-1	118.5MiB / 300MiB	39.51%
+pension-myriam-gotrue-1	11.07MiB / 100MiB	11.07%
+pension-myriam-caddy-1	35.28MiB / 50MiB	70.56%
+pension-myriam-mailer-1	23.79MiB / 64MiB	37.18%
+pension-myriam-respaldo-1	1.105MiB / 80MiB	1.38%
+--- Segundo 40 ---
+pension-myriam-postgrest-1	79.46MiB / 100MiB	79.46%
+pension-myriam-postgres-1	144MiB / 420MiB	34.30%
+pension-myriam-powersync-1	118.5MiB / 300MiB	39.50%
+pension-myriam-gotrue-1	11.07MiB / 100MiB	11.07%
+pension-myriam-caddy-1	35.28MiB / 50MiB	70.56%
+pension-myriam-mailer-1	23.79MiB / 64MiB	37.18%
+pension-myriam-respaldo-1	1.105MiB / 80MiB	1.38%
+=== Verificacion OOMKilled ===
+/pension-myriam-postgrest-1 OOMKilled=false
+/pension-myriam-postgres-1 OOMKilled=false
+/pension-myriam-powersync-1 OOMKilled=false
+/pension-myriam-gotrue-1 OOMKilled=false
+/pension-myriam-caddy-1 OOMKilled=false
+/pension-myriam-mailer-1 OOMKilled=false
+/pension-myriam-respaldo-1 OOMKilled=false
+

@@ -85,15 +85,48 @@ docker exec -e PGPASSWORD="$PGPASSWORD" "$CONTAINER" \
   psql -U postgres -c "create extension if not exists pgtap;"
 
 FAIL=0
+TOTAL_FILES=0
+OK_FILES=0
+RED_FILES=0
+ABORTED_FILES=0
+TOTAL_OK=0
+TMP_OUT=$(mktemp)
+trap 'rm -f "$TMP_OUT"' EXIT
+
 for f in db/pgtap/*.sql; do
+  TOTAL_FILES=$((TOTAL_FILES + 1))
   echo "--- $f ---"
+  RC=0
   tr -d '\r' < "$f" | \
     docker exec -i -e PGPASSWORD="$PGPASSWORD" "$CONTAINER" \
-      psql -U postgres -v ON_ERROR_STOP=1 -f /dev/stdin || FAIL=1
+      psql -U postgres -v ON_ERROR_STOP=1 -f /dev/stdin >"$TMP_OUT" 2>&1 || RC=$?
+  cat "$TMP_OUT"
+
+  FILE_OK=$(grep -cE '^[[:space:]]*ok [0-9]+ -' "$TMP_OUT" || true)
+  TOTAL_OK=$((TOTAL_OK + FILE_OK))
+
+  if [ "$RC" -ne 0 ]; then
+    echo ">>> ABORTADO: $f (psql exit $RC)"
+    ABORTED_FILES=$((ABORTED_FILES + 1))
+    FAIL=1
+  elif grep -qE '^[[:space:]]*not ok\b' "$TMP_OUT"; then
+    FILE_NOK=$(grep -cE '^[[:space:]]*not ok\b' "$TMP_OUT" || true)
+    echo ">>> FALLA ($FILE_NOK rojas): $f"
+    RED_FILES=$((RED_FILES + 1))
+    FAIL=1
+  elif grep -qE 'Looks like you (planned|failed)' "$TMP_OUT"; then
+    echo ">>> FALLA (plan/resumen TAP): $f"
+    RED_FILES=$((RED_FILES + 1))
+    FAIL=1
+  else
+    OK_FILES=$((OK_FILES + 1))
+  fi
 done
 
 echo "=== Limpiando contenedor de desarrollo ==="
 docker rm -f "$CONTAINER" >/dev/null
+
+echo "=== Resumen pgTAP: $TOTAL_FILES archivos ($OK_FILES verdes, $RED_FILES con rojas, $ABORTED_FILES abortados), $TOTAL_OK aserciones en verde ==="
 
 if [ "$FAIL" -ne 0 ]; then
   echo ">>> Hubo fallas en pgTAP. Revisar salida arriba."

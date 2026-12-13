@@ -135,7 +135,7 @@ export function VistaReportes({
         <div className="flex flex-wrap items-start justify-between gap-4 border-b border-slate-800 pb-4">
           <div>
             <div className="text-sm font-bold tracking-wide text-slate-100">
-              PENSIÓN SEÑORA MIRIAM
+              PENSIÓN SEÑORA MYRIAM
             </div>
             <div className="text-xs text-slate-400">
               Caleta Paposo · Comuna de Taltal · Región de Antofagasta

@@ -1,0 +1,68 @@
+ENTORNO: Docker local, NO es un Droplet de DigitalOcean
+Fecha de ejecucion: 2026-12-12
+Commit base: 2ba9552979d292f4264f78d354f50e6ef30bf2ff
+Host de contenedores: VM Linux Docker Desktop WSL2 (7.905 MiB RAM total, 2.048 MiB swap total)
+Servicios activos: 7 (postgres, gotrue, postgrest, powersync, caddy, mailer, respaldo)
+Suma real de limites de memoria en infra/docker-compose.yml: 1.114 MiB (postgres 420, powersync 300, gotrue 100, postgrest 100, respaldo 80, mailer 64, caddy 50)
+
+======================================================================
+TABLA RESUMEN DE RESULTADOS MEDIDOS (SOLO CIFRAS DE ARCHIVOS DE SALIDA)
+======================================================================
+
+| Prueba | Que mide | Entorno | Umbral script | Umbral informe | p50 | p95 | Maximo | Errores | Pico RAM total simultaneo | RAM libre minima (vmstat) | Swap pico / si max / so max | OOMKilled | Veredicto umbral script | Veredicto umbral informe |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| CP-14 (cp14-carga-30-vus.js) | Lectura (GET habitacion, reserva, conciliacion_diaria, 12.115 req) | Docker local, NO es un Droplet de DigitalOcean | p95 < 500 ms y 0% errores | p95 < 2.000 ms y errores < 1% | 5,55 ms | 10,00 ms | 380,89 ms | 0,00% (0/12.115) | 415,48 MiB | 6.314,43 MiB | 10,69 MiB / 254 KiB/s / 4 KiB/s | 0 | Aprobada (solo lectura, entorno local) | Aprobada (solo lectura, entorno local) |
+| CP-15 (cp15-rafaga-270-filas.js) | Lectura (GET v_consumo_vigente, 270 iteraciones, 271 req) | Docker local, NO es un Droplet de DigitalOcean | p95 < 1.000 ms y 0% errores | p95 < 2.000 ms y errores < 1% | 22,16 ms | 28,97 ms | 43,78 ms | 0,00% (0/271) | 415,48 MiB | 6.314,43 MiB | 10,69 MiB / 254 KiB/s / 4 KiB/s | 0 | Aprobada (solo lectura, entorno local) | Aprobada (solo lectura, entorno local) |
+| CP-16 lectura (cp16-memoria-bajo-carga.sh) | Memoria bajo carga de lectura (40 muestras + docker stats 2s) | Docker local, NO es un Droplet de DigitalOcean | Bajo limites y 0 OOMKilled | Pico RAM < 1.024 MiB, swap cercano a 0, 0 OOMKilled | No aplica | No aplica | No aplica | No aplica | 415,38 MiB (cp16) / 415,48 MiB (stats 2s) | 6.314,43 MiB | 10,69 MiB / 254 KiB/s / 4 KiB/s | 0 | Aprobada (entorno local) | Aprobada (entorno local, VM de 7.905 MiB, no Droplet 1 GiB) |
+| CP-14w (cp14w-escritura-30-vus.js) | Escritura (90 INSERT reales en consumo, 30 VUs x 3 iter, 97 req) | Docker local, NO es un Droplet de DigitalOcean | p95 < 2.000 ms y errores < 1% | p95 < 2.000 ms y errores < 1% | 60,44 ms | 161,87 ms | 200,19 ms | 0,00% (0/97) | 412,76 MiB | 6.416,55 MiB | 10,12 MiB / 12 KiB/s / 0 KiB/s | 0 | Aprobada (entorno local) | Aprobada (entorno local) |
+| CP-15w (cp15w-rafaga-270-escrituras.js) | Escritura (270 INSERT en 9 lotes de 30 + reenvio idempotente, 25 req) | Docker local, NO es un Droplet de DigitalOcean | p95 < 2.000 ms y errores < 1% | p95 < 2.000 ms y errores < 1% | 7,00 ms | 16,60 ms | 26,99 ms | 0,00% (0/25) | 412,76 MiB | 6.416,55 MiB | 10,12 MiB / 12 KiB/s / 0 KiB/s | 0 | Aprobada (entorno local, 270 filas exactas sin duplicados) | Aprobada (entorno local, 270 filas exactas sin duplicados) |
+| CP-16 escritura + pg_dump | Memoria bajo carga de escritura + pg_dump en respaldo (15 muestras) | Docker local, NO es un Droplet de DigitalOcean | Bajo limites y 0 OOMKilled | Pico RAM < 1.024 MiB, swap cercano a 0, 0 OOMKilled | No aplica | No aplica | No aplica | No aplica | 412,76 MiB | 6.416,55 MiB | 10,12 MiB / 12 KiB/s / 0 KiB/s | 0 | Aprobada (entorno local) | Aprobada (entorno local, VM de 7.905 MiB, no Droplet 1 GiB) |
+
+======================================================================
+PICO DE RAM POR CONTENEDOR (DESDE DOCKER STATS Y CP-16)
+======================================================================
+
+Corrida de lectura (docker-stats-lectura.log y cp16-memoria-lectura.log):
+pension-myriam-postgres-1: 145,20 MiB (stats 2s) / 144,80 MiB (cp16)
+pension-myriam-powersync-1: 118,20 MiB (stats 2s) / 118,60 MiB (cp16)
+pension-myriam-postgrest-1: 81,31 MiB (stats 2s) / 81,36 MiB (cp16)
+pension-myriam-caddy-1: 36,72 MiB (stats 2s) / 36,72 MiB (cp16)
+pension-myriam-mailer-1: 23,79 MiB (stats 2s) / 23,79 MiB (cp16)
+pension-myriam-gotrue-1: 11,43 MiB (stats 2s) / 11,43 MiB (cp16)
+pension-myriam-respaldo-1: 1,10 MiB (stats 2s) / 1,10 MiB (cp16)
+Total simultaneo pico: 415,48 MiB (stats 2s) / 415,38 MiB (cp16)
+Suma de picos individuales: 417,75 MiB (stats 2s) / 417,81 MiB (cp16)
+OOMKilled: 0 en los siete contenedores
+
+Corrida de escritura + pg_dump en respaldo (docker-stats-escritura.log y cp16-memoria-escritura.log):
+pension-myriam-postgres-1: 145,10 MiB
+pension-myriam-powersync-1: 118,90 MiB
+pension-myriam-postgrest-1: 81,55 MiB
+pension-myriam-caddy-1: 28,38 MiB
+pension-myriam-mailer-1: 23,80 MiB
+pension-myriam-gotrue-1: 11,18 MiB
+pension-myriam-respaldo-1: 5,39 MiB (con pg_dump de 2.447.803 bytes verificado con pg_restore --list, exit 0)
+Total simultaneo pico: 412,76 MiB
+Suma de picos individuales: 414,30 MiB
+OOMKilled: 0 en los siete contenedores
+
+======================================================================
+VERIFICACION DE FILAS E IDEMPOTENCIA EN POSTGRESQL (ESCRITURA)
+======================================================================
+
+Fuente: pruebas-carga/resultados/2026-12-12_local/escritura/verificacion-bd-escritura.txt
+Filas en public.consumo antes de la corrida limpia: 598
+Filas en public.consumo despues de la corrida limpia: 958
+Incremento exacto medido: 360 filas (90 de CP-14w en fecha 2026-01-09 mas 270 de CP-15w en fechas 2026-01-10 a 2026-01-12)
+Reenvio fase 2 de CP-15w (270 filas identicas con el mismo uuid_idempotente): 0 filas duplicadas
+
+======================================================================
+DIFERENCIA ENTRE UMBRALES Y ADVERTENCIA DE ENTORNO
+======================================================================
+
+1. Diferencia de umbrales:
+   Los scripts existentes de lectura exigen p95 < 500 ms y 0% de errores en CP-14, y p95 < 1.000 ms y 0% de errores en CP-15.
+   El informe declara umbrales mas holgados de p95 < 2.000 ms y errores < 1% para CP-14 y CP-15.
+   Ademas, los scripts originales (cp14-carga-30-vus.js y cp15-rafaga-270-filas.js) solo ejecutan lecturas GET, mientras que el informe describe 90 inserciones y 270 filas de consumo. Por eso se crearon cp14w-escritura-30-vus.js y cp15w-rafaga-270-escrituras.js.
+2. Advertencia obligatoria de entorno:
+   Todas las mediciones de esta carpeta corresponden a Docker local (VM WSL2 de 7.905 MiB de RAM) y NO reemplazan la prueba pendiente en un Droplet real de DigitalOcean de 1 vCPU y 1 GiB de RAM mas 2 GB de swap.

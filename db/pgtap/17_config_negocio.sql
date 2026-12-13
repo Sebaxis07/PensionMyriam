@@ -1,7 +1,7 @@
--- HU-39 (EP-10): la configuración del negocio es editable por la
--- Administradora, inválida de guardar fuera de rango, y la Encargada no
--- puede cambiarla. Incluye HU-41 (quién da de alta un producto extra) y
--- la inmutabilidad del cierre de facturación de HU-33.
+-- HU-39 (EP-10): la configuración del negocio es editable por una
+-- Administradora activa, inválida de guardar fuera de rango, y una
+-- cuenta desactivada no puede leerla ni cambiarla. Incluye HU-41 (alta
+-- de producto extra) y la inmutabilidad del cierre de facturación.
 begin;
 select plan(14);
 
@@ -9,11 +9,11 @@ insert into auth.users (id) values
   ('00000000-0000-0000-0000-000000009001'),
   ('00000000-0000-0000-0000-000000009002');
 
-insert into public.usuario (id, auth_uid, rol, nombre) values
+insert into public.usuario (id, auth_uid, rol, nombre, activa) values
   ('10000000-0000-0000-0000-000000009001',
-   '00000000-0000-0000-0000-000000009001', 'administradora', 'María'),
+   '00000000-0000-0000-0000-000000009001', 'administradora', 'María', true),
   ('10000000-0000-0000-0000-000000009002',
-   '00000000-0000-0000-0000-000000009002', 'encargada', 'Encargada de Registro');
+   '00000000-0000-0000-0000-000000009002', 'administradora', 'Cuenta desactivada', false);
 
 insert into public.empresa (id, razon_social)
   values ('20000000-0000-0000-0000-000000009001', 'Minera Paposo SpA');
@@ -96,27 +96,24 @@ select throws_ok(
 );
 
 -- =====================================================================
--- Autorización por rol
+-- Autorización por cuenta activa / desactivada
 -- =====================================================================
 set local role authenticated;
 select set_config('request.jwt.claims',
   json_build_object('sub', '00000000-0000-0000-0000-000000009002')::text, true);
 
--- La Encargada LEE (necesita la tarifa y los datos de transferencia para
--- emitir el comprobante) pero no EDITA.
+-- Cuenta desactivada: RLS no le deja ver ni editar config_negocio.
 select is(
   (select count(*)::int from public.config_negocio),
-  1,
-  'la Encargada debe poder LEER la configuración: el comprobante que emite la usa'
+  0,
+  'una cuenta desactivada NO debe poder leer config_negocio (RLS)'
 );
 
 -- RLS no lanza error al actualizar: simplemente no le deja ninguna
--- fila que calce, así que el UPDATE "funciona" y no cambia nada. Por eso
--- la verificación son dos pasos — que no reviente, y que el valor siga
--- siendo el de antes.
+-- fila que calce, así que el UPDATE afecta 0 filas y no cambia nada.
 select lives_ok(
   $$ update public.config_negocio set tarifa_base_noche = 99000 where id = 'singleton' $$,
-  'el UPDATE de la Encargada no falla con error: RLS lo deja sin filas que tocar'
+  'el UPDATE de cuenta desactivada no falla con error: RLS lo deja sin filas que tocar'
 );
 
 reset role;
@@ -124,20 +121,18 @@ reset role;
 select is(
   (select tarifa_base_noche::int from public.config_negocio where id = 'singleton'),
   15000,
-  'la Encargada NO debe poder editar la configuración: el valor queda intacto (HU-39)'
+  'una cuenta desactivada NO debe poder editar la configuración: el valor queda intacto (HU-39)'
 );
 
--- HU-41: "Como Encargada o Administradora, quiero dar de alta productos
--- o servicios extra". El INSERT exigía administradora y la fila de la
--- Encargada terminaba rechazada al sincronizar.
+-- HU-41: la administradora activa sí puede dar de alta productos extra.
 set local role authenticated;
 select set_config('request.jwt.claims',
-  json_build_object('sub', '00000000-0000-0000-0000-000000009002')::text, true);
+  json_build_object('sub', '00000000-0000-0000-0000-000000009001')::text, true);
 
 select lives_ok(
   $$ insert into public.producto_extra (nombre, precio_unitario)
      values ('Bebida lata 350cc', 1500) $$,
-  'la Encargada debe poder dar de alta un producto extra (HU-41)'
+  'la Administradora activa debe poder dar de alta un producto extra (HU-41)'
 );
 
 reset role;

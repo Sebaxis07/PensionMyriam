@@ -14,7 +14,7 @@ vi.mock("../../features/costos/useMargenProyectado", () => ({
   useMargenProyectado: vi.fn()
 }));
 
-import { AvisoCoberturaEncargada } from "./AvisoCoberturaEncargada";
+import { AvisoCoberturaRaciones } from "./AvisoCoberturaRaciones";
 
 const METRICAS_BASE: MetricasMargen = {
   ingresosTotales: 18000000,
@@ -183,7 +183,9 @@ describe("EP-04 UI — TarjetaDespensaEstimada", () => {
       />
     );
 
-    expect(screen.getByText("Faltan compras por anotar")).toBeInTheDocument();
+    expect(
+      screen.getByText("Se sirvió más de lo que se registró como comprado")
+    ).toBeInTheDocument();
     expect(screen.queryByText("-18 raciones")).not.toBeInTheDocument();
     expect(
       screen.getByText(/Es una estimación a partir de lo que anotaste, no un conteo de la despensa/i)
@@ -270,12 +272,12 @@ describe("EP-04 UI — TarjetaTarifaSugerida y Velocímetro", () => {
   });
 });
 
-describe("EP-04 UI — AvisoCoberturaEncargada (Sección 6)", () => {
+describe("EP-04 UI — AvisoCoberturaRaciones (Sección 6)", () => {
   afterEach(() => cleanup());
 
   it("muestra solo el aviso sin ninguna cifra de dinero cuando cobertura < 3", () => {
     const { container } = render(
-      <AvisoCoberturaEncargada
+      <AvisoCoberturaRaciones
         datosPrueba={{
           racionesCompradas: 100,
           hayDescuadreStock: false,
@@ -293,7 +295,7 @@ describe("EP-04 UI — AvisoCoberturaEncargada (Sección 6)", () => {
 
   it("se dispara cuando hay descuadre con racionesCompradas > 0", () => {
     render(
-      <AvisoCoberturaEncargada
+      <AvisoCoberturaRaciones
         datosPrueba={{
           racionesCompradas: 50,
           hayDescuadreStock: true,
@@ -307,9 +309,9 @@ describe("EP-04 UI — AvisoCoberturaEncargada (Sección 6)", () => {
     ).toBeInTheDocument();
   });
 
-  it("no genera falsa alarma si racionesCompradas es 0 (tabla compra_insumo vacía en rol encargada)", () => {
+  it("no genera falsa alarma si racionesCompradas es 0 (tabla compra_insumo vacía)", () => {
     const { container } = render(
-      <AvisoCoberturaEncargada
+      <AvisoCoberturaRaciones
         datosPrueba={{
           racionesCompradas: 0,
           hayDescuadreStock: true,
@@ -323,7 +325,7 @@ describe("EP-04 UI — AvisoCoberturaEncargada (Sección 6)", () => {
 
   it("no se muestra cuando la cobertura es normal (>= 3 días)", () => {
     const { container } = render(
-      <AvisoCoberturaEncargada
+      <AvisoCoberturaRaciones
         datosPrueba={{
           racionesCompradas: 300,
           hayDescuadreStock: false,

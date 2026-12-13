@@ -6,7 +6,7 @@ select plan(4);
 insert into auth.users (id) values ('00000000-0000-0000-0000-000000000001');
 insert into public.usuario (id, auth_uid, rol, nombre)
   values ('10000000-0000-0000-0000-000000000001',
-          '00000000-0000-0000-0000-000000000001', 'encargada', 'Encargada Test');
+          '00000000-0000-0000-0000-000000000001', 'administradora', 'Administradora Test');
 
 insert into public.empresa (id, razon_social)
   values ('20000000-0000-0000-0000-000000000001', 'Minera Test SpA');

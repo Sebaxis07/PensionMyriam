@@ -1,9 +1,10 @@
 import { useState, useMemo } from "react";
 import { useQuery } from "@powersync/react";
 import { ConsumoScreen } from "./ConsumoScreen";
+import { TarjetaVentaParticular } from "./TarjetaVentaParticular";
 import { ComidasStepperHeader, type PasoComidas } from "./ComidasStepperHeader";
 import { PasoMenuComida } from "./PasoMenuComida";
-import { AvisoCoberturaEncargada } from "../sprint4/AvisoCoberturaEncargada";
+import { AvisoCoberturaRaciones } from "../sprint4/AvisoCoberturaRaciones";
 import { CatalogoExtrasModal } from "../../components/CatalogoExtrasModal";
 import { AvisoInterfaz } from "../../components/MensajeInterfaz";
 import { useResumenConsumosDia } from "../../features/consumo/useConsumoHoy";
@@ -100,8 +101,7 @@ export function ModuloConsumos({
   function tienePasoMenuPara(tipo: TipoConsumo): boolean {
     if (tipo === "colacion") return true;
     if (tipo === "cama_noche") return false;
-    if (!interruptores.recetasHabilitado) return false;
-    return platosActivos.some((p) => p.tipo_comida === tipo);
+    return interruptores.recetasHabilitado;
   }
 
   function handleElegirEmpresa(contrato: ContratoActivoRow) {
@@ -169,16 +169,19 @@ export function ModuloConsumos({
 
   if (!contratos?.length) {
     return (
-      <div className="ui-operativa mx-auto max-w-xl rounded-3xl border border-brand-border/70 bg-brand-card p-8 text-center shadow-card">
-        <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-brand-sand/60 text-brand-ink/80">
-          <IconUtensils className="h-7 w-7" />
+      <div className="ui-operativa mx-auto flex w-full max-w-2xl flex-col gap-3">
+        <TarjetaVentaParticular usuarioId={usuarioId} />
+        <div className="rounded-3xl border border-brand-border/70 bg-brand-card p-8 text-center shadow-card">
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-brand-sand/60 text-brand-ink/80">
+            <IconUtensils className="h-7 w-7" />
+          </div>
+          <h3 className="mt-4 font-display text-xl font-bold text-brand-ink">
+            Sin empresas activas
+          </h3>
+          <p className="mt-1 text-sm text-brand-ink/80">
+            Primero crea una empresa con contrato y sus trabajadores para poder anotar comidas de nómina.
+          </p>
         </div>
-        <h3 className="mt-4 font-display text-xl font-bold text-brand-ink">
-          Sin empresas activas
-        </h3>
-        <p className="mt-1 text-sm text-brand-ink/80">
-          Primero crea una empresa con contrato y sus trabajadores para poder anotar comidas.
-        </p>
       </div>
     );
   }
@@ -211,8 +214,8 @@ export function ModuloConsumos({
   };
 
   return (
-    <div className="ui-operativa mx-auto flex w-full max-w-2xl flex-col gap-3">
-      {usuarioRol === "encargada" && <AvisoCoberturaEncargada />}
+    <div id="tour-consumos-pasos" className="ui-operativa mx-auto flex w-full max-w-2xl flex-col gap-3">
+      <AvisoCoberturaRaciones />
 
       <ComidasStepperHeader
         paso={paso}
@@ -229,10 +232,11 @@ export function ModuloConsumos({
       />
 
       {/* ========================================================= */}
-      {/* PASO 1: ELEGIR EMPRESA                                    */}
+      {/* PASO 1: VENTA PARTICULAR + ELEGIR EMPRESA                 */}
       {/* ========================================================= */}
       {paso === 1 && (
         <div className="space-y-3">
+          <TarjetaVentaParticular usuarioId={usuarioId} />
           {contratos.length > 4 && (
             <div className="relative">
               <IconSearch className="absolute left-3.5 top-3.5 h-4 w-4 text-brand-muted" />
@@ -523,23 +527,20 @@ export function ModuloConsumos({
                 Todavía no hay colaciones creadas.
               </p>
               <p className="text-sm text-brand-ink/80">
-                {esAdmin || usuarioRol === "encargada"
-                  ? "Crea la primera colación para poder entregarla."
-                  : "Aún no hay precios de colaciones cargados. Pide a quien lleva Gestión que los agregue."}
+                Crea la primera colación para poder entregarla.
               </p>
             </div>
           )}
 
-          {(esAdmin || usuarioRol === "encargada") && (
-            <button
-              type="button"
-              onClick={() => setMostrarModalCatalogo(true)}
-              className="w-full inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl border border-brand-border bg-white px-4 py-3 text-sm font-bold text-brand-terracotta-deep hover:bg-brand-sand/40 active:scale-[0.99] transition"
-            >
-              <IconPlus className="h-4 w-4" />
-              <span>Agregar nueva colación al catálogo</span>
-            </button>
-          )}
+          {/* Las dos administradoras pueden dar de alta colaciones (HU-41). */}
+          <button
+            type="button"
+            onClick={() => setMostrarModalCatalogo(true)}
+            className="w-full inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl border border-brand-border bg-white px-4 py-3 text-sm font-bold text-brand-terracotta-deep hover:bg-brand-sand/40 active:scale-[0.99] transition"
+          >
+            <IconPlus className="h-4 w-4" />
+            <span>Agregar nueva colación al catálogo</span>
+          </button>
         </div>
       )}
 

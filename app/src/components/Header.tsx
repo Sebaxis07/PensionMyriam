@@ -81,7 +81,11 @@ export function Header({
 }: HeaderProps) {
   const metaBase = META_VISTAS[tab] ?? META_VISTAS.inicio;
   const esAdmin = usuario?.rol === "administradora";
-  const labelRol = esAdmin ? "Gestión" : "Día a día";
+  // Las dos personas de la pensión son administradoras, así que la
+  // etiqueta ya no distingue perfiles: nombra el único rol que existe.
+  // "Día a Día" y "Gestión" siguen siendo los dos MODOS del
+  // interruptor de más abajo, que es otra cosa.
+  const labelRol = "Administradora";
 
   // Si estamos en la pestaña inicio y en modo admin, cambiar título
   const tituloHeader =
@@ -107,8 +111,8 @@ export function Header({
           <div className="flex items-center gap-2 min-w-0" id="tour-logo-identidad">
             <img
               src={logo}
-              alt="Pensión Señora Miriam"
-              className="h-9 w-9 shrink-0 rounded-xl object-contain p-0.5 bg-white/80 border border-brand-border/50"
+              alt="Pensión Señora Myriam"
+              className="h-9 w-auto max-w-[72px] shrink-0 rounded-xl object-contain px-1.5 py-0.5 bg-white/90 border border-brand-border/60"
             />
             <div className="min-w-0 leading-tight">
               <h1 className="font-display text-lg font-black text-brand-ink truncate">

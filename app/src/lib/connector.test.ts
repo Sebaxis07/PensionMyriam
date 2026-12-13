@@ -69,7 +69,14 @@ describe("clasificarErrorSync", () => {
     expect(clasificarErrorSync({ code: "PGRST116", message: "no rows found" })).toBe("rechazo_permanente");
   });
 
-  it("clasifica como rechazo_permanente un HTTP 4xx genérico", () => {
+  it("clasifica como rechazo_permanente un HTTP 403 real de permisos (RLS)", () => {
     expect(clasificarErrorSync({ status: 403, message: "forbidden by RLS" })).toBe("rechazo_permanente");
+  });
+
+  it("Paquete A (A1): clasifica 401, PGRST301 y PGRST303 como sesion (nunca rechazo permanente)", () => {
+    expect(clasificarErrorSync({ status: 401, message: "JWT expired" })).toBe("sesion");
+    expect(clasificarErrorSync({ statusCode: 401, message: "Unauthorized" })).toBe("sesion");
+    expect(clasificarErrorSync({ code: "PGRST301", message: "JWSError" })).toBe("sesion");
+    expect(clasificarErrorSync({ code: "PGRST303", message: "JWT expired" })).toBe("sesion");
   });
 });

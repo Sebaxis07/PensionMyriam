@@ -131,6 +131,22 @@ export function useMargenProyectado(): MetricasMargen {
     [inicioDiaSantiagoUTC(primerDia).toISOString(), finDiaSantiagoUTC(ultimoDia).toISOString()]
   );
 
+  // 4b. Ventas particulares / al paso del mes (raciones e ingresos)
+  const { data: ventasParticularesMes } = useQuery<{ raciones: number; monto_total: number }>(
+    `select coalesce(sum(cantidad), 0) as raciones,
+            coalesce(sum(cantidad * monto_unitario), 0) as monto_total
+       from venta_particular
+      where venta_corregida_id is null
+        and ${sqlFechaHoraNormalizada("fecha_hora")} >= ${sqlFechaHoraNormalizada("?")}
+        and ${sqlFechaHoraNormalizada("fecha_hora")} < ${sqlFechaHoraNormalizada("?")}
+        and id not in (
+          select venta_corregida_id
+            from venta_particular
+           where venta_corregida_id is not null
+        )`,
+    [inicioDiaSantiagoUTC(primerDia).toISOString(), finDiaSantiagoUTC(ultimoDia).toISOString()]
+  );
+
   // Toda la aritmética vive en `calcularMargen.ts` (función pura y
   // probada contra cálculo manual). Acá solo se le entregan los números
   // que vinieron de la réplica local.
@@ -152,6 +168,10 @@ export function useMargenProyectado(): MetricasMargen {
           raciones: Number(consumosMes?.[0]?.raciones || 0),
           camasNoche: Number(consumosMes?.[0]?.camas_noche || 0)
         },
+        ventasParticulares: {
+          raciones: Number(ventasParticularesMes?.[0]?.raciones || 0),
+          montoTotal: Number(ventasParticularesMes?.[0]?.monto_total || 0)
+        },
         umbrales
       }),
     [
@@ -159,6 +179,7 @@ export function useMargenProyectado(): MetricasMargen {
       reservasTuristas,
       comprasMes,
       consumosMes,
+      ventasParticularesMes,
       tarifaBaseNoche,
       umbrales,
       primerDia,

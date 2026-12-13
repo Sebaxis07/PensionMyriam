@@ -1,10 +1,11 @@
 -- FASE 2 — conteo físico de insumos (0030_movimiento_stock.sql).
 --
 -- Cubre los cuatro mínimos exigidos en el punto 4.8(a) de la propuesta:
---   1-2) ambos roles pueden insertar un conteo;
+--   1-2) las administradoras activas pueden insertar un conteo y no
+--        pueden suplantar a la otra usuaria;
 --   3-4) UPDATE y DELETE rechazados (libro de solo inserción);
---   5-6) la Encargada no accede a costos (ni la tabla `insumo` ni la
---        vista de consumo real le devuelven nada);
+--   5-6) una cuenta desactivada no accede a costos (ni la tabla `insumo`
+--        ni la vista de consumo real le devuelven nada);
 --   7)   un `uuid_idempotente` repetido no duplica.
 -- Más la verificación del cálculo que da sentido a todo esto:
 --   8-11) la vista app.v_consumo_real_insumo contra cálculo manual;
@@ -13,17 +14,20 @@ begin;
 select plan(14);
 
 -- ---------------------------------------------------------------------
--- Datos base: una administradora, una encargada, dos insumos.
+-- Datos base: dos administradoras activas, una desactivada, dos insumos.
 -- ---------------------------------------------------------------------
 insert into auth.users (id) values
   ('00000000-0000-0000-0000-00000000bb01'),
-  ('00000000-0000-0000-0000-00000000bb02');
+  ('00000000-0000-0000-0000-00000000bb02'),
+  ('00000000-0000-0000-0000-00000000bb03');
 
-insert into public.usuario (id, auth_uid, rol, nombre) values
+insert into public.usuario (id, auth_uid, rol, nombre, activa) values
   ('10000000-0000-0000-0000-00000000bb01',
-   '00000000-0000-0000-0000-00000000bb01', 'administradora', 'María'),
+   '00000000-0000-0000-0000-00000000bb01', 'administradora', 'María', true),
   ('10000000-0000-0000-0000-00000000bb02',
-   '00000000-0000-0000-0000-00000000bb02', 'encargada', 'Encargada Test');
+   '00000000-0000-0000-0000-00000000bb02', 'administradora', 'Myriam', true),
+  ('10000000-0000-0000-0000-00000000bb03',
+   '00000000-0000-0000-0000-00000000bb03', 'administradora', 'Cuenta desactivada', false);
 
 insert into public.insumo (id, nombre, categoria, unidad_medida, costo_promedio, cantidad_total)
   values
@@ -39,8 +43,7 @@ insert into public.conteo_insumo_config
    '10000000-0000-0000-0000-00000000bb01');
 
 -- ---------------------------------------------------------------------
--- 1) La Encargada puede registrar un conteo. Es el punto central del
---    diseño: ella cuenta cantidades, nunca ve dinero.
+-- 1) La segunda administradora puede registrar un conteo.
 -- ---------------------------------------------------------------------
 set local role authenticated;
 select set_config('request.jwt.claims',
@@ -53,7 +56,7 @@ select lives_ok(
              '20000000-0000-0000-0000-00000000bb01', 'conteo', 10, 'kg',
              '2026-11-10', '10000000-0000-0000-0000-00000000bb02',
              '40000000-0000-0000-0000-00000000bb01') $$,
-  'La Encargada puede registrar un conteo (solo cantidades, sin costos)'
+  'La segunda administradora puede registrar un conteo'
 );
 
 -- ---------------------------------------------------------------------
@@ -67,7 +70,7 @@ select throws_ok(
              '10000000-0000-0000-0000-00000000bb01', gen_random_uuid()) $$,
   '42501',
   null,
-  'La Encargada no puede registrar un conteo a nombre de la Administradora'
+  'No se puede registrar un conteo a nombre de la otra administradora'
 );
 
 -- ---------------------------------------------------------------------
@@ -91,21 +94,23 @@ select throws_ok(
 );
 
 -- ---------------------------------------------------------------------
--- 5-6) La Encargada no accede a costos. Ni la tabla de insumos (RLS de
---      0001, decisión E) ni la vista que cruza conteos con el PMP — la
---      vista es security_invoker, así que hereda esa misma restricción
---      en vez de saltársela.
+-- 5-6) Una cuenta desactivada no accede a costos. Ni la tabla `insumo`
+--      ni la vista que cruza conteos con el PMP (security_invoker) le
+--      devuelven filas.
 -- ---------------------------------------------------------------------
+select set_config('request.jwt.claims',
+  json_build_object('sub', '00000000-0000-0000-0000-00000000bb03')::text, true);
+
 select is(
   (select count(*)::int from public.insumo),
   0,
-  'La Encargada no ve ninguna fila de insumo (no accede a costos)'
+  'Una cuenta desactivada no ve ninguna fila de insumo (RLS)'
 );
 
 select is(
   (select count(*)::int from app.v_consumo_real_insumo),
   0,
-  'La vista de consumo real tampoco le devuelve nada a la Encargada'
+  'La vista de consumo real tampoco le devuelve nada a una cuenta desactivada'
 );
 
 reset role;

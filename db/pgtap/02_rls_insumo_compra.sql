@@ -9,11 +9,11 @@ insert into auth.users (id) values
   ('00000000-0000-0000-0000-0000000000a1'),
   ('00000000-0000-0000-0000-0000000000a2');
 
-insert into public.usuario (id, auth_uid, rol, nombre) values
+insert into public.usuario (id, auth_uid, rol, nombre, activa) values
   ('10000000-0000-0000-0000-0000000000a1',
-   '00000000-0000-0000-0000-0000000000a1', 'administradora', 'María'),
+   '00000000-0000-0000-0000-0000000000a1', 'administradora', 'María', true),
   ('10000000-0000-0000-0000-0000000000a2',
-   '00000000-0000-0000-0000-0000000000a2', 'encargada', 'Encargada');
+   '00000000-0000-0000-0000-0000000000a2', 'administradora', 'Cuenta desactivada', false);
 
 insert into public.insumo (id, nombre, categoria, unidad_medida)
   values ('20000000-0000-0000-0000-0000000000a1', 'Arroz', 'abarrotes', 'kg');
@@ -40,7 +40,7 @@ select is(
 
 reset role;
 
--- --- Como Encargada: RLS debe dejarla en 0 filas / sin permiso ---
+-- --- Como cuenta desactivada: RLS debe dejarla en 0 filas / sin permiso ---
 set local role authenticated;
 select set_config('request.jwt.claims',
   json_build_object('sub', '00000000-0000-0000-0000-0000000000a2')::text, true);
@@ -48,7 +48,7 @@ select set_config('request.jwt.claims',
 select is(
   (select count(*)::int from public.insumo),
   0,
-  'Encargada NO debe ver filas de insumo (bloqueado por RLS, decisión E)'
+  'Cuenta desactivada NO debe ver filas de insumo (bloqueado por RLS)'
 );
 
 select throws_ok(
@@ -57,8 +57,9 @@ select throws_ok(
      values ('20000000-0000-0000-0000-0000000000a1', 'abarrotes', 1000, 1,
              '10000000-0000-0000-0000-0000000000a2',
              '30000000-0000-0000-0000-0000000000a2') $$,
+  '42501',
   null,
-  'Encargada NO debe poder insertar en compra_insumo (bloqueado por RLS, decisión E)'
+  'Cuenta desactivada NO debe poder insertar en compra_insumo (bloqueado por RLS)'
 );
 
 reset role;

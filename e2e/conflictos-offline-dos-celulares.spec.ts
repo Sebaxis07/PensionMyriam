@@ -12,7 +12,7 @@ import {
   BOTON_INICIO,
   DB_URL,
   EMAIL_ADMIN,
-  EMAIL_ENCARGADA,
+  EMAIL_SEGUNDA_ADMIN,
   PASSWORD,
   esperarSincronizado
 } from "./entorno";
@@ -65,10 +65,14 @@ test.describe("Fase 1 conflictos offline — dos celulares", () => {
     const numero = 701;
 
     try {
+      // La migración 0047 dejó `administradora` como único rol, así que las
+      // dos cuentas ya no se distinguen por rol: se eligen por el correo con
+      // el que cada celular inicia sesión más abajo.
       const { rows: usuarios } = await pg.query(
-        "select id, rol from public.usuario where activa = true"
+        "select id, email from public.usuario where activa = true and email = any($1::text[])",
+        [[EMAIL_ADMIN, EMAIL_SEGUNDA_ADMIN]]
       );
-      const encargadaId = usuarios.find((u) => u.rol === "encargada")?.id;
+      const encargadaId = usuarios.find((u) => u.email === EMAIL_SEGUNDA_ADMIN)?.id;
       expect(encargadaId).toBeTruthy();
 
       await pg.query(
@@ -86,7 +90,7 @@ test.describe("Fase 1 conflictos offline — dos celulares", () => {
       );
 
       const maria = await abrirCelular(browser, EMAIL_ADMIN);
-      const encargada = await abrirCelular(browser, EMAIL_ENCARGADA);
+      const encargada = await abrirCelular(browser, EMAIL_SEGUNDA_ADMIN);
 
       try {
         await expect(maria.page.getByRole("button", { name: new RegExp(`^#${numero} `) })).toBeVisible({
@@ -205,10 +209,13 @@ test.describe("Fase 1 conflictos offline — dos celulares", () => {
     const numero = 702;
 
     try {
+      // Rol único (0047): las cuentas se eligen por correo, no por rol.
       const { rows: usuarios } = await pg.query(
-        "select id, rol from public.usuario where activa = true"
+        "select id, email from public.usuario where activa = true and email = any($1::text[])",
+        [[EMAIL_ADMIN, EMAIL_SEGUNDA_ADMIN]]
       );
-      const encargadaId = usuarios.find((u) => u.rol === "encargada")?.id;
+      const encargadaId = usuarios.find((u) => u.email === EMAIL_SEGUNDA_ADMIN)?.id;
+      expect(encargadaId).toBeTruthy();
 
       await pg.query(
         "insert into public.habitacion (id, numero, capacidad, estado) values ($1, $2, 1, 'disponible')",
@@ -225,7 +232,7 @@ test.describe("Fase 1 conflictos offline — dos celulares", () => {
       );
 
       const maria = await abrirCelular(browser, EMAIL_ADMIN);
-      const encargada = await abrirCelular(browser, EMAIL_ENCARGADA);
+      const encargada = await abrirCelular(browser, EMAIL_SEGUNDA_ADMIN);
 
       try {
         await expect(maria.page.getByRole("button", { name: new RegExp(`^#${numero} `) })).toBeVisible({
@@ -310,11 +317,15 @@ test.describe("Fase 1 conflictos offline — dos celulares", () => {
     const numero = 703;
 
     try {
+      // Rol único (0047): las cuentas se eligen por correo, no por rol.
       const { rows: usuarios } = await pg.query(
-        "select id, rol from public.usuario where activa = true"
+        "select id, email from public.usuario where activa = true and email = any($1::text[])",
+        [[EMAIL_ADMIN, EMAIL_SEGUNDA_ADMIN]]
       );
-      const adminId = usuarios.find((u) => u.rol === "administradora")?.id;
-      const encargadaId = usuarios.find((u) => u.rol === "encargada")?.id;
+      const adminId = usuarios.find((u) => u.email === EMAIL_ADMIN)?.id;
+      const encargadaId = usuarios.find((u) => u.email === EMAIL_SEGUNDA_ADMIN)?.id;
+      expect(adminId).toBeTruthy();
+      expect(encargadaId).toBeTruthy();
 
       await pg.query(
         "insert into public.habitacion (id, numero, capacidad, estado) values ($1, $2, 2, 'disponible')",
@@ -340,7 +351,7 @@ test.describe("Fase 1 conflictos offline — dos celulares", () => {
 
       const maria = await abrirCelular(browser, EMAIL_ADMIN);
       const maria2 = await abrirCelular(browser, EMAIL_ADMIN);
-      const encargada = await abrirCelular(browser, EMAIL_ENCARGADA);
+      const encargada = await abrirCelular(browser, EMAIL_SEGUNDA_ADMIN);
 
       try {
         await expect(maria.page.getByRole("button", { name: new RegExp(`^#${numero} `) })).toBeVisible({
@@ -468,11 +479,20 @@ test.describe("Fase 1 conflictos offline — dos celulares", () => {
         // En el celular de Día a día se abre la pantalla Revisión con B03
         await abrirPantallaRevision(encargada.page);
         await expect(encargada.page.getByRole("heading", { name: "Hay 1 cosa que revisar" })).toBeVisible();
+        // El texto esperado es el de la migración 0044 (prohibición de
+        // habitaciones compartidas entre desconocidos), que es la regla que
+        // rechaza primero: el trigger de ocupación corta antes de que la
+        // restricción de solapamiento 23P01 llegue a dispararse. La rama
+        // genérica de 23P01 en RegistroRechazado.tsx sigue cubierta por
+        // Vitest (RegistroRechazado.test.tsx).
         await expect(
-          encargada.page.getByText(/Esa cama ya estaba reservada en esas fechas/)
+          encargada.page.getByText(/ya está reservada en esas fechas/)
         ).toBeVisible();
         await expect(
-          encargada.page.getByText("Quedó la otra reserva. La tuya no se guardó.")
+          encargada.page.getByText(/no se comparten habitaciones entre desconocidos/)
+        ).toBeVisible();
+        await expect(
+          encargada.page.getByText("Quedó la primera reserva confirmada. La tuya no se guardó.")
         ).toBeVisible();
         // Día a día no ve el acceso a Empresas/Nómina
         await expect(

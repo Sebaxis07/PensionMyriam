@@ -3,14 +3,15 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 
 /**
- * Prueba automática BLOQUEANTE de aislamiento financiero de la Encargada.
+ * Prueba automática BLOQUEANTE de aislamiento financiero en PowerSync.
  *
  * PowerSync replica con BYPASSRLS desde Postgres, así que
- * `infra/powersync/config.yaml` es la barrera real que impide que
- * precios, costos, márgenes o umbrales lleguen al SQLite del celular
- * de la Encargada. Si alguien agrega por error cualquiera de estas
- * tablas al bucket global `operacion` o a un bucket sin filtro
- * `usuario.rol = 'administradora'`, esta prueba falla y bloquea el CI.
+ * `infra/powersync/config.yaml` es la barrera real que garantiza que
+ * precios, costos, márgenes y umbrales solo lleguen a cuentas activas
+ * con rol `administradora`. Si alguien agrega por error cualquiera de
+ * estas tablas al bucket operativo `operacion` o a un bucket sin filtro
+ * `usuario.rol = 'administradora'` y `usuario.activa = true`, esta
+ * prueba falla y bloquea el CI.
  */
 
 interface BucketParsed {
@@ -59,7 +60,7 @@ function parsearBucketsPowerSync(yamlTexto: string): BucketParsed[] {
   return buckets;
 }
 
-describe("Aislamiento financiero de la Encargada (PowerSync sync_rules — BLOQUEANTE)", () => {
+describe("Aislamiento financiero (PowerSync sync_rules — BLOQUEANTE)", () => {
   const rutaConfig = resolve(__dirname, "../../../infra/powersync/config.yaml");
   const contenido = readFileSync(rutaConfig, "utf8");
   const buckets = parsearBucketsPowerSync(contenido);
@@ -73,29 +74,31 @@ describe("Aislamiento financiero de la Encargada (PowerSync sync_rules — BLOQU
     "justificacion_descuadre",
     "auditoria_config_costos",
     "receta_version",
-    "receta_item"
+    "receta_item",
+    "declaracion_sin_compras"
   ];
 
-  it("parsea correctamente los buckets de infra/powersync/config.yaml", () => {
+  it("parsea correctamente los buckets de infra/powersync/config.yaml y no quedan buckets del rol retirado", () => {
     expect(buckets.length).toBeGreaterThanOrEqual(5);
     expect(buckets.some((b) => b.nombre === "operacion")).toBe(true);
     expect(buckets.some((b) => b.nombre === "costos_insumos")).toBe(true);
+    expect(buckets.some((b) => /encargada/i.test(b.nombre) || /'encargada'/i.test(b.parameters))).toBe(false);
   });
 
-  it("el bucket global 'operacion' y los buckets de Encargada NO replican ninguna tabla de costos ni umbrales", () => {
-    const bucketsAccesiblesEncargada = buckets.filter(
+  it("el bucket operativo 'operacion' y los buckets sin filtro de rol NO replican ninguna tabla de costos ni umbrales", () => {
+    const bucketsSinFiltroAdmin = buckets.filter(
       (b) => !/usuario\.rol\s*=\s*'administradora'/i.test(b.parameters)
     );
 
-    expect(bucketsAccesiblesEncargada.length).toBeGreaterThan(0);
+    expect(bucketsSinFiltroAdmin.length).toBeGreaterThan(0);
 
-    for (const bucket of bucketsAccesiblesEncargada) {
+    for (const bucket of bucketsSinFiltroAdmin) {
       const sqlCombinado = bucket.queries.join("\n").toLowerCase();
       for (const tabla of TABLAS_EXCLUSIVAS_ADMIN) {
         const regexTabla = new RegExp(`\\bfrom\\s+${tabla}\\b`, "i");
         expect(
           regexTabla.test(sqlCombinado),
-          `BLOQUEANTE: la tabla "${tabla}" apareció en el bucket "${bucket.nombre}", accesible a la Encargada`
+          `BLOQUEANTE: la tabla "${tabla}" apareció en el bucket "${bucket.nombre}" sin filtro de rol administradora`
         ).toBe(false);
       }
 
@@ -106,7 +109,7 @@ describe("Aislamiento financiero de la Encargada (PowerSync sync_rules — BLOQU
     }
   });
 
-  it("las tablas de costos, config_costos y recetas viven SOLO en buckets filtrados por rol = 'administradora'", () => {
+  it("las tablas de costos, config_costos y recetas viven SOLO en buckets filtrados por rol = 'administradora' y cuenta activa", () => {
     const tablasReplicadasAdmin = [
       "config_costos",
       "insumo_unidad_conversion",
@@ -122,6 +125,7 @@ describe("Aislamiento financiero de la Encargada (PowerSync sync_rules — BLOQU
       );
       expect(bucketsConTabla.length).toBe(1);
       expect(bucketsConTabla[0].parameters).toMatch(/usuario\.rol\s*=\s*'administradora'/i);
+      expect(bucketsConTabla[0].parameters).toMatch(/usuario\.activa\s*=\s*true/i);
     }
   });
 });

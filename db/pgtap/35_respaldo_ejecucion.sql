@@ -6,15 +6,15 @@
 begin;
 select plan(7);
 
--- 1) Preparar dos usuarias (administradora y encargada)
+-- 1) Preparar dos usuarias (administradora activa y cuenta desactivada)
 insert into auth.users (id, email) values
   ('aaaaaaaa-0035-0035-0035-000000000001', 'admin35@test.local'),
-  ('aaaaaaaa-0035-0035-0035-000000000002', 'encargada35@test.local')
+  ('aaaaaaaa-0035-0035-0035-000000000002', 'desactivada35@test.local')
 on conflict (id) do nothing;
 
-insert into public.usuario (id, auth_uid, rol, nombre) values
-  ('bbbbbbbb-0035-0035-0035-000000000001', 'aaaaaaaa-0035-0035-0035-000000000001', 'administradora', 'Admin 35'),
-  ('bbbbbbbb-0035-0035-0035-000000000002', 'aaaaaaaa-0035-0035-0035-000000000002', 'encargada', 'Encargada 35')
+insert into public.usuario (id, auth_uid, rol, nombre, activa) values
+  ('bbbbbbbb-0035-0035-0035-000000000001', 'aaaaaaaa-0035-0035-0035-000000000001', 'administradora', 'Admin 35', true),
+  ('bbbbbbbb-0035-0035-0035-000000000002', 'aaaaaaaa-0035-0035-0035-000000000002', 'administradora', 'Cuenta desactivada 35', false)
 on conflict (id) do nothing;
 
 -- 2) Insertar una corrida valida como superusuario (como hace el contenedor respaldo)
@@ -74,13 +74,13 @@ select throws_ok(
   'la Administradora no puede insertar corridas falsas desde la API'
 );
 
--- 6) RLS: Encargada no ve ninguna fila
+-- 6) RLS: Cuenta desactivada no ve ninguna fila
 select set_config('request.jwt.claims', '{"sub":"aaaaaaaa-0035-0035-0035-000000000002","role":"authenticated"}', true);
 
 select is(
   (select count(*)::int from public.respaldo_ejecucion),
   0,
-  'la Encargada no ve registros en respaldo_ejecucion'
+  'una cuenta desactivada no ve registros en respaldo_ejecucion'
 );
 
 select * from finish();

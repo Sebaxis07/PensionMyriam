@@ -9,6 +9,7 @@ export type AvisoConflictoRow = {
   habitacion_id: string | null;
   habitacion_numero: number | null;
   fecha_hora: string;
+  detalle_json?: string | null;
   resuelto: number | null;
   resuelto_en: string | null;
 };

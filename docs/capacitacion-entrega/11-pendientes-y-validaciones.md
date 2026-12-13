@@ -38,7 +38,7 @@ Todo lo que aparece aquí fue detectado en la auditoría del 28/10/2026 (`00-aud
 
 ## F. Riesgos de seguridad a mantener presentes durante la marcha blanca
 
-- Verificar, durante los primeros días de uso real, que ninguna cuenta de Encargada reciba o muestre datos de costos, tarifas o márgenes — es el comportamiento que el sistema debe tener según el código auditado, pero conviene confirmarlo observando el teléfono real de la Encargada en uso, no solo asumiéndolo por lo que dice el código.
+- Esta validación quedó sin objeto: el sistema tiene un solo rol, `administradora`, y las dos cuentas ven costos, tarifas y márgenes. Antes se pedía confirmar que la cuenta de Encargada no los recibiera.
 - Verificar que las contraseñas de las cuentas reales (no las de demostración) cumplan la política de 12 caracteres mínimos desde la primera cuenta creada en producción.
 
 ## G. Falta de datos de prueba más allá de la demostración
@@ -47,7 +47,7 @@ Todos los casos prácticos de `03-casos-practicos.md` usan datos ficticios cread
 
 ## H. Dependencias de UX/UI
 
-Según `docs/sprint-5-handoff-codex.md` (Sprint 5) y el estado del código al 28/10/2026, la mayor parte del diseño visual ya fue completada por Codex para los Sprints 1 a 5, incluidas las tres funciones más recientes (cancelación, cupos sin nómina, corrección del 403). **No se detectó, en esta auditoría, ningún módulo de los que se enseñan en este plan que dependa de un diseño visual todavía pendiente.** Las capturas de pantalla que faltan (listadas al final de `04-manual-administradora.md` y `05-manual-encargada.md`) son una tarea de documentación, no de diseño nuevo.
+Según `docs/sprint-5-handoff-codex.md` (Sprint 5) y el estado del código al 28/10/2026, la mayor parte del diseño visual ya fue completada por Codex para los Sprints 1 a 5, incluidas las tres funciones más recientes (cancelación, cupos sin nómina, corrección del 403). **No se detectó, en esta auditoría, ningún módulo de los que se enseñan en este plan que dependa de un diseño visual todavía pendiente.** Las capturas de pantalla que faltan (listadas al final de `04-manual-administradora.md` y del manual archivado en `historico/`) son una tarea de documentación, no de diseño nuevo.
 
 ## I. Resumen para quien decide si se puede empezar a capacitar
 

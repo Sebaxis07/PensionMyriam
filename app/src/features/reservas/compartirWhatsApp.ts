@@ -52,3 +52,45 @@ export function abrirEnlaceWhatsApp(datos: DatosMensajeWhatsApp): void {
 
   window.open(url, "_blank", "noopener,noreferrer");
 }
+
+export interface DatosWhatsAppDesplazamiento {
+  huespedNombre?: string | null;
+  habitacionNumero?: number | null;
+  fechaInicio?: string | null;
+  fechaFin?: string | null;
+  telefonoDestino?: string | null;
+}
+
+/**
+ * Regla oficial (migración 0044): mensaje listo para avisar a un turista
+ * cuya reserva sin check-in fue desplazada por prioridad comercial de empresa
+ * contratista al reconectar, para ofrecerle reubicación o coordinar alternativa.
+ */
+export function armarMensajeWhatsAppDesplazamiento(datos: DatosWhatsAppDesplazamiento): string {
+  const config = obtenerConfigPension();
+  const nombre = datos.huespedNombre?.trim() || "estimado/a";
+  const pieza = datos.habitacionNumero ? ` (Pieza #${datos.habitacionNumero})` : "";
+  const rango =
+    datos.fechaInicio && datos.fechaFin
+      ? ` del ${datos.fechaInicio} al ${datos.fechaFin}`
+      : datos.fechaInicio
+      ? ` desde el ${datos.fechaInicio}`
+      : "";
+
+  return (
+    `Hola ${nombre}, le escribimos de *${config.nombrePension}* (Caleta Paposo). ` +
+    `Por un ajuste de disponibilidad con una empresa contratista, necesitamos coordinar un cambio para su reserva${pieza}${rango}. ` +
+    `¿Podemos ayudarle a reubicar su estadía en otra habitación disponible?`
+  );
+}
+
+export function abrirWhatsAppDesplazamiento(datos: DatosWhatsAppDesplazamiento): void {
+  const texto = armarMensajeWhatsAppDesplazamiento(datos);
+  const textoCodificado = encodeURIComponent(texto);
+  const numeroLimpio = datos.telefonoDestino?.replace(/[^0-9]/g, "") || "";
+  const url = numeroLimpio
+    ? `https://wa.me/${numeroLimpio}?text=${textoCodificado}`
+    : `https://wa.me/?text=${textoCodificado}`;
+
+  window.open(url, "_blank", "noopener,noreferrer");
+}

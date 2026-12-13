@@ -83,6 +83,19 @@ export const DIAS_TOLERANCIA_VENTANA_CONTEO = 1;
 export const DIAS_ENTRE_CONTEOS = 7;
 
 /**
+ * Vigencia de compras para el margen (migración 0043).
+ *
+ * Calibrados por el equipo SIN contacto adicional con la clienta:
+ * - 7 días: recordatorio suave en el inicio del perfil Gestión (las compras
+ *   son casi semanales).
+ * - 14 días (quincena): ciclo máximo antes de marcar el margen en gris
+ *   "Provisional" (desde el día 15 sin compras ni declaración explícita de
+ *   "esta semana no hubo compras").
+ */
+export const DIAS_RECORDATORIO_COMPRAS = 7;
+export const DIAS_CICLO_COMPRAS = 14;
+
+/**
  * Texto único de los supuestos, para que pantalla e informe digan lo
  * mismo. Sin jerga: lo lee la Administradora.
  */

@@ -30,7 +30,7 @@ Set-Location -Path $PSScriptRoot
 Inicializar-Log "confiar-certificado"
 
 Write-Host "========================================================================"
-Write-Host " Pension Senora Miriam - certificado de confianza para https://localhost"
+Write-Host " Pension Senora Myriam - certificado de confianza para https://localhost"
 Write-Host "========================================================================"
 Write-Host ""
 

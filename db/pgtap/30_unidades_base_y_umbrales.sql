@@ -4,7 +4,7 @@
 -- Verifica:
 --   1. Interruptores nuevos en config_negocio arrancan apagados.
 --   2. config_costos existe con valores por defecto y solo Administradora
---      puede leerla/editarla (Encargada recibe 0 filas y no puede editar).
+--      activa puede leerla/editarla (cuenta desactivada recibe 0 filas).
 --   3. Cambiar un umbral en config_costos o un interruptor en
 --      config_negocio genera una fila inmutable en auditoria_config_costos.
 --   4. Insumos en unidad_base (g, ml, unidad) y tabla
@@ -18,11 +18,11 @@ insert into auth.users (id) values
   ('00000000-0000-0000-0000-00000000c101'),
   ('00000000-0000-0000-0000-00000000c102');
 
-insert into public.usuario (id, auth_uid, rol, nombre) values
+insert into public.usuario (id, auth_uid, rol, nombre, activa) values
   ('10000000-0000-0000-0000-00000000c101',
-   '00000000-0000-0000-0000-00000000c101', 'administradora', 'María'),
+   '00000000-0000-0000-0000-00000000c101', 'administradora', 'María', true),
   ('10000000-0000-0000-0000-00000000c102',
-   '00000000-0000-0000-0000-00000000c102', 'encargada', 'Rosa');
+   '00000000-0000-0000-0000-00000000c102', 'administradora', 'Cuenta desactivada', false);
 
 -- 1) Interruptores arrancan en false
 select is(
@@ -39,7 +39,7 @@ select is(
   'config_costos arranca con margen_objetivo_pct = 30'
 );
 
--- 3) RLS: Encargada NO ve config_costos
+-- 3) RLS: Cuenta desactivada NO ve config_costos
 set local role authenticated;
 select set_config('request.jwt.claims',
   json_build_object('sub', '00000000-0000-0000-0000-00000000c102')::text, true);
@@ -47,14 +47,14 @@ select set_config('request.jwt.claims',
 select is(
   (select count(*)::int from public.config_costos),
   0,
-  'Encargada no ve ninguna fila de config_costos (RLS)'
+  'Cuenta desactivada no ve ninguna fila de config_costos (RLS)'
 );
 
--- 4) RLS: Encargada NO ve auditoria_config_costos
+-- 4) RLS: Cuenta desactivada NO ve auditoria_config_costos
 select is(
   (select count(*)::int from public.auditoria_config_costos),
   0,
-  'Encargada no ve auditoria_config_costos (RLS)'
+  'Cuenta desactivada no ve auditoria_config_costos (RLS)'
 );
 
 -- 5) Administradora edita config_costos -> se registra en auditoria_config_costos
@@ -138,7 +138,7 @@ select throws_ok(
   'No se permiten dos factores con el mismo nombre de unidad (case-insensitive) para un insumo'
 );
 
--- 11) RLS: Encargada no puede insertar en insumo_unidad_conversion (Decisión E intacta)
+-- 11) RLS: Cuenta desactivada no puede insertar en insumo_unidad_conversion
 set local role authenticated;
 select set_config('request.jwt.claims',
   json_build_object('sub', '00000000-0000-0000-0000-00000000c102')::text, true);
@@ -152,7 +152,7 @@ select throws_ok(
     )$$,
   '42501',
   null,
-  'Encargada no puede insertar en insumo_unidad_conversion (Decisión E)'
+  'Cuenta desactivada no puede insertar en insumo_unidad_conversion (RLS)'
 );
 
 -- 12) Preservación de cantidad_total * costo_promedio al escalar por 1000 (simulación aritmética)

@@ -1,5 +1,5 @@
 -- Reinicia los datos de DESARROLLO dejando SOLO las 2 cuentas de
--- usuario (Administradora y Encargada) y la estructura física real de
+-- usuario (las dos administradoras) y la estructura física real de
 -- las 12 habitaciones (9 dobles + 3 individuales), cada una con sus
 -- camas según su capacidad, en estado disponible.
 --

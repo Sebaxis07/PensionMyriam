@@ -1,0 +1,25 @@
+﻿ENTORNO: Docker local, NO es un Droplet de DigitalOcean
+Fecha y hora inicio: 2026-12-12 00:56:26 -03:00
+Commit: cbf60be263752a854e00a52ce573db7aae24d061
+Host Windows: Microsoft Windows NT 10.0.19045.0
+Version Docker: Docker version 29.9.3, build 5457199
+Version k6: k6.exe v2.4.0 (commit/dd9395906d, go1.26.11, windows/amd64)
+Aislamiento de datos: empresa dedicada 'Empresa Carga Prueba k6' (RUT 99.999.991-K), contrato dedicado y 30 trabajadores dedicados. Sin UPDATE ni DELETE sobre consumo.
+
+=== uname -a (VM Linux Docker) ===
+Linux d36836a5675f 6.18.40.1-microsoft-standard-WSL2 #1 SMP PREEMPT_DYNAMIC Fri Jul 31 22:12:15 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux
+
+=== df -h (VM Linux Docker) ===
+Filesystem      Size  Used Avail Use% Mounted on overlay        1007G  8.3G  948G   1% /
+
+=== Imagenes y digests ===
+REPOSITORY                       TAG          DIGEST                                                                    SIZE pension-myriam-respaldo          latest       sha256:08ccd14b6dcafce63cffc9e8edd7ca54e448b0385e73a8637617d84b9972de69   3.07GB pension-myriam-prueba-respaldo   latest       sha256:406093eb530d9192dccfef4609f4a9127736f1c75b5f9a5019412e06220b97f7   3.07GB journeyapps/powersync-service    latest       sha256:4c6c2c4312e7339206dfbc5cc385ae2a6e29e2908fa0b2a2d669f07f3c959635   627MB node                             22-alpine    sha256:1314fb30ec37592d5845e5a160d522c0e680972aa534549940b8d73bde88481a   239MB journeyapps/powersync-service    1.26.1       sha256:413a0c813e96935ebe7203b5759f8a594a7b7cd8aa42134713e63af637e0f079   723MB supabase/postgres                15.8.1.049   sha256:76cadf4b121eb0207b3434878e02369b1db148f3e05e027256ba6c9a59bee56c   3GB alpine/openssl                   3.3.2        sha256:5008e829163320a6e8166883c03e68189e8925ade68cde36584dc2a41cfa5248   21.2MB curlimages/curl                  8.11.1       sha256:c1fe1679c34d9784c1b0d1e5f62ac0a79fca01fb6377cdd33e90473c6f9f9a69   32.3MB supabase/gotrue                  v2.163.0     sha256:ba4ddc594b0b209fc1c5d12a43fd81fb8847684e3bf8eace051126440c573dac   70.2MB caddy                            2.8-alpine   sha256:af32e97399febea808609119bb21544d0265c58a02836576e32a2d082c262c17   69.8MB postgrest/postgrest              v12.2.3      sha256:729bf65c733b73f5b52777f0e4b853f22ed73aa67a22d38269d289779b0a8401   22.7MB
+
+=== docker compose ps ===
+NAME                         IMAGE                                  COMMAND                  SERVICE     CREATED        STATUS                  PORTS pension-myriam-caddy-1       caddy:2.8-alpine                       "caddy run --config …"   caddy       3 days ago     Up 45 hours             0.0.0.0:80->80/tcp, [::]:80->80/tcp, 0.0.0.0:443->443/tcp, [::]:443->443/tcp, 0.0.0.0:8080->8080/tcp, [::]:8080->8080/tcp pension-myriam-gotrue-1      supabase/gotrue:v2.163.0               "auth"                   gotrue      2 days ago     Up 45 hours             127.0.0.1:9999->9999/tcp pension-myriam-mailer-1      node:22-alpine                         "docker-entrypoint.s…"   mailer      3 days ago     Up 45 hours              pension-myriam-postgres-1    supabase/postgres:15.8.1.049           "docker-entrypoint.s…"   postgres    45 hours ago   Up 45 hours (healthy)   127.0.0.1:5432->5432/tcp pension-myriam-postgrest-1   postgrest/postgrest:v12.2.3            "/bin/postgrest"         postgrest   45 hours ago   Up 45 hours             127.0.0.1:3000->3000/tcp pension-myriam-powersync-1   journeyapps/powersync-service:1.26.1   "node service/lib/en…"   powersync   2 days ago     Up 45 hours             127.0.0.1:8081->8080/tcp pension-myriam-respaldo-1    pension-myriam-respaldo                "bash /opt/respaldo-…"   respaldo    3 days ago     Up 45 hours             5432/tcp
+
+Fecha y hora fin: 2026-12-12 00:57:19 -03:00
+Exit CP-14w: 0
+Exit CP-15w: 0
+pg_dump en contenedor respaldo inicio=2026-12-12 00:56:31 fin=2026-12-12 00:56:32 exit=0 bytes=pg_dump: warning: there are circular foreign-key constraints on this table: pg_dump: detail: key pg_dump: hint: You might not be able to restore the dump without using --disable-triggers or temporarily dropping the constraints. pg_dump: hint: Consider using a full dump instead of a --data-only dump to avoid this problem. 2447803
+

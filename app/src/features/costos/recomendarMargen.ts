@@ -22,7 +22,7 @@ export function obtenerEstadoSemaforo(
 
 /**
  * HU-26: Genera una recomendación de negocio clara, humana y sin jerga técnica
- * adaptada a la baja alfabetización digital de la Señora Miriam.
+ * adaptada a la baja alfabetización digital de la Señora Myriam.
  */
 export function generarRecomendacionMargen(ctx: ContextoRecomendacion): string {
   const {

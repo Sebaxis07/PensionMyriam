@@ -8,9 +8,11 @@ import {
 interface GraficoTacometroMargenProps {
   margenPorcentaje: number;
   margenNetoMonto?: number;
-  estadoSemaforo: "verde" | "amarillo" | "rojo";
+  estadoSemaforo: "verde" | "amarillo" | "rojo" | "gris";
   ingresosTotales: number;
   costosTotales: number;
+  esProvisional?: boolean;
+  etiquetaFechaAlDia?: string;
 }
 
 export function GraficoTacometroMargen({
@@ -18,8 +20,11 @@ export function GraficoTacometroMargen({
   margenNetoMonto,
   estadoSemaforo,
   ingresosTotales,
-  costosTotales
+  costosTotales,
+  esProvisional = false,
+  etiquetaFechaAlDia
 }: GraficoTacometroMargenProps) {
+  const estadoEfectivo = esProvisional ? "gris" : estadoSemaforo;
   // Limitar el valor visual entre 0 y 100
   const valorClamped = Math.max(0, Math.min(100, margenPorcentaje));
 
@@ -112,8 +117,15 @@ export function GraficoTacometroMargen({
       colorBadge: "bg-red-100 text-red-900 border-red-300",
       etiqueta: "Ganancia baja",
       mensaje: "Con el ritmo actual el mes cerraría muy apretado. Revisa tus compras y la tarifa del contrato."
+    },
+    gris: {
+      colorStroke: "#a8a29e", // Stone 400
+      colorTexto: "text-stone-700",
+      colorBadge: "bg-stone-200 text-stone-800 border-stone-400",
+      etiqueta: "Provisional",
+      mensaje: "Faltan compras recientes para confirmar esta ganancia. Anota tus compras o confirma si esta semana no hubo compras."
     }
-  }[estadoSemaforo];
+  }[estadoEfectivo];
 
   const gananciaPesos = margenNetoMonto ?? ingresosTotales - costosTotales;
   const signoGanancia = gananciaPesos < 0 ? "-" : "";
@@ -144,6 +156,11 @@ export function GraficoTacometroMargen({
         <p className="text-sm text-brand-ink/80">
           Ingresos pactados del mes frente al costo proyectado
         </p>
+        {etiquetaFechaAlDia && (
+          <p className="mt-1 inline-block rounded-full border border-stone-300 bg-stone-100 px-3 py-0.5 text-xs font-bold text-stone-700">
+            {etiquetaFechaAlDia}
+          </p>
+        )}
       </div>
 
       {/* Tacómetro Instrumentado SVG con aguja limpia y espacio totalmente libre */}
@@ -158,29 +175,29 @@ export function GraficoTacometroMargen({
             strokeLinecap="round"
           />
 
-          {/* Segmento 1: Crítico / Rojo — de 0% al umbral amarillo */}
+          {/* Segmento 1: Crítico / Rojo (o gris si Provisional) */}
           <path
             d={arcoRojo}
             fill="none"
-            stroke="#ef4444"
+            stroke={estadoEfectivo === "gris" ? "#d6d3d1" : "#ef4444"}
             strokeWidth="10"
             strokeLinecap="round"
           />
 
-          {/* Segmento 2: Precaución / Amarillo — entre los dos umbrales */}
+          {/* Segmento 2: Precaución / Amarillo (o gris si Provisional) */}
           <path
             d={arcoAmarillo}
             fill="none"
-            stroke="#f59e0b"
+            stroke={estadoEfectivo === "gris" ? "#a8a29e" : "#f59e0b"}
             strokeWidth="10"
             strokeLinecap="round"
           />
 
-          {/* Segmento 3: Saludable / Verde — del umbral verde al 100% */}
+          {/* Segmento 3: Saludable / Verde (o gris si Provisional) */}
           <path
             d={arcoVerde}
             fill="none"
-            stroke="#10b981"
+            stroke={estadoEfectivo === "gris" ? "#d6d3d1" : "#10b981"}
             strokeWidth="10"
             strokeLinecap="round"
           />

@@ -1,4 +1,4 @@
-# Pensión Señora Miriam — Consola Corporativa de Escritorio
+# Pensión Señora Myriam — Consola Corporativa de Escritorio
 
 Aplicación de escritorio nativa para Windows construida con **Tauri v2 + React + TypeScript + Tailwind CSS**, completamente aislada en `desktop-corporativo/` sin modificar `app/`, `db/` ni `infra/`.
 
@@ -35,6 +35,33 @@ npm.cmd run tauri:dev
 
 # Compilar ejecutable nativo (.exe) e instalador Windows
 npm.cmd run tauri:build
+
+# Compilar CLI para CMD / PowerShell
+npm.cmd run build:cli
+```
+
+## Uso Dual: Modo UI y Modo CMD (`pm-corp.cmd`)
+
+Desde `desktop-corporativo\` puedes operar la consola tanto en ventana gráfica como desde terminal:
+
+```powershell
+# Abrir la aplicación de escritorio (Tauri)
+.\pm-corp.cmd ui
+
+# Abrir el menú interactivo guiado en CMD / PowerShell
+.\pm-corp.cmd
+
+# Comandos directos (con soporte --json)
+.\pm-corp.cmd login --email admin.demo@pension-local.test --password "DemoPension2026!"
+.\pm-corp.cmd status
+.\pm-corp.cmd empresas
+.\pm-corp.cmd resumen --empresa "Áridos" --semana actual
+.\pm-corp.cmd nomina --empresa "Áridos" --mes actual
+.\pm-corp.cmd empleado --empresa "Áridos" --buscar "Juan" --estadias
+.\pm-corp.cmd conciliacion --empresa "Áridos" --recalcular
+.\pm-corp.cmd exportar excel --empresa "Áridos" --salida .\reporte.xlsx
+.\pm-corp.cmd exportar pdf --empresa "Áridos" --salida .\prefactura.pdf
+.\pm-corp.cmd exportar ficha --empresa "Áridos" --empleado "Juan" --salida .\ficha.pdf
 ```
 
 ## Conexión al servidor

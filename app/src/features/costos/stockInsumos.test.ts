@@ -492,7 +492,7 @@ describe("Fase 3 — Reglas de negocio, momento, cobertura y convergencia", () =
       fecha: "2026-11-02",
       tipo_comida: "almuerzo",
       plato_id: "plato-arroz",
-      registrado_por: "encargada",
+      registrado_por: "usuaria-2",
       uuid_idempotente: "u-md-1",
       created_at: "2026-11-02T12:00:00Z"
     };

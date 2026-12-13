@@ -35,14 +35,14 @@ describe("construirLibroExcel", () => {
       ]
     });
 
-    expect(libro.creator).toBe("Pensión Señora Miriam");
+    expect(libro.creator).toBe("Pensión Señora Myriam");
 
     const hoja1 = libro.getWorksheet("Libro de Consumos");
     expect(hoja1).toBeDefined();
     expect(hoja1?.rowCount).toBeGreaterThanOrEqual(5);
 
     const celdaTitulo = hoja1?.getCell("A1").value?.toString();
-    expect(celdaTitulo).toContain("PENSIÓN SEÑORA MIRIAM");
+    expect(celdaTitulo).toContain("PENSIÓN SEÑORA MYRIAM");
 
     const hoja2 = libro.getWorksheet("Auditoría de Descuadres");
     expect(hoja2).toBeDefined();

@@ -41,7 +41,7 @@ export function armarResumenDiaTexto(
     `📅 ${fecha}\n\n` +
     `${cuerpoRaciones}\n\n` +
     `Total raciones servidas hoy: ${totalServido}.${lineaDotacion}\n\n` +
-    `_Generado desde el registro de la Pensión Señora Miriam. Las diferencias frente a lo contratado, si las hay, quedan con su justificación en el sistema._`
+    `_Generado desde el registro de la Pensión Señora Myriam. Las diferencias frente a lo contratado, si las hay, quedan con su justificación en el sistema._`
   );
 }
 

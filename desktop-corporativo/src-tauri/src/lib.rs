@@ -104,5 +104,5 @@ pub fn run() {
         .plugin(tauri_plugin_fs::init())
         .invoke_handler(tauri::generate_handler![detectar_config_local])
         .run(tauri::generate_context!())
-        .expect("error al iniciar la consola corporativa de Pensión Señora Miriam");
+        .expect("error al iniciar la consola corporativa de Pensión Señora Myriam");
 }

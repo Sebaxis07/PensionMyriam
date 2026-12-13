@@ -2,7 +2,13 @@ import { useCallback, useRef } from "react";
 import { driver } from "driver.js";
 import type { DriveStep } from "driver.js";
 import "./driverTheme.css";
-import { pasosTourGeneral, pasosTourAdmin } from "./tourConfig";
+import {
+  pasosTourGeneral,
+  pasosTourAdmin,
+  GUIAS_POR_TAREA,
+  type GuiaTareaId,
+  type PasoGuia
+} from "./tourConfig";
 
 const STORAGE_KEY_TOUR_VISTO = "pension_myriam_tour_completado_v1";
 
@@ -79,21 +85,34 @@ export function resolverElementoVisible(selectorOrElement?: string | Element | (
  * 2. En móviles, posiciona el popover arriba ("top") para la barra inferior y centrado ("center"),
  *    evitando que se desborde fuera del teléfono o se corte.
  */
-export function adaptarPasosParaDispositivo(pasos: DriveStep[]): DriveStep[] {
+export function adaptarPasosParaDispositivo(pasos: PasoGuia[]): DriveStep[] {
   const esMobile = typeof window !== "undefined" && window.innerWidth < 768;
   const viewportHeight = typeof window !== "undefined" ? window.innerHeight : 800;
 
   const resultado: DriveStep[] = [];
 
   for (const paso of pasos) {
-    if (!paso.element) {
-      resultado.push(paso);
+    const { fallbackCentrado, ...driveStep } = paso;
+
+    if (!driveStep.element) {
+      resultado.push(driveStep);
       continue;
     }
 
-    const el = resolverElementoVisible(paso.element);
+    const el = resolverElementoVisible(driveStep.element);
     if (!el) {
-      // Elemento no visible en esta resolución o vista actual (ej. tab no activo o rol)
+      // Si el paso admite fallback centrado (ej. sub-pantalla aún no abierta),
+      // mostrarlo como globo centrado para no perder el paso de la micro-guía.
+      if (fallbackCentrado) {
+        const popoverSinSide = driveStep.popover
+          ? { ...driveStep.popover, side: undefined, align: "center" as const }
+          : undefined;
+        resultado.push({
+          ...driveStep,
+          element: undefined,
+          popover: popoverSinSide
+        });
+      }
       continue;
     }
 
@@ -103,11 +122,11 @@ export function adaptarPasosParaDispositivo(pasos: DriveStep[]): DriveStep[] {
       const side = esInferior ? "top" : "bottom";
 
       resultado.push({
-        ...paso,
+        ...driveStep,
         element: el,
-        popover: paso.popover
+        popover: driveStep.popover
           ? {
-              ...paso.popover,
+              ...driveStep.popover,
               side,
               align: "center"
             }
@@ -115,7 +134,7 @@ export function adaptarPasosParaDispositivo(pasos: DriveStep[]): DriveStep[] {
       });
     } else {
       resultado.push({
-        ...paso,
+        ...driveStep,
         element: el
       });
     }
@@ -151,7 +170,7 @@ export function useTour() {
     }
   }, []);
 
-  const ejecutarTour = useCallback((pasos: typeof pasosTourGeneral) => {
+  const ejecutarTour = useCallback((pasos: PasoGuia[]) => {
     const esMobile = typeof window !== "undefined" && window.innerWidth < 768;
     const pasosValidos = adaptarPasosParaDispositivo(pasos);
 
@@ -204,11 +223,19 @@ export function useTour() {
     ejecutarTour(pasosTourAdmin);
   }, [ejecutarTour]);
 
+  const iniciarGuiaTarea = useCallback((guiaId: GuiaTareaId) => {
+    const guia = GUIAS_POR_TAREA[guiaId];
+    if (guia) {
+      ejecutarTour(guia.pasos);
+    }
+  }, [ejecutarTour]);
+
   return {
     haVistoTour,
     marcarTourVisto,
     resetearTourVisto,
     iniciarTourGeneral,
-    iniciarTourAdmin
+    iniciarTourAdmin,
+    iniciarGuiaTarea
   };
 }

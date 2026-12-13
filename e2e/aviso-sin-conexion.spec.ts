@@ -10,7 +10,7 @@
 // Esta prueba corta la red de verdad con context.setOffline y mide
 // cuánto demora el aviso en aparecer en pantalla.
 import { test, expect, type Page } from "@playwright/test";
-import { BOTON_INICIO, EMAIL_ENCARGADA, PASSWORD, esperarSincronizado } from "./entorno";
+import { BOTON_INICIO, EMAIL_SEGUNDA_ADMIN, PASSWORD, esperarSincronizado } from "./entorno";
 
 const SEGUNDOS_MAXIMOS = 15;
 
@@ -19,7 +19,7 @@ async function entrar(page: Page) {
     localStorage.setItem("pension_myriam_tour_completado_v1", "true");
   });
   await page.goto("/");
-  await page.locator('input[type="email"]').fill(EMAIL_ENCARGADA);
+  await page.locator('input[type="email"]').fill(EMAIL_SEGUNDA_ADMIN);
   await page.locator('input[type="password"]').fill(PASSWORD);
   await page.getByRole("button", { name: "Ingresar" }).click();
   await expect(page.getByRole("button", { name: BOTON_INICIO }).first()).toBeVisible({ timeout: 30_000 });

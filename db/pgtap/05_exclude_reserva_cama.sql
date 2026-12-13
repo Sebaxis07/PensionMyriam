@@ -49,8 +49,17 @@ select lives_ok(
 
 -- 4) Fechas que se cruzan pero en OTRA cama: sí debe permitirse (el
 --    EXCLUDE es por cama_id, no global).
+--
+--    La otra cama va en OTRA pieza desde la migración 0044 (Regla 8):
+--    una reserva de turista ocupa la pieza completa y no se comparten
+--    piezas entre desconocidos, así que dos turistas distintos en dos
+--    camas de la MISMA pieza ahora son un estado prohibido. La prueba
+--    conserva intacta su intención original: demuestra que el EXCLUDE
+--    está acotado a `cama_id` y no es global.
+insert into public.habitacion (id, numero, capacidad) values
+  ('30000000-0000-0000-0000-0000000000d2', 191, 1);
 insert into public.cama (id, habitacion_id, numero) values
-  ('40000000-0000-0000-0000-0000000000d2', '30000000-0000-0000-0000-0000000000d1', 2);
+  ('40000000-0000-0000-0000-0000000000d2', '30000000-0000-0000-0000-0000000000d2', 1);
 
 select lives_ok(
   $$ insert into public.reserva

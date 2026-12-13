@@ -45,7 +45,12 @@ export interface ResumenTrabajadorConsumo {
 
 export interface EstadoCierreMensual {
   estaCerrable: boolean;
+  /** Unión de días sin calcular y días con diferencia sin justificar (compatibilidad). */
   diasPendientes: DiaPendienteConciliacion[];
+  /** Días dentro de vigencia sin filas calculadas aún en `conciliacion_diaria`. */
+  diasSinCalcular?: DiaPendienteConciliacion[];
+  /** Días ya calculados que presentan diferencia entre servido y esperado sin justificar. */
+  diasPorExplicar?: DiaPendienteConciliacion[];
   totalDiasContrato: number;
   diasConciliados: number;
   headcountContratado: number;
@@ -169,6 +174,8 @@ export function useCierreMensual(
       return {
         estaCerrable: false,
         diasPendientes: [],
+        diasSinCalcular: [],
+        diasPorExplicar: [],
         totalDiasContrato: 0,
         diasConciliados: 0,
         headcountContratado: 0,
@@ -207,15 +214,24 @@ export function useCierreMensual(
 
     const tiposContrato = ["cama_noche", "desayuno", "almuerzo", "cena"];
     const conciliacionesPorDia = new Map<string, Map<string, string>>();
+    const justificadasPorDiaTipo = new Set<string>(
+      (justificaciones ?? []).map((j) => `${j.fecha}|${j.tipo}`)
+    );
 
     (conciliaciones ?? []).forEach((c) => {
       if (!conciliacionesPorDia.has(c.fecha)) {
         conciliacionesPorDia.set(c.fecha, new Map());
       }
-      conciliacionesPorDia.get(c.fecha)!.set(c.tipo, c.estado);
+      const estadoEfectivo =
+        c.estado === "pendiente" && justificadasPorDiaTipo.has(`${c.fecha}|${c.tipo}`)
+          ? "con_diferencia_justificada"
+          : c.estado;
+      conciliacionesPorDia.get(c.fecha)!.set(c.tipo, estadoEfectivo);
     });
 
     const diasPendientes: DiaPendienteConciliacion[] = [];
+    const diasSinCalcular: DiaPendienteConciliacion[] = [];
+    const diasPorExplicar: DiaPendienteConciliacion[] = [];
     let diasConciliadosContador = 0;
     const hoyStr = fechaHoySantiago();
     const diasEvaluables = listaDiasEfectivos.filter((f) => f <= hoyStr);
@@ -223,12 +239,25 @@ export function useCierreMensual(
     for (const f of diasEvaluables) {
       const mapaTipos = conciliacionesPorDia.get(f);
       const faltantes: string[] = [];
+      const sinCalcularTipos: string[] = [];
+      const porExplicarTipos: string[] = [];
 
       for (const t of tiposContrato) {
         const est = mapaTipos?.get(t);
-        if (!est || est === "pendiente") {
+        if (!est) {
           faltantes.push(t);
+          sinCalcularTipos.push(t);
+        } else if (est === "pendiente") {
+          faltantes.push(t);
+          porExplicarTipos.push(t);
         }
+      }
+
+      if (sinCalcularTipos.length > 0) {
+        diasSinCalcular.push({ fecha: f, tiposPendientes: sinCalcularTipos });
+      }
+      if (porExplicarTipos.length > 0) {
+        diasPorExplicar.push({ fecha: f, tiposPendientes: porExplicarTipos });
       }
 
       if (faltantes.length > 0) {
@@ -323,6 +352,8 @@ export function useCierreMensual(
     return {
       estaCerrable,
       diasPendientes,
+      diasSinCalcular,
+      diasPorExplicar,
       totalDiasContrato,
       diasConciliados: diasConciliadosContador,
       headcountContratado: headcount,

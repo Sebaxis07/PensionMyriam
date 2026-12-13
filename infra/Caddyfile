@@ -108,8 +108,20 @@
 		}
 	}
 
+	# Envío de correos transaccionales (restablecimiento de contraseña vía Resend).
+	handle_path /api/auth-correo/* {
+		reverse_proxy mailer:3005 {
+			header_down -Access-Control-Allow-Origin
+			header_down -Access-Control-Allow-Credentials
+			header_down -Access-Control-Allow-Methods
+		}
+	}
+
 	# El resto sirve el build estático de la PWA (Sprint 0: placeholder;
 	# se monta el `dist/` real cuando el CI publique un build).
+	@pwa_nocache path / /index.html /sw.js /registerSW.js /manifest.webmanifest
+	header @pwa_nocache Cache-Control "no-cache, no-store, must-revalidate"
+
 	handle {
 		root * /srv/app
 		try_files {path} /index.html

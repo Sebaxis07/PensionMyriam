@@ -3,6 +3,9 @@ import { useQuery } from "@powersync/react";
 import { powersync } from "../lib/powersync";
 import { registrarAseoRapido } from "../features/aseo/registrarAseo";
 import { SyncStatusBadge } from "../components/SyncStatusBadge";
+import { AvisoSinConexionCelular } from "../components/AvisoSinConexionCelular";
+import { AvisoPendientesSinEnviar } from "../components/AvisoPendientesSinEnviar";
+import { AvisoAlmacenamientoNoPersistente } from "../components/AvisoAlmacenamientoNoPersistente";
 import { RoomCard } from "../components/RoomCard";
 import { RoomSheet } from "../components/RoomSheet";
 import { AseoHoy } from "./AseoHoy";
@@ -22,8 +25,12 @@ import { RevisionScreen } from "./RevisionScreen";
 import { useOperacionesRechazadas } from "../features/sync/operacionesRechazadas";
 import { useAvisosConflicto } from "../features/sync/avisosConflicto";
 import { useConteoSemanal, useConteoStockHabilitado } from "../features/costos/useConteoStock";
+import { useVigenciaCostos } from "../features/costos/useVigenciaCostos";
+import { BotonSinComprasSemana } from "./sprint4/BotonSinComprasSemana";
+import { RegistrarCompraModal } from "./sprint4/RegistrarCompraModal";
 import { SyncStatusModal } from "../components/SyncStatusModal";
 import { useTour } from "../features/tour/useTour";
+import type { GuiaTareaId } from "../features/tour/tourConfig";
 import { TourMenuModal } from "../features/tour/TourMenuModal";
 import { TourWelcomeModal } from "../features/tour/TourWelcomeModal";
 import { PerfilConfigModal, type TabActivoPerfil } from "../features/perfil/PerfilConfigModal";
@@ -59,9 +66,12 @@ export function Piezas({ onLogout }: { onLogout?: () => void }) {
   const [mostrarPerfilModal, setMostrarPerfilModal] = useState(false);
   const [tabPerfilInicial, setTabPerfilInicial] = useState<TabActivoPerfil>("perfil");
 
-  const { haVistoTour, marcarTourVisto, resetearTourVisto, iniciarTourGeneral, iniciarTourAdmin } = useTour();
+  const { haVistoTour, marcarTourVisto, resetearTourVisto, iniciarGuiaTarea } = useTour();
   const { habilitado: conteoHabilitado } = useConteoStockHabilitado();
   const { pendientes: pendientesConteo } = useConteoSemanal();
+  const esGestion = usuario?.rol === "administradora";
+  const { vigencia: vigenciaCostos } = useVigenciaCostos(esGestion);
+  const [mostrarModalCompraInicio, setMostrarModalCompraInicio] = useState(false);
 
   // Si se apaga el interruptor mientras alguien estaba en "conteo", volver a inicio.
   useEffect(() => {
@@ -80,23 +90,25 @@ export function Piezas({ onLogout }: { onLogout?: () => void }) {
     }
   }, [haVistoTour]);
 
-  const handleIniciarTourGeneral = () => {
-    if (tab !== "inicio" || modo !== "operativo") {
-      setTab("inicio");
-      setModo("operativo");
-      setTimeout(() => iniciarTourGeneral(), 250);
-    } else {
-      iniciarTourGeneral();
-    }
-  };
+  const handleIniciarGuia = (guiaId: GuiaTareaId) => {
+    const destinoPorGuia: Record<GuiaTareaId, { tab?: TabType; modo?: "operativo" | "admin" }> = {
+      comidas: { tab: "consumo" },
+      cobro_empresa: { tab: "empresas" },
+      piezas: { tab: "inicio", modo: "operativo" },
+      sin_internet: {},
+      admin: { tab: "inicio", modo: "admin" }
+    };
 
-  const handleIniciarTourAdmin = () => {
-    if (tab !== "inicio" || modo !== "admin") {
-      setTab("inicio");
-      setModo("admin");
-      setTimeout(() => iniciarTourAdmin(), 250);
+    const destino = destinoPorGuia[guiaId];
+    const cambiaTab = destino.tab !== undefined && tab !== destino.tab;
+    const cambiaModo = destino.modo !== undefined && modo !== destino.modo;
+
+    if (cambiaTab || cambiaModo) {
+      if (destino.tab) setTab(destino.tab);
+      if (destino.modo) setModo(destino.modo);
+      setTimeout(() => iniciarGuiaTarea(guiaId), 260);
     } else {
-      iniciarTourAdmin();
+      iniciarGuiaTarea(guiaId);
     }
   };
 
@@ -147,8 +159,8 @@ export function Piezas({ onLogout }: { onLogout?: () => void }) {
   if (!usuario) {
     return (
       <div className="flex min-h-screen flex-col items-center justify-center bg-brand-sand p-6 text-center">
-        <img src={logo} alt="Pensión Señora Miriam" className="mb-4 h-16 w-16 opacity-80" />
-        <p className="font-display text-lg font-bold text-brand-ink">Pensión Señora Miriam</p>
+        <img src={logo} alt="Pensión Señora Myriam" className="mb-4 h-20 w-auto opacity-90 object-contain" />
+        <p className="font-brand text-3xl text-brand-ink">Pensión Señora Myriam</p>
         <p className="mt-1 text-sm text-brand-muted">Cargando datos locales…</p>
       </div>
     );
@@ -163,13 +175,13 @@ export function Piezas({ onLogout }: { onLogout?: () => void }) {
         <div>
           {/* Marca / Identidad */}
           <div id="tour-logo-identidad-desktop" className="flex items-center gap-3 pb-6 border-b border-brand-border/60">
-            <img src={logo} alt="Logo" className="h-11 w-11 object-contain" />
-            <div>
-              <p className="text-[10px] font-bold uppercase tracking-widest text-brand-terracotta">
+            <img src={logo} alt="Pensión Señora Myriam" className="h-11 w-auto max-w-[78px] object-contain shrink-0" />
+            <div className="min-w-0">
+              <p className="text-[10px] font-bold uppercase tracking-widest text-brand-arena-text">
                 Pensión Familiar
               </p>
-              <h2 className="font-display text-lg font-black leading-tight text-brand-ink">
-                Señora Miriam
+              <h2 className="font-brand text-2xl leading-tight text-brand-ink">
+                Señora Myriam
               </h2>
               <p className="text-[11px] text-brand-muted">Paposo, Antofagasta</p>
             </div>
@@ -307,6 +319,11 @@ export function Piezas({ onLogout }: { onLogout?: () => void }) {
           }}
         />
 
+        <AvisoSinConexionCelular />
+        <AvisoPendientesSinEnviar />
+        {/* CP-13: va apilado debajo del aviso de un solo celular, sin taparlo. */}
+        <AvisoAlmacenamientoNoPersistente />
+
         {/* Área scrolleable de contenido */}
         <main className="flex-1 overflow-y-auto p-4 md:p-6 lg:p-8">
           <div className="mx-auto w-full max-w-[1550px]">
@@ -433,6 +450,39 @@ export function Piezas({ onLogout }: { onLogout?: () => void }) {
                   />
                 </div>
 
+                {/* Recordatorio de compras solo para Gestión (nunca para Día a día) */}
+                {esGestion && vigenciaCostos.mostrarRecordatorio && (
+                  <div
+                    role="status"
+                    data-testid="recordatorio-compras-inicio"
+                    className="rounded-2xl border border-stone-300 bg-stone-100/90 p-3.5 sm:p-4 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                  >
+                    <div className="space-y-0.5">
+                      <p className="text-sm font-black text-brand-ink">
+                        {vigenciaCostos.mensajeRecordatorio}
+                      </p>
+                      <p className="text-xs font-semibold text-brand-ink/75">
+                        {vigenciaCostos.etiquetaFechaAlDia}
+                        {vigenciaCostos.esProvisional ? " · Margen en modo Provisional." : ""}
+                      </p>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-2 shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => setMostrarModalCompraInicio(true)}
+                        className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-brand-terracotta-deep px-3.5 py-2 text-xs sm:text-sm font-black text-white shadow-brand active:scale-95"
+                      >
+                        <IconPlus className="h-4 w-4" />
+                        <span>Anotar compra</span>
+                      </button>
+                      <BotonSinComprasSemana
+                        usuarioId={usuario.id}
+                        vigencia={vigenciaCostos}
+                      />
+                    </div>
+                  </div>
+                )}
+
                 {/* Layout Desktop: Habitaciones (izquierda) + Centro de Operaciones (derecha) */}
                 <div className="xl:grid xl:grid-cols-12 xl:gap-6 items-start">
                   {/* Cuadrícula de habitaciones (cantidad flexible, no fija) */}
@@ -458,7 +508,10 @@ export function Piezas({ onLogout }: { onLogout?: () => void }) {
                       )}
                     </div>
 
-                    <div className="grid grid-cols-1 min-[480px]:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-3 md:gap-4">
+                    <div
+                      id="tour-grid-piezas"
+                      className="grid grid-cols-1 min-[480px]:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-3 md:gap-4"
+                    >
                       {piezasFiltradas.map((p) => (
                         <RoomCard key={p.id} pieza={p} onTap={() => setPiezaAbierta(p)} />
                       ))}
@@ -801,13 +854,14 @@ export function Piezas({ onLogout }: { onLogout?: () => void }) {
         <SyncStatusModal usuarioId={usuario.id} onCerrar={() => setMostrarSyncModal(false)} />
       )}
 
-      {/* Menú Interactivo de Ayuda y Guía */}
+      {/* Menú Interactivo de Ayuda por Tareas (? inteligente) */}
       {mostrarMenuGuia && (
         <TourMenuModal
           esAdmin={usuario.rol === "administradora"}
+          tabActual={tab}
+          modoActual={modo}
           onCerrar={() => setMostrarMenuGuia(false)}
-          onIniciarGeneral={handleIniciarTourGeneral}
-          onIniciarAdmin={handleIniciarTourAdmin}
+          onIniciarGuia={handleIniciarGuia}
         />
       )}
 
@@ -817,12 +871,21 @@ export function Piezas({ onLogout }: { onLogout?: () => void }) {
           onIniciar={() => {
             setMostrarBienvenidaTour(false);
             marcarTourVisto();
-            handleIniciarTourGeneral();
+            setMostrarMenuGuia(true);
           }}
           onDescartar={() => {
             setMostrarBienvenidaTour(false);
             marcarTourVisto();
           }}
+        />
+      )}
+
+      {/* Modal de compra desde el recordatorio de inicio (solo Gestión) */}
+      {esGestion && mostrarModalCompraInicio && (
+        <RegistrarCompraModal
+          usuarioId={usuario.id}
+          onCerrar={() => setMostrarModalCompraInicio(false)}
+          onCompraGuardada={() => setMostrarModalCompraInicio(false)}
         />
       )}
 
@@ -835,7 +898,7 @@ export function Piezas({ onLogout }: { onLogout?: () => void }) {
           onReiniciarTour={() => {
             setMostrarPerfilModal(false);
             resetearTourVisto();
-            handleIniciarTourGeneral();
+            setMostrarMenuGuia(true);
           }}
           onAbrirSyncModal={() => setMostrarSyncModal(true)}
           tabInicial={tabPerfilInicial}

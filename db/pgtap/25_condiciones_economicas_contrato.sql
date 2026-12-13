@@ -9,9 +9,9 @@ insert into auth.users (id) values
   ('00000000-0000-0000-0000-00000000c101'),
   ('00000000-0000-0000-0000-00000000c102');
 
-insert into public.usuario (id, auth_uid, rol, nombre) values
-  ('10000000-0000-0000-0000-00000000c101', '00000000-0000-0000-0000-00000000c101', 'administradora', 'María'),
-  ('10000000-0000-0000-0000-00000000c102', '00000000-0000-0000-0000-00000000c102', 'encargada', 'Encargada');
+insert into public.usuario (id, auth_uid, rol, nombre, activa) values
+  ('10000000-0000-0000-0000-00000000c101', '00000000-0000-0000-0000-00000000c101', 'administradora', 'María', true),
+  ('10000000-0000-0000-0000-00000000c102', '00000000-0000-0000-0000-00000000c102', 'administradora', 'Cuenta desactivada', false);
 
 insert into public.empresa (id, razon_social) values
   ('20000000-0000-0000-0000-00000000c101', 'Minera Test SpA');
@@ -42,7 +42,7 @@ select throws_ok(
   'condicion_tributaria solo acepta neto/con_iva/null'
 );
 
--- --- Caso B: Encargada no ve las nuevas columnas económicas ---
+-- --- Caso B: Cuenta desactivada no ve las nuevas columnas económicas ---
 set local role authenticated;
 select set_config('request.jwt.claims',
   json_build_object('sub', '00000000-0000-0000-0000-00000000c102')::text, true);
@@ -51,27 +51,28 @@ select throws_ok(
   $$ select incluye_desayuno from public.contrato_empresa where id = '30000000-0000-0000-0000-00000000c101' $$,
   '42501',
   null,
-  'Encargada: SELECT directo de incluye_desayuno sobre la tabla base se rechaza, igual que tarifa_convenida'
+  'Cuenta desactivada: SELECT directo de incluye_desayuno sobre la tabla base se rechaza, igual que tarifa_convenida'
 );
 
 select is(
   (select incluye_desayuno from public.contrato_empresa_rest where id = '30000000-0000-0000-0000-00000000c101'),
   null,
-  'Encargada: la vista REST enmascara incluye_desayuno igual que tarifa_convenida'
+  'Cuenta desactivada: la vista REST enmascara incluye_desayuno igual que tarifa_convenida'
 );
 
 select is(
   (select condicion_tributaria from public.contrato_empresa_rest where id = '30000000-0000-0000-0000-00000000c101'),
   null,
-  'Encargada: la vista REST enmascara condicion_tributaria'
+  'Cuenta desactivada: la vista REST enmascara condicion_tributaria'
 );
 
 select throws_ok(
   $$ insert into public.contrato_empresa_ajuste
        (contrato_anterior_id, contrato_nuevo_id, cantidad_anterior, cantidad_nueva, fecha_efectiva, motivo, registrado_por)
      values ('30000000-0000-0000-0000-00000000c101', '30000000-0000-0000-0000-00000000c101', 10, 8, date '2026-02-01', 'prueba', '10000000-0000-0000-0000-00000000c102') $$,
+  '42501',
   null,
-  'Encargada no puede registrar un ajuste de contrato (RLS: solo Administradora)'
+  'Cuenta desactivada no puede registrar un ajuste de contrato (RLS)'
 );
 
 reset role;

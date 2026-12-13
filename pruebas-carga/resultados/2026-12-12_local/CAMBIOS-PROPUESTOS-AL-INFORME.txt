@@ -1,0 +1,43 @@
+ENTORNO: Docker local, NO es un Droplet de DigitalOcean
+Fecha: 2026-12-12
+Proposito: lista "Solo reemplaza" para corregir el informe Word sin editar el archivo .docx desde el repositorio. Todas las cifras de reemplazo salen unicamente de los archivos guardados en pruebas-carga/resultados/2026-12-12_local/. Cuando una medicion historica en VM o Droplet no tiene artefacto verificable, se propone la redaccion "no reproducible hoy".
+
+======================================================================
+LISTA "SOLO REEMPLAZA" PARA EL INFORME FINAL
+======================================================================
+
+1. Suma de limites de memoria en infra/docker-compose.yml
+Texto actual:
+  970 MiB de limites declarados (cinco contenedores: postgres, powersync, gotrue, postgrest, caddy)
+Texto nuevo:
+  1.114 MiB de limites declarados en infra/docker-compose.yml considerando los siete servicios que arrancan por defecto (postgres 420 MiB, powersync 300 MiB, gotrue 100 MiB, postgrest 100 MiB, respaldo 80 MiB, mailer 64 MiB y caddy 50 MiB). Dado que esta suma supera 1.024 MiB, la validacion en un Droplet real de 1 GiB con 2 GB de swap sigue pendiente.
+
+2. Referencia al script medir.sh (seccion 12.3 del informe)
+Texto actual:
+  medir.sh
+Texto nuevo:
+  pruebas-carga/ejecutar-todo.sh (nota: medir.sh no existe en el repositorio)
+
+3. Resultado de CP-14 (cifra historica de VM del 17 y 18 de octubre de 2026)
+Texto actual:
+  CP-14 Ejecutada y aprobada en VM (17 y 18 de octubre de 2026): p95 22,46 ms y 0 por ciento de errores (90 inserciones)
+Texto nuevo:
+  CP-14 (cifra historica de VM del 17 y 18 de octubre de 2026: no reproducible hoy por ausencia de artefactos de esa sesion en el repositorio). Ejecutada en entorno Docker local el 2026-12-12 (no es un Droplet de DigitalOcean): en lectura (cp14-carga-30-vus.js, 12.115 solicitudes) p95 de 10,00 ms y 0,00% de errores, y en escritura real (cp14w-escritura-30-vus.js, 90 inserciones en consumo) p95 de 161,87 ms y 0,00% de errores. Evidencia en pruebas-carga/resultados/2026-12-12_local/. Prueba en Droplet real de 1 GiB pendiente.
+
+4. Resultado de CP-15 (cifra historica de VM del 17 y 18 de octubre de 2026)
+Texto actual:
+  CP-15 Ejecutada y aprobada en VM (17 y 18 de octubre de 2026): p95 206,52 ms (rafaga de 270 filas de consumo)
+Texto nuevo:
+  CP-15 (cifra historica de VM del 17 y 18 de octubre de 2026: no reproducible hoy por ausencia de artefactos de esa sesion en el repositorio). Ejecutada en entorno Docker local el 2026-12-12 (no es un Droplet de DigitalOcean): en lectura (cp15-rafaga-270-filas.js, 270 iteraciones sobre v_consumo_vigente) p95 de 28,97 ms y 0,00% de errores, y en escritura real (cp15w-rafaga-270-escrituras.js, 270 inserciones en 9 lotes de 30 mas reenvio idempotente con 0 duplicados) p95 de 16,60 ms y 0,00% de errores. Evidencia en pruebas-carga/resultados/2026-12-12_local/. Prueba en Droplet real de 1 GiB pendiente.
+
+5. Resultado de CP-16 (cifra historica de VM del 17 y 18 de octubre de 2026)
+Texto actual:
+  CP-16 Ejecutada y aprobada en VM (17 y 18 de octubre de 2026): pico de 552 MiB y 0 OOMKilled
+Texto nuevo:
+  CP-16 (cifra historica de VM del 17 y 18 de octubre de 2026: no reproducible hoy por ausencia de artefactos de esa sesion en el repositorio). Ejecutada en entorno Docker local el 2026-12-12 (no es un Droplet de DigitalOcean, VM Linux Docker de 7.905 MiB de RAM y 2.048 MiB de swap): pico simultaneo de los siete contenedores de 415,48 MiB bajo carga de lectura y 412,76 MiB bajo carga de escritura con pg_dump activo en el contenedor respaldo (pico de respaldo: 5,39 MiB), con 0 OOMKilled en ambas corridas. Evidencia en pruebas-carga/resultados/2026-12-12_local/. Prueba en Droplet real de 1 GiB pendiente.
+
+6. Diferencia de umbrales entre scripts y documento
+Texto actual:
+  Umbrales unicos de p95 menor a 2.000 ms y errores menores a 1%
+Texto nuevo:
+  Los scripts de lectura (cp14-carga-30-vus.js y cp15-rafaga-270-filas.js) fijan umbrales mas estrictos (p95 menor a 500 ms en CP-14, p95 menor a 1.000 ms en CP-15 y 0% de errores en ambos), mientras que el informe y los scripts de escritura (cp14w-escritura-30-vus.js y cp15w-rafaga-270-escrituras.js) fijan p95 menor a 2.000 ms y errores menores a 1%.

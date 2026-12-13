@@ -1,5 +1,5 @@
 ========================================================================
- Sistema de Gestion - Pension Senora Miriam (Paposo)
+ Sistema de Gestion - Pension Senora Myriam (Paposo)
  Carpeta de instalacion y administracion
 ========================================================================
 

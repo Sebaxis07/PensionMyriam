@@ -5,7 +5,7 @@ set CONTAINER=pension-myriam-postgres-1
 set PGPASSWORD=changeme_dev_password
 
 echo ===============================================================
-echo   RESET DE DATOS DE DESARROLLO - Pension Senora Miriam
+echo   RESET DE DATOS DE DESARROLLO - Pension Senora Myriam
 echo ===============================================================
 echo.
 echo Esto va a BORRAR, en la base de desarrollo local (%CONTAINER%):
@@ -16,7 +16,7 @@ echo   - Aseo, compras e insumos
 echo   - La bitacora de habitaciones
 echo.
 echo Se CONSERVAN sin tocar:
-echo   - Las cuentas de usuario (Administradora y Encargada)
+echo   - Las cuentas de usuario (las dos administradoras)
 echo   - Las 12 habitaciones reales, con sus camas reseteadas a
 echo     disponible segun la capacidad de cada pieza
 echo.
@@ -38,7 +38,7 @@ if errorlevel 1 goto :fallo_sql
 
 echo.
 echo ===============================================================
-echo   Listo. Quedaron solo las cuentas de Administradora/Encargada
+echo   Listo. Quedaron solo las cuentas de las administradoras
 echo   y las 12 habitaciones reales, vacias y disponibles.
 echo ===============================================================
 goto :fin

@@ -1,9 +1,62 @@
 import { describe, it, expect, beforeEach, afterEach } from "vitest";
-import { pasosTourGeneral, pasosTourAdmin } from "./tourConfig";
+import {
+  pasosTourGeneral,
+  pasosTourAdmin,
+  GUIAS_POR_TAREA,
+  LISTA_GUIAS_TAREAS,
+  obtenerGuiaContextual
+} from "./tourConfig";
 import { resolverElementoVisible, adaptarPasosParaDispositivo, isElementVisible } from "./useTour";
 import type { DriveStep } from "driver.js";
 
 describe("Sistema de Tour Guiado (tourConfig)", () => {
+  it("cuenta con 4 micro-guías cortas por tarea real (2 a 3 pasos cada una)", () => {
+    expect(LISTA_GUIAS_TAREAS.length).toBe(4);
+    for (const guia of LISTA_GUIAS_TAREAS) {
+      expect(guia.pasos.length).toBeGreaterThanOrEqual(2);
+      expect(guia.pasos.length).toBeLessThanOrEqual(4);
+      for (const paso of guia.pasos) {
+        expect(paso.popover?.title).toBeTruthy();
+        expect(paso.popover?.description).toBeTruthy();
+      }
+    }
+  });
+
+  it("no contiene contradicciones de negocio ni jerga técnica prohibida (defensa)", () => {
+    const todosLosPasos = [
+      ...pasosTourGeneral,
+      ...pasosTourAdmin,
+      ...Object.values(GUIAS_POR_TAREA).flatMap((g) => g.pasos)
+    ];
+
+    const textoCompleto = todosLosPasos
+      .map((p) => `${p.popover?.title ?? ""} ${p.popover?.description ?? ""}`)
+      .join(" ");
+
+    // Sin contradicción de cobro por raciones ("cobras los 22 consumidos")
+    expect(textoCompleto).not.toMatch(/cobras los 22/i);
+    // Sin jerga técnica prohibida ("PMP")
+    expect(textoCompleto).not.toMatch(/\bPMP\b/i);
+    // Sin roles antiguos ("perfil Gestión")
+    expect(textoCompleto).not.toMatch(/perfil\s+Gesti[oó]n/i);
+
+    // Confirma que la regla de contrato completo está explicada claramente
+    const pasoRaciones = pasosTourAdmin.find((p) => p.element === "#tour-chart-raciones");
+    expect(pasoRaciones?.popover?.description).toMatch(/contrato completo/i);
+
+    const pasoTarifa = pasosTourAdmin.find((p) => p.element === "#tour-card-tarifa-minima");
+    expect(pasoTarifa?.popover?.description).toMatch(/costo promedio de tus compras/i);
+  });
+
+  it("resuelve la guía contextual correcta según pantalla y modo (? inteligente)", () => {
+    expect(obtenerGuiaContextual("inicio", "operativo").id).toBe("piezas");
+    expect(obtenerGuiaContextual("aseo", "operativo").id).toBe("piezas");
+    expect(obtenerGuiaContextual("consumo", "operativo").id).toBe("comidas");
+    expect(obtenerGuiaContextual("empresas", "operativo").id).toBe("cobro_empresa");
+    expect(obtenerGuiaContextual("revision", "operativo").id).toBe("sin_internet");
+    expect(obtenerGuiaContextual("inicio", "admin").id).toBe("admin");
+  });
+
   it("cuenta con pasos válidos y descriptivos en el tour general", () => {
     expect(pasosTourGeneral.length).toBeGreaterThanOrEqual(10);
     for (const paso of pasosTourGeneral) {
@@ -153,5 +206,23 @@ describe("Optimización Mobile del Tour (useTour)", () => {
     expect(pasosAdaptados.length).toBe(1);
     expect(pasosAdaptados[0].popover?.side).toBe("bottom");
     expect(pasosAdaptados[0].popover?.align).toBe("center");
+  });
+
+  it("muestra como globo centrado un paso con fallbackCentrado si el elemento aún no está montado", () => {
+    const pasosAdaptados = adaptarPasosParaDispositivo([
+      {
+        element: "#tour-empresa-tab-cierre",
+        fallbackCentrado: true,
+        popover: {
+          title: "2. Toca Cobro del mes",
+          description: "Resumen del período",
+          side: "bottom",
+          align: "center"
+        }
+      }
+    ]);
+    expect(pasosAdaptados.length).toBe(1);
+    expect(pasosAdaptados[0].element).toBeUndefined();
+    expect(pasosAdaptados[0].popover?.side).toBeUndefined();
   });
 });

@@ -390,7 +390,7 @@ begin
   values
     (v_pieza8, 'diario', v_admin, current_date - 2 + time '10:00', 'rapido', null, null, null, null, gen_random_uuid()),
     (v_pieza8, 'diario', v_admin, current_date - 1 + time '10:15', 'detallado', v_cama8_1,
-      '{"cambio_sabanas": true, "bano": true, "basura": true}', 'Cambio de sábanas y toallas.', 'Encargada de Registro', gen_random_uuid());
+      '{"cambio_sabanas": true, "bano": true, "basura": true}', 'Cambio de sábanas y toallas.', 'Nombre De Ejemplo', gen_random_uuid());
 end $$;
 
 commit;

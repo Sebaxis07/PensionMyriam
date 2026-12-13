@@ -1,7 +1,7 @@
 -- Corrección de seguridad: tarifa_convenida de contrato_empresa no
--- debe ser legible por la Encargada vía PostgREST/consultas directas
--- (0015_seguridad_tarifa.sql). Corre como "authenticated" (el mismo
--- rol con el que ejecuta PostgREST), no como el dueño de las tablas.
+-- debe ser legible por SELECT directo a la tabla base ni por cuentas
+-- desactivadas (0015_seguridad_tarifa.sql). Corre como "authenticated"
+-- (el mismo rol con el que ejecuta PostgREST), no como dueño.
 begin;
 select plan(8);
 
@@ -9,9 +9,9 @@ insert into auth.users (id) values
   ('00000000-0000-0000-0000-00000000c001'),
   ('00000000-0000-0000-0000-00000000c002');
 
-insert into public.usuario (id, auth_uid, rol, nombre) values
-  ('10000000-0000-0000-0000-00000000c001', '00000000-0000-0000-0000-00000000c001', 'administradora', 'María'),
-  ('10000000-0000-0000-0000-00000000c002', '00000000-0000-0000-0000-00000000c002', 'encargada', 'Encargada');
+insert into public.usuario (id, auth_uid, rol, nombre, activa) values
+  ('10000000-0000-0000-0000-00000000c001', '00000000-0000-0000-0000-00000000c001', 'administradora', 'María', true),
+  ('10000000-0000-0000-0000-00000000c002', '00000000-0000-0000-0000-00000000c002', 'administradora', 'Cuenta desactivada', false);
 
 insert into public.empresa (id, razon_social) values
   ('20000000-0000-0000-0000-00000000c001', 'Minera Test SpA');
@@ -19,7 +19,7 @@ insert into public.empresa (id, razon_social) values
 insert into public.contrato_empresa (id, empresa_id, vigencia_desde, headcount, tarifa_convenida, creado_por) values
   ('30000000-0000-0000-0000-00000000c001', '20000000-0000-0000-0000-00000000c001', current_date, 10, 77777, '10000000-0000-0000-0000-00000000c001');
 
--- --- Caso B: Encargada ---
+-- --- Caso B: Cuenta desactivada ---
 set local role authenticated;
 select set_config('request.jwt.claims',
   json_build_object('sub', '00000000-0000-0000-0000-00000000c002')::text, true);
@@ -28,19 +28,19 @@ select throws_ok(
   $$ select tarifa_convenida from public.contrato_empresa where id = '30000000-0000-0000-0000-00000000c001' $$,
   '42501',
   null,
-  'Encargada: SELECT directo a la tabla base contrato_empresa debe ser rechazado (permission denied)'
+  'Cuenta desactivada: SELECT directo a tarifa_convenida en tabla base debe ser rechazado (permission denied)'
 );
 
 select is(
   (select tarifa_convenida from public.contrato_empresa_rest where id = '30000000-0000-0000-0000-00000000c001'),
   null,
-  'Encargada: la vista contrato_empresa_rest SÍ responde, pero tarifa_convenida llega en null'
+  'Cuenta desactivada: tarifa_convenida en contrato_empresa_rest llega en null'
 );
 
 select is(
-  (select headcount from public.contrato_empresa_rest where id = '30000000-0000-0000-0000-00000000c001'),
-  10,
-  'Encargada: los datos operativos (headcount) de la vista SÍ llegan completos — no se restringió de más'
+  (select count(*)::int from public.contrato_empresa_rest),
+  0,
+  'Cuenta desactivada: contrato_empresa_rest devuelve 0 filas por RLS'
 );
 
 reset role;

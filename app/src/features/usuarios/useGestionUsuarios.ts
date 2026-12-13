@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useQuery } from "@powersync/react";
 import { supabase } from "../../lib/supabase";
 
-export type RolUsuario = "administradora" | "encargada";
+export type RolUsuario = "administradora";
 
 /**
  * HU-35: "una contraseña de al menos 12 caracteres (política propia del
@@ -74,8 +74,8 @@ export function validarDatosCuenta(input: CrearUsuarioInput): DatosCuentaNormali
   if (password.length < LARGO_MINIMO_PASSWORD) {
     throw new Error(`La contraseña debe tener al menos ${LARGO_MINIMO_PASSWORD} caracteres.`);
   }
-  if (input.rol !== "administradora" && input.rol !== "encargada") {
-    throw new Error("Debes elegir si la cuenta será de Gestión o de Día a día.");
+  if (input.rol !== "administradora") {
+    throw new Error("El rol de la cuenta debe ser administradora.");
   }
 
   return { nombre, email, password, rol: input.rol };
@@ -87,10 +87,9 @@ export function useGestionUsuarios() {
 
   // HU-36: "veo nombre, correo, rol (con distintivo visual) y fecha de
   // registro". Sale de la réplica local, así que la lista también se
-  // consulta sin señal. En el celular de la Encargada esta consulta
-  // devuelve solo su propia fila (bucket usuario_propio_encargada,
-  // infra/powersync/config.yaml) y la pestaña que la usa está fuera de
-  // su alcance.
+  // consulta sin señal. Solo las cuentas activas con rol administradora
+  // reciben el directorio (bucket usuario_directorio_administradora,
+  // infra/powersync/config.yaml).
   const { data: usuarios, isLoading } = useQuery<UsuarioItem>(
     "select id, auth_uid, rol, nombre, email, created_at, activa, desactivada_en from usuario order by activa desc, rol asc, nombre asc"
   );

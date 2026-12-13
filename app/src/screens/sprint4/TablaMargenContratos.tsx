@@ -25,7 +25,8 @@ const ESTILO_CONFIABILIDAD: Record<
 const ESTILO_SEMAFORO: Record<EstadoSemaforoMargen, string> = {
   verde: "bg-emerald-100 text-emerald-900 border-emerald-300",
   amarillo: "bg-amber-100 text-amber-900 border-amber-300",
-  rojo: "bg-red-100 text-red-900 border-red-300"
+  rojo: "bg-red-100 text-red-900 border-red-300",
+  gris: "bg-stone-200 text-stone-800 border-stone-400"
 };
 
 function formatoPesos(valor: number): string {

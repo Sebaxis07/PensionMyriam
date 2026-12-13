@@ -17,7 +17,7 @@ export async function reintentarContratoRechazado(registro: OperacionRechazadaRo
   if (!navigator.onLine) throw new Error("Necesitas conexión para reintentar el guardado del contrato.");
   if (registro.tabla !== "contrato_empresa" || registro.operacion !== "PUT") throw new Error("Este registro no corresponde al alta de un contrato.");
   const usuarios = await powersync.getAll<{rol:string}>("select rol from usuario where id = ?",[usuarioId]);
-  if (usuarios[0]?.rol !== "administradora") throw new Error("Solo desde Gestión se pueden guardar contratos.");
+  if (usuarios[0]?.rol !== "administradora") throw new Error("Los contratos se guardan desde el modo Gestión. Si ya estás ahí, revisa que tu cuenta siga activa.");
   let respaldo: unknown;
   try { respaldo = JSON.parse(registro.datos_json); }
   catch { throw new Error("El respaldo del contrato está incompleto. Revisa el registro con el equipo de soporte."); }

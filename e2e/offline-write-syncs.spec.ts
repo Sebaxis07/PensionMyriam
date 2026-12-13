@@ -12,7 +12,7 @@
 //   3) `npm run dev` en app/ con app/.env apuntando a ese stack.
 import { test, expect, type Route } from "@playwright/test";
 import { Client } from "pg";
-import { BOTON_INICIO, DB_URL, EMAIL_ENCARGADA, PASSWORD, esperarSincronizado } from "./entorno";
+import { BOTON_INICIO, DB_URL, EMAIL_SEGUNDA_ADMIN, PASSWORD, esperarSincronizado } from "./entorno";
 
 /** Descarta el modal de bienvenida al tour (HU-40, ajeno a HU-27/28). */
 async function omitirTourDeBienvenida(page: import("@playwright/test").Page) {
@@ -23,7 +23,7 @@ async function omitirTourDeBienvenida(page: import("@playwright/test").Page) {
 
 async function login(page: import("@playwright/test").Page) {
   await page.goto("/");
-  await page.locator('input[type="email"]').fill(EMAIL_ENCARGADA);
+  await page.locator('input[type="email"]').fill(EMAIL_SEGUNDA_ADMIN);
   await page.locator('input[type="password"]').fill(PASSWORD);
   await page.getByRole("button", { name: "Ingresar" }).click();
   await expect(page.getByRole("button", { name: BOTON_INICIO }).first()).toBeVisible({ timeout: 15_000 });

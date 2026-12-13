@@ -20,23 +20,25 @@ export function TarjetaDespensaEstimada({ metricas }: TarjetaDespensaEstimadaPro
     hayDescuadreStock
   } = metricas;
 
-  // Regla de claridad: nunca mostrar raciones negativas ni alarma roja/naranja
-  // cuando faltan compras por anotar o falta rendimiento en las compras.
-  const faltanCompras =
-    hayDescuadreStock || stockRacionesEstimado < 0 || racionesCompradas <= 0;
+  const consumoSobreCompras = hayDescuadreStock || stockRacionesEstimado < 0;
+  const faltanCompras = !consumoSobreCompras && racionesCompradas <= 0;
 
-  const estado = faltanCompras
-    ? "faltan_compras"
-    : coberturaDias === null
-      ? "sin_ritmo"
-      : coberturaDias < 3
-        ? "cobertura_baja"
-        : "normal";
+  const estado = consumoSobreCompras
+    ? "consumo_sobre_compras"
+    : faltanCompras
+      ? "faltan_compras"
+      : coberturaDias === null
+        ? "sin_ritmo"
+        : coberturaDias < 3
+          ? "cobertura_baja"
+          : "normal";
 
   const bordeTarjeta =
-    estado === "cobertura_baja"
-      ? "border-amber-300 bg-amber-50/60"
-      : "border-brand-border/80 bg-brand-card";
+    estado === "consumo_sobre_compras"
+      ? "border-orange-300 bg-orange-50/70"
+      : estado === "cobertura_baja"
+        ? "border-amber-300 bg-amber-50/60"
+        : "border-brand-border/80 bg-brand-card";
 
   return (
     <div className={`flex flex-col justify-between rounded-3xl border p-5 shadow-card ${bordeTarjeta}`}>
@@ -60,7 +62,18 @@ export function TarjetaDespensaEstimada({ metricas }: TarjetaDespensaEstimadaPro
           </div>
         </div>
 
-        {estado === "faltan_compras" ? (
+        {estado === "consumo_sobre_compras" ? (
+          <div className="mt-3 rounded-2xl border border-orange-300 bg-orange-100/80 p-4 space-y-1.5">
+            <p className="font-display text-base font-black text-orange-950">
+              Se sirvió más de lo que se registró como comprado
+            </p>
+            <p className="text-xs leading-relaxed text-orange-950/90">
+              Se sirvieron <strong>{metricas.racionesServidas}</strong> platos, pero las compras
+              anotadas cubren <strong>{racionesCompradas}</strong>. Anota las compras faltantes con
+              su fecha real.
+            </p>
+          </div>
+        ) : estado === "faltan_compras" ? (
           <div className="mt-3 rounded-2xl border border-brand-border/70 bg-brand-sand-deep/60 p-4 space-y-1">
             <p className="font-display text-lg font-black text-brand-ink">
               Faltan compras por anotar

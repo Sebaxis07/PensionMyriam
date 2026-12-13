@@ -60,32 +60,60 @@ export function useStockInsumos(ventanaDias: number = 90) {
     [sumarDiasYMD(desde, -1)]
   );
 
+  // 1b. Ventas particulares vigentes (al paso) agregadas en SQLite por hora UTC y tipo de comida.
+  const { data: ventasParticularesPorHora } = useQuery<{
+    hora_utc: string;
+    tipo_comida: string;
+    raciones: number;
+  }>(
+    `select substr(replace(vp.fecha_hora, 'T', ' '), 1, 13) as hora_utc,
+            vp.tipo_comida,
+            coalesce(sum(vp.cantidad), 0) as raciones
+       from venta_particular vp
+      where vp.venta_corregida_id is null
+        and substr(replace(vp.fecha_hora, 'T', ' '), 1, 10) >= ?
+        and vp.id not in (
+          select venta_corregida_id
+            from venta_particular
+           where venta_corregida_id is not null
+        )
+      group by substr(replace(vp.fecha_hora, 'T', ' '), 1, 13), vp.tipo_comida`,
+    [sumarDiasYMD(desde, -1)]
+  );
+
   // Reagrupar los pocos buckets horarios a fecha local America/Santiago
   const consumos: ConsumoAgregadoDiaTipo[] = useMemo(() => {
     const mapa = new Map<string, ConsumoAgregadoDiaTipo>();
-    for (const row of consumosPorHora ?? []) {
-      const iso = `${row.hora_utc.replace(" ", "T")}:00:00.000Z`;
+    const agregar = (horaUtc: string, tipoStr: string, raciones: number) => {
+      const iso = `${horaUtc.replace(" ", "T")}:00:00.000Z`;
       let fechaLocal: string;
       try {
         fechaLocal = fechaSantiago(iso);
       } catch {
-        fechaLocal = row.hora_utc.slice(0, 10);
+        fechaLocal = horaUtc.slice(0, 10);
       }
-      const tipo = row.tipo_consumo as TipoComida;
+      const tipo = tipoStr as TipoComida;
       const clave = `${fechaLocal}|${tipo}`;
       const actual = mapa.get(clave);
       if (actual) {
-        actual.raciones += Number(row.raciones || 0);
+        actual.raciones += Number(raciones || 0);
       } else {
         mapa.set(clave, {
           fecha: fechaLocal,
           tipo_comida: tipo,
-          raciones: Number(row.raciones || 0)
+          raciones: Number(raciones || 0)
         });
       }
+    };
+
+    for (const row of consumosPorHora ?? []) {
+      agregar(row.hora_utc, row.tipo_consumo, row.raciones);
+    }
+    for (const row of ventasParticularesPorHora ?? []) {
+      agregar(row.hora_utc, row.tipo_comida, row.raciones);
     }
     return Array.from(mapa.values());
-  }, [consumosPorHora]);
+  }, [consumosPorHora, ventasParticularesPorHora]);
 
   // 2. Compras en la ventana con su `created_at` para desempatar compras
   //    del mismo día que un conteo (antes del conteo = ya incluido, después = suma).

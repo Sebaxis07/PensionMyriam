@@ -1,5 +1,6 @@
 import type { ResultadoMargenAvanzado, NivelConfiabilidadMargen } from "../../features/costos/margenContratos";
 import type { MetricasMargen, EstadoSemaforoMargen } from "../../features/costos/types";
+import type { EstadoVigenciaCostos } from "../../features/costos/vigenciaCostos";
 import { useStockInsumos } from "../../features/costos/useStockInsumos";
 import { TarjetaCostoRacion } from "./TarjetaCostoRacion";
 import { TarjetaDespensaEstimada } from "./TarjetaDespensaEstimada";
@@ -11,6 +12,7 @@ import { IconAlertTriangle, IconChartBar } from "../../components/Icons";
 interface DetalleCostosAdminProps {
   margenAvanzado: ResultadoMargenAvanzado;
   metricasCapaA: MetricasMargen;
+  vigencia?: EstadoVigenciaCostos;
   recetasHabilitado: boolean;
   conteoHabilitado: boolean;
   onVolver: () => void;
@@ -22,7 +24,8 @@ interface DetalleCostosAdminProps {
 const ESTILO_SEMAFORO: Record<EstadoSemaforoMargen, { badge: string; palabra: string }> = {
   verde: { badge: "bg-emerald-100 text-emerald-900 border-emerald-300", palabra: "Bien" },
   amarillo: { badge: "bg-amber-100 text-amber-900 border-amber-300", palabra: "Justa" },
-  rojo: { badge: "bg-red-100 text-red-900 border-red-300", palabra: "Mal" }
+  rojo: { badge: "bg-red-100 text-red-900 border-red-300", palabra: "Mal" },
+  gris: { badge: "bg-stone-200 text-stone-800 border-stone-400", palabra: "Provisional" }
 };
 
 const ESTILO_CONFIABILIDAD: Record<NivelConfiabilidadMargen, { badge: string; label: string }> = {
@@ -45,6 +48,7 @@ function formatoPesos(valor: number): string {
 export function DetalleCostosAdmin({
   margenAvanzado,
   metricasCapaA,
+  vigencia,
   recetasHabilitado,
   conteoHabilitado,
   onVolver,
@@ -52,8 +56,9 @@ export function DetalleCostosAdmin({
   onIrAConteo,
   onConfigurarListaConteo
 }: DetalleCostosAdminProps) {
-  const semReal = ESTILO_SEMAFORO[margenAvanzado.estadoSemaforoReal];
-  const semProy = ESTILO_SEMAFORO[margenAvanzado.estadoSemaforoProyectado];
+  const esProvisional = Boolean(vigencia?.esProvisional);
+  const semReal = ESTILO_SEMAFORO[esProvisional ? "gris" : margenAvanzado.estadoSemaforoReal];
+  const semProy = ESTILO_SEMAFORO[esProvisional ? "gris" : margenAvanzado.estadoSemaforoProyectado];
   const badgeConf = ESTILO_CONFIABILIDAD[margenAvanzado.confiabilidad];
 
   return (
@@ -73,7 +78,7 @@ export function DetalleCostosAdmin({
               Detalle de costos y proyección
             </h2>
             <p className="text-xs text-brand-ink/75">
-              Cifras técnicas calculadas desde la misma fuente del resumen.
+              {vigencia?.etiquetaFechaAlDia ?? "Cifras técnicas calculadas desde la misma fuente del resumen."}
             </p>
           </div>
         </div>
@@ -177,8 +182,13 @@ export function DetalleCostosAdmin({
         )}
       </div>
 
-      {/* 3. Tarifa mínima sugerida (proyectada de Fase 4) */}
-      <TarjetaTarifaSugerida margenAvanzado={margenAvanzado} />
+      {/* 3. Tarifa mínima sugerida (proyectada de Fase 4; oculta si Provisional) */}
+      <TarjetaTarifaSugerida
+        margenAvanzado={margenAvanzado}
+        esProvisional={esProvisional}
+        etiquetaFechaAlDia={vigencia?.etiquetaFechaAlDia}
+        onAnotarCompra={onAbrirCompraConRendimiento}
+      />
 
       {/* 4. Costo por ración y Despensa estimada (Capa A, sin negativos) */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">

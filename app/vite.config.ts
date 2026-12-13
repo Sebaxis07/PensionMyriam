@@ -11,20 +11,18 @@ export default defineConfig({
       registerType: "autoUpdate",
       includeAssets: ["favicon.png", "apple-touch-icon.png"],
       manifest: {
-        name: "Pensión Señora Miriam",
-        short_name: "Pensión Miriam",
-        description: "Reservas, piezas y consumos — Pensión Señora Miriam",
+        name: "Pensión Señora Myriam",
+        short_name: "Pensión Myriam",
+        description: "Reservas, piezas y consumos — Pensión Señora Myriam",
         // P-09: el manifiesto declaraba lang "en" en una aplicación que
         // es solo en español de Chile (hallazgo M-02). El idioma
         // declarado es lo que usa el lector de pantalla para elegir
         // pronunciación.
         lang: "es-CL",
         dir: "ltr",
-        // Colores de marca (Guiaestilos/.../styles.css): terracotta y
-        // sand. El terracota se oscureció en P-09 por contraste, ver
-        // app/tailwind.config.js.
-        theme_color: "#BD4126",
-        background_color: "#e1dcd2",
+        // Colores de marca (Guía de estilos Paposo): Mar AA y fondo crema.
+        theme_color: "#1665B5",
+        background_color: "#F4EFE2",
         display: "standalone",
         start_url: "/",
         icons: [

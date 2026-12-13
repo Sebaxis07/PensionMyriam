@@ -1,0 +1,152 @@
+﻿ENTORNO: Docker local, NO es un Droplet de DigitalOcean
+Comando: k6 run --summary-export pruebas-carga/resultados/2026-12-12_local/cp14-lectura-summary.json -e BASE_URL=http://localhost:8080 pruebas-carga/cp14-carga-30-vus.js
+=== SALIDA K6 CP-14 (LECTURA) ===
+
+
+         /\      Grafana   /‾‾/  
+    /\  /  \     |\  __   /  /   
+   /  \/    \    | |/ /  /   ‾‾\ 
+  /          \   |   (  |  (‾)  |
+ / __________ \  |_|\_\  \_____/ 
+
+
+     execution: local
+        script: pruebas-carga/cp14-carga-30-vus.js
+        output: -
+
+     scenarios: (100.00%) 1 scenario, 30 max VUs, 1m0s max duration (incl. graceful stop):
+              * default: 30 looping VUs for 30s (gracefulStop: 30s)
+
+
+running (0m01.0s), 30/30 VUs, 60 complete and 0 interrupted iterations
+default   [   3% ] 30 VUs  01.0s/30s
+
+running (0m02.0s), 30/30 VUs, 154 complete and 0 interrupted iterations
+default   [   7% ] 30 VUs  02.0s/30s
+
+running (0m03.0s), 30/30 VUs, 288 complete and 0 interrupted iterations
+default   [  10% ] 30 VUs  03.0s/30s
+
+running (0m04.0s), 30/30 VUs, 426 complete and 0 interrupted iterations
+default   [  13% ] 30 VUs  04.0s/30s
+
+running (0m05.0s), 30/30 VUs, 559 complete and 0 interrupted iterations
+default   [  17% ] 30 VUs  05.0s/30s
+
+running (0m06.0s), 30/30 VUs, 697 complete and 0 interrupted iterations
+default   [  20% ] 30 VUs  06.0s/30s
+
+running (0m07.0s), 30/30 VUs, 831 complete and 0 interrupted iterations
+default   [  23% ] 30 VUs  07.0s/30s
+
+running (0m08.0s), 30/30 VUs, 971 complete and 0 interrupted iterations
+default   [  27% ] 30 VUs  08.0s/30s
+
+running (0m09.0s), 30/30 VUs, 1106 complete and 0 interrupted iterations
+default   [  30% ] 30 VUs  09.0s/30s
+
+running (0m10.0s), 30/30 VUs, 1241 complete and 0 interrupted iterations
+default   [  33% ] 30 VUs  10.0s/30s
+
+running (0m11.0s), 30/30 VUs, 1383 complete and 0 interrupted iterations
+default   [  37% ] 30 VUs  11.0s/30s
+
+running (0m12.0s), 30/30 VUs, 1517 complete and 0 interrupted iterations
+default   [  40% ] 30 VUs  12.0s/30s
+
+running (0m13.0s), 30/30 VUs, 1655 complete and 0 interrupted iterations
+default   [  43% ] 30 VUs  13.0s/30s
+
+running (0m14.0s), 30/30 VUs, 1794 complete and 0 interrupted iterations
+default   [  47% ] 30 VUs  14.0s/30s
+
+running (0m15.0s), 30/30 VUs, 1934 complete and 0 interrupted iterations
+default   [  50% ] 30 VUs  15.0s/30s
+
+running (0m16.0s), 30/30 VUs, 2074 complete and 0 interrupted iterations
+default   [  53% ] 30 VUs  16.0s/30s
+
+running (0m17.0s), 30/30 VUs, 2209 complete and 0 interrupted iterations
+default   [  57% ] 30 VUs  17.0s/30s
+
+running (0m18.0s), 30/30 VUs, 2345 complete and 0 interrupted iterations
+default   [  60% ] 30 VUs  18.0s/30s
+
+running (0m19.0s), 30/30 VUs, 2484 complete and 0 interrupted iterations
+default   [  63% ] 30 VUs  19.0s/30s
+
+running (0m20.0s), 30/30 VUs, 2626 complete and 0 interrupted iterations
+default   [  67% ] 30 VUs  20.0s/30s
+
+running (0m21.0s), 30/30 VUs, 2759 complete and 0 interrupted iterations
+default   [  70% ] 30 VUs  21.0s/30s
+
+running (0m22.0s), 30/30 VUs, 2901 complete and 0 interrupted iterations
+default   [  73% ] 30 VUs  22.0s/30s
+
+running (0m23.0s), 30/30 VUs, 3035 complete and 0 interrupted iterations
+default   [  77% ] 30 VUs  23.0s/30s
+
+running (0m24.0s), 30/30 VUs, 3179 complete and 0 interrupted iterations
+default   [  80% ] 30 VUs  24.0s/30s
+
+running (0m25.0s), 30/30 VUs, 3313 complete and 0 interrupted iterations
+default   [  83% ] 30 VUs  25.0s/30s
+
+running (0m26.0s), 30/30 VUs, 3449 complete and 0 interrupted iterations
+default   [  87% ] 30 VUs  26.0s/30s
+
+running (0m27.0s), 30/30 VUs, 3594 complete and 0 interrupted iterations
+default   [  90% ] 30 VUs  27.0s/30s
+
+running (0m28.0s), 30/30 VUs, 3719 complete and 0 interrupted iterations
+default   [  93% ] 30 VUs  28.0s/30s
+
+running (0m29.0s), 30/30 VUs, 3869 complete and 0 interrupted iterations
+default   [  97% ] 30 VUs  29.0s/30s
+
+running (0m30.0s), 30/30 VUs, 3997 complete and 0 interrupted iterations
+default   [ 100% ] 30 VUs  30.0s/30s
+
+
+  █ THRESHOLDS 
+
+    http_req_duration
+    ✓ 'p(95)<500' p(95)=10ms
+
+    http_req_failed
+    ✓ 'rate==0' rate=0.00%
+
+
+  █ TOTAL RESULTS 
+
+    checks_total.......: 12115   400.570335/s
+    checks_succeeded...: 100.00% 12115 out of 12115
+    checks_failed......: 0.00%   0 out of 12115
+
+    ✓ login correcto en setup
+    ✓ habitaciones 200
+    ✓ reservas 200
+    ✓ conciliacion 200
+
+    HTTP
+    http_req_duration..............: avg=7.62ms   min=2ms      med=5.54ms   max=380.89ms p(90)=8.03ms   p(95)=10ms    
+      { expected_response:true }...: avg=7.62ms   min=2ms      med=5.54ms   max=380.89ms p(90)=8.03ms   p(95)=10ms    
+    http_req_failed................: 0.00% 0 out of 12115
+    http_reqs......................: 12115 400.570335/s
+
+    EXECUTION
+    iteration_duration.............: avg=223.79ms min=211.58ms med=217.57ms max=620.11ms p(90)=223.98ms p(95)=230.03ms
+    iterations.....................: 4038  133.512424/s
+    vus............................: 30    min=30         max=30
+    vus_max........................: 30    min=30         max=30
+
+    NETWORK
+    data_received..................: 54 MB 1.8 MB/s
+    data_sent......................: 10 MB 337 kB/s
+
+
+
+
+running (0m30.2s), 00/30 VUs, 4038 complete and 0 interrupted iterations
+default ✓ [ 100% ] 30 VUs  30s

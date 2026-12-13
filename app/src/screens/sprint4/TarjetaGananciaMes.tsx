@@ -43,6 +43,13 @@ const ESTILOS_SEMAFORO: Record<
     titulo: "Ganancia baja",
     dot: "bg-red-500",
     texto: "text-red-800"
+  },
+  gris: {
+    bg: "bg-stone-100 border-stone-300",
+    badge: "bg-stone-200 text-stone-800 border-stone-400",
+    titulo: "Provisional",
+    dot: "bg-stone-500",
+    texto: "text-stone-700"
   }
 };
 

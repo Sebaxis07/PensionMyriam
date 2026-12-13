@@ -5,9 +5,11 @@ import { useDashboardAdminMetricas } from "./useDashboardAdminMetricas";
 import { useStockInsumos } from "../../features/costos/useStockInsumos";
 import { useInterruptoresCostos } from "../../features/costos/useUmbralesCostos";
 import { useConteoStockHabilitado } from "../../features/costos/useConteoStock";
+import { useVigenciaCostos } from "../../features/costos/useVigenciaCostos";
 import type { MargenContratoB2B } from "../../features/costos/margenContratos";
 import type { EstadoSemaforoMargen } from "../../features/costos/types";
 import { DetalleCostosAdmin } from "./DetalleCostosAdmin";
+import { BotonSinComprasSemana } from "./BotonSinComprasSemana";
 import { RegistrarCompraModal } from "./RegistrarCompraModal";
 import { ConfigurarConteoModal } from "./ConfigurarConteoModal";
 import { ConfigUmbralesCostosModal } from "./ConfigUmbralesCostosModal";
@@ -59,6 +61,13 @@ const SEMAFORO_UI: Record<
     badge: "bg-red-100 text-red-900 border-red-300",
     texto: "text-red-800",
     borde: "border-red-300/80"
+  },
+  gris: {
+    palabra: "Provisional",
+    frase: "Datos antiguos: faltan compras por anotar.",
+    badge: "bg-stone-200 text-stone-800 border-stone-400",
+    texto: "text-stone-700",
+    borde: "border-stone-400/80"
   }
 };
 
@@ -86,6 +95,16 @@ export function DashboardAdmin({
 
   const { interruptores } = useInterruptoresCostos();
   const { habilitado: conteoHabilitado } = useConteoStockHabilitado();
+  const { vigencia } = useVigenciaCostos(true);
+  const resumenStock = useStockInsumos();
+  const insumosStockNegativo = useMemo(
+    () => resumenStock.filas.filter((f) => f.stockTeoricoBase !== null && f.stockTeoricoBase < 0),
+    [resumenStock.filas]
+  );
+  const hayConsumoSobreCompras =
+    metricasMargen.hayDescuadreStock ||
+    metricasMargen.stockRacionesEstimado < 0 ||
+    insumosStockNegativo.length > 0;
 
   const [vistaDetalleCostos, setVistaDetalleCostos] = useState(false);
   const [contratoSeleccionado, setContratoSeleccionado] = useState<MargenContratoB2B | null>(null);
@@ -164,7 +183,7 @@ export function DashboardAdmin({
     onIrAEmpresas
   ]);
 
-  const semMes = SEMAFORO_UI[margenAvanzado.estadoSemaforoReal];
+  const semMes = SEMAFORO_UI[vigencia.esProvisional ? "gris" : margenAvanzado.estadoSemaforoReal];
   const hayDatosMes =
     margenAvanzado.ingresosDevengadosTotal > 0 || margenAvanzado.costoRealTotal > 0;
 
@@ -174,6 +193,7 @@ export function DashboardAdmin({
         <DetalleCostosAdmin
           margenAvanzado={margenAvanzado}
           metricasCapaA={metricasMargen}
+          vigencia={vigencia}
           recetasHabilitado={interruptores.recetasHabilitado}
           conteoHabilitado={conteoHabilitado}
           onVolver={() => setVistaDetalleCostos(false)}
@@ -265,6 +285,12 @@ export function DashboardAdmin({
             <p className="font-semibold">Recién empieza el mes, sin movimientos aún.</p>
           )}
           {!cargando && (
+            <p className="text-xs font-bold text-stone-700" data-testid="resumen-vigencia-costos">
+              {vigencia.etiquetaFechaAlDia}
+              {vigencia.esProvisional ? " · Provisional" : ""}
+            </p>
+          )}
+          {!cargando && (
             <p className="text-xs text-brand-ink/80">
               {metricasConciliacion.pendientesJustificar > 0
                 ? `Hay ${metricasConciliacion.pendientesJustificar} raciones con diferencia por justificar, repartidas en ${metricasConciliacion.diasConDescuadre.length} ${metricasConciliacion.diasConDescuadre.length === 1 ? "día" : "días"}.`
@@ -272,6 +298,35 @@ export function DashboardAdmin({
             </p>
           )}
         </div>
+
+        {/* Recordatorio de compras o botón "Esta semana no hubo compras" */}
+        {vigencia.mostrarRecordatorio && (
+          <div className="rounded-2xl border border-stone-300 bg-stone-100/90 p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+            <p className="text-xs sm:text-sm font-black text-stone-800">
+              {vigencia.mensajeRecordatorio}
+            </p>
+            <div className="flex flex-wrap items-center gap-2">
+              <BotonSinComprasSemana usuarioId={usuarioId} vigencia={vigencia} />
+            </div>
+          </div>
+        )}
+
+        {/* Alerta objetiva independiente si se sirvió más de lo comprado */}
+        {hayConsumoSobreCompras && (
+          <div
+            role="alert"
+            data-testid="alerta-stock-negativo-resumen"
+            className="rounded-2xl border border-orange-300 bg-orange-50 p-3.5 flex items-start gap-2.5 text-xs sm:text-sm text-orange-950"
+          >
+            <IconAlertTriangle className="h-4 w-4 shrink-0 mt-0.5 text-orange-700" />
+            <div className="space-y-0.5">
+              <p className="font-black">Se sirvió más de lo que se registró como comprado</p>
+              <p className="text-orange-950/90">
+                Anota las compras pendientes con su fecha real para mantener el stock al día.
+              </p>
+            </div>
+          </div>
+        )}
       </div>
 
       {/* BLOQUE 1: Qué hacer hoy (máximo 3 tareas con un botón cada una) */}

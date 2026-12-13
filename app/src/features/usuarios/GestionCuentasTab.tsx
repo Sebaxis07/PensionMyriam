@@ -8,6 +8,19 @@ import {
   type RolUsuario,
   type UsuarioItem
 } from "./useGestionUsuarios";
+
+/**
+ * En la pensión trabajan dos personas y las dos son administradoras:
+ * María y la señora Myriam, la dueña del negocio. Tienen el mismo
+ * acceso y cada acción queda registrada a nombre de su propia cuenta.
+ *
+ * Por eso el alta de cuentas ya no pregunta por un rol: toda cuenta
+ * nueva nace como administradora. Antes había un segundo perfil
+ * llamado "Día a día" que no veía costos ni márgenes, pero nunca
+ * existió en la operación real: lo definió el equipo en el diseño y se
+ * retiró.
+ */
+const ROL_CUENTA_NUEVA: RolUsuario = "administradora";
 import {
   IconCheckCircle,
   IconPlus,
@@ -41,7 +54,6 @@ export function GestionCuentasTab({ usuarioActual }: GestionCuentasTabProps) {
   const [nombre, setNombre] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [rol, setRol] = useState<RolUsuario>("encargada");
   const [mostrarPassword, setMostrarPassword] = useState(false);
 
   const [mensajeExito, setMensajeExito] = useState<string | null>(null);
@@ -78,16 +90,15 @@ export function GestionCuentasTab({ usuarioActual }: GestionCuentasTabProps) {
         nombre,
         email,
         password,
-        rol
+        rol: ROL_CUENTA_NUEVA
       });
 
       if (!creada) { setMensajeError("No se pudo crear la cuenta. Intenta nuevamente."); return; }
       setMostrarPassword(false);
-      setMensajeExito(`✓ Cuenta creada para ${nombre} con perfil ${rol === "administradora" ? "Gestión" : "Día a día"}.`);
+      setMensajeExito(`✓ Cuenta creada para ${nombre}. Tiene acceso completo al negocio, igual que la tuya.`);
       setNombre("");
       setEmail("");
       setPassword("");
-      setRol("encargada");
       setMostrarFormulario(false);
 
 
@@ -101,7 +112,7 @@ export function GestionCuentasTab({ usuarioActual }: GestionCuentasTabProps) {
       <div className="rounded-2xl border border-amber-300 bg-amber-50 p-6 text-center text-sm text-amber-900">
         <IconAlertTriangle className="mx-auto h-8 w-8 text-amber-600 mb-2" />
         <p className="font-bold text-sm">Acceso Restringido</p>
-        <p className="mt-1">Solo desde el perfil Gestión se pueden crear y administrar cuentas de usuario.</p>
+        <p className="mt-1">Solo una administradora puede crear y administrar cuentas.</p>
       </div>
     );
   }
@@ -116,7 +127,8 @@ export function GestionCuentasTab({ usuarioActual }: GestionCuentasTabProps) {
             Cuentas del Personal y Accesos
           </h3>
           <p className="text-sm text-brand-ink/80 mt-0.5">
-            Crea cuentas de acceso para el equipo con perfil <strong>Día a día</strong> o <strong>Gestión</strong>.
+            Crea las cuentas de las administradoras. Cada una entra con su propio
+            correo y su propia contraseña.
           </p>
         </div>
 
@@ -222,53 +234,20 @@ export function GestionCuentasTab({ usuarioActual }: GestionCuentasTabProps) {
           </div>
 
           <p id="cuenta-password-ayuda" role="status" className="text-sm">{password.length >= LARGO_MINIMO_PASSWORD ? "✓ Cumple el largo mínimo de contraseña." : `Usa al menos ${LARGO_MINIMO_PASSWORD} caracteres.`}</p>
-          {/* Selector Visual de Rol */}
-          <div className="space-y-1.5 pt-1">
-            <p className="block text-sm font-bold text-brand-ink">Selecciona el rol y nivel de acceso:</p>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              {/* Opción Encargada */}
-              <button type="button" disabled={guardando} aria-pressed={rol === "encargada"} onClick={() => setRol("encargada")}
-                className={`p-3.5 rounded-2xl border text-left transition-all cursor-pointer ${
-                  rol === "encargada"
-                    ? "border-brand-terracotta bg-white ring-2 ring-brand-terracotta/30 shadow-xs"
-                    : "border-brand-border bg-white/70 hover:bg-white"
-                }`}
-              >
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="flex items-center gap-2">
-                    <span className="text-xl">👔</span>
-                    <strong className="text-sm font-bold text-brand-ink">Día a día</strong>
-                  </div>
-                  <span className="rounded-full bg-blue-100 text-blue-900 border border-blue-200 px-2 py-0.5 text-sm font-black uppercase">
-                    Operativo
-                  </span>
-                </div>
-                <p className="text-sm text-brand-ink/80 mt-1.5 leading-relaxed">
-                  Para quien atiende el mesón de comidas, anota raciones, asigna habitaciones y supervisa el aseo. <strong>No ve costos, compras ni márgenes.</strong>
-                </p>
-              </button>
-
-              {/* Opción Gestión */}
-              <button type="button" disabled={guardando} aria-pressed={rol === "administradora"} onClick={() => setRol("administradora")}
-                className={`p-3.5 rounded-2xl border text-left transition-all cursor-pointer ${
-                  rol === "administradora"
-                    ? "border-brand-terracotta bg-white ring-2 ring-brand-terracotta/30 shadow-xs"
-                    : "border-brand-border bg-white/70 hover:bg-white"
-                }`}
-              >
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2">
-                    <span className="text-xl">👑</span>
-                    <strong className="text-sm font-bold text-brand-ink">Gestión</strong>
-                  </div>
-                  <span className="rounded-full bg-brand-terracotta/15 text-brand-terracotta-deep border border-brand-terracotta/30 px-2 py-0.5 text-sm font-black uppercase">
-                    Acceso Total
-                  </span>
-                </div>
-                <p className="text-sm text-brand-ink/80 mt-1.5 leading-relaxed">
-                  Acceso completo al negocio: finanzas, margen mensual, compra de mercadería, gestión de contratos con mineras y creación de cuentas.
-                </p>
-              </button>
+          {/* En la pensión las dos personas son administradoras, así que
+              ya no hay un rol que elegir. En vez del selector va un
+              aviso que dice en una línea que la cuenta nueva tendrá el
+              mismo acceso que la propia. */}
+          <div className="flex items-start gap-3 rounded-2xl border border-brand-terracotta/30 bg-brand-terracotta/10 p-3.5">
+            <span className="text-xl" aria-hidden="true">👑</span>
+            <div>
+              <strong className="block text-sm font-bold text-brand-ink">Administradora</strong>
+              <p className="mt-1 text-sm leading-relaxed text-brand-ink/80">
+                La cuenta nueva tendrá el mismo acceso que la tuya: habitaciones,
+                comidas, contratos con las mineras, compras, margen del mes y
+                cierre del cobro. Cada acción queda registrada a nombre de quien
+                la hizo.
+              </p>
             </div>
           </div>
 
@@ -357,7 +336,7 @@ export function GestionCuentasTab({ usuarioActual }: GestionCuentasTabProps) {
                             : "bg-blue-50 text-blue-800 border-blue-200"
                         }`}
                       >
-                        {esRolAdmin ? "Gestión" : "Día a día"}
+                        {esRolAdmin ? "Administradora" : "Perfil retirado"}
                       </span>
                       <span className="text-sm text-brand-ink/80">
                         Desde {formatearFechaRegistro(u.created_at)}

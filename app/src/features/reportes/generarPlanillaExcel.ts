@@ -43,7 +43,7 @@ const ETIQUETAS_MOTIVO: Record<string, string> = {
 
 export async function construirLibroExcel(datos: DatosPlanillaExcel): Promise<ExcelJS.Workbook> {
   const wb = new ExcelJS.Workbook();
-  wb.creator = "Pensión Señora Miriam";
+  wb.creator = "Pensión Señora Myriam";
   wb.created = new Date();
 
   // ----------------------------------------------------
@@ -54,7 +54,7 @@ export async function construirLibroExcel(datos: DatosPlanillaExcel): Promise<Ex
   });
 
   // Título
-  wsConsumos.addRow(["PENSIÓN SEÑORA MIRIAM - LIBRO INMUTABLE DE CONSUMOS"]);
+  wsConsumos.addRow(["PENSIÓN SEÑORA MYRIAM - LIBRO INMUTABLE DE CONSUMOS"]);
   wsConsumos.addRow([`Empresa: ${datos.razonSocialEmpresa} | Período: ${datos.periodoMes}`]);
   wsConsumos.addRow([]);
 
@@ -115,7 +115,7 @@ export async function construirLibroExcel(datos: DatosPlanillaExcel): Promise<Ex
   });
 
   // Título
-  wsDescuadres.addRow(["PENSIÓN SEÑORA MIRIAM - AUDITORÍA DE DESCUADRES Y JUSTIFICACIONES"]);
+  wsDescuadres.addRow(["PENSIÓN SEÑORA MYRIAM - AUDITORÍA DE DESCUADRES Y JUSTIFICACIONES"]);
   wsDescuadres.addRow([`Empresa: ${datos.razonSocialEmpresa} | Período: ${datos.periodoMes}`]);
   wsDescuadres.addRow([]);
 

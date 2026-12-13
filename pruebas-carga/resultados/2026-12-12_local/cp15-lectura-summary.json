@@ -1,0 +1,142 @@
+{
+    "metrics": {
+        "http_req_sending": {
+            "avg": 0.022351660516605167,
+            "min": 0,
+            "med": 0,
+            "max": 1.0718,
+            "p(90)": 0,
+            "p(95)": 0.016599999999999997
+        },
+        "data_received": {
+            "rate": 17041859.06718763,
+            "count": 11226870
+        },
+        "http_req_receiving": {
+            "min": 0,
+            "med": 0.5273,
+            "max": 6.0927,
+            "p(90)": 1.5968,
+            "p(95)": 2.4942,
+            "avg": 0.6377638376383765
+        },
+        "http_req_tls_handshaking": {
+            "avg": 0,
+            "min": 0,
+            "med": 0,
+            "max": 0,
+            "p(90)": 0,
+            "p(95)": 0
+        },
+        "http_req_duration{expected_response:true}": {
+            "min": 14.3057,
+            "med": 22.155,
+            "max": 43.7774,
+            "p(90)": 27.3348,
+            "p(95)": 28.96625,
+            "avg": 22.71745055350554
+        },
+        "http_req_waiting": {
+            "avg": 22.057335055350553,
+            "min": 14.3057,
+            "med": 21.3135,
+            "max": 39.3693,
+            "p(90)": 26.1823,
+            "p(95)": 28.64835
+        },
+        "data_sent": {
+            "count": 231897,
+            "rate": 352008.706977422
+        },
+        "iterations": {
+            "count": 270,
+            "rate": 409.8472635864368
+        },
+        "checks": {
+            "passes": 271,
+            "fails": 0,
+            "value": 1
+        },
+        "http_req_blocked": {
+            "min": 0,
+            "med": 0,
+            "max": 6.9011,
+            "p(90)": 0,
+            "p(95)": 0.01325,
+            "avg": 0.04874907749077489
+        },
+        "http_req_connecting": {
+            "med": 0,
+            "max": 0.5231,
+            "p(90)": 0,
+            "p(95)": 0,
+            "avg": 0.01929188191881919,
+            "min": 0
+        },
+        "http_req_failed": {
+            "passes": 0,
+            "fails": 271,
+            "thresholds": {
+                "rate==0": false
+            },
+            "value": 0
+        },
+        "iteration_duration": {
+            "avg": 22.907276296296313,
+            "min": 14.8413,
+            "med": 22.462850000000003,
+            "max": 43.8431,
+            "p(90)": 27.582539999999998,
+            "p(95)": 29.216499999999993
+        },
+        "http_req_duration": {
+            "med": 22.155,
+            "max": 43.7774,
+            "p(90)": 27.3348,
+            "p(95)": 28.96625,
+            "avg": 22.71745055350554,
+            "min": 14.3057,
+            "thresholds": {
+                "p(95)<1000": false
+            }
+        },
+        "http_reqs": {
+            "count": 271,
+            "rate": 411.3652164145347
+        }
+    },
+    "setup_data": {
+        "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJlOTg3MzZlMy0yYzM1LTQxYTgtYTNlZi03NDE2MDliNTUyOTUiLCJhdWQiOiJhdXRoZW50aWNhdGVkIiwiZXhwIjoxNzk3NjUyMTMwLCJpYXQiOjE3OTcwNDczMzAsImVtYWlsIjoiYWRtaW4uZGVtb0BwZW5zaW9uLWxvY2FsLnRlc3QiLCJwaG9uZSI6IiIsImFwcF9tZXRhZGF0YSI6eyJwcm92aWRlciI6ImVtYWlsIiwicHJvdmlkZXJzIjpbImVtYWlsIl19LCJ1c2VyX21ldGFkYXRhIjp7Im5vbWJyZSI6IkFkbWluaXN0cmFkb3JhIChjdWVudGEgZGUgZGVtb3N0cmFjaW9uKSJ9LCJyb2xlIjoiYXV0aGVudGljYXRlZCIsImFhbCI6ImFhbDEiLCJhbXIiOlt7Im1ldGhvZCI6InBhc3N3b3JkIiwidGltZXN0YW1wIjoxNzk3MDQ3MzMwfV0sInNlc3Npb25faWQiOiJhZjFhNDMwZC04MWJlLTRkMDQtOTRiMC00MjE4MWM3MTY1MDYiLCJpc19hbm9ueW1vdXMiOmZhbHNlfQ.OGcBXB3qWFjt5bLbMI2SjbF9PUXpfXOZ26d7ENB5Cnk"
+    },
+    "root_group": {
+        "path": "",
+        "id": "d41d8cd98f00b204e9800998ecf8427e",
+        "groups": {
+            "setup": {
+                "id": "5c0f8025f7e0b6654089e5b00e950f1a",
+                "groups": {},
+                "checks": {
+                    "login correcto en setup": {
+                        "fails": 0,
+                        "name": "login correcto en setup",
+                        "path": "::setup::login correcto en setup",
+                        "id": "64c3c8b16fd8dc102a473c61af437a8f",
+                        "passes": 1
+                    }
+                },
+                "name": "setup",
+                "path": "::setup"
+            }
+        },
+        "checks": {
+            "consulta 270 filas 200": {
+                "fails": 0,
+                "name": "consulta 270 filas 200",
+                "path": "::consulta 270 filas 200",
+                "id": "1e08c09ee5243a11df58e75ea4f6c3a9",
+                "passes": 270
+            }
+        },
+        "name": ""
+    }
+}

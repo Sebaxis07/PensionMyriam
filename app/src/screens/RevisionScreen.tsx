@@ -13,6 +13,7 @@ import {
   type AvisoConflictoRow
 } from "../features/sync/avisosConflicto";
 import { describirRechazoDetallado } from "../components/RegistroRechazado";
+import { abrirWhatsAppDesplazamiento } from "../features/reservas/compartirWhatsApp";
 import { fechaHoySantiago } from "../lib/fechaNegocio";
 import { IconAlertTriangle, IconCheckCircle, IconChevronLeft, IconRefresh } from "../components/Icons";
 import { AvisoInterfaz } from "../components/MensajeInterfaz";
@@ -27,6 +28,7 @@ type ItemRevision = {
   id: string;
   fuente: "rechazo" | "aviso";
   color: "rojo" | "amarillo" | "verde";
+  prioritario?: boolean;
   etiquetaEstado: string;
   quePaso: string;
   comoQuedo: string;
@@ -34,6 +36,10 @@ type ItemRevision = {
   revisadoEn: string | null;
   resuelto: boolean;
   accionUtil?: {
+    etiqueta: string;
+    ejecutar: () => void;
+  };
+  accionSecundaria?: {
     etiqueta: string;
     ejecutar: () => void;
   };
@@ -87,10 +93,12 @@ function construirItemDesdeRechazo(
   const resuelto = r.resuelta === 1;
   const datos = leerDatosJson(r.datos_json);
   const { quePaso, comoQuedo } = describirRechazoDetallado(r);
-  const { accionSugerida } = clasificarMetaConflicto(r.tabla, r.motivo);
+  const { tipoConflicto, accionSugerida } = clasificarMetaConflicto(r.tabla, r.motivo);
   const accion = r.accion_sugerida || accionSugerida;
+  const esPrioridadEmpresa = (r.tipo_conflicto || tipoConflicto) === "B07";
 
   let accionUtil: ItemRevision["accionUtil"] = undefined;
+  let accionSecundaria: ItemRevision["accionSecundaria"] = undefined;
   if (!resuelto) {
     if (accion === "ir_pieza") {
       const habitacionId = typeof datos.habitacion_id === "string" ? datos.habitacion_id : undefined;
@@ -110,9 +118,23 @@ function construirItemDesdeRechazo(
       const fechaInicio = typeof datos.fecha_inicio === "string" ? datos.fecha_inicio : undefined;
       const fechaFin = typeof datos.fecha_fin === "string" ? datos.fecha_fin : undefined;
       accionUtil = {
-        etiqueta: "Reservar en otra cama",
+        etiqueta: esPrioridadEmpresa ? "Reubicar en otra pieza" : "Reservar en otra cama",
         ejecutar: () => nav.onReservarOtraCama({ fechaInicio, fechaFin })
       };
+      if (esPrioridadEmpresa) {
+        accionSecundaria = {
+          etiqueta: "Avisar por WhatsApp",
+          ejecutar: () =>
+            abrirWhatsAppDesplazamiento({
+              huespedNombre: typeof datos.huesped_nombre === "string" ? datos.huesped_nombre : null,
+              telefonoDestino: typeof datos.huesped_telefono === "string" ? datos.huesped_telefono : null,
+              habitacionNumero:
+                typeof datos.habitacion_numero === "number" ? datos.habitacion_numero : null,
+              fechaInicio: fechaInicio ?? null,
+              fechaFin: fechaFin ?? null
+            })
+        };
+      }
     } else if (accion === "ver_trabajador" && esAdmin) {
       const contratoEmpresaId =
         typeof datos.contrato_empresa_id === "string" ? datos.contrato_empresa_id : undefined;
@@ -130,13 +152,19 @@ function construirItemDesdeRechazo(
     id: r.id,
     fuente: "rechazo",
     color: resuelto ? "verde" : "rojo",
-    etiquetaEstado: resuelto ? "Ya revisado" : "No se guardó",
+    prioritario: !resuelto && esPrioridadEmpresa,
+    etiquetaEstado: resuelto
+      ? "Ya revisado"
+      : esPrioridadEmpresa
+      ? "Prioritario · Turista desplazado por empresa"
+      : "No se guardó",
     quePaso,
     comoQuedo,
     fechaHora: r.fecha_hora,
     revisadoEn: r.revisado_en ?? r.resuelta_en ?? null,
     resuelto,
-    accionUtil
+    accionUtil,
+    accionSecundaria
   };
 }
 
@@ -146,6 +174,60 @@ function construirItemDesdeAviso(
 ): ItemRevision {
   const resuelto = a.resuelto === 1;
   const etiquetaPieza = a.habitacion_numero ? `La pieza ${a.habitacion_numero}` : "Esa pieza";
+
+  if (a.tipo === "turista_desplazado_por_empresa") {
+    const detalle = leerDatosJson(a.detalle_json ?? undefined);
+    const nombre =
+      typeof detalle.huesped_nombre === "string" && detalle.huesped_nombre.trim()
+        ? detalle.huesped_nombre.trim()
+        : "un turista";
+    const telefono =
+      typeof detalle.huesped_telefono === "string" && detalle.huesped_telefono.trim()
+        ? detalle.huesped_telefono.trim()
+        : null;
+    const fechaInicio = typeof detalle.fecha_inicio === "string" ? detalle.fecha_inicio : undefined;
+    const fechaFin = typeof detalle.fecha_fin === "string" ? detalle.fecha_fin : undefined;
+    const telTexto = telefono ? ` (Tel: ${telefono})` : "";
+    const rangoTexto =
+      fechaInicio && fechaFin
+        ? ` (${fechaInicio} al ${fechaFin})`
+        : fechaInicio
+        ? ` (desde ${fechaInicio})`
+        : "";
+
+    return {
+      id: a.id,
+      fuente: "aviso",
+      color: resuelto ? "verde" : "rojo",
+      prioritario: !resuelto,
+      etiquetaEstado: resuelto ? "Ya revisado" : "Prioritario · Turista desplazado por empresa",
+      quePaso: `La reserva de ${nombre}${telTexto} en ${etiquetaPieza.toLowerCase()}${rangoTexto} fue desplazada por prioridad comercial de una empresa contratista.`,
+      comoQuedo: "La empresa quedó confirmada. Reubica al turista en otra pieza o avísale por WhatsApp.",
+      fechaHora: a.fecha_hora,
+      revisadoEn: a.resuelto_en ?? null,
+      resuelto,
+      accionUtil: !resuelto
+        ? {
+            etiqueta: "Reubicar en otra pieza",
+            ejecutar: () => nav.onReservarOtraCama({ fechaInicio, fechaFin })
+          }
+        : undefined,
+      accionSecundaria: !resuelto
+        ? {
+            etiqueta: "Avisar por WhatsApp",
+            ejecutar: () =>
+              abrirWhatsAppDesplazamiento({
+                huespedNombre: nombre,
+                telefonoDestino: telefono,
+                habitacionNumero: a.habitacion_numero,
+                fechaInicio: fechaInicio ?? null,
+                fechaFin: fechaFin ?? null
+              })
+          }
+        : undefined
+    };
+  }
+
   const accionUtil: ItemRevision["accionUtil"] =
     !resuelto && (a.habitacion_id || a.habitacion_numero != null)
       ? {
@@ -201,8 +283,12 @@ export function RevisionScreen({
       ...todosAvisos.map((a) => construirItemDesdeAviso(a, nav))
     ];
 
-    const ordenarDesc = (a: ItemRevision, b: ItemRevision) =>
-      b.fechaHora.replace("T", " ").localeCompare(a.fechaHora.replace("T", " "));
+    const ordenarDesc = (a: ItemRevision, b: ItemRevision) => {
+      if (Boolean(a.prioritario) !== Boolean(b.prioritario)) {
+        return a.prioritario ? -1 : 1;
+      }
+      return b.fechaHora.replace("T", " ").localeCompare(a.fechaHora.replace("T", " "));
+    };
 
     const pend = items.filter((i) => !i.resuelto).sort(ordenarDesc);
     const revHoy = items
@@ -357,6 +443,16 @@ export function RevisionScreen({
                       }`}
                     >
                       {item.accionUtil.etiqueta}
+                    </button>
+                  )}
+                  {item.accionSecundaria && (
+                    <button
+                      type="button"
+                      disabled={ocupado}
+                      onClick={item.accionSecundaria.ejecutar}
+                      className="min-h-12 w-full rounded-2xl bg-emerald-700 px-4 py-3 text-base font-bold text-white shadow-sm active:scale-95 disabled:opacity-50"
+                    >
+                      {item.accionSecundaria.etiqueta}
                     </button>
                   )}
                   <button

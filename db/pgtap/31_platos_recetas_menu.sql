@@ -5,22 +5,25 @@
 --   2. Índice parcial: máximo un plato estándar activo por tipo_comida.
 --   3. vigente_desde acepta hoy y fechas pasadas, pero rechaza fechas futuras.
 --   4. merma_pct fuera de [0, 100) se rechaza.
---   5. Encargada lee plato, lee e inserta menu_dia (solo con su propio registrado_por).
---   6. Encargada NO ve ni puede insertar en receta_version ni receta_item.
---   7. Encargada NO puede crear/editar plato.
+--   5. Segunda administradora lee plato, lee e inserta menu_dia (solo con su propio registrado_por).
+--   6. Cuenta desactivada NO ve receta_version ni receta_item.
+--   7. Cuenta desactivada NO puede crear plato.
 --   8. receta_version, receta_item y menu_dia son append-only (bloquean UPDATE/DELETE).
 begin;
 select plan(14);
 
 insert into auth.users (id) values
   ('00000000-0000-0000-0000-00000000d201'),
-  ('00000000-0000-0000-0000-00000000d202');
+  ('00000000-0000-0000-0000-00000000d202'),
+  ('00000000-0000-0000-0000-00000000d203');
 
-insert into public.usuario (id, auth_uid, rol, nombre) values
+insert into public.usuario (id, auth_uid, rol, nombre, activa) values
   ('10000000-0000-0000-0000-00000000d201',
-   '00000000-0000-0000-0000-00000000d201', 'administradora', 'María'),
+   '00000000-0000-0000-0000-00000000d201', 'administradora', 'María', true),
   ('10000000-0000-0000-0000-00000000d202',
-   '00000000-0000-0000-0000-00000000d202', 'encargada', 'Rosa');
+   '00000000-0000-0000-0000-00000000d202', 'administradora', 'Myriam', true),
+  ('10000000-0000-0000-0000-00000000d203',
+   '00000000-0000-0000-0000-00000000d203', 'administradora', 'Cuenta desactivada', false);
 
 insert into public.insumo (id, nombre, categoria, unidad_medida, unidad_base, costo_promedio, cantidad_total)
 values ('20000000-0000-0000-0000-00000000d201', 'Arroz Fase2', 'abarrotes', 'kg', 'g', 1.5, 10000);
@@ -85,56 +88,61 @@ select throws_ok(
   'merma_pct debe ser menor que 100'
 );
 
--- --- Caso B: Encargada ---
+-- --- Caso B: Segunda administradora activa + cuenta desactivada ---
 select set_config('request.jwt.claims',
   json_build_object('sub', '00000000-0000-0000-0000-00000000d202')::text, true);
 
--- 7) Encargada SÍ lee plato
+-- 7) Segunda administradora SÍ lee plato
 select is(
   (select count(*)::int from public.plato where id = '30000000-0000-0000-0000-00000000d201'),
   1,
-  'Encargada puede leer el catálogo de platos'
+  'Segunda administradora puede leer el catálogo de platos'
 );
 
--- 8) Encargada NO puede crear plato
+-- 8-10) Cuenta desactivada NO puede crear plato ni ver receta_version / receta_item
+select set_config('request.jwt.claims',
+  json_build_object('sub', '00000000-0000-0000-0000-00000000d203')::text, true);
+
 select throws_ok(
   $$insert into public.plato (nombre, tipo_comida, creado_por, uuid_idempotente)
-    values ('Plato ilegal', 'almuerzo', '10000000-0000-0000-0000-00000000d202', gen_random_uuid())$$,
+    values ('Plato ilegal', 'almuerzo', '10000000-0000-0000-0000-00000000d203', gen_random_uuid())$$,
   '42501',
   null,
-  'Encargada no puede crear platos (RLS: solo Administradora)'
+  'Cuenta desactivada no puede crear platos (RLS)'
 );
 
--- 9) Encargada NO ve receta_version ni receta_item
 select is(
   (select count(*)::int from public.receta_version),
   0,
-  'Encargada no ve ninguna fila de receta_version (RLS)'
+  'Cuenta desactivada no ve ninguna fila de receta_version (RLS)'
 );
 
 select is(
   (select count(*)::int from public.receta_item),
   0,
-  'Encargada no ve ninguna fila de receta_item (RLS)'
+  'Cuenta desactivada no ve ninguna fila de receta_item (RLS)'
 );
 
--- 11) Encargada SÍ puede registrar y leer menu_dia con su propio registrado_por
+-- 11) Segunda administradora SÍ puede registrar y leer menu_dia con su propio registrado_por
+select set_config('request.jwt.claims',
+  json_build_object('sub', '00000000-0000-0000-0000-00000000d202')::text, true);
+
 select lives_ok(
   $$insert into public.menu_dia (id, fecha, tipo_comida, plato_id, registrado_por, uuid_idempotente, created_at)
     values ('60000000-0000-0000-0000-00000000d201', date '2026-11-26', 'almuerzo',
             '30000000-0000-0000-0000-00000000d201', '10000000-0000-0000-0000-00000000d202',
             gen_random_uuid(), '2026-11-26T12:00:00Z')$$,
-  'Encargada puede registrar el menú del día con fecha y created_at del celular'
+  'Segunda administradora puede registrar el menú del día con fecha y created_at del celular'
 );
 
--- 12) Encargada NO puede registrar menu_dia a nombre de la Administradora
+-- 12) Segunda administradora NO puede registrar menu_dia a nombre de la primera
 select throws_ok(
   $$insert into public.menu_dia (fecha, tipo_comida, plato_id, registrado_por, uuid_idempotente, created_at)
     values (date '2026-11-26', 'cena', '30000000-0000-0000-0000-00000000d201',
             '10000000-0000-0000-0000-00000000d201', gen_random_uuid(), '2026-11-26T18:00:00Z')$$,
   '42501',
   null,
-  'Encargada no puede registrar menu_dia a nombre de otra persona'
+  'No se puede registrar menu_dia a nombre de otra persona'
 );
 
 -- --- Caso C: Inmutabilidad (append-only) incluso como superuser ---

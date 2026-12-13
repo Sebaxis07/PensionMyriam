@@ -19,7 +19,7 @@ select plan(12);
 insert into auth.users (id) values ('00000000-0000-0000-0000-0000000000e1');
 insert into public.usuario (id, auth_uid, rol, nombre) values
   ('10000000-0000-0000-0000-0000000000e1',
-   '00000000-0000-0000-0000-0000000000e1', 'encargada', 'Encargada');
+   '00000000-0000-0000-0000-0000000000e1', 'administradora', 'Administradora');
 
 -- Habitación con 2 camas, para poder probar "check-in bloqueado si la
 -- pieza ya no está Disponible" sin chocar con el EXCLUDE de reserva.
@@ -29,11 +29,19 @@ insert into public.cama (id, habitacion_id, numero) values
   ('40000000-0000-0000-0000-0000000000e1', '30000000-0000-0000-0000-0000000000e1', 1),
   ('40000000-0000-0000-0000-0000000000e2', '30000000-0000-0000-0000-0000000000e1', 2);
 
-insert into public.reserva (id, tipo_cliente, cama_id, huesped_nombre, fecha_inicio, creado_por, uuid_idempotente) values
+-- Las dos reservas van en fechas que NO se traslapan desde la migración
+-- 0044 (Regla 8): una reserva de turista ocupa la pieza completa, así
+-- que dos turistas distintos con fechas traslapadas en la misma pieza
+-- son un estado prohibido. La cadena que prueba el paso 2 se conserva
+-- igual: el check-in del Huésped Uno deja la pieza Ocupada, y entonces
+-- el check-in del Huésped Dos se rechaza por el estado de la pieza, que
+-- es justo lo que esa prueba verifica. El check-in no valida que la
+-- fecha de hoy caiga dentro del rango de la reserva.
+insert into public.reserva (id, tipo_cliente, cama_id, huesped_nombre, fecha_inicio, fecha_fin, creado_por, uuid_idempotente) values
   ('50000000-0000-0000-0000-0000000000e1', 'turista', '40000000-0000-0000-0000-0000000000e1',
-   'Huésped Uno', app.fecha_santiago(now()), '10000000-0000-0000-0000-0000000000e1', gen_random_uuid()),
+   'Huésped Uno', app.fecha_santiago(now()), app.fecha_santiago(now()), '10000000-0000-0000-0000-0000000000e1', gen_random_uuid()),
   ('50000000-0000-0000-0000-0000000000e2', 'turista', '40000000-0000-0000-0000-0000000000e2',
-   'Huésped Dos', app.fecha_santiago(now()), '10000000-0000-0000-0000-0000000000e1', gen_random_uuid());
+   'Huésped Dos', app.fecha_santiago(now()) + 5, null, '10000000-0000-0000-0000-0000000000e1', gen_random_uuid());
 
 -- 1) Check-in de la primera reserva: la pieza está Disponible, debe
 --    aceptarse y dejar la habitación Ocupada.

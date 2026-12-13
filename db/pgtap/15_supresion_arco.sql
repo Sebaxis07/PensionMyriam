@@ -1,6 +1,6 @@
 -- HU-34: función protegida para atender solicitudes individuales de
--- supresión, con constancia en la bitácora, y bloqueo REAL para la
--- Encargada (no "el botón está oculto").
+-- supresión, con constancia en la bitácora, y bloqueo REAL para cuentas
+-- desactivadas o sin rol válido (no "el botón está oculto").
 --
 -- Corre como el rol `authenticated` —el mismo de PostgREST— para que la
 -- autorización se evalúe de verdad.
@@ -11,11 +11,11 @@ insert into auth.users (id) values
   ('00000000-0000-0000-0000-00000000e001'),
   ('00000000-0000-0000-0000-00000000e002');
 
-insert into public.usuario (id, auth_uid, rol, nombre) values
+insert into public.usuario (id, auth_uid, rol, nombre, activa) values
   ('10000000-0000-0000-0000-00000000e001',
-   '00000000-0000-0000-0000-00000000e001', 'administradora', 'María'),
+   '00000000-0000-0000-0000-00000000e001', 'administradora', 'María', true),
   ('10000000-0000-0000-0000-00000000e002',
-   '00000000-0000-0000-0000-00000000e002', 'encargada', 'Encargada de Registro');
+   '00000000-0000-0000-0000-00000000e002', 'administradora', 'Cuenta desactivada', false);
 
 insert into public.empresa (id, razon_social)
   values ('20000000-0000-0000-0000-00000000e001', 'Minera Paposo SpA');
@@ -38,7 +38,7 @@ values ('50000000-0000-0000-0000-00000000e001', '40000000-0000-0000-0000-0000000
         '60000000-0000-0000-0000-00000000e001');
 
 -- =====================================================================
--- Encargada: el sistema debe BLOQUEARLE el acceso (criterio 2)
+-- Cuenta desactivada: el sistema debe BLOQUEARLE el acceso (criterio 2)
 -- =====================================================================
 set local role authenticated;
 select set_config('request.jwt.claims',
@@ -49,16 +49,16 @@ select throws_ok(
        'trabajador', '40000000-0000-0000-0000-00000000e001', 'Solicitud del titular') $$,
   '42501',
   null,
-  'la Encargada NO debe poder ejecutar la supresión, ni invocando el RPC directamente (HU-34, criterio 2)'
+  'una cuenta desactivada NO debe poder ejecutar la supresión, ni invocando el RPC directamente (HU-34)'
 );
+
+reset role;
 
 select is(
   (select nombre from public.trabajador where id = '40000000-0000-0000-0000-00000000e001'),
   'Rodrigo Tapia',
-  'tras el intento de la Encargada el dato debe seguir intacto'
+  'tras el intento rechazado el dato debe seguir intacto'
 );
-
-reset role;
 
 -- =====================================================================
 -- Administradora: supresión inmediata + constancia (criterio 1)

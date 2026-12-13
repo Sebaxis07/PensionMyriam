@@ -48,6 +48,11 @@ export interface ConfigPension {
    * HU-39").
    */
   tarifaBaseNoche: number;
+  /** Migración 0048: precios rápidos de comidas al paso para público general. */
+  precioDesayunoParticular?: number;
+  precioAlmuerzoParticular?: number;
+  precioCenaParticular?: number;
+  precioCenaEspecialParticular?: number;
   /**
    * HU-33: plazo de gracia antes de anonimizar la nómina ya facturada.
    * El criterio oficial lo marca como "propuesto: 7 días, POR VALIDAR
@@ -58,14 +63,18 @@ export interface ConfigPension {
 }
 
 export const CONFIG_PENSION_DEFAULT: ConfigPension = {
-  nombrePension: "Pensión Señora Miriam",
+  nombrePension: "Pensión Señora Myriam",
   whatsappContacto: "+56 9 8765 4321",
   correoContacto: "pension.paposo@gmail.com",
   bancoNombre: "BancoEstado",
   tipoCuenta: "CuentaRUT",
-  titularNombre: "María (Pensión Señora Miriam)",
+  titularNombre: "María (Pensión Señora Myriam)",
   rutTitular: "12.345.678-9",
   tarifaBaseNoche: 15000,
+  precioDesayunoParticular: 4500,
+  precioAlmuerzoParticular: 7000,
+  precioCenaParticular: 7000,
+  precioCenaEspecialParticular: 15000,
   diasGraciaAnonimizacion: 7
 };
 
@@ -95,6 +104,10 @@ export const ConfigPensionSchema = z.object({
     .int("La tarifa se cobra en pesos enteros")
     .positive("La tarifa por noche debe ser mayor que cero")
     .max(1_000_000, "La tarifa por noche no puede superar $1.000.000"),
+  precioDesayunoParticular: z.number().int().positive().max(500_000).optional(),
+  precioAlmuerzoParticular: z.number().int().positive().max(500_000).optional(),
+  precioCenaParticular: z.number().int().positive().max(500_000).optional(),
+  precioCenaEspecialParticular: z.number().int().positive().max(500_000).optional(),
   diasGraciaAnonimizacion: z
     .number({ invalid_type_error: "Los días deben ser un número" })
     .int("Los días deben ser un número entero")
@@ -113,6 +126,10 @@ export interface ConfigNegocioRow {
   titular_nombre: string | null;
   rut_titular: string | null;
   tarifa_base_noche: number | null;
+  precio_desayuno_particular?: number | null;
+  precio_almuerzo_particular?: number | null;
+  precio_cena_particular?: number | null;
+  precio_cena_especial_particular?: number | null;
   dias_gracia_anonimizacion: number | null;
 }
 
@@ -125,6 +142,10 @@ export function filaAConfig(fila: Partial<ConfigNegocioRow> | null | undefined):
   if (!fila) return CONFIG_PENSION_DEFAULT;
   const tarifa = Number(fila.tarifa_base_noche);
   const dias = Number(fila.dias_gracia_anonimizacion);
+  const pDesayuno = Number(fila.precio_desayuno_particular);
+  const pAlmuerzo = Number(fila.precio_almuerzo_particular);
+  const pCena = Number(fila.precio_cena_particular);
+  const pCenaEsp = Number(fila.precio_cena_especial_particular);
   return {
     nombrePension: fila.nombre_pension || CONFIG_PENSION_DEFAULT.nombrePension,
     whatsappContacto: fila.whatsapp_contacto || CONFIG_PENSION_DEFAULT.whatsappContacto,
@@ -134,6 +155,20 @@ export function filaAConfig(fila: Partial<ConfigNegocioRow> | null | undefined):
     titularNombre: fila.titular_nombre || CONFIG_PENSION_DEFAULT.titularNombre,
     rutTitular: fila.rut_titular || CONFIG_PENSION_DEFAULT.rutTitular,
     tarifaBaseNoche: Number.isFinite(tarifa) && tarifa > 0 ? tarifa : CONFIG_PENSION_DEFAULT.tarifaBaseNoche,
+    precioDesayunoParticular:
+      Number.isFinite(pDesayuno) && pDesayuno > 0
+        ? pDesayuno
+        : CONFIG_PENSION_DEFAULT.precioDesayunoParticular,
+    precioAlmuerzoParticular:
+      Number.isFinite(pAlmuerzo) && pAlmuerzo > 0
+        ? pAlmuerzo
+        : CONFIG_PENSION_DEFAULT.precioAlmuerzoParticular,
+    precioCenaParticular:
+      Number.isFinite(pCena) && pCena > 0 ? pCena : CONFIG_PENSION_DEFAULT.precioCenaParticular,
+    precioCenaEspecialParticular:
+      Number.isFinite(pCenaEsp) && pCenaEsp > 0
+        ? pCenaEsp
+        : CONFIG_PENSION_DEFAULT.precioCenaEspecialParticular,
     diasGraciaAnonimizacion:
       Number.isFinite(dias) && dias > 0 ? dias : CONFIG_PENSION_DEFAULT.diasGraciaAnonimizacion
   };
@@ -174,11 +209,23 @@ export function sincronizarEspejoConfig(config: ConfigPension): void {
  */
 export async function guardarConfigNegocio(cambios: ConfigPension): Promise<ConfigPension> {
   const datos = ConfigPensionSchema.parse(cambios);
+  const precioDesayuno =
+    datos.precioDesayunoParticular ?? CONFIG_PENSION_DEFAULT.precioDesayunoParticular ?? 4500;
+  const precioAlmuerzo =
+    datos.precioAlmuerzoParticular ?? CONFIG_PENSION_DEFAULT.precioAlmuerzoParticular ?? 7000;
+  const precioCena =
+    datos.precioCenaParticular ?? CONFIG_PENSION_DEFAULT.precioCenaParticular ?? 7000;
+  const precioCenaEspecial =
+    datos.precioCenaEspecialParticular ??
+    CONFIG_PENSION_DEFAULT.precioCenaEspecialParticular ??
+    15000;
   await powersync.execute(
     `update config_negocio
         set nombre_pension = ?, whatsapp_contacto = ?, correo_contacto_arco = ?,
             banco_nombre = ?, tipo_cuenta = ?, titular_nombre = ?, rut_titular = ?,
-            tarifa_base_noche = ?, dias_gracia_anonimizacion = ?, updated_at = ?
+            tarifa_base_noche = ?, precio_desayuno_particular = ?,
+            precio_almuerzo_particular = ?, precio_cena_particular = ?,
+            precio_cena_especial_particular = ?, dias_gracia_anonimizacion = ?, updated_at = ?
       where id = 'singleton'`,
     [
       datos.nombrePension,
@@ -189,12 +236,23 @@ export async function guardarConfigNegocio(cambios: ConfigPension): Promise<Conf
       datos.titularNombre,
       datos.rutTitular,
       datos.tarifaBaseNoche,
+      precioDesayuno,
+      precioAlmuerzo,
+      precioCena,
+      precioCenaEspecial,
       datos.diasGraciaAnonimizacion,
       new Date().toISOString()
     ]
   );
-  sincronizarEspejoConfig(datos);
-  return datos;
+  const normalizado: ConfigPension = {
+    ...datos,
+    precioDesayunoParticular: precioDesayuno,
+    precioAlmuerzoParticular: precioAlmuerzo,
+    precioCenaParticular: precioCena,
+    precioCenaEspecialParticular: precioCenaEspecial
+  };
+  sincronizarEspejoConfig(normalizado);
+  return normalizado;
 }
 
 export function useConfigPension() {

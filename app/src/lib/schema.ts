@@ -56,6 +56,9 @@ const reserva = new Table({
   tipo_cliente: column.text,
   cama_id: column.text,
   huesped_nombre: column.text,
+  // Migración 0044: contacto opcional del turista para avisarle por WhatsApp
+  // si su reserva es desplazada por prioridad comercial de empresa contratista.
+  huesped_telefono: column.text,
   trabajador_id: column.text,
   contrato_empresa_id: column.text,
   fecha_inicio: column.text,
@@ -304,14 +307,20 @@ const config_negocio = new Table({
   titular_nombre: column.text,
   rut_titular: column.text,
   tarifa_base_noche: column.real,
+  // Migración 0048: precios rápidos para venta particular / al paso en comedor.
+  precio_desayuno_particular: column.real,
+  precio_almuerzo_particular: column.real,
+  precio_cena_particular: column.real,
+  precio_cena_especial_particular: column.real,
   dias_gracia_anonimizacion: column.integer,
   // Migración 0030: interruptor de la pantalla de conteo semanal
   // (Fase 2). SQLite: boolean como 0/1. Apagado oculta la pantalla sin
   // borrar ningún conteo ya registrado.
   conteo_stock_habilitado: column.integer,
-  // Migración 0031 (Fase 1 v2): interruptores de recetas y compras por
-  // Encargada (apagados por defecto).
+  // Migración 0031 (Fase 1 v2): interruptor de recetas (apagado por defecto).
   recetas_habilitado: column.integer,
+  // Columna conservada por compatibilidad con el esquema de 0031: el rol
+  // único retiró el interruptor de la interfaz, pero la columna sigue en Postgres.
   compras_encargada_habilitado: column.integer,
   actualizado_por: column.text,
   updated_at: column.text
@@ -451,8 +460,35 @@ const aviso_conflicto = new Table({
   habitacion_id: column.text,
   habitacion_numero: column.integer,
   fecha_hora: column.text,
+  // Migración 0044: detalle JSON con datos de contacto del turista desplazado.
+  detalle_json: column.text,
   resuelto: column.integer,
   resuelto_en: column.text
+});
+
+// Migración 0043: confirmación explícita e inmutable de que no hubo
+// compras en una semana. Exclusiva de Gestión (bucket costos_insumos).
+const declaracion_sin_compras = new Table({
+  fecha_desde: column.text,
+  fecha_hasta: column.text,
+  registrado_por: column.text,
+  uuid_idempotente: column.text,
+  created_at: column.text
+});
+
+// Migración 0048 y 0050: registro inmutable (append-only) de comidas vendidas al
+// paso a público general / turistas. No guarda datos del cliente.
+const venta_particular = new Table({
+  tipo_comida: column.text, // desayuno | almuerzo | cena | colacion
+  cantidad: column.integer,
+  monto_unitario: column.real,
+  producto_extra_id: column.text,
+  fecha_hora: column.text,
+  registrado_por: column.text,
+  uuid_idempotente: column.text,
+  venta_corregida_id: column.text,
+  justificacion_correccion: column.text,
+  created_at: column.text
 });
 
 export const AppSchema = new Schema({
@@ -468,6 +504,7 @@ export const AppSchema = new Schema({
   contrato_empresa_ajuste,
   trabajador,
   consumo,
+  venta_particular,
   producto_extra,
   tipo_consumo_config,
   conciliacion_diaria,
@@ -475,6 +512,7 @@ export const AppSchema = new Schema({
   insumo,
   insumo_unidad_conversion,
   compra_insumo,
+  declaracion_sin_compras,
   movimiento_stock,
   conteo_insumo_config,
   plato,

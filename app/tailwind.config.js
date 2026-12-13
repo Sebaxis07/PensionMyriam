@@ -13,38 +13,45 @@ export default {
           en_aseo: "#dc2626",      // rojo
           en_mantencion: "#6b7280" // gris
         },
-        // Paleta de marca (Guiaestilos/.../styles.css del kit digital):
-        // usar para chrome de la app (headers, botones, fondos, nav),
-        // nunca para el color de estado de una habitación.
+        // Paleta oficial de marca (Guía de estilos Paposo — Diseño x Informática):
+        //   Mar de la orilla:  #2384D9 (decorativo/bordes) | #1665B5 (AA 5.89 vs blanco) | #0F4C8A (profundo 8.67)
+        //   Arena costera:     #FDA909 (solo con texto #161616, AAA 9.35) | #8F5B00 (texto sobre claro, AA 5.73)
+        //   Ventana de la casa:#D92534 (acento puntual / alertas, AA 4.92 vs blanco)
+        //   Texto principal:   #161616 (AAA 18.10 vs blanco)
+        // Usar solo para chrome de la app (headers, botones, fondos, nav),
+        // nunca para reemplazar los 4 colores fijos de estado de una habitación.
         brand: {
-          sand: "#e1dcd2",
-          "sand-deep": "#ebdcbe",
-          // P-09 (cierre de entrega). El terracota del kit de marca era
-          // #D9583B. Medido con Lighthouse, daba 3.88 de contraste con
-          // el texto blanco del botón "Ingresar" y 3.73 como texto sobre
-          // la tarjeta color crema, cuando WCAG 2.2 AA pide 4.5 para
-          // texto normal (hallazgo I-04). Se oscureció manteniendo el
-          // tono: #BD4126 da 5.32 sobre blanco y 5.12 sobre la tarjeta,
-          // con margen de sobra. Es el mismo color de marca, más denso.
-          terracotta: "#BD4126",
-          "terracotta-deep": "#731D0A",
-          cactus: "#1EAD50",
-          ink: "#2a2418",
-          card: "#fffaf1",
-          border: "#ddd0b3",
-          muted: "#7a6f5a"
+          mar: "#2384D9",
+          "mar-aa": "#1665B5",
+          "mar-deep": "#0F4C8A",
+          arena: "#FDA909",
+          "arena-text": "#8F5B00",
+          ventana: "#D92534",
+          sand: "#F4EFE2",
+          "sand-deep": "#E8DFCA",
+          // Alias de compatibilidad hacia la nueva paleta Mar (mantiene las
+          // 72 pantallas migradas de forma coherente y con contraste WCAG AA).
+          terracotta: "#1665B5",
+          "terracotta-deep": "#0F4C8A",
+          cactus: "#16a34a",
+          ink: "#161616",
+          card: "#FFFDF8",
+          border: "#DED4BC",
+          muted: "#5C564A"
         }
       },
       fontFamily: {
-        // Georgia para títulos, DM Sans para el resto — mismo criterio
-        // del kit digital de marca.
+        // Grand Hotel (offline vía @fontsource/grand-hotel) reservada solo
+        // para el nombre de marca; Georgia para títulos de sección; DM Sans
+        // para cuerpo, botones, tablas y cifras en celular.
+        brand: ['"Grand Hotel"', "Georgia", "cursive"],
         display: ["Georgia", "serif"],
         sans: ['"DM Sans"', "system-ui", "sans-serif"]
       },
       boxShadow: {
-        brand: "0 12px 28px -16px rgba(160, 79, 40, 0.4)",
-        card: "0 4px 14px -2px rgba(42, 36, 24, 0.06)",
-        "card-hover": "0 8px 24px -4px rgba(42, 36, 24, 0.1)"
+        brand: "0 12px 28px -16px rgba(15, 76, 138, 0.35)",
+        card: "0 4px 14px -2px rgba(22, 22, 22, 0.06)",
+        "card-hover": "0 8px 24px -4px rgba(22, 22, 22, 0.1)"
       }
     }
   },

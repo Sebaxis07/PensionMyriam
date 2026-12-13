@@ -98,12 +98,12 @@ export async function solicitarSupresionDatos(
   });
 
   if (error) {
-    // 42501 es el código con el que el servidor rechaza a quien no es
-    // Administradora. Se traduce al mensaje que pide el criterio en vez
-    // de mostrar el error técnico de Postgres.
+    // 42501 es el código con el que el servidor rechaza a quien no tiene
+    // rol, por ejemplo una cuenta desactivada. Se traduce al mensaje que
+    // pide el criterio en vez de mostrar el error técnico de Postgres.
     if (error.code === "42501" || /facultad exclusiva/i.test(error.message ?? "")) {
       throw new Error(
-        "Solo desde Gestión se pueden eliminar datos personales."
+        "Esta acción se hace desde el modo Gestión. Si ya estás ahí, revisa que tu cuenta siga activa."
       );
     }
     throw new Error(error.message || "No se pudo completar la eliminación de datos.");

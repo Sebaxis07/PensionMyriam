@@ -15,9 +15,9 @@ Completar **antes** de cada jornada de capacitación (Jornadas 1-4 de `01-plan-g
 - [ ] Batería sobre 50 % y cargador a la mano.
 - [ ] Wi-Fi de la casa funcionando (confirmar antes de la sesión; es la conexión primaria, según CLAUDE.md la señal móvil del pueblo se corta por horas o días).
 
-## C. Teléfono de la Encargada (si corresponde a esa jornada)
+## C. Segundo teléfono (si corresponde a esa jornada)
 
-- [ ] Mismos puntos que B, con la cuenta de Encargada.
+- [ ] Mismos puntos que B, con la segunda cuenta de administradora.
 - [ ] Confirmar con la Sra. María **quién** va a usar ese teléfono ese día (madre, cuñada o sobrina, según el acta del 21/09/2026) — no asumir que es siempre la misma persona.
 
 ## D. Conectividad
@@ -27,7 +27,7 @@ Completar **antes** de cada jornada de capacitación (Jornadas 1-4 de `01-plan-g
 
 ## E. Accesos y cuentas
 
-- [ ] Las cuentas de demostración (`admin@pension-myriam.local` y la cuenta de Encargada equivalente) existen en el entorno que se va a usar y la contraseña está anotada **solo en un lugar que el instructor controla**, nunca en un documento que la Administradora pueda compartir sin querer.
+- [ ] Las cuentas de demostración (`admin@pension-myriam.local` y la segunda cuenta de administradora) existen en el entorno que se va a usar y la contraseña está anotada **solo en un lugar que el instructor controla**, nunca en un documento que la Administradora pueda compartir sin querer.
 - [ ] **No se usan las credenciales productivas reales de la pensión para ningún ejercicio destructivo** (cancelaciones, eliminación de datos, cierres de mes de práctica).
 - [ ] Confirmar que la cuenta de la Administradora real (la que usará después de la capacitación) ya existe y tiene el rol correcto, separada de la cuenta de demostración.
 
@@ -45,7 +45,7 @@ Completar **antes** de cada jornada de capacitación (Jornadas 1-4 de `01-plan-g
 
 ## H. Estado de sincronización antes de empezar
 
-- [ ] Los dos teléfonos (Administradora y Encargada, si corresponde) muestran "Sincronizado" antes de iniciar cualquier ejercicio — si uno muestra pendientes de una sesión anterior, resolverlos antes de empezar la nueva.
+- [ ] Los dos teléfonos muestran "Sincronizado" antes de iniciar cualquier ejercicio — si uno muestra pendientes de una sesión anterior, resolverlos antes de empezar la nueva.
 
 ## I. Plan alternativo si no hay señal el día de la capacitación
 

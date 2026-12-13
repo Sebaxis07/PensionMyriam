@@ -48,6 +48,9 @@ export function ModuloEmpresas({
     seleccionInicial?.contratoId ?? null
   );
   const [subTab, setSubTab] = useState<SubTabContrato>("nomina");
+  const [fechaConciliacionInicial, setFechaConciliacionInicial] = useState<string | undefined>(
+    undefined
+  );
   const [ajustando, setAjustando] = useState(false);
   const [mostrarDetalleContrato, setMostrarDetalleContrato] = useState(false);
 
@@ -288,6 +291,7 @@ export function ModuloEmpresas({
               </button>
 
               <button
+                id="tour-empresa-tab-cierre"
                 type="button"
                 onClick={() => setSubTab("cierre")}
                 className={`flex min-h-14 flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 rounded-xl px-2 py-2 text-xs sm:text-sm font-black transition-all ${
@@ -313,6 +317,7 @@ export function ModuloEmpresas({
               <ConciliacionScreen
                 usuarioId={usuarioId}
                 contratoEmpresaId={contratoActivo.id}
+                fechaInicial={fechaConciliacionInicial}
                 onAbrirCierre={() => setSubTab("cierre")}
               />
             )}
@@ -322,7 +327,10 @@ export function ModuloEmpresas({
                 contratoEmpresaId={contratoActivo.id}
                 razonSocialEmpresa={razonSocialEmpresa || "Empresa Contratista"}
                 onCerrar={() => setSubTab("conciliacion")}
-                onIrAConciliacion={() => setSubTab("conciliacion")}
+                onIrAConciliacion={(fecha) => {
+                  setFechaConciliacionInicial(fecha);
+                  setSubTab("conciliacion");
+                }}
               />
             )}
           </div>

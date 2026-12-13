@@ -288,7 +288,7 @@ export default function App() {
             </div>
             <div className="min-w-0">
               <div className="truncate text-xs font-bold tracking-tight text-slate-100">
-                Pensión Señora Miriam
+                Pensión Señora Myriam
               </div>
               <div className="text-[9px] font-semibold uppercase tracking-[0.18em] text-blue-400">
                 Corporate Suite

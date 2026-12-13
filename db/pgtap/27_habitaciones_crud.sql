@@ -12,9 +12,9 @@ select plan(18);
 insert into auth.users(id) values
   ('00000000-0000-0000-0000-00000000d001'),
   ('00000000-0000-0000-0000-00000000d002');
-insert into public.usuario(id, auth_uid, rol, nombre) values
-  ('10000000-0000-0000-0000-00000000d001', '00000000-0000-0000-0000-00000000d001', 'administradora', 'Administradora de prueba (habitaciones)'),
-  ('10000000-0000-0000-0000-00000000d002', '00000000-0000-0000-0000-00000000d002', 'encargada', 'Encargada de prueba (habitaciones)');
+insert into public.usuario(id, auth_uid, rol, nombre, activa) values
+  ('10000000-0000-0000-0000-00000000d001', '00000000-0000-0000-0000-00000000d001', 'administradora', 'Administradora de prueba (habitaciones)', true),
+  ('10000000-0000-0000-0000-00000000d002', '00000000-0000-0000-0000-00000000d002', 'administradora', 'Cuenta desactivada (habitaciones)', false);
 
 set local role authenticated;
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-00000000d001"}', true);
@@ -30,37 +30,33 @@ select is(
   'la creación queda en la bitácora'
 );
 
--- 2) La Encargada NO puede crear una habitación (RLS rechaza con error).
+-- 2) Una cuenta desactivada NO puede crear una habitación (RLS rechaza con 42501).
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-00000000d002"}', true);
 select throws_ok(
   $$insert into public.habitacion (id, numero, capacidad, estado) values ('40000000-0000-0000-0000-00000000d002', 9942, 1, 'disponible')$$,
   '42501', null,
-  'la Encargada no puede crear una habitación (RLS)'
+  'una cuenta desactivada no puede crear una habitación (RLS)'
 );
 select is(
   (select count(*)::integer from public.habitacion where numero = 9942),
   0,
-  'el intento rechazado de la Encargada no creó la fila'
+  'el intento rechazado de la cuenta desactivada no creó la fila'
 );
 
--- 3) La Encargada NO puede editar número/capacidad/activa. La policy
--- de UPDATE es permisiva (la necesita el check-in/check-out/aseo de la
--- Encargada para mover `estado`, ver nota de alcance en 0028) — es el
--- trigger app.habitacion_validar_permiso_edicion() el que de verdad
--- bloquea estos 3 campos administrativos para quien no es
--- Administradora, y sí lanza excepción.
-select throws_ok(
+-- 3) Una cuenta desactivada NO puede editar número/capacidad/activa:
+-- RLS filtra el UPDATE a 0 filas (app.rol() es NULL), así que no lanza
+-- excepción pero tampoco modifica la habitación. Se verifica leyendo
+-- después como la administradora activa.
+select lives_ok(
   $$update public.habitacion set capacidad = 1 where id = '40000000-0000-0000-0000-00000000d001'$$,
-  '42501', null,
-  'la Encargada no puede editar la capacidad (trigger de permiso)'
+  'el UPDATE de una cuenta desactivada queda filtrado por RLS a 0 filas'
 );
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-00000000d001"}', true);
 select is(
   (select capacidad from public.habitacion where id = '40000000-0000-0000-0000-00000000d001'),
   2,
-  'la capacidad no cambió tras el intento rechazado'
+  'la capacidad no cambió tras el intento de la cuenta desactivada'
 );
-
-select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-00000000d001"}', true);
 
 -- 4) La Administradora sí puede editar, y queda en la bitácora.
 select lives_ok(
@@ -84,6 +80,16 @@ select lives_ok(
 -- NOTHING) en vez de asumir cuáles numero ya existen.
 insert into public.cama (id, habitacion_id, numero) values
   ('50000000-0000-0000-0000-00000000d001', '40000000-0000-0000-0000-00000000d001', 1),
+  ('50000000-0000-0000-0000-00000000d002', '40000000-0000-0000-0000-00000000d001', 2);
+-- Las dos reservas van en fechas que NO se traslapan desde la migración
+-- 0044 (Regla 8): una reserva de turista ocupa la pieza completa, así
+-- que dos turistas distintos con fechas traslapadas en la misma pieza
+-- son un estado prohibido. Lo que las pruebas 6 y 7 necesitan es que
+-- las DOS camas tengan reserva activa sobre la misma pieza, no que
+-- coincidan las fechas, así que la intención se conserva entera.
+insert into public.reserva (id, tipo_cliente, cama_id, huesped_nombre, fecha_inicio, fecha_fin, estado, creado_por, uuid_idempotente) values
+  ('60000000-0000-0000-0000-00000000d001', 'turista', '50000000-0000-0000-0000-00000000d001', 'Huésped de prueba 1', '2035-06-01', '2035-06-05', 'confirmada', '10000000-0000-0000-0000-00000000d001', gen_random_uuid()),
+  ('60000000-0000-0000-0000-00000000d002', 'turista', '50000000-0000-0000-0000-00000000d002', 'Huésped de prueba 2', '2035-07-01', '2035-07-05', 'confirmada', '10000000-0000-0000-0000-00000000d001', gen_random_uuid());
   ('50000000-0000-0000-0000-00000000d002', '40000000-0000-0000-0000-00000000d001', 2)
 on conflict (habitacion_id, numero) do nothing;
 insert into public.reserva (id, tipo_cliente, cama_id, huesped_nombre, fecha_inicio, estado, creado_por, uuid_idempotente)

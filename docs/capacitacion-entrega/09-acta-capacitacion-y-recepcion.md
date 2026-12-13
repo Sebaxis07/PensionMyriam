@@ -16,7 +16,7 @@ Este documento es una **plantilla a llenar en cada jornada real**. No se complet
 
 ## Asistencia
 
-| Nombre | Rol (Administradora / Encargada) | Asistió (Sí/No) | Firma |
+| Nombre | Rol | Asistió (Sí/No) | Firma |
 |---|---|---|---|
 | | | | |
 | | | | |
@@ -45,7 +45,7 @@ Marcar cuál corresponde — **nunca marcar "entrega formal" solo porque hubo un
 
 ## Observaciones registradas durante la sesión
 
-(Espacio para anotar, en el momento, cualquier duda, error del sistema, o comentario de la Administradora o Encargada — no reescribir después de memoria.)
+(Espacio para anotar, en el momento, cualquier duda, error del sistema, o comentario de cualquiera de las dos administradoras. No reescribir después de memoria.)
 
 ```
 
@@ -65,7 +65,6 @@ Marcar si se recordó a las participantes que las siguientes funciones **siguen 
 ## Entrega de manuales
 
 - [ ] `04-manual-administradora.md` entregado (impreso o digital) a la Administradora.
-- [ ] `05-manual-encargada.md` entregado a la Encargada.
 - [ ] `06-guia-rapida.md` entregada e instalada en un lugar visible de trabajo.
 
 ## Acuerdo sobre soporte (completar solo en la Jornada 4 / entrega formal)

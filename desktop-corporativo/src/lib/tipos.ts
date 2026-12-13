@@ -1,4 +1,4 @@
-export type RolUsuario = "administradora" | "encargada";
+export type RolUsuario = "administradora";
 
 export interface Usuario {
   id: string;

@@ -292,8 +292,8 @@ describe("Avisos de calidad del dato", () => {
     expect(r.mensaje).toContain("Todavía no hay insumos elegidos");
   });
 
-  it("devuelve costos en cero cuando no hay PMP (celular de la Encargada)", () => {
-    // Su celular no recibe `insumo`, así que costoPromedio llega en 0.
+  it("devuelve costos en cero cuando no hay PMP cargado", () => {
+    // Si todavía no hay compras con PMP, costoPromedio llega en 0.
     // El cálculo no debe romperse: simplemente no hay plata que mostrar.
     const insumos = insumosBase().map((i) => ({ ...i, costoPromedio: 0 }));
     const r = calcularCostoRealMedido({

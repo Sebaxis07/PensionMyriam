@@ -6,7 +6,7 @@ Convención de la tabla "Minuto": son rangos, no instantes exactos — permiten 
 
 ---
 
-## SESIÓN 1 — Entrar y orientarse (45 min, Administradora + Encargada)
+## SESIÓN 1 — Entrar y orientarse (45 min, Las dos administradoras)
 
 **Objetivo de aprendizaje:** al terminar, cada participante puede entrar sola, salir sola, nombrar los 4 colores de las piezas y explicar con sus palabras qué significa el círculo de la esquina superior.
 **Requisitos previos:** ninguno.
@@ -68,13 +68,13 @@ Convención de la tabla "Minuto": son rangos, no instantes exactos — permiten 
 
 ## SESIÓN 3 — Empresas: contrato y camas sin nómina (75 min)
 
-**Para quién:** Administradora completa (0-75 min). La Encargada participa solo del bloque 45-70 (Camas sin nómina), unos 25 minutos; el resto puede observar sin ejecutar o retirarse.
+**Para quién:** las dos administradoras, completa (0-75 min). Las dos entran a Empresas, así que conviene que las dos hagan el ejercicio.
 **Objetivo:** la Administradora registra una empresa y su contrato; ambas entienden cómo reservar camas antes de tener los nombres.
 **Casos de referencia:** C, D.
 
 | Minuto | Instructor | Participante | Pantalla o módulo | Resultado esperado |
 |---|---|---|---|---|
-| 0-6 | "Ahora vamos a las empresas contratistas. Esto solo lo ve la Administradora — por eso en el teléfono de la Encargada no va a aparecer este botón, y eso es correcto, es a propósito." | Escucha (solo Administradora en pantalla) | — | — |
+| 0-6 | "Ahora vamos a las empresas contratistas. Este botón aparece en los dos teléfonos, porque las dos cuentas tienen el mismo acceso." | Escucha (las dos en pantalla) | — | — |
 | 6-10 | "Vamos a tocar 'Empresas' en el menú." | Toca **Empresas** | **Empresas** | Lista de empresas (puede estar vacía) |
 | 10-14 | "Para agregar una nueva, tocamos 'Nueva Empresa'." | Toca **Nueva Empresa** | Modal "Registrar Empresa Contratista" | Se abre el formulario |
 | 14-20 | "Escribimos la Razón Social — obligatoria — por ejemplo 'Constructora Minera Norte SpA', y el RUT de la empresa, que es opcional." | Escribe los datos ficticios | Campos "Razón Social" y "RUT de la Empresa (opcional)" | Formulario completo |
@@ -83,7 +83,7 @@ Convención de la tabla "Minuto": son rangos, no instantes exactos — permiten 
 | 30-38 | "Escribimos 'Vigencia Desde', y si tiene fecha de término, 'Vigencia Hasta' — si no, se deja vacío. Después, 'Trabajadores contratados': en nuestro caso práctico son 4. Y la 'Tarifa convenida ($ / persona)'." | Completa con los datos del Caso C (4 trabajadores, 30 días) | Formulario de contrato | Formulario completo |
 | 38-42 | "Tocamos 'Confirmar contrato de empresa'." | Confirma | — | El contrato queda creado; aparece en la tarjeta de la empresa |
 | 42-45 | *(Descanso de 10 minutos)* | | | |
-| 55-62 | *(Entra la Encargada, si corresponde)* "Vamos a 'Ver Nómina y Consumos' de esa empresa." Explica: "Si la empresa todavía no te mandó los nombres, igual puedes guardarle la cama." | Toca **Ver Nómina y Consumos** | **Nómina y Camas** | Se ve el panel "1 de 3 etapas · Contrato, nómina y llegada" |
+| 55-62 | "Vamos a 'Ver Nómina y Consumos' de esa empresa." Explica: "Si la empresa todavía no te mandó los nombres, igual puedes guardarle la cama." | Toca **Ver Nómina y Consumos** | **Nómina y Camas** | Se ve el panel "1 de 3 etapas · Contrato, nómina y llegada" |
 | 62-70 | "Arriba se ve: Contratados, Identificados, Camas reservadas. Como todavía no hay nombres, tocamos 'Reservar camas sin nómina'." | Toca **Reservar camas sin nómina**, selecciona camas, confirma | Diálogo "Reservar camas sin nómina" | Las camas quedan marcadas como "Cupo 1 · Sin nombre asignado" |
 | 70-75 | "Esas camas ya no se le ofrecen a nadie más durante todo el contrato, aunque no tengan nombre todavía. Cuando lleguen los nombres, los vamos a completar en la Sesión 4." Cierre y preguntas. | Preguntas | — | — |
 
@@ -130,7 +130,7 @@ Convención de la tabla "Minuto": son rangos, no instantes exactos — permiten 
 
 | Minuto | Instructor | Participante | Pantalla o módulo | Resultado esperado |
 |---|---|---|---|---|
-| 0-6 | "Esto solo lo ve usted. Ni la Encargada ni nadie más en el teléfono de ella va a ver los costos ni los márgenes — es una decisión de diseño, para que esa información quede solo con usted." | Escucha | — | — |
+| 0-6 | "Los costos y los márgenes los ven las dos, en los dos teléfonos. Lo que queda anotado es quién registró cada compra." | Escucha | — | — |
 | 6-10 | "Vamos a 'Costos'." | Toca **Costos** | **Costos** | Pantalla de compras e insumos |
 | 10-14 | "Tocamos '+ Anotar Compra'." | Toca **+ Anotar Compra** | Modal de registro de compra | Se abre el formulario |
 | 14-22 | "Primero la categoría — hay botones grandes: Carnes y Pollo, Verduras y Frutas, Abarrotes y Despensa, Gas y Combustible, Aseo y Limpieza, Otros Gastos. Elegimos 'Carnes y Pollo'." | Toca la categoría correspondiente | — | Categoría seleccionada |
@@ -154,7 +154,7 @@ Convención de la tabla "Minuto": son rangos, no instantes exactos — permiten 
 
 ## SESIÓN 6 — Cuentas, privacidad y configuración (60 min)
 
-**Para quién:** Administradora completa (0-45 min) + un bloque de 15 minutos compartido con la Encargada sobre su propio perfil (puede darse al final de S1 en vez de aquí, según conveniencia del calendario).
+**Para quién:** las dos administradoras, completa (0-45 min), más un bloque de 15 minutos sobre el propio perfil de cada una (puede darse al final de S1 en vez de aquí, según conveniencia del calendario).
 **Objetivo:** crear una cuenta nueva, saber qué hacer ante una solicitud de eliminación de datos, y cambiar la configuración del negocio.
 **Caso de referencia:** K.
 
@@ -169,13 +169,13 @@ Convención de la tabla "Minuto": son rangos, no instantes exactos — permiten 
 | 38-46 | "Ahora algo importante: si alguna vez una empresa o un huésped le pide, por derecho, que se eliminen sus datos, vamos a la pestaña 'Privacidad'. Buscamos a la persona por nombre o RUT." | Escribe un nombre ficticio en "Nombre o RUT de la persona" y toca **Buscar** | Pestaña **Privacidad** | Aparece la persona en "Titulares Encontrados" |
 | 46-54 | "Hay que escribir por qué se está eliminando — por ejemplo 'la persona lo pidió por escrito' — y confirmar. El sistema reemplaza el nombre por una marca y borra el RUT, pero las cantidades y fechas del libro de consumos quedan intactas, para que la contabilidad siga cuadrando." | Escribe el motivo y confirma sobre un dato ficticio de práctica | — | El nombre cambia a la marca de anonimizado; queda registrado en una bitácora |
 | 54-60 | "Esto no se puede deshacer, así que solo se hace cuando de verdad corresponde. Y recuerde: nunca se anota un dato de salud de nadie en este sistema, en ninguna pantalla — ni siquiera en el motivo de un descuadre." Cierre y preguntas. | Preguntas | — | — |
-| *(bloque Encargada, 15 min, en S1 o aquí)* | "Toque su nombre arriba para ver su perfil. Puede ver los datos de la pensión —el banco, la tarifa— pero no puede cambiarlos; solo la Administradora puede editar esos campos." | Abre su perfil, observa los campos deshabilitados | Pestaña **Mi Pensión** (solo lectura para Encargada) | Reconoce que puede ver pero no editar |
+| *(bloque de perfil, 15 min, en S1 o aquí)* | "Toque su nombre arriba para ver su perfil. Desde ahí ve y puede cambiar los datos de la pensión: el banco y la tarifa." | Abre su perfil, observa los campos deshabilitados | Pestaña **Mi Pensión** (solo lectura para Encargada) | Reconoce que puede ver pero no editar |
 
 **Errores habituales:** escribir una contraseña de menos de 12 caracteres (el sistema la rechaza con un mensaje claro); intentar eliminar datos sin escribir un motivo (el botón de confirmar permanece bloqueado hasta que hay motivo).
 **Cómo resolverlos:** mostrar el mensaje exacto y traducirlo: "pide una clave más larga, probemos con una frase fácil de recordar para usted, de 12 letras o más".
 **Preguntas frecuentes:** *"¿Puedo eliminar los datos de cualquiera, aunque no me lo pidan?"* No debería hacerlo sin que corresponda un motivo real: queda registrado con fecha y motivo en una bitácora que no se puede borrar. *"¿Esto borra también los montos facturados?"* No, nunca — solo el nombre y el RUT.
 **Evidencia de aprendizaje:** crear sola una cuenta nueva y completar sola una solicitud de eliminación de datos sobre un registro de práctica.
-**Criterio para pasar a S7:** evidencia lograda por la Administradora; la Encargada reconoce su perfil de solo lectura.
+**Criterio para pasar a S7:** las dos logran la evidencia y las dos reconocen su propio perfil.
 
 ---
 

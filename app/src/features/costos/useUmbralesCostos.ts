@@ -168,6 +168,7 @@ export function useUmbralesCostos() {
 export interface InterruptoresCostos {
   conteoStockHabilitado: boolean;
   recetasHabilitado: boolean;
+  /** Columna conservada por compatibilidad con el esquema (0031); ya no tiene interruptor en la interfaz. */
   comprasEncargadaHabilitado: boolean;
 }
 
