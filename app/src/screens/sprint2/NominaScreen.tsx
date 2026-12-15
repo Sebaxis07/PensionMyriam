@@ -75,11 +75,13 @@ export function NominaScreen({
   useEffect(() => {
     camasLibresParaContrato(
       contrato?.vigencia_desde ?? fechaHoySantiago(),
-      contrato?.vigencia_hasta ?? null
+      contrato?.vigencia_hasta ?? null,
+      contratoEmpresaId
     )
       .then(setCamasLibres)
       .catch(() => setCamasLibres([]));
   }, [
+    contratoEmpresaId,
     nomina.length,
     conCama.length,
     contrato?.vigencia_desde,

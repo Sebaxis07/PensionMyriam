@@ -58,7 +58,7 @@ export function RackHotelero({
   const [celdaDetalle, setCeldaDetalle] = useState<{
     piezaNumero: number;
     fecha: string;
-    estado: "disponible" | "ocupada" | "en_mantencion";
+    estado: "disponible" | "reservada" | "ocupada" | "en_mantencion";
     huesped?: string;
     habitacionId: string;
     reserva?: ReservaRow;
@@ -228,8 +228,12 @@ export function RackHotelero({
           <span className="font-medium text-brand-ink">Disponible (tocar para reservar)</span>
         </div>
         <div className="flex items-center gap-1.5">
+          <span className="h-3 w-3 rounded-full bg-sky-400" />
+          <span className="font-medium text-brand-ink">Reservada</span>
+        </div>
+        <div className="flex items-center gap-1.5">
           <span className="h-3 w-3 rounded-full bg-amber-400" />
-          <span className="font-medium text-brand-ink">Ocupada / Reservada</span>
+          <span className="font-medium text-brand-ink">Ocupada</span>
         </div>
         <div className="flex items-center gap-1.5">
           <span className="h-3 w-3 rounded-full bg-stone-400" />
@@ -282,7 +286,9 @@ export function RackHotelero({
 
                     {diasMes.map((d) => {
                       const res = mapPieza?.get(d.fechaStr);
-                      const ocupada = !!res;
+                      const tieneReserva = !!res;
+                      const ocupada = !!res && !!res.ingreso;
+                      const reservada = !!res && !res.ingreso;
                       const mantencion = enMantencionGeneral;
 
                       let bgColor = "bg-emerald-100 hover:bg-emerald-200 text-emerald-900";
@@ -294,6 +300,9 @@ export function RackHotelero({
                       } else if (ocupada) {
                         bgColor = "bg-amber-200 hover:bg-amber-300 text-amber-950 font-bold";
                         tooltip = `Pieza #${h.numero} - Ocupada: ${res?.huesped_nombre || "Ocupada"}`;
+                      } else if (reservada) {
+                        bgColor = "bg-sky-100 hover:bg-sky-200 text-sky-950 font-semibold";
+                        tooltip = `Pieza #${h.numero} - Reservada: ${res?.huesped_nombre || "Reservada"}`;
                       }
 
                       return (
@@ -304,14 +313,14 @@ export function RackHotelero({
                           type="button"
                           aria-label={`${tooltip}, ${d.fechaStr}`}
                           onClick={() => {
-                            if (!mantencion && !ocupada) {
+                            if (!mantencion && !tieneReserva) {
                               onSeleccionarParaReservar(h.id, d.fechaStr);
                             } else {
                               setCeldaDetalle({
                                 piezaNumero: h.numero,
                                 fecha: d.fechaStr,
-                                estado: mantencion ? "en_mantencion" : "ocupada",
-                                huesped: res?.huesped_nombre || "Ocupada",
+                                estado: mantencion ? "en_mantencion" : ocupada ? "ocupada" : "reservada",
+                                huesped: res?.huesped_nombre || (ocupada ? "Ocupada" : "Reservada"),
                                 habitacionId: h.id,
                                 reserva: res
                               });
@@ -322,9 +331,9 @@ export function RackHotelero({
                           }`}
                           title={tooltip}
                         >
-                          {ocupada && (
+                          {tieneReserva && (
                             <span className="block truncate px-0.5 text-xs max-w-[34px]">
-                              {(res?.huesped_nombre || "Ocupada").slice(0, 3)}
+                              {(res?.huesped_nombre || (ocupada ? "Ocu" : "Res")).slice(0, 3)}
                             </span>
                           )}
                           </button>

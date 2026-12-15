@@ -169,9 +169,9 @@ export function AseoHoy({ usuarioId }: { usuarioId: string }) {
   const totalRequeridas = piezasRecambio.length + piezasDiariasPendientes.length + piezasLimpiasHoy.length;
   const porcentajeAvance = totalRequeridas > 0 ? Math.round((piezasLimpiasHoy.length / totalRequeridas) * 100) : 100;
 
-  // Filtrado reactivo de tarjetas
+  // Filtrado reactivo y ordenado por prioridad horaria (HU-08)
   const habitacionesFiltradas = useMemo(() => {
-    return habitaciones.filter((h) => {
+    const filtradas = habitaciones.filter((h) => {
       // 1. Filtro por tab
       if (filtro === "pendientes") {
         const esRecambio = h.estado === "en_aseo";
@@ -196,7 +196,26 @@ export function AseoHoy({ usuarioId }: { usuarioId: string }) {
 
       return true;
     });
-  }, [habitaciones, filtro, busqueda]);
+
+    const pesoEstado = (h: HabitacionAseoRow): number => {
+      if (h.estado === "en_aseo") return 3;
+      if (h.estado === "ocupada" && h.aseo_hoy_count === 0) return 2;
+      if (h.aseo_hoy_count > 0) return 1;
+      return 0;
+    };
+
+    return filtradas.slice().sort((a, b) => {
+      const diffEstado = pesoEstado(b) - pesoEstado(a);
+      if (diffEstado !== 0) return diffEstado;
+      if (a.estado === "ocupada" && a.aseo_hoy_count === 0 && b.estado === "ocupada" && b.aseo_hoy_count === 0) {
+        const diffPrioridad =
+          calcularPrioridadAseo(b.tipo_cliente_actual, horaActual) -
+          calcularPrioridadAseo(a.tipo_cliente_actual, horaActual);
+        if (diffPrioridad !== 0) return diffPrioridad;
+      }
+      return a.numero - b.numero;
+    });
+  }, [habitaciones, filtro, busqueda, horaActual]);
 
   function mostrarAviso(mensaje: string) {
     setNotificacionExito(mensaje);

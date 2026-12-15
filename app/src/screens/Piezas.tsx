@@ -19,6 +19,7 @@ import { ModuloEmpresas, type SeleccionEmpresaInicial } from "./sprint2/ModuloEm
 import { ModuloConsumos } from "./sprint2/ModuloConsumos";
 import { RackHotelero } from "./RackHotelero";
 import { DashboardAdmin } from "./sprint4/DashboardAdmin";
+import { useDashboardAdminMetricas } from "./sprint4/useDashboardAdminMetricas";
 import { ModuloCostos } from "./sprint4/ModuloCostos";
 import { ConteoSemanalScreen } from "./sprint4/ConteoSemanalScreen";
 import { RevisionScreen } from "./RevisionScreen";
@@ -344,6 +345,9 @@ export function Piezas({ onLogout }: { onLogout?: () => void }) {
                 />
               ) : (
                 <div className="ui-operativa space-y-4 md:space-y-6">
+                {esGestion && (
+                  <AlertaMargenInicio onIrAGestion={() => setModo("admin")} />
+                )}
                 {/* Accesos rápidos en celular: Nueva reserva y Calendario a un toque */}
                 <div className="grid grid-cols-2 gap-2.5 lg:hidden">
                   <button
@@ -1021,5 +1025,56 @@ function NavButton({
         <span className="absolute bottom-0 h-0.5 w-6 rounded-full bg-brand-terracotta" />
       )}
     </button>
+  );
+}
+
+/**
+ * HU-24: muestra una alerta visual compacta (semáforo amarillo o rojo) en la
+ * pantalla de inicio operativa cuando el margen proyectado del mes cae bajo el
+ * umbral saludable, con acceso directo al panel de Gestión.
+ */
+function AlertaMargenInicio({ onIrAGestion }: { onIrAGestion: () => void }) {
+  const { cargando, margenAvanzado } = useDashboardAdminMetricas();
+  const { vigencia } = useVigenciaCostos(true);
+
+  if (
+    cargando ||
+    vigencia.esProvisional ||
+    margenAvanzado.ingresosDevengadosTotal <= 0 ||
+    (margenAvanzado.estadoSemaforoReal !== "amarillo" && margenAvanzado.estadoSemaforoReal !== "rojo")
+  ) {
+    return null;
+  }
+
+  const esRojo = margenAvanzado.estadoSemaforoReal === "rojo";
+
+  return (
+    <div
+      role="status"
+      data-testid="alerta-semaforo-margen-inicio"
+      className={`flex items-center justify-between gap-3 rounded-2xl border px-3.5 py-2.5 text-xs sm:text-sm ${
+        esRojo
+          ? "border-rose-300 bg-rose-50 text-rose-950"
+          : "border-amber-300 bg-amber-50 text-amber-950"
+      }`}
+    >
+      <div className="min-w-0">
+        <p className="font-black">
+          {esRojo ? "Alerta de margen bajo" : "Margen del mes ajustado"} ({margenAvanzado.margenRealPct}%)
+        </p>
+        <p className="text-[11px] sm:text-xs opacity-90">
+          Revisa compras y tarifas en Gestión para cuidar la rentabilidad del mes.
+        </p>
+      </div>
+      <button
+        type="button"
+        onClick={onIrAGestion}
+        className={`shrink-0 rounded-xl px-3 py-2 text-xs font-black text-white active:scale-95 ${
+          esRojo ? "bg-rose-700" : "bg-amber-700"
+        }`}
+      >
+        Ver gestión
+      </button>
+    </div>
   );
 }

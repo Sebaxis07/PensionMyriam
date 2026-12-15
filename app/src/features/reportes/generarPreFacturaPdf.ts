@@ -128,7 +128,7 @@ export function construirDocDefinicionPreFactura(datos: DatosPreFactura): TDocum
         columns: [
           {
             stack: [
-              { text: "PENSIÓN SEÑORA MYRIAM", style: "headerMarca" },
+              { text: (config.nombrePension || "Pensión Señora Myriam").toUpperCase(), style: "headerMarca" },
               { text: "Servicios de Hospedaje y Alimentación a Empresas", style: "subMarca" },
               { text: "Caleta Paposo · Comuna de Taltal · Región de Antofagasta", style: "metaMarca" }
             ]

@@ -3,6 +3,7 @@ import { Dialogo } from "../../components/Dialogo";
 import { useState, useEffect, useRef, useMemo, FormEvent } from "react";
 import { CategoriaCompra, MedioPagoCompra, UnidadBase } from "../../features/costos/types";
 import { registrarCompraInsumo } from "../../features/costos/registrarCompraInsumo";
+import { estimarRendimientoCompra } from "../../features/costos/rendimientoEstimado";
 import { useConversionesInsumo, useInsumos } from "../../features/costos/useInsumos";
 import {
   convertirAUnidadBase,
@@ -271,7 +272,10 @@ export function RegistrarCompraModal({
         factorConversionNuevo: necesitaDefinirFactor ? factorNuevoEnBase : null,
         montoTotal: montoNum,
         cantidad: cantNum,
-        rendimientoEstimado: rendimiento ? Number(rendimiento) : null,
+        rendimientoEstimado:
+          rendimiento !== ""
+            ? Number(rendimiento)
+            : (rendimientoSugerido?.cantidad ?? null),
         fecha,
         registradoPor: usuarioId,
         proveedor: proveedor.trim() || null,
@@ -300,6 +304,14 @@ export function RegistrarCompraModal({
     montoTotal && cantidad && Number(cantidad) > 0
       ? Math.round(Number(montoTotal) / Number(cantidad))
       : null;
+
+  const rendimientoSugerido = useMemo(
+    () =>
+      cantidad && Number(cantidad) > 0
+        ? estimarRendimientoCompra(categoria, Number(cantidad), unidadMedida)
+        : null,
+    [categoria, cantidad, unidadMedida]
+  );
 
   const hoyYmd = fechaHoySantiago();
   const ayerYmd = sumarDiasYMD(hoyYmd, -1);
@@ -768,15 +780,29 @@ export function RegistrarCompraModal({
                 )}
               </div>
 
-              {/* Bloque opcional colapsado: platos y boleta */}
-              <div className="rounded-2xl border border-brand-border/80 bg-white p-3.5">
+              {/* Bloque opcional colapsado: rendimiento estimado y boleta (HU-23) */}
+              <div className="rounded-2xl border border-brand-border/80 bg-white p-3.5 space-y-2.5">
+                {rendimientoSugerido && (
+                  <p className="rounded-xl bg-brand-sand/50 px-3 py-2 text-xs font-bold text-brand-ink">
+                    Rendimiento estimado:{" "}
+                    <span className="text-brand-terracotta-deep">
+                      {rendimiento !== ""
+                        ? `${rendimiento} ${rendimientoSugerido.unidad}`
+                        : rendimientoSugerido.etiqueta}
+                    </span>
+                  </p>
+                )}
                 <button
                   type="button"
                   aria-expanded={mostrarOpcionales}
                   onClick={() => setMostrarOpcionales((v) => !v)}
                   className="flex w-full min-h-10 items-center justify-between gap-2 text-left text-sm font-bold text-brand-ink"
                 >
-                  <span>+ Agregar platos o datos de boleta (opcional)</span>
+                  <span>
+                    + Ajustar{" "}
+                    {rendimientoSugerido?.unidad === "camas-noche" ? "camas-noche" : "raciones"} o
+                    datos de boleta (opcional)
+                  </span>
                   <span className="text-xs font-black text-brand-terracotta-deep shrink-0">
                     {mostrarOpcionales ? "Ocultar ▲" : "Abrir ▼"}
                   </span>
@@ -789,7 +815,9 @@ export function RegistrarCompraModal({
                         htmlFor="registrarcompramodal-rendimiento-1"
                         className="block text-xs font-bold text-brand-ink mb-1"
                       >
-                        ¿Para cuántos platos alcanza?
+                        {rendimientoSugerido?.unidad === "camas-noche"
+                          ? "¿Para cuántas camas-noche alcanza?"
+                          : "¿Para cuántas raciones alcanza?"}
                       </label>
                       <input
                         ref={rendimientoInputRef}
@@ -800,7 +828,11 @@ export function RegistrarCompraModal({
                         onChange={(e) =>
                           setRendimiento(e.target.value ? Number(e.target.value) : "")
                         }
-                        placeholder="Ej. 80 platos"
+                        placeholder={
+                          rendimientoSugerido
+                            ? `Estimado: ${rendimientoSugerido.etiqueta}`
+                            : "Ej. 80 raciones"
+                        }
                         className="w-full min-h-11 rounded-xl border border-brand-border bg-white px-3 py-2 text-sm font-bold text-brand-ink"
                       />
                     </div>

@@ -43,6 +43,7 @@ type ConsumoRecienteRow = {
   tipo_consumo: TipoConsumo;
   recargo: number;
   fecha_hora: string;
+  producto_extra_id?: string | null;
   producto_nombre?: string | null;
 };
 
@@ -126,7 +127,7 @@ export function ConsumoScreen({
   const [filtroEstado, setFiltroEstado] = useState<"pendientes" | "servidos">("pendientes");
 
   const { data: consumosTrabajador } = useQuery<ConsumoRecienteRow>(
-    `select c.id, c.tipo_consumo, c.recargo, c.fecha_hora, pe.nombre as producto_nombre
+    `select c.id, c.tipo_consumo, c.recargo, c.fecha_hora, c.producto_extra_id, pe.nombre as producto_nombre
      from consumo c
      left join producto_extra pe on pe.id = c.producto_extra_id
      where c.trabajador_id = ? and c.consumo_corregido_id is null
@@ -346,6 +347,8 @@ export function ConsumoScreen({
         consumoOriginalId: consumoACorregir.id,
         trabajadorId: trabajadorSeleccionado.id,
         tipoConsumo: consumoACorregir.tipo_consumo,
+        productoExtraId: consumoACorregir.producto_extra_id ?? undefined,
+        recargo: consumoACorregir.recargo ?? 0,
         justificacion: motivoCorreccion.trim()
       });
       setTrabajadorSeleccionado(null);

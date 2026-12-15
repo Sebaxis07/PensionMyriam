@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import "@testing-library/jest-dom/vitest";
-import { describe, it, expect, vi } from "vitest";
-import { render, screen, fireEvent } from "@testing-library/react";
+import { describe, it, expect, vi, afterEach } from "vitest";
+import { render, screen, fireEvent, cleanup } from "@testing-library/react";
 import { readFileSync } from "fs";
 import { resolve } from "path";
 import { RackHotelero } from "./RackHotelero";
@@ -18,12 +18,14 @@ const DOCE_HABITACIONES = Array.from({ length: 12 }, (_, idx) => ({
   estado: "disponible"
 }));
 
+const reservasMock = vi.hoisted(() => ({ current: [] as Array<Record<string, unknown>> }));
+
 vi.mock("@powersync/react", () => ({
   useQuery: (sql: string) => {
     if (sql.includes("from habitacion")) {
       return { data: DOCE_HABITACIONES, isLoading: false };
     }
-    return { data: [], isLoading: false };
+    return { data: reservasMock.current, isLoading: false };
   }
 }));
 
@@ -49,6 +51,11 @@ function razonContraste(hexA: string, hexB: string): number {
 }
 
 describe("HU-04: matriz mensual dinamica con 12 habitaciones y seleccion de celda libre", () => {
+  afterEach(() => {
+    cleanup();
+    reservasMock.current = [];
+  });
+
   it("muestra las 12 piezas (9 dobles y 3 individuales) y al tocar una celda libre llama onSeleccionarParaReservar con pieza y fecha", () => {
     const onSeleccionar = vi.fn();
     render(<RackHotelero onSeleccionarParaReservar={onSeleccionar} />);
@@ -69,6 +76,48 @@ describe("HU-04: matriz mensual dinamica con 12 habitaciones y seleccion de celd
     fireEvent.click(celdaPieza12!);
     expect(onSeleccionar).toHaveBeenCalledTimes(1);
     expect(onSeleccionar).toHaveBeenCalledWith("hab-12", fechaEsperada);
+  });
+
+  it("diferencia visualmente celdas Reservada (sin check-in) vs Ocupada (con check-in)", () => {
+    const hoy = new Date();
+    const y = hoy.getFullYear();
+    const m = String(hoy.getMonth() + 1).padStart(2, "0");
+    const fechaPrueba = `${y}-${m}-10`;
+    reservasMock.current = [
+      {
+        id: "res-1",
+        habitacion_id: "hab-1",
+        fecha_inicio: fechaPrueba,
+        fecha_fin: fechaPrueba,
+        huesped_nombre: "Ana Turista",
+        tipo_cliente: "turista",
+        ingreso: 0
+      },
+      {
+        id: "res-2",
+        habitacion_id: "hab-2",
+        fecha_inicio: fechaPrueba,
+        fecha_fin: fechaPrueba,
+        huesped_nombre: "Luis Ocupado",
+        tipo_cliente: "empresa",
+        ingreso: 1
+      }
+    ];
+
+    render(<RackHotelero onSeleccionarParaReservar={vi.fn()} />);
+
+    expect(screen.getByText("Reservada")).toBeInTheDocument();
+    expect(screen.getByText("Ocupada")).toBeInTheDocument();
+
+    const celdaReservada = screen.getByRole("button", {
+      name: new RegExp(`Pieza #1 - Reservada: Ana Turista, ${fechaPrueba}`)
+    });
+    const celdaOcupada = screen.getByRole("button", {
+      name: new RegExp(`Pieza #2 - Ocupada: Luis Ocupado, ${fechaPrueba}`)
+    });
+
+    expect(celdaReservada.className).toContain("bg-sky-100");
+    expect(celdaOcupada.className).toContain("bg-amber-200");
   });
 });
 

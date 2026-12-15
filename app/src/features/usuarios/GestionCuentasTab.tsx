@@ -313,8 +313,12 @@ export function GestionCuentasTab({ usuarioActual }: GestionCuentasTabProps) {
                           (Tú)
                         </span>
                       )}
-                      {!activa && (
-                        <span className="rounded-full border border-red-200 bg-red-50 px-2 py-0.5 text-sm font-bold text-red-800">
+                      {activa ? (
+                        <span className="rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-xs font-bold text-emerald-800">
+                          Activa
+                        </span>
+                      ) : (
+                        <span className="rounded-full border border-red-200 bg-red-50 px-2 py-0.5 text-xs font-bold text-red-800">
                           Desactivada
                         </span>
                       )}
