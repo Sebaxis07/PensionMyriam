@@ -128,7 +128,7 @@ describe("CierreMensualModal — diálogo de confirmación del cierre", () => {
     expect(await screen.findByText(/¡Cobro de .+ cerrado!/i)).toBeVisible();
   });
 
-  it("bloquea el cierre mensual cuando aún hay días sin calcular y lista los pendientes (HU-18)", async () => {
+  it("bloquea PDF, Excel y el cierre mensual cuando aún hay días sin calcular o con descuadres sin justificar (HU-18/19/20)", async () => {
     mocks.cierreMensual.estaCerrable = false;
     mocks.cierreMensual.diasPendientes = [{ fecha: "2026-12-05", tiposPendientes: ["almuerzo"] }];
     mocks.cierreMensual.diasSinCalcular = [{ fecha: "2026-12-05", tiposPendientes: ["almuerzo"] }];
@@ -144,7 +144,8 @@ describe("CierreMensualModal — diálogo de confirmación del cierre", () => {
 
     expect(screen.getByText(/Faltan 1 día por calcular/i)).toBeVisible();
     expect(screen.getByRole("button", { name: /Calcular 1 día faltante ahora/i })).toBeVisible();
-    expect(screen.getByRole("button", { name: /Descargar Excel para contadora/i })).toBeVisible();
+    expect(screen.getByRole("button", { name: /Descargar cuenta en PDF/i })).toBeDisabled();
+    expect(screen.getByRole("button", { name: /Descargar Excel para contadora/i })).toBeDisabled();
     expect(screen.getByRole("button", { name: /Cerrar cobro de/i })).toBeDisabled();
     expect(screen.getByText(/Cierre bloqueado/i)).toBeVisible();
 

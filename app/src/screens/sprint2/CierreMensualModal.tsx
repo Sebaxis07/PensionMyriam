@@ -379,8 +379,8 @@ export function CierreMensualModal({
                       </p>
                       <p className="text-sm text-amber-900 leading-snug">
                         {haySinCalcular
-                          ? "Para cerrar el mes, primero calcula los días pendientes abajo (funciona sin internet). El monto del contrato no cambia y puedes ver el borrador en PDF o Excel."
-                          : "Para cerrar el mes, primero justifica las diferencias pendientes en Revisión. El monto del contrato se cobra completo igual y puedes revisar el borrador en PDF o Excel."}
+                          ? "Para descargar la pre-factura, el Excel o cerrar el mes, primero calcula los días pendientes abajo (funciona sin internet). El monto del contrato no cambia."
+                          : "Para descargar la pre-factura, el Excel o cerrar el mes, primero justifica las diferencias pendientes en Revisión. El monto del contrato se cobra completo igual."}
                       </p>
                     </div>
 
@@ -538,8 +538,8 @@ export function CierreMensualModal({
                       "Se descargó la cuenta en PDF. Revísala en tus descargas."
                     )
                   }
-                  disabled={descargandoPdf}
-                  className="w-full min-h-14 flex items-center justify-center gap-2 rounded-2xl bg-brand-terracotta-deep px-5 py-3.5 text-base font-black text-white shadow-brand active:scale-[0.99] disabled:opacity-50"
+                  disabled={descargandoPdf || !cierre.estaCerrable}
+                  className="w-full min-h-14 flex items-center justify-center gap-2 rounded-2xl bg-brand-terracotta-deep px-5 py-3.5 text-base font-black text-white shadow-brand active:scale-[0.99] disabled:opacity-45 disabled:cursor-not-allowed"
                 >
                   <IconFileText className="h-5 w-5" />
                   <span>{descargandoPdf ? "Preparando PDF…" : "Descargar cuenta en PDF"}</span>
@@ -553,14 +553,19 @@ export function CierreMensualModal({
                       "Se descargó el Excel para la contadora."
                     )
                   }
-                  disabled={descargandoExcel}
-                  className="w-full min-h-14 flex items-center justify-center gap-2 rounded-2xl bg-emerald-700 px-5 py-3.5 text-base font-black text-white shadow-sm active:scale-[0.99] disabled:opacity-50"
+                  disabled={descargandoExcel || !cierre.estaCerrable}
+                  className="w-full min-h-14 flex items-center justify-center gap-2 rounded-2xl bg-emerald-700 px-5 py-3.5 text-base font-black text-white shadow-sm active:scale-[0.99] disabled:opacity-45 disabled:cursor-not-allowed"
                 >
                   <IconClipboardCheck className="h-5 w-5" />
                   <span>
                     {descargandoExcel ? "Preparando Excel…" : "Descargar Excel para contadora"}
                   </span>
                 </button>
+                {!cierre.estaCerrable && (
+                  <p className="text-xs font-bold text-amber-900 px-1 leading-snug">
+                    La pre-factura en PDF y el Excel se habilitan al resolver los días pendientes.
+                  </p>
+                )}
               </div>
 
               {/* Paso 2: Marcar mes como cerrado */}

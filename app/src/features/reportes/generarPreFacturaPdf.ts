@@ -42,11 +42,28 @@ export function construirDocDefinicionPreFactura(datos: DatosPreFactura): TDocum
     { text: String(t.colaciones), style: "tdNum" }
   ]);
 
-  // Filas de justificaciones
+  // Filas de justificaciones (indica explícitamente si fue de más o de menos)
+  const formatearDiferenciaAuditoria = (j: EstadoCierreMensual["justificacionesMes"][number]): string => {
+    const tieneCantidades =
+      typeof j.cantidadServida === "number" && typeof j.cantidadEsperada === "number";
+    const delta =
+      typeof j.diferenciaConSigno === "number"
+        ? j.diferenciaConSigno
+        : tieneCantidades
+          ? j.cantidadServida! - j.cantidadEsperada!
+          : j.diferencia < 0
+            ? j.diferencia
+            : -Math.abs(j.diferencia);
+    const detalle = tieneCantidades ? ` (${j.cantidadServida}/${j.cantidadEsperada})` : "";
+    if (delta > 0) return `+${delta} de más${detalle}`;
+    if (delta < 0) return `-${Math.abs(delta)} de menos${detalle}`;
+    return `0${detalle}`;
+  };
+
   const filasJustificaciones = cierre.justificacionesMes.map((j) => [
     { text: j.fecha, style: "tdTexto" },
     { text: ETIQUETAS_TIPO[j.tipo] || j.tipo, style: "tdTexto" },
-    { text: `${j.diferencia} ración(es)`, style: "tdNum" },
+    { text: formatearDiferenciaAuditoria(j), style: "tdNum" },
     { text: ETIQUETAS_MOTIVO[j.motivo] || j.motivo, style: "tdTexto" },
     { text: j.supervisor_nombre || "Autorizado en faena", style: "tdTexto" }
   ]);
