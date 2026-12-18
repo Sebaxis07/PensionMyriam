@@ -104,7 +104,7 @@ function main() {
 
   // Encabezado fijo del panel
   filtros.push(dibujar({
-    archivo: 'marca.txt', texto: 'PENSIÓN SEÑORA MIRIAM',
+    archivo: 'marca.txt', texto: 'PENSIÓN SEÑORA MYRIAM',
     x: PANEL_X, y: 72, size: 30, color: '0xF97316', fuente: FUENTE_BOLD,
   }));
   filtros.push(dibujar({

@@ -1,5 +1,5 @@
-# Instalador local (Windows) del Sistema de Gestión - Pensión Señora
-# Miriam. Deja todo funcionando en este computador con datos de
+﻿# Instalador local (Windows) del Sistema de Gestión - Pensión Señora
+# Myriam. Deja todo funcionando en este computador con datos de
 # demostración ficticios. Seguro de volver a ejecutar: no borra nada
 # que ya exista (secretos, base de datos, cuenta Administradora).
 #
