@@ -2,13 +2,13 @@ import { describe, it, expect, vi } from "vitest";
 
 vi.mock("../perfil/useConfigPension", () => ({
   obtenerConfigPension: () => ({
-    nombrePension: "Pensión Señora Miriam",
+    nombrePension: "Pensión Señora Myriam",
     tarifaBaseNoche: 15000,
     bancoNombre: "BancoEstado",
     tipoCuenta: "CuentaRUT",
     titularNombre: "Myriam",
     rutTitular: "11.111.111-1",
-    correoContacto: "contacto@pensionmiriam.cl"
+    correoContacto: "contacto@pension-myriam.local"
   })
 }));
 

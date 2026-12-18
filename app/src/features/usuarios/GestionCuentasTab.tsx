@@ -200,7 +200,7 @@ export function GestionCuentasTab({ usuarioActual }: GestionCuentasTabProps) {
               <input disabled={guardando} id="cuenta-campo-2"
                 type="email"
                 required
-                placeholder="ej: rosa@pension-miriam.cl"
+                placeholder="ej: rosa@pension-myriam.local"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 className="w-full rounded-xl border border-brand-border bg-white px-3.5 py-2.5 text-sm text-brand-ink placeholder:text-stone-400 focus:border-brand-terracotta focus:outline-none"
