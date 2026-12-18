@@ -1,8 +1,10 @@
 # Plan de sprints
 
-Cronograma vigente: el del informe ES2 (`Evtitu/PruebaS2.docx`, sección VII «Ajustes del
+> **Nota de cambio de metodología:** este documento conserva como registro histórico la **etapa anterior (Sprints 1 a 6, de 3, 3, 2, 2, 1 y 2 semanas)** trabajada hasta el **26 de octubre de 2026**. Desde el **27 de octubre de 2026** el equipo trabaja con **Kanban**, usando **ISO/IEC 29110** como referencia de proceso y priorización **MoSCoW** (las reuniones con la clienta siguen siendo las instancias de revisión).
+
+Cronograma histórico de referencia: el del informe ES2 (`Evtitu/PruebaS2.docx`, sección VII «Ajustes del
 Cronograma»), revisado contra el estado real del proyecto al 6 de octubre de 2026.
-Reemplaza la planificación de 30 HU de la ES1. Cierre y defensa: 12/12/2026.
+Reemplazó la planificación de 30 HU de la ES1. Fecha de defensa: 23/12/2026.
 
 **Alcance vigente: 42 historias de usuario (HU-01 a HU-42)**, numeradas y agrupadas en
 10 épicas (EP-01 a EP-10) según `docs/historia_v2/historias_usuario.csv` y
