@@ -3,7 +3,7 @@
 **Sistema de Gestión — Pensión Señora Myriam (Paposo)**  
 **Versión:** `v1.0.0`  
 **Motor:** PostgreSQL `15.8.1.049` (`supabase/postgres:15.8.1.049`)  
-**Alcance verificado:** **47 migraciones SQL** (`db/migrations/0001_init.sql` a `0047_rol_unico_administradora.sql`), **36 tablas de negocio** en `public` (todas con RLS habilitada), **14 tipos ENUM**, **5 vistas vigentes**, **12 tablas append-only**, **3 tareas `pg_cron`** y **46 suites pgTAP** (438 aserciones).
+**Alcance verificado:** **51 archivos de migración SQL** (`db/migrations/0001_init.sql` a `0050_quitar_referencia_venta_particular.sql`, con prefijo `0029` compartido), **37 tablas de negocio** en `public` (todas con RLS habilitada, incluye `venta_particular`), **6 vistas vigentes**, **13 tablas append-only**, **3 tareas `pg_cron`** y **49 suites pgTAP** (469 aserciones).
 
 ---
 
@@ -11,12 +11,12 @@
 
 1. [Visión general, esquemas, extensiones y roles](#1-visión-general-esquemas-extensiones-y-roles)
 2. [Modelo Entidad-Relación (por dominios)](#2-modelo-entidad-relación-por-dominios)
-3. [Catálogo completo de tablas (36 tablas)](#3-catálogo-completo-de-tablas-36-tablas)
+3. [Catálogo completo de tablas (37 tablas)](#3-catálogo-completo-de-tablas-37-tablas)
 4. [Restricciones de integridad, máquina de estados y vistas](#4-restricciones-de-integridad-máquina-de-estados-y-vistas)
 5. [Ledger inmutable y tablas append-only](#5-ledger-inmutable-y-tablas-append-only)
 6. [Matriz de Row Level Security (RLS) y privilegios mínimos](#6-matriz-de-row-level-security-rls-y-privilegios-mínimos)
 7. [Tareas programadas (`pg_cron`) y zona horaria](#7-tareas-programadas-pg_cron-y-zona-horaria)
-8. [Índice de las 47 migraciones](#8-índice-de-las-47-migraciones)
+8. [Índice de las 51 migraciones](#8-índice-de-las-51-migraciones)
 
 ---
 
@@ -25,8 +25,8 @@
 - **Zona horaria operativa:** todos los cortes de día (ledger, conciliación, check-out, purga) se calculan en **`America/Santiago`** mediante `app.fecha_santiago()`, independientemente de la zona horaria UTC del servidor.
 - **Extensiones activas:** `pg_cron` (tareas programadas), `btree_gist` (restricciones `EXCLUDE USING gist` para rangos de fechas sin solape), `pgcrypto` (hashing de contraseñas y UUIDs) y `pgtap` (entorno de pruebas).
 - **Esquemas:**
-  - `public`: 36 tablas de negocio, 2 vistas (`v_consumo_vigente`, `contrato_empresa_rest`), funciones RPC expuestas solo a `authenticated` (`0046`) y tabla de control `schema_migrations`.
-  - `app`: 3 vistas analíticas de costos/recetas (`v_consumo_real_insumo`, `v_consumo_teorico_diario`, `v_varianza_insumo_receta`) y funciones internas de triggers, helpers de seguridad (`app.uid()`, `app.rol()`, `app.es_administradora()`) y purga.
+  - `public`: 37 tablas de negocio (incluye `venta_particular`, creada en `0048` y sin `referencia_cliente` desde `0050`), 2 vistas (`v_consumo_vigente`, `contrato_empresa_rest`), funciones RPC expuestas solo a `authenticated` (`0046`) y tabla de control `schema_migrations`.
+  - `app`: 4 vistas analíticas y de apoyo (`v_consumo_real_insumo`, `v_consumo_teorico_diario`, `v_varianza_insumo_receta` y `v_venta_particular_vigente`) y funciones internas de triggers, helpers de seguridad (`app.uid()`, `app.rol()`, `app.es_administradora()`) y purga.
   - `auth`: gestionado por GoTrue (`auth.users`, `auth.sessions`, `auth.refresh_tokens`).
 - **Roles internos de PostgreSQL:**
   - `supabase_admin` / `postgres`: administración y ejecución de migraciones.
@@ -94,7 +94,7 @@ erDiagram
 
 ---
 
-## 3. Catálogo completo de tablas (36 tablas)
+## 3. Catálogo completo de tablas (37 tablas)
 
 ### 3.1 Operación hotelera y habitaciones (7 tablas)
 
