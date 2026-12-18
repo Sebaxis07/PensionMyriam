@@ -3,7 +3,7 @@
 **Sistema de Gestión — Pensión Señora Myriam (Paposo)**  
 **Versión:** `v1.0.0`  
 **Dirigido a:** Desarrolladores, arquitectos de software y comisión evaluadora  
-**Referencia de código:** Rama de entrega final (`v1.0.0`), 47 migraciones SQL, 7 servicios Docker permanentes.
+**Referencia de código:** Rama de entrega final (`v1.0.0`), 51 archivos de migración SQL (`0001` a `0050`), 37 tablas de negocio, 7 servicios Docker permanentes (suma de límites: 1.114 MiB).
 
 ---
 
@@ -47,7 +47,7 @@ flowchart TB
             POWERSYNC["PowerSync Service 1.26.1\n(/sync — 6 buckets por cuenta activa/rol)"]
             MAILER["Mailer Node 22\n(/api/auth-correo — Resend)"]
             RESPALDO["Respaldo Diario 02:30\n(pg_dump + age + rclone)"]
-            PG[("PostgreSQL 15.8\nwal_level=logical + pg_cron\n34 tablas + RLS + Triggers")]
+            PG[("PostgreSQL 15.8\nwal_level=logical + pg_cron\n37 tablas + RLS + Triggers")]
         end
 
         CADDY -->|"/srv/app"| UI
@@ -153,8 +153,8 @@ PensionMyriam/
 │   ├── .env.example
 │   └── package.json              # v1.0.0
 ├── db/
-│   ├── migrations/               # 47 migraciones SQL idempotentes (0001_init.sql a 0047_rol_unico_administradora.sql)
-│   ├── pgtap/                    # 46 pruebas automatizadas de integridad, triggers y RLS
+│   ├── migrations/               # 51 archivos SQL idempotentes (0001_init.sql a 0050_quitar_referencia_venta_particular.sql, prefijo 0029 repetido)
+│   ├── pgtap/                    # 49 pruebas automatizadas de integridad, triggers y RLS (469 aserciones)
 │   ├── reversa/                  # Script de reversa controlada (0030)
 │   ├── seguridad/                # Carga de contraseñas filtradas
 │   └── dev-run.sh                # Runner de migraciones (doble pasada) + pgTAP
@@ -167,8 +167,8 @@ PensionMyriam/
 │   ├── powersync/config.yaml     # Reglas de sincronización (6 buckets por cuenta activa y rol administradora)
 │   └── respaldo/                 # Dockerfile (age 1.2.1 + rclone), respaldo-diario.sh y guía
 ├── instalacion/                  # Instaladores locales (.bat, .ps1, .sh), respaldo/restauración y empaquetador ZIP
-├── e2e/                          # 15 suites Playwright contra stack real
-├── pruebas-carga/                # Scripts k6 (CP-14, CP-15, CP-16) y colección Postman
+├── e2e/                          # 23 suites Playwright contra stack real (75 pruebas)
+├── pruebas-carga/                # Scripts k6 (CP-14, CP-15, CP-14w, CP-15w), monitor CP-16, ejecutar-todo.sh y colección Postman
 ├── auditoria/                    # Logs y capturas de auditoría histórica (30/11/2026)
 └── docs/entrega-final/           # Este paquete documental (7 documentos + README)
 ```
@@ -191,7 +191,7 @@ PensionMyriam/
    - Genera cierre mensual inmutable, pre-factura PDF (`pdfmake`) y planilla Excel de 2 hojas (`ExcelJS`) completamente en el cliente.
 4. **Módulo de Costos, Recetas y Dashboard Ejecutivo (`screens/sprint4/`, `features/costos`):**
    - Calcula el costo promedio móvil ponderado (PMP) por insumo desde `compra_insumo`.
-   - Permite conteo semanal físico por la Encargada (`movimiento_stock`, `conteo_insumo_config`) sin exponer precios, cruzando el costo solo en el dispositivo de la Administradora.
+   - Permite conteo semanal físico (`movimiento_stock`, `conteo_insumo_config`) accesible desde el modo Día a Día para las dos cuentas con rol único `administradora`, cruzando el costo en el modo Gestión.
    - Incluye catálogo de platos, recetas versionadas, menú del día, varianza teórico vs. real y semáforo de margen proyectado.
 5. **Módulo de Usuarios, Privacidad y Configuración (`features/usuarios`, `features/perfil`, `features/privacidad`, `infra/mailer`):**
    - Alta atómica de cuentas (`crear_cuenta_usuario`) con política de >= 12 caracteres y bloqueo de 255 contraseñas comunes.
@@ -203,7 +203,7 @@ PensionMyriam/
 
 ## 5. Modelo entidad-relación resumido
 
-> El diccionario completo de las **34 tablas**, **5 vistas**, **56 funciones**, restricciones y matriz RLS se encuentra en [`04-documentacion-base-de-datos.md`](./04-documentacion-base-de-datos.md).
+> El diccionario completo de las **37 tablas**, **6 vistas**, restricciones y matriz RLS se encuentra en [`04-documentacion-base-de-datos.md`](./04-documentacion-base-de-datos.md).
 
 ```mermaid
 erDiagram
