@@ -2,7 +2,7 @@
 
 **Sistema de Gestión — Pensión Señora Myriam (Paposo)**  
 **Versión:** `v1.0.0`  
-**Dirigido a:** Equipo de la pensión — perfil **Gestión** (finanzas, empresas, compras y ajustes) y perfil **Día a día** (operación diaria de piezas, reservas de turistas, aseo, comidas y conteo).
+**Dirigido a:** Las dos administradoras de la pensión (María y la señora Myriam). Ambas tienen el mismo acceso y alternan entre dos modos de vista: **Día a Día** (operación diaria de piezas, reservas de turistas, aseo, comidas y conteo) y **Gestión** (finanzas, empresas, compras y ajustes).
 **Requisitos previos:** Ninguno. No hace falta saber de computación; todo se explica paso a paso con el nombre exacto de cada botón.
 
 > **Cómo leer esta guía:** cada tarea sigue siempre el mismo orden sencillo:  
@@ -115,7 +115,7 @@ Así lo abre con un solo toque y funciona mejor sin señal:
 ### En el computador (si se usa una pantalla grande)
 El menú queda fijo a la izquierda con los nombres completos. En la parte superior, la **Administradora** puede alternar entre:
 - **Modo Día a Día:** enfocado en piezas, reservas, aseo y comidas.
-- **Modo Administración:** enfocado en ganancias, márgenes, conciliaciones y reportes.
+- **Modo Gestión:** enfocado en ganancias, márgenes, conciliaciones y reportes.
 
 *Vista de referencia (celular Administradora y pantalla Piezas):*
 
@@ -142,7 +142,7 @@ La pensión cuenta con sus habitaciones configuradas (12 habitaciones por defect
 
 ### Hacer Check-in (entrada de huésped)
 1. **Dónde entro:** pantalla **Piezas**, toque una pieza **Verde (Disponible)**.
-2. **Qué lleno:** elija la reserva confirmada correspondiente (o indique si es **Turista Particular** o **Contratista B2B** con su empresa y cama).
+2. **Qué lleno:** elija la reserva confirmada correspondiente (o indique si es **Turista particular** o **Empresa contratista** con su empresa y cama).
 3. **Qué botón toco:** **Registrar Check-in**.
 4. **Cómo sé que resultó:** la tarjeta de la pieza cambia inmediatamente a **Amarillo (Ocupada)**.
 
@@ -226,6 +226,13 @@ Esta es la pantalla más usada durante el día. Reemplaza el cuaderno de comidas
 ### Elegir el Menú del día
 - En la parte superior de **Consumos** puede seleccionar en 2 toques qué plato se sirve hoy en almuerzo/cena (se elige el plato en la misma pantalla de Consumos).
 
+### Registrar una venta particular o al paso (público general y turistas)
+Si vende comidas a personas al paso o turistas que pagan en el momento, anótelas para que el cálculo de ingredientes y el margen del mes reflejen la realidad:
+- **Dónde entro:** al abrir **Consumos**, verá arriba la tarjeta **Venta particular / al paso** (no pide datos personales, RUT ni empresa).
+- **En 1 toque (turno actual):** presione el botón grande (por ejemplo **+1 Almuerzo · $7.000**). Queda anotado al instante incluso sin internet.
+- **En 2 toques (otro plato, cantidad o cena especial):** toque **Otro plato / cantidad / especial**, elija **Desayuno** ($4.500), **Almuerzo** ($7.000), **Cena** ($7.000), **Cena especial** ($15.000, más IVA si pide factura) o **Colación o producto extra** del catálogo, ajuste cantidad o precio si corresponde y toque **Anotar venta**.
+- **Ver historial o anular un error:** toque el botón **Hoy** (o **Ver historial**) en la misma tarjeta para filtrar por **Hoy**, **7 días**, **Mes** o **Todo**. Si se equivocó al tocar, use **Anular** indicando un motivo breve (el registro original no se borra). También puede consultar este historial completo en **Costos -> Compras y precios -> Turistas**.
+
 ---
 
 ## 10. Empresas contratistas: contratos, nómina, conciliación y cierre
@@ -236,7 +243,7 @@ Esta es la pantalla más usada durante el día. Reemplaza el cuaderno de comidas
 1. Entre a **Empresas** → **Nueva empresa**. Ingrese Razón Social, RUT y datos de contacto → **Guardar**.
 2. Dentro de la empresa, toque **Nuevo contrato**. Ingrese:
    - Fechas de vigencia (**Desde** y **Hasta**).
-   - **Cantidad contratada (headcount):** número de personas por las que paga la empresa cada día.
+   - **Cantidad de personas contratadas:** número de personas por las que paga la empresa cada día.
    - **Tarifa convenida** y si incluye desayuno, almuerzo, cena y condición tributaria (neto más IVA o exento/bruto).
 3. Toque **Guardar contrato**. Si más adelante la empresa cambia la cantidad de personas, use **Ajustar cupos** (queda historial de cambios).
 
@@ -283,7 +290,7 @@ Esta es la pantalla más usada durante el día. Reemplaza el cuaderno de comidas
 
 ## 12. Panel de Administración (resumen de ganancias)
 
-*(Visible solo para la **Administradora** en el botón **Administración**).*
+*(Visible en el botón **Gestión** / **Modo Gestión**).*
 
 Aquí verá de un vistazo:
 - **Ocupación actual:** cuántas piezas están ocupadas, disponibles, en aseo y en mantención.
@@ -305,7 +312,7 @@ Toque su nombre/ícono de perfil arriba a la derecha para abrir **Mi Perfil y Aj
    - **Crear cuenta:** escriba nombre, correo y una contraseña segura de al menos **12 caracteres** (el sistema rechaza contraseñas comunes como `password1234`). Su sesión no se cierra al crearla.
    - **Desactivar / Reactivar cuenta:** permite cortar de inmediato el acceso de una cuenta (ver sección 15).
 4. **Protección de datos personales — Ley N.º 21.719:**
-   - **Anonimización automática:** transcurrido el plazo de gracia configurado (por defecto 7 días) después de cerrar la facturación mensual de una empresa, el sistema borra automáticamente el nombre y RUT de los trabajadores y supervisores, manteniendo intactas las cantidades y montos contables. *(Conserve siempre la nómina física firmada como respaldo legal).*
+   - **Anonimización automática:** transcurrido el plazo de gracia configurado (por defecto 7 días) después de cerrar la facturación mensual de una empresa, el sistema borra automáticamente el nombre y RUT de los trabajadores y supervisores, manteniendo intactas las cantidades y montos contables. También anonimiza el nombre y teléfono opcional de los huéspedes turistas pasados los días de gracia desde que finaliza o se cancela su reserva. *(Conserve siempre la nómina física firmada como respaldo legal).*
    - **Eliminación a solicitud (Derecho ARCO):** si una persona solicita borrar sus datos personales, use el botón **Atender solicitud de supresión** indicando el motivo. Queda constancia auditable en la bitácora.
 
 ---
@@ -315,9 +322,9 @@ Toque su nombre/ícono de perfil arriba a la derecha para abrir **Mi Perfil y Aj
 La aplicación está diseñada especialmente para los cortes de señal de Paposo.
 
 ### Qué significan los colores del indicador de red (arriba)
-- **Verde — Al día:** hay internet y todo lo que usted anotó ya está guardado en el servidor.
-- **Amarillo — Pendientes:** anotó datos sin señal; están seguros en su celular y se enviarán solos apenas vuelva internet.
-- **Rojo — Sin red:** no hay conexión en este momento. **Siga trabajando con normalidad.**
+- **Verde (Al día / Sincronizado):** hay internet y todo lo que usted anotó ya está guardado en el servidor.
+- **Amarillo (Pendientes / Cambios pendientes de envío):** anotó datos sin señal: están seguros en su celular y se enviarán solos apenas vuelva internet.
+- **Rojo (Sin red / Sin red · Guardado local):** no hay conexión en este momento. **Siga trabajando con normalidad.**
 
 ### Qué SÍ puede hacer sin internet
 - Ver piezas, calendario, nóminas y consumos.
