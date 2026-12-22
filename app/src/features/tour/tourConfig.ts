@@ -162,10 +162,30 @@ export const pasosTourAdmin: PasoGuia[] = [
   {
     element: "#tour-chart-tacometro",
     popover: {
-      title: "Velocímetro de Ganancia del Mes",
+      title: "Semáforo de ganancia del mes",
       description:
-        "Te muestra cuánta ganancia real te está quedando este mes. Si la aguja está en verde, el negocio va bien; si entra a rojo, te avisa a tiempo que las compras subieron demasiado.",
-      side: "right",
+        "Te muestra cuánta ganancia real te está quedando este mes. Si está en verde, el negocio va bien. Si pasa a amarillo o rojo, te avisa a tiempo para ajustar compras o revisar tarifas.",
+      side: "bottom",
+      align: "center"
+    }
+  },
+  {
+    element: "#tour-tareas-hoy",
+    popover: {
+      title: "Qué hacer hoy",
+      description:
+        "Resume en un solo bloque los pendientes importantes del día para resolverlos en un toque.",
+      side: "bottom",
+      align: "center"
+    }
+  },
+  {
+    element: "#tour-chart-raciones",
+    popover: {
+      title: "Empresas y cobro por contrato completo",
+      description:
+        "Regla de cobro: se cobra el contrato completo por todas las personas pactadas, aunque algún día coman menos. Toca cualquier empresa para ver su detalle.",
+      side: "top",
       align: "center"
     }
   },
@@ -174,47 +194,28 @@ export const pasosTourAdmin: PasoGuia[] = [
     popover: {
       title: "Días cuadrados con empresas",
       description:
-        "Muestra qué parte de los días del mes ya están revisados y cuadrados con las empresas contratistas, listos para cobrar sin sorpresas.",
-      side: "bottom",
-      align: "center"
-    }
-  },
-  {
-    element: "#tour-kpi-atraso",
-    popover: {
-      title: "Días pendientes por cerrar",
-      description:
-        "Aviso temprano para revisar los días que faltan y enviar el cobro a las empresas antes de fin de mes.",
-      side: "bottom",
+        "Toca esta tarjeta para ver cuántos días tienen diferencias por justificar e ir directo a Conciliación.",
+      side: "top",
       align: "center"
     }
   },
   {
     element: "#tour-kpi-ocupacion",
     popover: {
-      title: "Camas ocupadas este mes",
+      title: "Piezas ocupadas hoy",
       description:
-        "Compara cuántas camas se ocuparon en el mes frente al total de camas disponibles en la pensión.",
-      side: "bottom",
-      align: "center"
-    }
-  },
-  {
-    element: "#tour-chart-raciones",
-    popover: {
-      title: "Comidas servidas vs. contrato",
-      description:
-        "Regla de cobro: se cobra el contrato completo por todas las personas pactadas, aunque algún día coman menos. Si falta alguien, solo anotas el motivo como respaldo sin descontar del cobro.",
+        "Muestra cuántas habitaciones están ocupadas frente al total disponible y te lleva directo al calendario.",
       side: "top",
       align: "center"
     }
   },
   {
     element: "#tour-card-tarifa-minima",
+    fallbackCentrado: true,
     popover: {
       title: "Tarifa mínima sugerida",
       description:
-        "Calcula cuánto te cuesta cada persona al día (pieza, comidas y el costo promedio de tus compras) para que nunca cobres por debajo de tus costos al cerrar un contrato.",
+        "En Ver detalle puedes consultar cuánto te cuesta cada persona al día (pieza, comidas y el costo promedio de tus compras) para nunca cobrar por debajo de tus costos.",
       side: "top",
       align: "center"
     }

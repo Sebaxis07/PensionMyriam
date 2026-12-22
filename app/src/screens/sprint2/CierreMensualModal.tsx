@@ -365,7 +365,7 @@ export function CierreMensualModal({
                 const haySinCalcular = diasSinCalcular.length > 0;
                 const listaMostrar = haySinCalcular ? diasSinCalcular : diasPorExplicar;
                 return (
-                  /* Aviso informativo de días sin calcular o con diferencias — NO bloquea PDF, Excel ni cierre */
+                  /* HU-18: bloqueo del cierre mensual cuando faltan días por conciliar o justificar */
                   <div className="rounded-3xl border border-amber-300 bg-amber-50 p-5 space-y-4">
                     <div className="space-y-1">
                       <p className="font-display text-lg font-black text-amber-950">
@@ -375,12 +375,12 @@ export function CierreMensualModal({
                             } por calcular`
                           : `Hay ${diasPorExplicar.length} ${
                               diasPorExplicar.length === 1 ? "día" : "días"
-                            } con diferencias sin explicar (opcional)`}
+                            } con diferencias sin explicar`}
                       </p>
                       <p className="text-sm text-amber-900 leading-snug">
                         {haySinCalcular
-                          ? "Toca el botón para contar esos días ahora mismo (funciona sin internet). El monto del contrato no cambia y igual puedes bajar el PDF/Excel o cerrar el mes abajo."
-                          : "Todos los días ya fueron revisados, pero faltaron comidas respecto al contrato. Explicar el motivo es opcional: el monto del contrato se cobra completo igual y ya puedes bajar el PDF/Excel o cerrar el mes abajo."}
+                          ? "Para descargar la pre-factura, el Excel o cerrar el mes, primero calcula los días pendientes abajo (funciona sin internet). El monto del contrato no cambia."
+                          : "Para descargar la pre-factura, el Excel o cerrar el mes, primero justifica las diferencias pendientes en Revisión. El monto del contrato se cobra completo igual."}
                       </p>
                     </div>
 
@@ -538,8 +538,8 @@ export function CierreMensualModal({
                       "Se descargó la cuenta en PDF. Revísala en tus descargas."
                     )
                   }
-                  disabled={descargandoPdf}
-                  className="w-full min-h-14 flex items-center justify-center gap-2 rounded-2xl bg-brand-terracotta-deep px-5 py-3.5 text-base font-black text-white shadow-brand active:scale-[0.99] disabled:opacity-50"
+                  disabled={descargandoPdf || !cierre.estaCerrable}
+                  className="w-full min-h-14 flex items-center justify-center gap-2 rounded-2xl bg-brand-terracotta-deep px-5 py-3.5 text-base font-black text-white shadow-brand active:scale-[0.99] disabled:opacity-45 disabled:cursor-not-allowed"
                 >
                   <IconFileText className="h-5 w-5" />
                   <span>{descargandoPdf ? "Preparando PDF…" : "Descargar cuenta en PDF"}</span>
@@ -553,14 +553,19 @@ export function CierreMensualModal({
                       "Se descargó el Excel para la contadora."
                     )
                   }
-                  disabled={descargandoExcel}
-                  className="w-full min-h-14 flex items-center justify-center gap-2 rounded-2xl bg-emerald-700 px-5 py-3.5 text-base font-black text-white shadow-sm active:scale-[0.99] disabled:opacity-50"
+                  disabled={descargandoExcel || !cierre.estaCerrable}
+                  className="w-full min-h-14 flex items-center justify-center gap-2 rounded-2xl bg-emerald-700 px-5 py-3.5 text-base font-black text-white shadow-sm active:scale-[0.99] disabled:opacity-45 disabled:cursor-not-allowed"
                 >
                   <IconClipboardCheck className="h-5 w-5" />
                   <span>
                     {descargandoExcel ? "Preparando Excel…" : "Descargar Excel para contadora"}
                   </span>
                 </button>
+                {!cierre.estaCerrable && (
+                  <p className="text-xs font-bold text-amber-900 px-1 leading-snug">
+                    La pre-factura en PDF y el Excel se habilitan al resolver los días pendientes.
+                  </p>
+                )}
               </div>
 
               {/* Paso 2: Marcar mes como cerrado */}
@@ -581,11 +586,16 @@ export function CierreMensualModal({
                       <button
                         type="button"
                         onClick={() => setConfirmarCierre(true)}
-                        disabled={registrandoCierre}
-                        className="w-full min-h-12 rounded-2xl border-2 border-brand-ink bg-brand-ink px-4 py-3 text-sm sm:text-base font-black text-white active:scale-[0.99]"
+                        disabled={registrandoCierre || !cierre.estaCerrable}
+                        className="w-full min-h-12 rounded-2xl border-2 border-brand-ink bg-brand-ink px-4 py-3 text-sm sm:text-base font-black text-white active:scale-[0.99] disabled:opacity-45 disabled:cursor-not-allowed"
                       >
                         Cerrar cobro de {periodoTexto}
                       </button>
+                      {!cierre.estaCerrable && (
+                        <p className="text-xs font-bold text-amber-900 leading-snug">
+                          Cierre bloqueado: primero revisa o justifica los días pendientes indicados arriba.
+                        </p>
+                      )}
                       <p className="text-xs text-brand-muted leading-snug">
                         Los montos y consumos quedan guardados siempre. Los nombres de trabajadores
                         se borran solos {config.diasGraciaAnonimizacion} días después de terminar el

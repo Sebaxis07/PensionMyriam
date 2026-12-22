@@ -183,4 +183,41 @@ describe("construirDocDefinicionPreFactura (HU-19)", () => {
     expect(contentStr).toContain("TOTAL GENERAL A FACTURAR (IVA INCLUIDO)");
     expect(contentStr).toContain("$11.900.000");
   });
+
+  it("en la tabla de auditoría indica explícitamente si la diferencia fue de más (+) o de menos (-)", () => {
+    const docDef = construirDocDefinicionPreFactura({
+      razonSocialEmpresa: "Constructora Atacama Norte SpA",
+      rutEmpresa: "76.543.210-K",
+      periodoMes: "Diciembre 2026",
+      folioContrato: "C-AUD",
+      cierre: cierreBase({
+        justificacionesMes: [
+          {
+            fecha: "2026-12-09",
+            tipo: "almuerzo",
+            diferencia: 2,
+            diferenciaConSigno: -2,
+            cantidadEsperada: 16,
+            cantidadServida: 14,
+            motivo: "almuerzo_mina",
+            supervisor_nombre: "Carlos Soto"
+          },
+          {
+            fecha: "2026-12-10",
+            tipo: "cena",
+            diferencia: 2,
+            diferenciaConSigno: 2,
+            cantidadEsperada: 16,
+            cantidadServida: 18,
+            motivo: "turno_extra",
+            supervisor_nombre: "Roberto Morales"
+          }
+        ]
+      })
+    });
+
+    const contentStr = JSON.stringify(docDef.content);
+    expect(contentStr).toContain("-2 de menos (14/16)");
+    expect(contentStr).toContain("+2 de más (18/16)");
+  });
 });

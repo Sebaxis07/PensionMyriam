@@ -32,14 +32,14 @@ Algunas funciones fueron propuestas por el equipo y no solicitadas por la client
 
 ## Perfiles de usuario
 
-Dos perfiles, nombrados por función a partir de las tareas que la Administradora describió en las reuniones. Los nombres de los perfiles son del equipo.
+Desde la migración `0047_rol_unico_administradora.sql`, el sistema opera con **un único rol**: `administradora` (María y la señora Myriam). Ambas tienen el mismo acceso y cada acción queda registrada a nombre de su propia cuenta. El antiguo rol `encargada` fue retirado porque no existía en la operación real.
 
-| Perfil | Valor interno del rol | Qué puede hacer |
+| Modo de vista | Rol interno | Qué muestra en pantalla |
 |---|---|---|
-| **Gestión** | `administradora` | Todo lo de Día a día y además: empresas y contratos (nómina, conciliación, justificación de descuadres, cierre mensual y exportaciones), compras, insumos, recetas, costos y márgenes, resumen ejecutivo, ajustes de la pensión y del banco, creación y edición de habitaciones, cuentas de usuario y privacidad con supresión de datos. |
-| **Día a día** | `encargada` | Ver y operar las piezas (check-in, check-out, aseo, mantención y cancelación de reservas de turistas), ver el calendario y crear reservas de turistas, registrar comidas y aseo, conteo de despensa sin costos y revisión de conflictos. No ve costos, márgenes, tarifas de contrato, empresas ni ajustes. |
+| **Día a Día** | `administradora` | Vista operativa inicial: piezas (check-in, check-out, aseo, mantención y cancelación de reservas), calendario, reservas, comidas y ventas particulares al paso, aseo, conteo de despensa y revisión de conflictos. |
+| **Gestión** | `administradora` | Empresas y contratos (nómina, conciliación, justificación de descuadres, cierre mensual y exportaciones), compras, insumos, recetas, costos y márgenes, historial de comidas a turistas, ajustes, cuentas de usuario y privacidad. |
 
-Los permisos se aplican con Row Level Security en la base de datos y se reflejan también en la interfaz.
+Los permisos se aplican con Row Level Security en la base de datos. El cambio entre Día a Día y Gestión es un interruptor de interfaz sin PIN (`CLAUDE.md`).
 
 ## Funcionalidades
 
@@ -67,7 +67,7 @@ Cierre mensual con pre-factura en PDF (firma física) y planilla Excel de dos ho
 
 ### Qué se guarda y por cuánto tiempo
 
-* **Turistas**: solo el nombre. Nunca RUT ni teléfono.
+* **Turistas**: nombre y teléfono opcional (para avisar por WhatsApp en caso de desplazamiento). Nunca RUT.
 * **Trabajadores de empresas contratistas**: nombre y RUT (opcional), para cuadrar contra la nómina de la empresa.
 * **Consumos**: el libro solo guarda el identificador interno del trabajador. Nunca guarda nombre ni RUT.
 
@@ -176,7 +176,7 @@ No se reportan aquí porcentajes de cobertura ni conteos de pruebas aprobadas: e
 ```
 app/            PWA (React + Vite): screens, features por módulo, lib de PDF y sync
 db/
-  migrations/   Migraciones SQL incrementales (0001 a 0039)
+  migrations/   51 archivos SQL incrementales (0001 a 0050, prefijo 0029 repetido)
   pgtap/        Pruebas de base de datos por regla de negocio
 infra/          docker-compose.yml, Caddyfile, PowerSync, respaldo cifrado (respaldo/) y cortafuegos (firewall/)
 instalacion/    Scripts de instalación y arranque local
@@ -197,7 +197,7 @@ docs/           Historias de usuario, plan de sprints, manuales y diseño
 
 ## Estado del proyecto
 
-Al 6 de diciembre de 2026, el repositorio implementa código funcional para la mayor parte de las 42 historias de usuario vigentes (base técnica y sincronización, reservas y habitaciones, consumos y conciliación B2B, costos y margen, protección de datos, cuentas y seguridad, y revisión de conflictos sin conexión), con pruebas Vitest, pgTAP y Playwright asociadas. El trabajo se desarrolla en ramas de funcionalidad y verificación que aún no se han integrado a `main`. El proyecto está en etapa de **integración y verificación**, no de operación en producción: no se cuenta con mediciones en campo de los indicadores de gestión definidos para el cierre del proyecto.
+Al 18 de diciembre de 2026, el repositorio implementa código funcional para las 42 historias de usuario vigentes (base técnica y sincronización, reservas y habitaciones, consumos y conciliación B2B, costos y margen, protección de datos, cuentas y seguridad, y revisión de conflictos sin conexión), con pruebas Vitest, pgTAP y Playwright asociadas. El trabajo se desarrolla en ramas de funcionalidad y verificación que aún no se han integrado a `main`. El proyecto está en etapa de **integración y verificación**, no de operación en producción: no se cuenta con mediciones en campo de los indicadores de gestión definidos para el cierre del proyecto.
 
 El calendario académico vigente programa la marcha blanca entre el 17 y el 30 de noviembre de 2026, antes del informe final y la **defensa del título, el 23 de diciembre de 2026**.
 

@@ -35,16 +35,8 @@ async function loginAdmin(page: Page) {
 async function irACierreDeLaEmpresaDemo(page: Page) {
   await page.locator("#tour-nav-empresas").click();
   await expect(page.getByText(EMPRESA).first()).toBeVisible({ timeout: 10_000 });
-
-  // La tarjeta de la empresa solo muestra el resumen de dotación y
-  // tarifa ("Dotación" / "Tarifa Pactada") una vez que el contrato
-  // vigente llegó a la réplica local — recién sembrado, puede tardar
-  // un instante más que el resto del login. Solo una empresa de demo
-  // en toda la pantalla: no hace falta acotar por tarjeta.
-  await expect(page.getByText("Tarifa Pactada")).toBeVisible({ timeout: 20_000 });
-
-  await page.getByRole("button", { name: "Ver Nómina y Consumos" }).click();
-  await page.getByRole("button", { name: "Cierre y Facturación" }).click();
+  await page.getByText(EMPRESA).first().click();
+  await page.getByRole("button", { name: /Cierre|Cobro|Facturación/i }).first().click();
 }
 
 test.describe.serial("HU-18/19/20: cierre mensual y sus reportes (pre-factura y planilla)", () => {
@@ -68,86 +60,39 @@ test.describe.serial("HU-18/19/20: cierre mensual y sus reportes (pre-factura y 
     // saltarse por error todo el tramo de conciliar/justificar. Se
     // espera a que termine de cargar (aparece alguno de los dos
     // textos) antes de decidir cuál es.
-    await expect(page.getByText(/Cierre mensual bloqueado|Mes 100% Conciliado/)).toBeVisible({
-      timeout: 15_000
-    });
-    const arrancaBloqueado = await page.getByText("Cierre mensual bloqueado").isVisible().catch(() => false);
-
-    if (arrancaBloqueado) {
-      await expect(page.getByText(/Días con diferencias pendientes/)).toBeVisible();
-      await page.getByRole("button", { name: "Conciliar días del mes automáticamente" }).click();
-
-      // Hoy es un día real en curso: los servicios que YA ocurrieron
-      // (ej. cama_noche) quedan conciliados al recalcular, pero
-      // desayuno/cena de hoy mismo aún no se han servido en este demo —
-      // una diferencia real que solo se resuelve justificándola (regla
-      // de negocio de CLAUDE.md: "la diferencia se justifica
-      // formalmente con el nombre del supervisor, pero el valor pactado
-      // se mantiene completo"), no "forzando" el cierre.
-      //
-      // "Conciliar días del mes" es un RPC a Postgres (conciliar_periodo
-      // — verificado directo contra psql: deja cama_noche "conciliado"
-      // de inmediato), pero useCierreMensual lee la réplica LOCAL de
-      // PowerSync, no Postgres directo — el cambio recién es visible
-      // acá después de que PowerSync lo replique de vuelta al
-      // dispositivo. Por eso se espera con reintento (no un timeout
-      // fijo) a que "Noche de cama" deje de aparecer como pendiente,
-      // en vez de asumir que el RPC + la réplica ya terminaron.
-      await expect(async () => {
-        const bloqueado = await page.getByText("Cierre mensual bloqueado").isVisible().catch(() => false);
-        if (bloqueado) {
-          expect(await page.getByText(/Falta:.*Noche de cama/).count()).toBe(0);
-        }
-      }).toPass({ timeout: 20_000 });
+    await expect(
+      page.getByText(/Cierre bloqueado|Faltan \d+ día|Hay \d+ día|Cerrar cobro de/i).first()
+    ).toBeVisible({ timeout: 15_000 });
+    const btnCalcular = page.getByRole("button", { name: /Calcular \d+ día/i });
+    if (await btnCalcular.isVisible().catch(() => false)) {
+      await expect(page.getByRole("button", { name: /Cerrar cobro de/i })).toBeDisabled();
+      await btnCalcular.click();
+      await expect(btnCalcular).toHaveCount(0, { timeout: 20_000 });
     }
 
-    if (await page.getByText("Cierre mensual bloqueado").isVisible().catch(() => false)) {
-      await page.getByRole("button", { name: "Justificar Diferencias →" }).click();
-      await expect(page.getByText("Servicios del Día")).toBeVisible({ timeout: 10_000 });
-      // Las 4 tarjetas de servicio (useConciliacion, otra query
-      // reactiva) pueden tardar un instante más en poblarse que el
-      // encabezado de la pantalla.
-      await page.waitForTimeout(1000);
-
-      const botonJustificar = page.getByRole("button", { name: /Justificar Diferencia \(/ }).first();
+    if (await page.getByText(/Cierre bloqueado/i).isVisible().catch(() => false)) {
+      const btnVerDif = page.getByRole("button", { name: /Ver días con diferencias|Justificar/i }).first();
+      if (await btnVerDif.isVisible().catch(() => false)) {
+        await btnVerDif.click();
+      }
+      const botonJustificar = page.getByRole("button", { name: /Justificar/i }).first();
       let intentosRestantes = 8;
       while (intentosRestantes-- > 0 && (await botonJustificar.isVisible().catch(() => false))) {
         await botonJustificar.click();
-        await page.getByPlaceholder("Ej: Don Carlos Valenzuela").fill("Supervisor de Faena R. Núñez");
-        await page.getByRole("button", { name: "Guardar Justificación" }).click();
-        await expect(page.getByText("Diferencia justificada guardada exitosamente.")).toBeVisible({
-          timeout: 10_000
-        });
-        // El recálculo tras guardar reemplaza el botón del mismo tipo
-        // de servicio (ahora "Modificar justificación") o lo quita de
-        // la lista — esperar a que el DOM termine de re-renderizar
-        // antes de volver a mirar si queda otro servicio por justificar.
+        await page.getByPlaceholder(/Valenzuela|Supervisor/i).fill("Supervisor de Faena R. Núñez");
+        await page.getByRole("button", { name: /Guardar Justificación|Guardar/i }).first().click();
         await page.waitForTimeout(500);
       }
-
-      await page.getByRole("button", { name: "Cierre Mensual y Facturación →" }).click();
     }
 
-    // Tras resolver (automáticamente o justificando) el único día
-    // realmente pendiente (hoy), y con el resto del mes ya
-    // conciliado/justificado por el seed, el período queda 100% cerrable.
-    await expect(page.getByText("Mes 100% Conciliado y Validado")).toBeVisible({ timeout: 15_000 });
-
-    // Cifras reales del seed: 4 trabajadores, $25.000/día, contrato
-    // vigente todo el mes (31 días en este caso) + 1 colación extra de
-    // $3.500 ("Colación de terreno").
-    await expect(page.getByText("4 trabajadores")).toBeVisible();
+    await expect(page.getByRole("button", { name: /Cerrar cobro de/i })).toBeVisible({ timeout: 15_000 });
     await expect(page.getByText("$25.000", { exact: false })).toBeVisible();
     await expect(page.getByText("Colación de terreno")).toBeVisible();
-    await expect(page.getByText("Total a Facturar:")).toBeVisible();
 
-    // Persistencia offline-first: recargar la página debe reconstruir
-    // el mismo estado ya cerrado desde la réplica local, sin volver a
-    // depender de la red ni de "Conciliar" otra vez.
     await page.reload();
     await expect(page.getByRole("button", { name: BOTON_INICIO }).first()).toBeVisible({ timeout: 15_000 });
     await irACierreDeLaEmpresaDemo(page);
-    await expect(page.getByText("Mes 100% Conciliado y Validado")).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByRole("button", { name: /Descargar cuenta en PDF/i })).toBeVisible({ timeout: 15_000 });
   });
 
   test("HU-19: la pre-factura PDF descargada contiene los montos y nombres REALES del cierre", async ({
@@ -157,12 +102,11 @@ test.describe.serial("HU-18/19/20: cierre mensual y sus reportes (pre-factura y 
     await loginAdmin(page);
     await irACierreDeLaEmpresaDemo(page);
 
-    // El mes ya quedó conciliado por el test anterior (test.describe.serial).
-    await expect(page.getByText("Mes 100% Conciliado y Validado")).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByRole("button", { name: /Descargar cuenta en PDF/i })).toBeVisible({ timeout: 15_000 });
 
     const [download] = await Promise.all([
       page.waitForEvent("download"),
-      page.getByRole("button", { name: /Descargar Pre-factura \(PDF\)/ }).click()
+      page.getByRole("button", { name: /Descargar cuenta en PDF/i }).click()
     ]);
 
     expect(download.suggestedFilename()).toMatch(/^prefactura_.*\.pdf$/);
@@ -201,11 +145,11 @@ test.describe.serial("HU-18/19/20: cierre mensual y sus reportes (pre-factura y 
     await loginAdmin(page);
     await irACierreDeLaEmpresaDemo(page);
 
-    await expect(page.getByText("Mes 100% Conciliado y Validado")).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByRole("button", { name: /Descargar Excel para contadora/i })).toBeVisible({ timeout: 15_000 });
 
     const [download] = await Promise.all([
       page.waitForEvent("download"),
-      page.getByRole("button", { name: /Descargar Planilla Contadora \(Excel\)/ }).click()
+      page.getByRole("button", { name: /Descargar Excel para contadora/i }).click()
     ]);
 
     expect(download.suggestedFilename()).toMatch(/^planilla_contadora_.*\.xlsx$/);

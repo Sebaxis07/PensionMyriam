@@ -66,7 +66,7 @@ test("HU-14: consumo masivo offline — recarga, reconecta, sin duplicados en Po
   // Seleccionar la cuadrilla completa pendiente de un toque y guardar
   // en lote desde la barra fija inferior — el flujo real de HU-14.
   await page.getByRole("button", { name: /Seleccionar a los 4 que faltan/ }).click();
-  await page.getByRole("button", { name: /Guardar 4 personas/ }).click();
+  await page.getByRole("button", { name: /Marcar 4 seleccionados/ }).click();
 
   // Debe verse guardado al instante, offline (optimista, local).
   await expect(page.getByText("¡Todos listos!")).toBeVisible({ timeout: 5_000 });

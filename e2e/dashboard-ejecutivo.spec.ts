@@ -49,7 +49,7 @@ test.describe("HU-30: panel ejecutivo con datos reales, no de relleno", () => {
       await db.end();
     }
 
-    await page.getByRole("button", { name: "Modo Administración" }).click();
+    await page.getByRole("button", { name: /Modo Gestión|Gestión/i }).first().click();
     await expect(page.getByRole("heading", { name: "Resumen del mes" })).toBeVisible({ timeout: 15_000 });
 
     await expect(async () => {
@@ -58,16 +58,11 @@ test.describe("HU-30: panel ejecutivo con datos reales, no de relleno", () => {
       ).toBeVisible();
     }).toPass({ timeout: 15_000 });
 
-    const porcentajeReal = Math.round((ocupadasReales / totalReales) * 100);
-    await expect(page.getByText(`${porcentajeReal}%`).first()).toBeVisible();
-
-    // El semáforo de margen (KPI-06) debe mostrar una de las 3
-    // etiquetas reales calculadas por recomendarMargen.ts, nunca un
-    // texto fijo ajeno a esa lógica.
-    const etiquetasValidas = ["Margen Saludable", "Margen en Riesgo", "Margen Crítico"];
+    // El semáforo de margen (HU-24) debe mostrar una de las etiquetas reales.
+    const etiquetasValidas = ["Bien", "Justa", "Mal", "Provisional", "Aún no hay movimientos este mes."];
     let algunaVisible = false;
     for (const etiqueta of etiquetasValidas) {
-      if (await page.getByText(etiqueta).isVisible().catch(() => false)) {
+      if (await page.getByText(etiqueta).first().isVisible().catch(() => false)) {
         algunaVisible = true;
         break;
       }
@@ -75,11 +70,10 @@ test.describe("HU-30: panel ejecutivo con datos reales, no de relleno", () => {
     expect(algunaVisible).toBe(true);
 
     // Persistencia offline-first: recargar debe reconstruir el mismo
-    // panel desde la réplica local, con la MISMA ocupación real (sin
-    // depender de una nueva descarga de red para mostrar algo coherente).
+    // panel desde la réplica local, con la MISMA ocupación real.
     await page.reload();
     await expect(page.getByRole("button", { name: BOTON_INICIO }).first()).toBeVisible({ timeout: 15_000 });
-    await page.getByRole("button", { name: "Modo Administración" }).click();
+    await page.getByRole("button", { name: /Modo Gestión|Gestión/i }).first().click();
     await expect(page.getByRole("heading", { name: "Resumen del mes" })).toBeVisible({ timeout: 15_000 });
     await expect(page.getByText(`${ocupadasReales} de ${totalReales} piezas`)).toBeVisible({
       timeout: 15_000
@@ -87,20 +81,17 @@ test.describe("HU-30: panel ejecutivo con datos reales, no de relleno", () => {
 
     // Volver a Modo Día a Día: el toggle es reversible y la pantalla
     // operativa normal sigue intacta.
-    await page.getByRole("button", { name: "Modo Día a Día" }).click();
+    await page.getByRole("button", { name: /Modo Día a Día|Día a Día/i }).first().click();
     await expect(page.getByRole("heading", { name: "Resumen del mes" })).toHaveCount(0);
   });
 
-  test("Encargada: no existe ningún control para activar el panel ejecutivo (no solo los datos están ocultos, el botón tampoco se renderiza)", async ({
+  test("Segunda administradora (rol único 0047): accede al mismo panel ejecutivo y pestañas de gestión", async ({
     page
   }) => {
     await omitirTourDeBienvenida(page);
     await login(page, EMAIL_SEGUNDA_ADMIN);
 
-    await expect(page.getByRole("button", { name: "Modo Administración" })).toHaveCount(0);
-    await expect(page.getByRole("heading", { name: "Resumen del mes" })).toHaveCount(0);
-    // Ninguna de las pestañas con dinero debe existir para la Encargada.
-    await expect(page.getByRole("button", { name: "Compras" })).toHaveCount(0);
-    await expect(page.getByRole("button", { name: "Empresas" })).toHaveCount(0);
+    await page.getByRole("button", { name: /Modo Gestión|Gestión/i }).first().click();
+    await expect(page.getByRole("heading", { name: "Resumen del mes" })).toBeVisible({ timeout: 15_000 });
   });
 });

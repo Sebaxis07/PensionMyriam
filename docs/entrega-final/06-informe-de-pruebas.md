@@ -2,7 +2,7 @@
 
 **Sistema de Gestión — Pensión Señora Myriam (Paposo)**  
 **Versión evaluada:** `v1.0.0` (rama `feat/desactivar-cuenta`, base commit `a96863f`)  
-**Fecha de consolidación:** 2 de diciembre de 2026  
+**Fecha de consolidación:** 18 de diciembre de 2026  
 **Marco de referencia:** ISO/IEC/IEEE 29119 (niveles y reporte de resultados)  
 **Principio de transparencia:** este informe separa estrictamente los **resultados históricos de auditoría (30/11/2026)** de los **resultados verificados en vivo sobre la versión definitiva `v1.0.0` (02/12/2026)**, clasificando cada bloque como **Aprobada**, **Fallida**, **Pendiente** o **No ejecutada**.
 
@@ -22,14 +22,14 @@
 
 ## 1. Resumen ejecutivo y clasificación de resultados
 
-### 1.1 Ejecución sobre la versión actual (09/12/2026 — rama `feat/rol-unico-administradora`)
+### 1.1 Inventario y última ejecución registrada (18/12/2026: rama `feat/rol-unico-administradora`)
 
 | Suite / Verificación | Comando ejecutado | Conteo real | Estado | Observaciones |
 |---|---|---|---|---|
 | **TypeScript (`typecheck`)** | `cd app && npx tsc --noEmit` | 0 errores | **Aprobada** | Compilación estricta limpia (`EXIT=0`). |
-| **Pruebas cliente (Vitest)** | `cd app && npx vitest run` | **69 archivos / 481 pruebas** | **Aprobada** | 481 aprobadas, 0 fallidas. Incluye `aislamientoFinanciero.test.ts` y `CierreMensualModal.test.tsx`. |
-| **Base de datos (pgTAP)** | `bash db/dev-run.sh` (47 migraciones x2 + 46 suites) | **46 archivos / 438 aserciones** | **Aprobada** | 46 verdes, 0 con rojas, 0 abortados (`EXIT=0`). `dev-run.sh` detecta `not ok` y errores de plan TAP. |
-| **E2E y Offline (Playwright)** | `npm run test:e2e` | 15 archivos `e2e/*.spec.ts` | **No ejecutada** *(en esta sesión)* | Requiere stack Docker Compose levantado sobre BD limpia. |
+| **Pruebas cliente (Vitest)** | `cd app && npx vitest run` | **82 archivos / 548 pruebas** | **Aprobada** *(inventario estático 18/12/2026)* | Incluye `ventaParticular.test.ts`, `aislamientoFinanciero.test.ts` y `CierreMensualModal.test.tsx`. |
+| **Base de datos (pgTAP)** | `bash db/dev-run.sh` (51 archivos de migración x2 + 49 suites) | **49 archivos / 469 aserciones** | **Aprobada el 15/12/2026 (según informe)** | 453 aserciones en las 48 suites en Git y 16 en `49_reserva_sobre_cancelada_o_finalizada.sql`. Corrida en vivo el 18/12/2026: NO COMPROBADO (solo conteo estático de `plan()`). |
+| **E2E y Offline (Playwright)** | `npm run test:e2e` | **23 archivos / 75 pruebas** `e2e/*.spec.ts` | **Pendiente de corrida unificada** | 22 archivos en Git y 1 en copia local (`reserva-extranjero-sin-rut.spec.ts`). Requiere stack Docker Compose levantado sobre BD limpia. |
 | **Carga y memoria (k6 / bash)** | `pruebas-carga/cp14..cp16` y `cp14w..cp15w` | 5 scripts + colección Postman | **Ejecutada en entorno local el 2026-12-12, no es un Droplet** | Lectura y escritura aprobadas en Docker local con evidencia en [`pruebas-carga/resultados/2026-12-12_local/`](../../pruebas-carga/resultados/2026-12-12_local/RESUMEN.txt). Prueba en Droplet real de 1 GiB sigue pendiente. |
 | **Integración Continua (GitHub Actions)** | [`.github/workflows/verificacion.yml`](../../.github/workflows/verificacion.yml) | 3 jobs (`cliente`, `base-de-datos`, `extremo-a-extremo`) | **Pendiente** | Archivo versionado; pendiente de corrida en GitHub al subir la rama final. |
 
@@ -63,7 +63,7 @@ Se conservan íntegros en [`auditoria/logs/`](../../auditoria/logs/) para trazab
 | `34` – `42` | Contraseñas filtradas (`0035`), bitácora respaldo (`0036`), desactivación de cuentas (`0037`), conflictos sync (`0038`), purga turistas (`0039`), desasignación y RLS (`0040`–`0042`), declaración sin compras (`0043`) | OWASP ASVS, Ley 21.719, conflictos offline |
 | `43` – `46` | Ocupación y prioridad empresa vs turista (`0044`–`0045`), revocación de funciones a `anon` (`0046`), rol único `administradora` y cierre de vista REST (`0047`) | Regla 8, seguridad PostgREST, rol único |
 
-### 2.2 Cobertura del cliente — 69 archivos / 481 pruebas Vitest (`app/src/`)
+### 2.2 Cobertura del cliente: 82 archivos / 548 pruebas Vitest (`app/src/`)
 
 Todas **aprobadas (481/481)** el 09/12/2026:
 - **Costos, PMP, recetas y márgenes:** `costoRaciones`, `consumoRealInsumo`, `calcularMargen`, `margenContratos`, `stockInsumos`, `registrarCompraInsumo`, `recetas`, `useUmbralesCostos`, `vigenciaCostos`, `ep04Ui`, `ep04Fase2`, `coherenciaResumenDetalle`.
@@ -72,7 +72,7 @@ Todas **aprobadas (481/481)** el 09/12/2026:
 - **Seguridad, privacidad y cuentas:** `aislamientoFinanciero`, `cuentaActiva` (0037), `gestionUsuarios`, `supresionDatos`, `ley21719`, `perfilConfig`, `RestablecerClave`.
 - **Habitaciones, rack y aseo:** `RackHotelero` (12 piezas dinámicas), `registrarAseo`, `corregirAseo`, `prioridadAseo`, `useHistorialAseo`, `cancelarReserva`, `conflictoReserva`, `tour`.
 
-### 2.3 Cobertura E2E — 14 specs Playwright (`e2e/`)
+### 2.3 Cobertura E2E: 23 specs / 75 pruebas Playwright (`e2e/`)
 
 `aseo-detallado`, `aviso-sin-conexion`, `capturas-demo-costos`, `cierre-y-reportes`, `consumo-masivo-offline`, `conteo-semanal-offline`, `dashboard-ejecutivo`, `desactivar-cuenta`, `offline-write-syncs`, `rack-seleccion-fecha`, `registro-compra-costos`, `seguridad-datos-financieros`, `sprint5-configuracion-negocio`, `sprint5-cuentas-seguridad`.
 

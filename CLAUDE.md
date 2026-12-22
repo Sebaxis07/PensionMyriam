@@ -1,7 +1,7 @@
 # Sistema de Gestión – Pensión Señora Myriam (Paposo)
 
-Proyecto de Título TIHI84 (Ingeniería en Informática). Cierre y defensa: 12/12/2026.
-Equipo: Sebastián Vásquez (líder), Paolo Grassi, Benjamín Flores. Metodología: Scrum, sprints con Sprint Review alineados a las reuniones con la clienta.
+Proyecto de Título TIHI84 (Ingeniería en Informática). Cierre y defensa: 23/12/2026.
+Equipo: Sebastián Vásquez (líder), Paolo Grassi, Benjamín Flores. Metodología: Kanban desde el 27 de octubre de 2026, con ISO/IEC 29110 como referencia de proceso y priorización MoSCoW (las reuniones con la clienta siguen siendo las revisiones). Etapa anterior (hasta el 26 de octubre de 2026): Sprints 1 a 6 (de 3, 3, 2, 2, 1 y 2 semanas).
 Idioma: código y nombres de tablas en español (como el modelo de datos); commits y comentarios en español.
 
 ## Contexto de negocio
@@ -18,7 +18,7 @@ Backend (autoalojado con Docker Compose): PostgreSQL (imagen Supabase, pg_cron),
 Cliente de API/auth: supabase-js.
 Infra: DigitalOcean Droplet 1 vCPU / 1 GiB (+2 GB swap), Ubuntu 24.04, respaldo diario cifrado con rclone + age. Cuidar el consumo de memoria.
 Pruebas: Vitest (cliente), pgTAP (BD), Playwright (E2E, incluye emulación offline), k6 (carga), Lighthouse (PWA).
-CI: GitHub Actions. Ramas por Sprint, PRs.
+CI: GitHub Actions. Ramas por tarea o funcionalidad con PRs hacia `main` (prefijos observados en Git: `feat/`, `feature/`, `fix/`, `design/`, `docs/`, `verify/`, `cierre/`, `integration/` y `codex/`).
 
 ## Reglas de negocio (validadas con la Administradora en la reunión 2)
 - SIN abono ni garantía de reserva. Si cancelan, no se cobra nada. No integrar pasarelas de pago (RNF-05). Pago por transferencia o efectivo.
@@ -45,7 +45,7 @@ RLS en todas las tablas según rol. Todo corte de "día" (ledger, conciliación)
 `habitacion`/`cama` nunca asumen una cantidad fija (ni en el esquema ni en triggers): la UI no debe mostrar números de habitaciones hardcodeados — ver `docs/auditoria/mejoras-operativas.md` para la evidencia real (9 dobles + 3 individuales) vs. los "8" que quedaban en copys antiguos.
 
 ## Alcance funcional
-42 historias de usuario (HU-01 a HU-42, 10 épicas EP-01 a EP-10, priorización MoSCoW, RNF-01 a RNF-06). Fuente oficial vigente: `docs/historia_v2/historias_usuario.csv` (el archivo `docs/Historia_de_usuarios_v2.md` conserva solo las 30 iniciales). Esquema vigente: 50 migraciones (`db/migrations/0001_init.sql` a `0050_quitar_referencia_venta_particular.sql`) y 48 archivos pgTAP (`db/pgtap/`), 453 aserciones en verde al 12/12/2026.
+42 historias de usuario (HU-01 a HU-42, 10 épicas EP-01 a EP-10, priorización MoSCoW, RNF-01 a RNF-06). Fuente oficial vigente: `docs/historia_v2/historias_usuario.csv` (el archivo `docs/Historia_de_usuarios_v2.md` conserva solo las 30 iniciales). Esquema vigente: 51 archivos de migración (`db/migrations/0001_init.sql` a `0050_quitar_referencia_venta_particular.sql`, con prefijo `0029` compartido) y 49 archivos pgTAP (`db/pgtap/`, 469 aserciones según el informe del 15/12/2026, ejecución en vivo el 18/12/2026 NO COMPROBADA).
 Cronograma por Sprint vigente en `docs/plan-sprints.md`.
 
 ## Cómo trabajar

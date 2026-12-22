@@ -13,6 +13,8 @@ import { BotonSinComprasSemana } from "./BotonSinComprasSemana";
 import { RegistrarCompraModal } from "./RegistrarCompraModal";
 import { ConfigurarConteoModal } from "./ConfigurarConteoModal";
 import { ConfigUmbralesCostosModal } from "./ConfigUmbralesCostosModal";
+import { ModalPlanAccionKpi, type TipoKpiAccion } from "./ModalPlanAccionKpi";
+import { generarRecomendacionMargen } from "../../features/costos/recomendarMargen";
 import {
   IconAlertTriangle,
   IconBed,
@@ -114,6 +116,7 @@ export function DashboardAdmin({
   const [enfocarRendimientoCompra, setEnfocarRendimientoCompra] = useState(false);
   const [mostrarConfigConteo, setMostrarConfigConteo] = useState(false);
   const [mostrarConfigUmbrales, setMostrarConfigUmbrales] = useState(false);
+  const [kpiModalAbierto, setKpiModalAbierto] = useState<TipoKpiAccion | null>(null);
 
   function abrirModalCompra(enfocarRendimiento = false) {
     setEnfocarRendimientoCompra(enfocarRendimiento);
@@ -330,7 +333,7 @@ export function DashboardAdmin({
       </div>
 
       {/* BLOQUE 1: Qué hacer hoy (máximo 3 tareas con un botón cada una) */}
-      <section className="rounded-3xl border border-brand-border/80 bg-brand-card p-5 shadow-card space-y-3">
+      <section id="tour-tareas-hoy" className="rounded-3xl border border-brand-border/80 bg-brand-card p-5 shadow-card space-y-3">
         <h3 className="font-display text-base font-black text-brand-ink">Qué hacer hoy</h3>
         {tareasHoy.length === 0 ? (
           <div className="flex items-center gap-2 rounded-2xl bg-emerald-50 border border-emerald-200 p-3 text-sm font-semibold text-emerald-900">
@@ -359,7 +362,7 @@ export function DashboardAdmin({
       </section>
 
       {/* BLOQUE 2: ¿Cómo va el mes? (fuente única: margenContratos.ts) */}
-      <section className={`rounded-3xl border bg-brand-card p-5 shadow-card space-y-3 ${semMes.borde}`}>
+      <section id="tour-chart-tacometro" className={`rounded-3xl border bg-brand-card p-5 shadow-card space-y-3 ${semMes.borde}`}>
         <div className="flex items-center justify-between gap-2">
           <h3 className="font-display text-base font-black text-brand-ink">¿Cómo va el mes?</h3>
           {hayDatosMes && (
@@ -403,6 +406,21 @@ export function DashboardAdmin({
                 </span>
               </div>
             </div>
+
+            {!vigencia.esProvisional &&
+              (margenAvanzado.estadoSemaforoReal === "amarillo" ||
+                margenAvanzado.estadoSemaforoReal === "rojo") && (
+                <p
+                  data-testid="recomendacion-margen-resumen"
+                  className={`rounded-2xl border p-3 text-xs sm:text-sm font-semibold leading-snug ${semMes.badge}`}
+                >
+                  {generarRecomendacionMargen({
+                    margenPorcentaje: margenAvanzado.margenRealPct,
+                    costoDiarioTrabajador: margenAvanzado.costoDiarioPorPersona,
+                    tarifaMinimaSugerida: margenAvanzado.tarifaMinimaSugerida
+                  })}
+                </p>
+              )}
           </>
         ) : (
           <p className="text-sm text-brand-ink/75">Aún no hay movimientos este mes.</p>
@@ -410,7 +428,7 @@ export function DashboardAdmin({
       </section>
 
       {/* BLOQUE 3: Empresas (ordenadas por ganancia, toque abre detalle) */}
-      <section className="rounded-3xl border border-brand-border/80 bg-brand-card p-5 shadow-card space-y-3">
+      <section id="tour-chart-raciones" className="rounded-3xl border border-brand-border/80 bg-brand-card p-5 shadow-card space-y-3">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <IconBriefcase className="h-4 w-4 text-brand-terracotta-deep" />
@@ -475,8 +493,9 @@ export function DashboardAdmin({
       {/* BLOQUE 5 compacto: Conciliación y Ocupación */}
       <section className="grid grid-cols-2 gap-3">
         <button
+          id="tour-kpi-conciliacion"
           type="button"
-          onClick={onIrAConciliacion}
+          onClick={() => setKpiModalAbierto("conciliacion")}
           className="flex flex-col justify-between rounded-3xl border border-brand-border/80 bg-brand-card p-4 text-left shadow-card hover:bg-brand-sand/40 active:scale-[0.99]"
         >
           <span className="text-xs font-bold uppercase tracking-wide text-brand-ink/75">
@@ -511,6 +530,7 @@ export function DashboardAdmin({
         </button>
 
         <button
+          id="tour-kpi-ocupacion"
           type="button"
           onClick={onIrACalendario}
           className="flex flex-col justify-between rounded-3xl border border-brand-border/80 bg-brand-card p-4 text-left shadow-card hover:bg-brand-sand/40 active:scale-[0.99]"
@@ -539,6 +559,38 @@ export function DashboardAdmin({
         <IconChartBar className="h-4 w-4 text-brand-terracotta-deep" />
         <span>Ver detalle de costos</span>
       </button>
+
+      {/* HU-37: Modal guía contextual al tocar la tarjeta de Conciliación */}
+      <ModalPlanAccionKpi
+        abierto={kpiModalAbierto !== null}
+        tipoKpi={kpiModalAbierto}
+        onCerrar={() => setKpiModalAbierto(null)}
+        metricasMargen={{
+          margenPorcentaje: margenAvanzado.margenRealPct,
+          margenNetoMonto: margenAvanzado.margenRealMonto,
+          estadoSemaforo:
+            margenAvanzado.estadoSemaforoReal === "gris"
+              ? "amarillo"
+              : margenAvanzado.estadoSemaforoReal,
+          ingresosTotales: metricasMargen.ingresosTotales,
+          costosTotales: metricasMargen.costosTotales,
+          comprasALaFecha: metricasMargen.comprasALaFecha,
+          costoDiarioTrabajador: margenAvanzado.costoDiarioPorPersona,
+          tarifaMinimaSugerida: margenAvanzado.tarifaMinimaSugerida,
+          ingresosDevengados: margenAvanzado.ingresosDevengadosTotal,
+          costoRealALaFecha: margenAvanzado.costoRealTotal,
+          margenRealMonto: margenAvanzado.margenRealMonto,
+          margenRealPorcentaje: margenAvanzado.margenRealPct,
+          margenRealDisponible: hayDatosMes
+        }}
+        metricasConciliacion={metricasConciliacion}
+        metricasOcupacion={metricasOcupacion}
+        onIrACostos={onIrACostos}
+        onIrAConciliacion={onIrAConciliacion}
+        onIrAEmpresas={onIrAEmpresas}
+        onIrACalendario={onIrACalendario}
+        onAbrirRegistrarCompra={() => abrirModalCompra(false)}
+      />
 
       {/* Modal de detalle al tocar una empresa */}
       {contratoSeleccionado && (

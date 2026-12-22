@@ -22,6 +22,10 @@ export interface JustificacionAuditoriaRow {
   fecha: string;
   tipo: string;
   diferencia: number;
+  /** Diferencia con signo (servido - esperado): negativo = de menos, positivo = de más. */
+  diferenciaConSigno?: number;
+  cantidadEsperada?: number;
+  cantidadServida?: number;
   motivo: string;
   supervisor_nombre: string;
 }
@@ -345,6 +349,9 @@ export function useCierreMensual(
       fecha: j.fecha,
       tipo: j.tipo,
       diferencia: Math.abs(j.cantidad_esperada - j.cantidad_servida),
+      diferenciaConSigno: j.cantidad_servida - j.cantidad_esperada,
+      cantidadEsperada: j.cantidad_esperada,
+      cantidadServida: j.cantidad_servida,
       motivo: j.motivo,
       supervisor_nombre: j.supervisor_nombre
     }));

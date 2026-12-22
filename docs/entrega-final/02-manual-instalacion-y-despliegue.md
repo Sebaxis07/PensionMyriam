@@ -18,6 +18,7 @@
 7. [Despliegue del stack y creación de la primera cuenta administrativa](#7-despliegue-del-stack-y-creación-de-la-primera-cuenta-administrativa)
 8. [Verificación del funcionamiento](#8-verificación-del-funcionamiento)
 9. [Alternativa: instalación local en computador (sin servidor en la nube)](#9-alternativa-instalación-local-en-computador-sin-servidor-en-la-nube)
+10. [Guía de simulación del Droplet en máquina virtual (Ubuntu Server 24.04)](#10-guía-de-simulación-del-droplet-en-máquina-virtual-ubuntu-server-2404)
 
 ---
 
@@ -29,7 +30,7 @@ El sistema está dimensionado para ejecutarse en un servidor Linux de bajos recu
 |---|---|---|
 | **Sistema operativo** | Ubuntu 24.04 LTS (64 bits) | Probado también en Ubuntu 22.04 y Windows 10/11 con WSL2. |
 | **CPU** | 1 vCPU | Ej. DigitalOcean Basic Droplet (NYC3 o región cercana). |
-| **Memoria RAM** | 1 GiB RAM física + **2 GB Swap** | Consumo medido en reposo: ~302 MiB entre servicios base; suma de techos de contenedores: 1.014 MiB (`postgres` 420m, `powersync` 300m, `gotrue` 100m, `postgrest` 100m, `respaldo` 80m, `mailer` 64m, `caddy` 50m). |
+| **Memoria RAM** | 1 GiB RAM física + **2 GB Swap** | Consumo medido en reposo: ~302 MiB entre servicios base. Suma real de techos de contenedores: **1.114 MiB** (`postgres` 420m, `powersync` 300m, `gotrue` 100m, `postgrest` 100m, `respaldo` 80m, `mailer` 64m, `caddy` 50m), por lo que el swap de 2 GB es obligatorio. |
 | **Almacenamiento** | 25 GB SSD | Para imágenes Docker, volumen PostgreSQL, build PWA y retención de 14 días de respaldos cifrados. |
 | **Red / Puertos** | TCP `80`, `443` (públicos) y `22` (SSH restringido) | Los puertos internos (`5432`, `3000`, `9999`, `8081`) enlazan solo a `127.0.0.1`. |
 | **Dominio DNS** | 1 dominio o subdominio propio | Requerido para emisión automática de certificados TLS Let's Encrypt vía Caddy. |
@@ -78,14 +79,21 @@ docker --version
 docker compose version
 ```
 
-### 2.2 Node.js 20 LTS (para compilar la PWA y generar JWT)
+### 2.2 Node.js 20+ LTS y herramientas de compilación nativa (Ubuntu 24.04)
+
+En una instalación limpia de Ubuntu Server 24.04 no vienen preinstaladas las herramientas de compilación C/C++ (`make`, `gcc`, `g++`). Se requieren porque `npm install` / `npm ci` compila dependencias nativas de Node.js (como `better-sqlite3` mediante `node-gyp`) cuando no existe binario precompilado para la versión exacta de Node.js instalada:
 
 ```bash
+sudo apt-get update
+sudo apt-get install -y build-essential python3
 curl -fsSL https://deb.nodesource.com/setup_20.x | sudo -E bash -
 sudo apt-get install -y nodejs
-node -v   # >= v20.x
+node -v     # >= v20.x (compatible también con Node 22 LTS)
 npm -v
+make --version && gcc --version && g++ --version && python3 --version
 ```
+
+> **Nota:** `instalacion/scripts/instalar.sh` verifica automáticamente `docker`, `docker compose`, `node`, `npm`, `make`, `gcc`, `g++` y `python3` en el **Paso 1** y se detiene antes de compilar si falta cualquiera de ellos.
 
 ---
 
@@ -265,7 +273,7 @@ docker compose -f infra/docker-compose.yml up -d --build
 
 Secuencia automática al iniciar:
 1. `postgres` arranca con `wal_level=logical` y `pg_cron` hasta estado `healthy`.
-2. `migrate` aplica las **37 migraciones** (`db/migrations/0001_init.sql` a `0037_desactivar_cuenta.sql`) en orden y registra cada una en `public.schema_migrations`.
+2. `migrate` aplica los **51 archivos de migración** (`db/migrations/0001_init.sql` a `0050_quitar_referencia_venta_particular.sql`, con prefijo `0029` compartido entre `0029_camas_segun_capacidad.sql` y `0029_indice_consumo_corregido.sql`) en orden y registra cada uno en `public.schema_migrations`.
 3. `fijar-secretos` aplica las contraseñas de `infra/.env` a los roles `authenticator`, `supabase_auth_admin` y `powersync_replication`.
 4. Arrancan `gotrue`, `postgrest`, `powersync`, `mailer`, `caddy` y `respaldo`.
 
@@ -333,7 +341,7 @@ Ejecuta este checklist completo antes de dar por terminado el despliegue:
 | # | Verificación | Comando o acción | Resultado esperado |
 |---|---|---|---|
 | 1 | Contenedores activos | `docker compose -f infra/docker-compose.yml ps` | 7 servicios permanentes en `Up` (`postgres` `healthy`). |
-| 2 | 37 migraciones aplicadas | `docker compose -f infra/docker-compose.yml exec -T postgres psql -U supabase_admin -d postgres -c "SELECT count(*) FROM public.schema_migrations;"` | `37` |
+| 2 | 51 migraciones aplicadas | `docker compose -f infra/docker-compose.yml exec -T postgres psql -U supabase_admin -d postgres -c "SELECT count(*) FROM public.schema_migrations;"` | `51` |
 | 3 | Tareas nocturnas `pg_cron` | `... -c "SELECT jobname, schedule, active FROM cron.job;"` | 3 tareas activas (`generar_cama_noche_nocturno`, `purga-datos-ley21719`, `conciliar_dia_anterior_nocturno`). |
 | 4 | HTTPS y cabeceras de seguridad | `curl -I https://pensionmiriam.cl` | `HTTP/2 200`, `Strict-Transport-Security`, `Content-Security-Policy`, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`. |
 | 5 | Inicio de sesión | Abrir `https://pensionmiriam.cl` en navegador e ingresar con la cuenta Administradora. | Carga pantalla **Piezas** con indicador verde **Al día**. |
@@ -341,7 +349,7 @@ Ejecuta este checklist completo antes de dar por terminado el despliegue:
 | 7 | Modo offline | Activar modo avión en el celular, registrar un cambio y reconectar. | Indicador cambia a **Sin red**, guarda localmente y al reconectar sincroniza sin errores. |
 | 8 | Las dos cuentas ven lo mismo | Ingresar con la segunda cuenta de administradora en otro navegador o celular. | Aparecen las mismas pestañas que en la primera, incluidas Empresas, Costos y Administración. |
 | 8b | No se puede quedar sin administradoras | Intentar desactivar la única cuenta activa desde **Cuentas del personal**. | El sistema lo rechaza: "No se puede desactivar a la última Administradora activa". |
-| 9 | Respaldo cifrado y `rclone` | `docker compose -f infra/docker-compose.yml run --rm respaldo --probar-copia-externa` | Prueba exitosa y fila registrada en `public.respaldo_ejecucion`. |
+| 9 | Conexión `rclone` externa | `docker compose -f infra/docker-compose.yml run --rm respaldo --probar-copia-externa` | Mensaje `OK: conexion con destino externo ... verificada` (código `0`). Nota: esta prueba solo valida `rclone lsd` y no inserta fila en `public.respaldo_ejecucion`. |
 | 10 | Consumo de memoria | `docker stats --no-stream` y `free -h` | Sin contenedores en reinicio ni `OOMKilled`. |
 
 ---
@@ -354,3 +362,55 @@ Si el sistema se instalará temporalmente o en modo local en un computador Windo
 - **Linux / macOS:** `bash instalacion/scripts/instalar.sh`.
 
 > Para operación diaria desde celulares en red local, es indispensable instalar el certificado raíz `instalacion/certificado-raiz-caddy.crt` en los teléfonos para que el Service Worker (modo offline) funcione correctamente.
+
+---
+
+## 10. Guía de simulación del Droplet en máquina virtual (Ubuntu Server 24.04)
+
+Para validar la factibilidad técnica del dimensionamiento propuesto para producción (**1 vCPU / 1 GiB RAM + 2 GiB Swap**) en una máquina virtual local (VirtualBox, VMware, KVM/QEMU):
+
+### 10.1 Perfil de recursos en dos fases
+
+| Fase | vCPU | RAM | Swap | Disco | Propósito |
+|---|---:|---:|---:|---:|---|
+| **1. Instalación y compilación** | 1 | **2 GiB (temporal)** | 2 GiB | 25–30 GB | Evitar presión extrema de memoria durante `npm install`, compilación nativa (`node-gyp`) y `vite build`. |
+| **2. Operación y pruebas de factibilidad** | 1 | **1 GiB (objetivo)** | 2 GiB | 25–30 GB | Simular fielmente el DigitalOcean Basic Droplet de 1 vCPU / 1 GiB RAM con los 7 servicios activos. |
+
+### 10.2 Prerrequisitos en Ubuntu Server 24.04 limpio
+
+Antes de ejecutar el instalador, asegúrate de tener Swap de 2 GiB activo y los paquetes base instalados:
+
+```bash
+sudo apt-get update
+sudo apt-get install -y ca-certificates curl gnupg unzip build-essential python3
+```
+
+Instala luego Docker Engine + `docker-compose-plugin` (sección 2.1) y Node.js 20+ o 22 LTS (sección 2.2).
+
+### 10.3 Instalación y re-ejecución segura
+
+```bash
+bash instalacion/scripts/instalar.sh
+```
+
+- El **Paso 1** valida Docker, Node.js, `npm`, `make`, `gcc`, `g++`, `python3` y puertos libres **antes** de crear archivos `.env` o compilar la aplicación web.
+- Si una ejecución anterior quedó parcial (por ejemplo, falló en el Paso 3 por falta de `build-essential`), basta con instalar `build-essential python3` y volver a ejecutar `bash instalacion/scripts/instalar.sh`: el script **conserva intactos** los secretos ya generados en `infra/.env` y `app/.env` y retoma desde donde quedó.
+
+### 10.4 Cambio al perfil objetivo de 1 GiB RAM y validación
+
+Una vez completada la instalación y compilado `app/dist`:
+
+1. Detén los contenedores y apaga la VM:
+   ```bash
+   bash instalacion/scripts/detener.sh
+   sudo poweroff
+   ```
+2. Reduce la memoria asignada a la VM a **1 GiB (1024 MiB)** manteniendo **1 vCPU** y los **2 GiB de Swap**.
+3. Inicia la VM, levanta el stack y verifica estabilidad y memoria:
+   ```bash
+   bash instalacion/scripts/levantar.sh --sin-navegador
+   free -h
+   docker stats --no-stream
+   docker inspect --format '{{.Name}} OOMKilled={{.State.OOMKilled}} Restarts={{.RestartCount}}' $(docker ps -q)
+   ```
+4. Confirma que todos los contenedores permanecen en `Up` / `healthy` con `OOMKilled=false` y que la aplicación responde en `https://localhost` (`curl -sk -o /dev/null -w '%{http_code}\n' https://localhost` → `200`).

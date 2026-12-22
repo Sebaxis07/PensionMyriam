@@ -2,7 +2,7 @@
 
 **Sistema de Gestión — Pensión Señora Myriam (Paposo)**  
 **Versión entregada:** `v1.0.0` (entrega definitiva)  
-**Fecha de entrega documental:** 2 de diciembre de 2026  
+**Fecha de entrega documental:** 18 de diciembre de 2026  
 **Fecha de defensa de título:** 23 de diciembre de 2026  
 **Proyecto:** Proyecto de Título TIHI84 — Ingeniería en Informática  
 **Equipo desarrollador:** Sebastián Vásquez (Líder), Paolo Grassi, Benjamín Flores  
@@ -35,12 +35,12 @@
 
 | Carpeta / Archivo | Descripción del contenido |
 |---|---|
-| `app/` | Código fuente completo de la PWA (React 18, TypeScript 5, Vite 5, Tailwind 3, PowerSync Web SDK, pdfmake, ExcelJS, 61 archivos de prueba Vitest) y plantilla `app/.env.example`. |
-| `db/` | 37 migraciones SQL idempotentes (`0001_init.sql` a `0037_desactivar_cuenta.sql`), 36 suites pgTAP (`db/pgtap/`), script `db/dev-run.sh`, script de reversa (`0030`) y scripts de datos de demostración. |
+| `app/` | Código fuente completo de la PWA (React 18, TypeScript 5, Vite 5, Tailwind 3, PowerSync Web SDK, pdfmake, ExcelJS, 82 archivos / 548 pruebas Vitest) y plantilla `app/.env.example`. |
+| `db/` | 51 archivos de migración SQL idempotentes (`0001_init.sql` a `0050_quitar_referencia_venta_particular.sql`, con prefijo `0029` compartido), 49 suites pgTAP (469 aserciones), script `db/dev-run.sh`, script de reversa (`0030`) y scripts de datos de demostración. |
 | `infra/` | `docker-compose.yml` con versiones fijadas, `Caddyfile` con cabeceras de seguridad, `powersync/config.yaml` (7 buckets por rol), `mailer/` (Node 22 + Resend + 6 tests), `respaldo/` (`Dockerfile` con `age` + `rclone` + `respaldo-diario.sh`), `firewall/` (scripts DigitalOcean Cloud Firewall y UFW) y `.env.example`. |
 | `instalacion/` | Scripts de instalación, arranque, detención, cambio de clave, respaldo y restauración para Windows (`.bat`/`.ps1`) y Linux/macOS (`.sh`), más `reparar-propietarios.sql` y `generar-jwt.cjs`. |
-| `e2e/` y `playwright.config.ts` | 14 suites Playwright de extremo a extremo (incluyendo offline, aislamiento financiero y desactivación de cuentas). |
-| `pruebas-carga/` | Scripts k6 (`cp14-carga-30-vus.js`, `cp15-rafaga-270-filas.js`), monitor `cp16-memoria-bajo-carga.sh` y colección Postman. |
+| `e2e/` y `playwright.config.ts` | 23 suites Playwright de extremo a extremo (75 pruebas, incluyendo offline y desactivación de cuentas). |
+| `pruebas-carga/` | Scripts k6 (`cp14-carga-30-vus.js`, `cp15-rafaga-270-filas.js`, `cp14w-escritura-30-vus.js`, `cp15w-rafaga-270-escrituras.js`), monitor `cp16-memoria-bajo-carga.sh`, script `ejecutar-todo.sh` y colección Postman. |
 | `.github/workflows/verificacion.yml` | Pipeline CI de 3 trabajos (`cliente`, `base-de-datos`, `extremo-a-extremo`). |
 | `docs/entrega-final/` | Paquete documental definitivo: `README.md` y los 7 documentos esenciales (`01` a `07`). |
 | `docs/capacitacion-entrega/` | Material complementario de capacitación (guion, casos prácticos, evaluación y guía rápida). |
@@ -59,9 +59,9 @@ El alcance funcional congelado comprende **42 Historias de Usuario (HU-01 a HU-4
 | **EP-01** Reservas y Ocupación | HU-01 a HU-04 | **Implementada** (sin abono, sin RUT obligatorio para turistas, voucher PDF, WhatsApp `wa.me`, rack mensual dinámico de 12+ piezas, cancelación) | Validada en Vitest y pgTAP histórico *(nota: no se solicita RUT a turistas nacionales ni extranjeros)* |
 | **EP-02** Ciclo de Vida de Habitaciones | HU-05 a HU-10 | **Implementada** (4 estados por color, check-in, check-out automático a Aseo, aseo diario obligatorio, mantención con motivo, CRUD dinámico de piezas) | Validada en Vitest y pgTAP histórico |
 | **EP-03** Consumos B2B y Conciliación | HU-11 a HU-21 | **Implementada** (empresas, contratos versionados, cupos, nómina, Ledger inmutable, lote masivo, extras, conciliación nocturna `pg_cron`, justificaciones, cierre mensual, PDF pre-factura, Excel 2 hojas, resumen WhatsApp) | Validada en Vitest y pgTAP histórico *(pendiente confirmar texto "más IVA" con la clienta)* |
-| **EP-04** Control de Costos y Margen | HU-22 a HU-26 + v2 | **Implementada** (compras PMP, rendimiento, stock y conteo semanal sin precios para Encargada, platos/recetas/menú del día, varianza, semáforo de margen y tarifa sugerida) | Validada en Vitest (incluye coherencia Resumen/Detalle) y pgTAP histórico |
+| **EP-04** Control de Costos y Margen | HU-22 a HU-26 + v2 | **Implementada** (compras PMP, rendimiento, stock y conteo semanal, platos/recetas/menú del día, venta particular al paso, varianza, semáforo de margen y tarifa sugerida) | Validada en Vitest (incluye coherencia Resumen/Detalle) y pgTAP |
 | **EP-05** Operación Offline y Sync | HU-27 a HU-29, HU-42 | **Implementada** (SQLite WASM, cola persistente `ps_crud`, idempotencia `uuid_idempotente`, aviso de red inmediato, detección y reversión de rechazos `23P01`/`23505`/RLS) | Validada en Vitest; **pendiente** corrida E2E en Docker limpio y prueba de campo multi-día |
-| **EP-06** Dashboard Doble Modo | HU-30 | **Implementada** (Modo Día a Día / Modo Administración exclusivo para Administradora) | Validada en Vitest y auditoría visual |
+| **EP-06** Dashboard Doble Modo | HU-30 | **Implementada** (Modo Día a Día / Modo Gestión para las dos cuentas con rol único `administradora`) | Validada en Vitest y auditoría visual |
 | **EP-07** Ley N.º 21.719 | HU-31 a HU-34 | **Implementada** (minimización, cláusula en PDF/WhatsApp, purga nocturna automática post-cierre sin tocar `consumo`, supresión individual ARCO con bitácora) | Validada en Vitest y pgTAP histórico *(plazo de gracia por defecto 7 días, configurable)* |
 | **EP-08** Gestión de Usuarios y Seguridad | HU-35, HU-36 + `0035`/`0037` | **Implementada** (alta atómica >= 12 chars, bloqueo de 255 claves comunes, aislamiento de directorio, desactivación/reactivación inmediata de cuentas, reset por correo Resend opcional) | Validada en Vitest y `mailer` tests; **pendiente** corrida pgTAP `34`–`36` y E2E `desactivar-cuenta` en Docker |
 | **EP-09** Guía Contextual Dashboard | HU-37 | **Implementada** (modal explicativo y plan de acción en tarjeta de Conciliación) | Validada en Vitest |

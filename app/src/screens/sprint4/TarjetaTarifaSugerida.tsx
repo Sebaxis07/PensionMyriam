@@ -1,6 +1,7 @@
 import type { MetricasMargen } from "../../features/costos/types";
 import type { ResultadoMargenAvanzado } from "../../features/costos/margenContratos";
 import { MARGEN_META_TARIFA, TEXTO_SUPUESTOS_MARGEN } from "../../features/costos/umbralesMargen";
+import { generarRecomendacionMargen } from "../../features/costos/recomendarMargen";
 import { BotonExplicacion } from "../../components/BotonExplicacion";
 
 interface TarjetaTarifaSugeridaProps {
@@ -47,7 +48,13 @@ export function TarjetaTarifaSugerida({
           )
           .join(" ")
       : margenAvanzado
-        ? "Todos los contratos activos cubren la tarifa mínima sugerida."
+        ? margenAvanzado.estadoSemaforoReal === "amarillo" || margenAvanzado.estadoSemaforoReal === "rojo"
+          ? generarRecomendacionMargen({
+              margenPorcentaje: margenAvanzado.margenRealPct,
+              costoDiarioTrabajador,
+              tarifaMinimaSugerida
+            })
+          : "Todos los contratos activos cubren la tarifa mínima sugerida."
         : (metricas?.recomendacion ?? "");
 
   const porcentajeMeta = Math.round(MARGEN_META_TARIFA * 100);

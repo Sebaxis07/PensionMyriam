@@ -1,7 +1,7 @@
 # Paquete Documental de Entrega — Sistema de Gestión Pensión Señora Myriam
 
 **Versión del sistema:** `v1.0.0` (entrega definitiva)  
-**Fecha de consolidación:** 2 de diciembre de 2026  
+**Fecha de consolidación:** 18 de diciembre de 2026  
 **Proyecto:** Proyecto de Título TIHI84 — Ingeniería en Informática  
 **Defensa de título:** 23 de diciembre de 2026  
 **Equipo desarrollador:** Sebastián Vásquez (Líder), Paolo Grassi, Benjamín Flores  
@@ -18,7 +18,7 @@ Este paquete contiene los **7 documentos esenciales** de operación, instalació
 | 01 | **Manual de usuario** | [`01-manual-de-usuario.md`](./01-manual-de-usuario.md) | Uso paso a paso de todas las pantallas, módulos, operación sin señal y seguridad diaria en lenguaje simple. | Las dos administradoras |
 | 02 | **Manual de instalación y despliegue** | [`02-manual-instalacion-y-despliegue.md`](./02-manual-instalacion-y-despliegue.md) | Requisitos del servidor, Docker y Compose, variables de entorno, dominio, HTTPS, Cloud Firewall, primera cuenta administrativa y verificación. | Administrador de sistemas / Técnico de despliegue |
 | 03 | **Manual técnico** | [`03-manual-tecnico.md`](./03-manual-tecnico.md) | Arquitectura, tecnologías y versiones fijadas, estructura del repositorio, módulos, ER resumido, Ledger, PowerSync y seguridad por rol. | Desarrolladores / Comisión evaluadora |
-| 04 | **Documentación de base de datos** | [`04-documentacion-base-de-datos.md`](./04-documentacion-base-de-datos.md) | Modelo entidad-relación completo, 34 tablas, 5 vistas, 56 funciones, restricciones, Ledger inmutable, matriz RLS, `pg_cron` y 37 migraciones. | DBA / Desarrolladores / Comisión evaluadora |
+| 04 | **Documentación de base de datos** | [`04-documentacion-base-de-datos.md`](./04-documentacion-base-de-datos.md) | Modelo entidad-relación completo, 37 tablas, 6 vistas, restricciones, Ledger inmutable, matriz RLS, `pg_cron` y 51 archivos de migración (`0001` a `0050`). | DBA / Desarrolladores / Comisión evaluadora |
 | 05 | **Manual de mantenimiento y recuperación** | [`05-manual-mantenimiento-y-recuperacion.md`](./05-manual-mantenimiento-y-recuperacion.md) | Inicio/detención, actualización, respaldos cifrados (`age` + `rclone`), restauración, logs, monitoreo de recursos, solución de errores y escalamiento. | Administrador de sistemas / Operador técnico |
 | 06 | **Informe de pruebas** | [`06-informe-de-pruebas.md`](./06-informe-de-pruebas.md) | Casos de prueba, resultados verificados (históricos vs. versión definitiva `v1.0.0`), evidencias, carga, sincronización, seguridad y limitaciones. | Comisión evaluadora / QA / Equipo |
 | 07 | **Documento de entrega y traspaso** | [`07-documento-entrega-y-traspaso.md`](./07-documento-entrega-y-traspaso.md) | Versión entregada, inventario del ZIP, 42 HU implementadas, configuraciones pendientes, costos referenciales de terceros, responsabilidades y exclusión de mantenimiento posterior. | Clienta / Comisión evaluadora / Equipo |

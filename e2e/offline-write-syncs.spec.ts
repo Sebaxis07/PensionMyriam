@@ -143,7 +143,7 @@ test("HU-27: check-in, registro de consumo y cambio de estado funcionan sin cone
     const msConsumo = await esperarHasta(
       `select count(*)::int as v from consumo c
        join trabajador t on t.id = c.trabajador_id
-       where t.nombre = 'Pedro Almonte' and c.tipo_consumo = 'almuerzo' and date(c.fecha_hora) = current_date`,
+       where t.nombre = 'Pedro Almonte' and c.tipo_consumo = 'desayuno' and (c.fecha_hora at time zone 'America/Santiago')::date = (now() at time zone 'America/Santiago')::date`,
       [],
       1
     );
@@ -160,7 +160,7 @@ test("HU-27: check-in, registro de consumo y cambio de estado funcionan sin cone
     const { rows: consumos } = await db.query(
       `select count(*)::int as n from consumo c
        join trabajador t on t.id = c.trabajador_id
-       where t.nombre = 'Pedro Almonte' and c.tipo_consumo = 'almuerzo' and date(c.fecha_hora) = current_date`
+       where t.nombre = 'Pedro Almonte' and c.tipo_consumo = 'desayuno' and (c.fecha_hora at time zone 'America/Santiago')::date = (now() at time zone 'America/Santiago')::date`
     );
     expect(consumos[0]?.n).toBe(1);
 

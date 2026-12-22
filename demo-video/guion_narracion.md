@@ -23,7 +23,7 @@ quedas corto, es mejor callar y dejar ver la pantalla que acelerar.
 
 ### Apertura · 00:00 – 00:13
 
-> Esta es la aplicación real de la Pensión Señora Miriam, funcionando en el
+> Esta es la aplicación real de la Pensión Señora Myriam, funcionando en el
 > teléfono, que es como la van a usar María y la encargada: no hay computador en
 > la pensión.
 >
